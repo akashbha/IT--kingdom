@@ -3,15 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeScreen } from './screens/HomeScreen';
 import { ServicesScreen } from './screens/ServicesScreen';
+import { ServiceDetailScreen } from './screens/ServiceDetailScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { CorporateScreen } from './screens/CorporateScreen';
 import { CoverageScreen } from './screens/CoverageScreen';
 import { BlogScreen } from './screens/BlogScreen';
+import { BlogPostScreen } from './screens/BlogPostScreen';
 import { ContactScreen } from './screens/ContactScreen';
 import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
@@ -30,44 +33,47 @@ import {
 } from './data/mockData';
 import { api } from './services/api';
 
-// Code-split admin bundle: loads only when navigating to #/admin
+// Code-split admin bundle: loads only when navigating to /admin or #/admin
 const AdminDashboard = React.lazy(() => import('./screens/AdminDashboard'));
 
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   // Admin Route state (hash #/admin or path /admin)
-  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(
-    () => window.location.hash === '#/admin' || window.location.pathname === '/admin'
-  );
+  const isAdminRoute = location.pathname === '/admin' || window.location.hash === '#/admin';
 
   useEffect(() => {
-    const checkAdminRoute = () => {
-      const isAdm = window.location.hash === '#/admin' || window.location.pathname === '/admin';
-      setIsAdminRoute(isAdm);
-
-      // Requirement: Admin route must have <meta name="robots" content="noindex,nofollow">
-      let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-      if (isAdm) {
-        if (!meta) {
-          meta = document.createElement('meta');
-          meta.name = 'robots';
-          document.head.appendChild(meta);
-        }
-        meta.content = 'noindex,nofollow';
-      } else if (meta) {
-        meta.remove();
+    // Requirement: Admin route must have <meta name="robots" content="noindex,nofollow">
+    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (isAdminRoute) {
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'robots';
+        document.head.appendChild(meta);
       }
-    };
+      meta.content = 'noindex,nofollow';
+    } else if (meta) {
+      meta.remove();
+    }
+  }, [isAdminRoute]);
 
-    checkAdminRoute();
-    window.addEventListener('hashchange', checkAdminRoute);
-    window.addEventListener('popstate', checkAdminRoute);
-    return () => {
-      window.removeEventListener('hashchange', checkAdminRoute);
-      window.removeEventListener('popstate', checkAdminRoute);
-    };
-  }, []);
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
 
-  const [currentScreen, setCurrentScreen] = useState<string>('home');
+  const currentScreen = useMemo(() => {
+    const p = location.pathname;
+    if (p.startsWith('/services')) return 'services';
+    if (p.startsWith('/shop')) return 'shop';
+    if (p.startsWith('/corporate-b2b')) return 'corporate-b2b';
+    if (p.startsWith('/service-areas')) return 'service-areas';
+    if (p.startsWith('/blog')) return 'blog';
+    if (p.startsWith('/contact')) return 'contact';
+    if (p.startsWith('/sonar-demo')) return 'sonar-demo';
+    return 'home';
+  }, [location.pathname]);
   const [shopCategory, setShopCategory] = useState<string>('All');
   
   // In-memory application states (no localStorage for business data)
@@ -103,13 +109,13 @@ export default function App() {
 
   // Navigation router
   const handleNavigate = (screen: string, categoryFilter?: string) => {
-    setCurrentScreen(screen);
     if (categoryFilter) {
       setShopCategory(categoryFilter);
     } else if (screen === 'shop') {
       setShopCategory('All');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const path = screen === 'home' ? '/' : `/${screen}`;
+    navigate(path);
   };
 
   const handleOpenBooking = (serviceName?: string) => {
@@ -184,6 +190,7 @@ export default function App() {
         <AdminDashboard
           onBackToSite={() => {
             window.location.hash = '';
+            navigate('/');
           }}
         />
       </React.Suspense>
@@ -204,56 +211,92 @@ export default function App() {
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
       <main className="flex-1 pt-[7.5rem] pb-20 md:pb-0">
-        {currentScreen === 'home' && (
-          <HomeScreen
-            onNavigate={handleNavigate}
-            onOpenBooking={handleOpenBooking}
-            onReadArticle={(post) => setActiveArticle(post)}
-            onOpenTrackToken={() => handleOpenTokenTracker()}
-            blogPosts={blogPosts}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomeScreen
+                onNavigate={handleNavigate}
+                onOpenBooking={handleOpenBooking}
+                onReadArticle={(post) => setActiveArticle(post)}
+                onOpenTrackToken={() => handleOpenTokenTracker()}
+                blogPosts={blogPosts}
+              />
+            }
           />
-        )}
 
-        {currentScreen === 'services' && (
-          <ServicesScreen onOpenBooking={handleOpenBooking} />
-        )}
-
-        {currentScreen === 'shop' && (
-          <ShopScreen
-            initialCategory={shopCategory}
-            onAddToCart={handleAddToCart}
-            onOpenCart={() => setIsCartOpen(true)}
+          <Route
+            path="/services"
+            element={<ServicesScreen onOpenBooking={handleOpenBooking} />}
           />
-        )}
 
-        {currentScreen === 'corporate-b2b' && (
-          <CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate AMC Consultation')} />
-        )}
-
-        {currentScreen === 'service-areas' && (
-          <CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />
-        )}
-
-        {currentScreen === 'blog' && (
-          <BlogScreen
-            onReadArticle={(post) => setActiveArticle(post)}
-            onOpenBooking={() => handleOpenBooking()}
-            blogPosts={blogPosts}
+          <Route
+            path="/services/:slug"
+            element={<ServiceDetailScreen onOpenBooking={handleOpenBooking} />}
           />
-        )}
 
-        {currentScreen === 'contact' && (
-          <ContactScreen onOpenBooking={() => handleOpenBooking()} />
-        )}
+          <Route
+            path="/shop"
+            element={
+              <ShopScreen
+                initialCategory={shopCategory}
+                onAddToCart={handleAddToCart}
+                onOpenCart={() => setIsCartOpen(true)}
+              />
+            }
+          />
 
-        {currentScreen === 'sonar-demo' && (
-          <div className="w-full">
-            <SonarGridDemo
-              onPrimaryClick={() => handleOpenBooking('Doorstep Technician Dispatch')}
-              onSecondaryClick={() => handleNavigate('service-areas')}
-            />
-          </div>
-        )}
+          <Route
+            path="/corporate-b2b"
+            element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate AMC Consultation')} />}
+          />
+
+          <Route
+            path="/service-areas"
+            element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+          />
+
+          <Route
+            path="/blog"
+            element={<BlogScreen onOpenBooking={() => handleOpenBooking()} />}
+          />
+
+          <Route
+            path="/blog/:slug"
+            element={<BlogPostScreen onOpenBooking={handleOpenBooking} />}
+          />
+
+          <Route
+            path="/contact"
+            element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
+          />
+
+          <Route
+            path="/sonar-demo"
+            element={
+              <div className="w-full">
+                <SonarGridDemo
+                  onPrimaryClick={() => handleOpenBooking('Doorstep Technician Dispatch')}
+                  onSecondaryClick={() => handleNavigate('service-areas')}
+                />
+              </div>
+            }
+          />
+
+          {/* Fallback route */}
+          <Route
+            path="*"
+            element={
+              <HomeScreen
+                onNavigate={handleNavigate}
+                onOpenBooking={handleOpenBooking}
+                onReadArticle={(post) => setActiveArticle(post)}
+                onOpenTrackToken={() => handleOpenTokenTracker()}
+                blogPosts={blogPosts}
+              />
+            }
+          />
+        </Routes>
       </main>
 
       {/* Global Footer */}

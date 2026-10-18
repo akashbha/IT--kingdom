@@ -1,32 +1,56 @@
-import React, { useState } from 'react';
-import { SERVICES_DATA, ServiceItem } from '../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { fetchServices } from '../lib/content';
+import { PublicServiceItem, FALLBACK_SERVICES } from '../data/fallbackServices';
+import { SEO } from '../components/SEO';
 
 interface ServicesScreenProps {
   onOpenBooking: (serviceName?: string) => void;
 }
 
 export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [services, setServices] = useState<PublicServiceItem[]>(FALLBACK_SERVICES);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   // Interactive Estimator state
   const [estDevice, setEstDevice] = useState('Apple MacBook');
   const [estIssue, setEstIssue] = useState('Liquid Damage / Motherboard Short');
 
-  const filteredServices = SERVICES_DATA.filter((svc) => {
-    const matchesCat =
-      selectedCategory === 'all' ||
-      (selectedCategory === 'laptop' && svc.category === 'laptop') ||
-      (selectedCategory === 'cctv' && svc.category === 'cctv') ||
-      (selectedCategory === 'network' && svc.category === 'network') ||
-      (selectedCategory === 'amc' && svc.category === 'amc');
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoading(true);
 
-    const matchesSearch =
-      svc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      svc.shortDesc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      svc.fullDesc.toLowerCase().includes(searchQuery.toLowerCase());
+    fetchServices()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setServices(items);
+        } else {
+          setServices(FALLBACK_SERVICES);
+        }
+      })
+      .catch((err) => {
+        console.warn('Failed to load services from backend, using fallback:', err);
+        if (isMounted) setServices(FALLBACK_SERVICES);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
 
-    return matchesCat && matchesSearch;
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filteredServices = services.filter((svc) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      svc.name.toLowerCase().includes(q) ||
+      svc.short.toLowerCase().includes(q) ||
+      svc.long.toLowerCase().includes(q)
+    );
   });
 
   const getEstimatedPrice = () => {
@@ -42,6 +66,12 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
+      <SEO
+        title="Certified IT Services & Lab Repairs | IT Kingdom Bengaluru"
+        description="Chip-level micro-soldering, MacBook logic board rework, CCTV security deployment, enterprise Cat6 cabling, and corporate AMC with guaranteed 2-hour SLA."
+        canonicalPath="/services"
+      />
+
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-10">
         {/* Header */}
         <div className="max-w-3xl">
@@ -58,101 +88,82 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
 
         {/* Interactive Instant Repair Estimator Widget */}
         <div className="bg-gradient-to-br from-[#213145] to-[#0a2540] text-white p-6 md:p-8 rounded-2xl shadow-xl border border-[#314865]">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-6 pb-6 border-b border-white/10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10">
             <div>
-              <div className="inline-flex items-center gap-2 bg-[#d8e2ff]/10 text-[#ffdbd0] text-xs font-bold px-3 py-1 rounded-full mb-2">
-                <span className="material-symbols-outlined text-[16px]">calculate</span>
-                <span>Bengaluru Interactive Repair Price Calculator</span>
-              </div>
-              <h2 className="font-headline font-bold text-2xl text-white">
-                Estimate Your Repair Cost &amp; Turnaround
+              <span className="text-[#ffdbd0] text-[10px] font-bold tracking-widest uppercase block">
+                SMART BENCH CALCULATOR
+              </span>
+              <h2 className="font-headline font-bold text-xl md:text-2xl mt-1">
+                Instant Repair Estimate &amp; Turnaround SLA
               </h2>
-              <p className="text-xs text-[#c1c6d7] mt-1">
-                Transparent flat pricing with official GST invoice and genuine OEM spare guarantees.
-              </p>
             </div>
-            <div className="bg-white/10 px-4 py-2 rounded-xl text-right">
-              <div className="text-[10px] uppercase font-bold text-[#d8e2ff]">Free Doorstep Pickup</div>
-              <div className="text-sm font-bold text-emerald-400">₹0 Inspection Charge</div>
+            <div className="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm self-start md:self-auto">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Live Bengaluru Diagnostic Bench</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
             <div>
-              <label className="block text-xs font-bold text-[#d8e2ff] uppercase tracking-wider mb-2">
-                1. Select Device
+              <label className="block text-xs font-semibold text-[#d8e2ff] mb-2 uppercase tracking-wider">
+                1. Select Device Ecosystem
               </label>
               <select
                 value={estDevice}
                 onChange={(e) => setEstDevice(e.target.value)}
-                className="w-full bg-[#0b1c30] border border-white/20 text-white rounded-lg px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                className="w-full bg-[#162744] border border-[#314865] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
               >
-                <option value="Apple MacBook">Apple MacBook (Air / Pro M1/M2/M3 / Intel)</option>
-                <option value="Lenovo ThinkPad">Lenovo ThinkPad / Yoga / IdeaPad</option>
-                <option value="Dell Latitude">Dell Latitude / XPS / Inspiron</option>
-                <option value="HP EliteBook">HP EliteBook / ProBook / OMEN</option>
-                <option value="Gaming Rig">ASUS ROG / Acer Predator / Custom PC</option>
+                <option value="Apple MacBook">Apple MacBook Pro / Air (M1/M2/M3 & Intel)</option>
+                <option value="Windows Laptop">Dell XPS / ThinkPad / HP EliteBook</option>
+                <option value="Gaming Rig">ASUS ROG / Acer Predator / Legion</option>
+                <option value="Commercial CCTV">Hikvision / CP PLUS IP Surveillance Array</option>
+                <option value="Corporate Fleet">Corporate IT AMC (Multi-Seat SLA)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#d8e2ff] uppercase tracking-wider mb-2">
-                2. Select Fault / Symptom
+              <label className="block text-xs font-semibold text-[#d8e2ff] mb-2 uppercase tracking-wider">
+                2. Select Symptom / Defect
               </label>
               <select
                 value={estIssue}
                 onChange={(e) => setEstIssue(e.target.value)}
-                className="w-full bg-[#0b1c30] border border-white/20 text-white rounded-lg px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                className="w-full bg-[#162744] border border-[#314865] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
               >
-                <option value="Liquid Damage / Motherboard Short">Liquid Damage / Motherboard Short (Dead Logic Board)</option>
-                <option value="Cracked Screen / OLED Flicker">Cracked Screen / OLED Flicker / No Backlight</option>
-                <option value="Degraded Battery / Swollen Pouch">Degraded Battery / Swollen Pouch / Fast Drain</option>
-                <option value="Thermal Throttling / Fan Noise">Thermal Throttling / Overheating / Dust Cleaning</option>
-                <option value="Data Recovery / Unreadable Drive">Data Recovery / Unreadable SSD / Formatted Drive</option>
+                <option value="Liquid Damage / Motherboard Short">Liquid Damage / Dead Logic Board</option>
+                <option value="Screen Replacement">Cracked Screen / Display Artifacts</option>
+                <option value="Battery Replacement">Swollen Battery / Swift Discharge</option>
+                <option value="Thermal Overhaul">Thermal Throttling / Loud Grinding Fan</option>
+                <option value="Data Recovery">Clicking Drive / Corrupted Storage Recovery</option>
               </select>
             </div>
 
-            <div className="bg-white/10 rounded-xl p-3.5 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[10px] text-slate-300 uppercase font-semibold">Estimated Price</div>
-                <div className="text-xl font-headline font-bold text-[#ffdbd0]">{estimate.price}</div>
-                <div className="text-[11px] text-emerald-400 font-medium">{estimate.time} · {estimate.warranty}</div>
+            <div className="bg-white/10 rounded-xl p-4 flex flex-col justify-between border border-white/10">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#d8e2ff]">Bench Quote:</span>
+                <span className="text-emerald-400 font-bold">{estimate.price}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs mt-1">
+                <span className="text-[#d8e2ff]">Estimated ETA:</span>
+                <span className="font-semibold text-white">{estimate.time}</span>
               </div>
               <button
                 onClick={() => onOpenBooking(`${estDevice} - ${estIssue}`)}
-                className="bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shadow cursor-pointer"
+                className="mt-3 w-full bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shadow transition-all cursor-pointer"
               >
-                Book Diagnosis
+                Book Bench Diagnosis
               </button>
             </div>
           </div>
         </div>
 
-        {/* Filter Controls & Search */}
+        {/* Search Bar */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#eff4ff] rounded-xl border border-[#dce9ff]">
-            {[
-              { id: 'all', label: 'All 10 Services' },
-              { id: 'laptop', label: 'Laptop & Chip-Level' },
-              { id: 'cctv', label: 'CCTV Surveillance' },
-              { id: 'network', label: 'Networking & WiFi' },
-              { id: 'amc', label: 'Corporate AMC' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedCategory(tab.id)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                  selectedCategory === tab.id
-                    ? 'bg-[#0059bb] text-white shadow-sm'
-                    : 'text-[#414754] hover:text-[#0b1c30] hover:bg-white/50'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="text-xs text-slate-500 font-medium">
+            Showing <strong className="text-slate-800">{filteredServices.length}</strong> specialized IT solutions:
           </div>
 
-          <div className="relative min-w-[260px]">
+          <div className="relative min-w-[280px]">
             <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-[#717786]">
               search
             </span>
@@ -166,56 +177,59 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           </div>
         </div>
 
-        {/* All Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredServices.map((svc: ServiceItem) => (
-            <div
-              key={svc.id}
-              className="bg-white rounded-xl p-6 shadow-sm border border-[#e5eeff] hover:shadow-xl transition-all duration-200 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-[#dce9ff] flex items-center justify-center text-[#0059bb]">
-                    <span className="material-symbols-outlined text-[24px]">{svc.icon}</span>
-                  </div>
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded bg-[#c4dcff] text-[#49617f]">
-                    {svc.badge}
-                  </span>
-                </div>
-
-                <h3 className="font-headline font-semibold text-lg text-[#0b1c30] mb-2">{svc.title}</h3>
-                <p className="text-xs text-[#414754] leading-relaxed mb-4">{svc.fullDesc}</p>
-
-                {/* Highlights List */}
-                <div className="space-y-1.5 mb-5 pb-4 border-b border-[#e5eeff]">
-                  {svc.highlights.map((h, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-xs text-[#0b1c30]">
-                      <span className="text-[#0059bb] font-bold">✓</span>
-                      <span>{h}</span>
+        {/* Services Grid: Cards link to /services/:slug */}
+        {isLoading ? (
+          <div className="py-16 text-center">
+            <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-600 rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-xs text-slate-500">Loading verified services...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredServices.map((svc) => (
+              <div
+                key={svc.slug}
+                className="bg-white rounded-2xl p-6 shadow-sm border border-[#e5eeff] hover:shadow-xl hover:border-blue-200 transition-all duration-200 flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#0059bb] flex items-center justify-center group-hover:bg-[#0059bb] group-hover:text-white transition-colors">
+                      <span className="material-symbols-outlined text-[24px]">{svc.icon || 'build'}</span>
                     </div>
-                  ))}
-                </div>
-
-                <div className="flex items-baseline justify-between mb-2">
-                  <div className="font-headline font-bold text-xl text-[#0059bb]">
-                    {svc.priceDisplay}
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#0059bb] border border-blue-100">
+                      Bengaluru Lab
+                    </span>
                   </div>
-                  <div className="text-[11px] text-[#717786]">{svc.turnaround}</div>
+
+                  <Link to={`/services/${svc.slug}`}>
+                    <h3 className="font-headline font-bold text-lg text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2 leading-snug">
+                      {svc.name}
+                    </h3>
+                  </Link>
+
+                  <p className="text-xs text-[#414754] leading-relaxed mb-4 line-clamp-3">
+                    {svc.short}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[#eff4ff] flex items-center justify-between gap-2 mt-4">
+                  <Link
+                    to={`/services/${svc.slug}`}
+                    className="text-xs text-[#0059bb] font-bold hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>View Details</span>
+                    <span>→</span>
+                  </Link>
+                  <button
+                    onClick={() => onOpenBooking(svc.name)}
+                    className="bg-[#cd4811] hover:bg-[#a73400] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                  >
+                    Book Now
+                  </button>
                 </div>
               </div>
-
-              <div className="pt-4 border-t border-[#eff4ff] flex items-center justify-between">
-                <span className="text-[11px] text-[#414754] font-medium">{svc.warranty}</span>
-                <button
-                  onClick={() => onOpenBooking(svc.title)}
-                  className="bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer"
-                >
-                  Book Service
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

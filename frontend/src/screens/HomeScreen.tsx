@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BLOG_POSTS, BlogPost, HUBS_DATA } from '../data/mockData';
 import { SonarGrid } from '../components/ui/sonar-grid';
+import { SEO } from '../components/SEO';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -67,6 +68,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="flex flex-col w-full">
+      <SEO
+        title="IT Kingdom | Certified IT Hardware & Lab Repairs Bengaluru"
+        description="Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center. Same-day repair dispatch across all hubs."
+        canonicalPath="/"
+      />
       {/* HERO SECTION WITH SONAR GRID RADAR MATRIX */}
       <SonarGrid
         id="hero-radar-matrix"

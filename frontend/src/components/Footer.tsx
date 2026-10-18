@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSettings } from '../context/SettingsContext';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -6,6 +7,8 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => {
+  const { settings } = useSettings();
+
   return (
     <footer className="w-full bg-[#eff4ff] text-[#0b1c30] pt-10 pb-8 border-t border-[#e5eeff]">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
@@ -23,19 +26,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <div className="space-y-2 text-xs text-[#414754]">
               <div className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">call</span>
-                <a className="hover:text-[#0059bb] transition-colors" href="tel:09535244594">
-                  095352 44594
+                <a className="hover:text-[#0059bb] transition-colors" href={`tel:${settings.phone || '09535244594'}`}>
+                  {settings.phone || '095352 44594'}
                 </a>
               </div>
               <div className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">mail</span>
-                <a className="hover:text-[#0059bb] transition-colors" href="mailto:support@itkingdom.in">
-                  support@itkingdom.in
+                <a className="hover:text-[#0059bb] transition-colors" href={`mailto:${settings.email || 'support@itkingdom.in'}`}>
+                  {settings.email || 'support@itkingdom.in'}
                 </a>
               </div>
               <div className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">location_on</span>
-                <span>100 Feet Rd, Indiranagar, Bengaluru, Karnataka 560038</span>
+                <span>{settings.address || '100 Feet Rd, Indiranagar, Bengaluru, Karnataka 560038'}</span>
               </div>
             </div>
           </div>

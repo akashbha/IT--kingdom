@@ -1,6 +1,7 @@
 {
   "bookings": [
     {
+<<<<<<< HEAD
       "id": "ITK-BLR-24316",
       "createdAt": "Just now",
       "customerName": "Rachateshwar Kudambul",
@@ -43,6 +44,28 @@
       "technicianPhone": "095352 44594 - Ext 12",
       "estimatedCost": "Free Bench Diagnostic",
       "diagnosticNotes": "Ticket registered into IT Kingdom central intake queue. Dispatched technician on standby."
+=======
+      "id": "BK-1810-0001",
+      "createdAt": "Just now",
+      "customerName": "Akash Bhagoji",
+      "customerPhone": "7829267698",
+      "customerEmail": "akashbhagoji90163@gmail.com",
+      "deviceCategory": "Windows Laptop",
+      "deviceModel": "DELL",
+      "issueType": "No Power / Dead Board",
+      "issueDescription": "ND",
+      "serviceMode": "pickup",
+      "hubLocation": "Doorstep Dispatch - PIN 560038",
+      "address": "# 01",
+      "pincode": "560038",
+      "timeSlot": "2026-10-19 | 12:00 PM - 2:00 PM",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "",
+      "diagnosticNotes": ""
+>>>>>>> 3641f3a1fb8535fe2a788a0b97b89c8a33348575
     },
     {
       "id": "BK-1810-0006",

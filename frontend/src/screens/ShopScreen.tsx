@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ProductItem } from '../data/mockData';
+import { SEO } from '../components/SEO';
 import {
   fetchProducts,
   SheetProduct,
@@ -183,6 +184,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
+      <SEO
+        title="Enterprise & Commercial Hardware Store | IT Kingdom Bengaluru"
+        description="Browse certified laptops, workstations, network switches, and commercial IT accessories with official 18% GST input credit tax invoices."
+        canonicalPath="/shop"
+      />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">

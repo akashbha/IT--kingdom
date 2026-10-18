@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HUBS_DATA, HubCoverage } from '../data/mockData';
 import { SonarGrid } from '../components/ui/sonar-grid';
+import { SEO } from '../components/SEO';
 
 interface CoverageScreenProps {
   onOpenBooking: () => void;
@@ -48,6 +49,11 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
+      <SEO
+        title="Active Bengaluru Service Areas & Pickup Hubs | IT Kingdom"
+        description="Check doorstep technician dispatch availability and turnaround ETAs across all Bengaluru tech corridors and residential hubs."
+        canonicalPath="/service-areas"
+      />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-10">
         {/* Header */}
         <div className="max-w-3xl">

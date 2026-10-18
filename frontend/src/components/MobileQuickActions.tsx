@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useSettings } from '../context/SettingsContext';
 
 interface MobileQuickActionsProps {
   onOpenBooking: () => void;
@@ -10,7 +11,11 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   onOpenBooking,
 }) => {
   const isOnline = useOnlineStatus();
+  const { settings } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
+
+  const cleanWhatsApp = settings.whatsapp || '919620969619';
+  const displayPhone = settings.phone || '095352 44594';
 
   return (
     <>
@@ -31,7 +36,9 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
           <div className="flex flex-col items-end gap-2 animate-fade-in">
             {/* WhatsApp */}
             <a
-              href="https://wa.me/919535244594?text=Hi%20IT%20Kingdom,%20I%20need%20express%20laptop/mobile%20repair%20or%20hardware%20quote"
+              href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
+                'Hi IT Kingdom, I need express laptop/mobile repair or hardware quote'
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-transform hover:scale-105"
@@ -42,10 +49,10 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
 
             {/* Direct Phone Call */}
             <a
-              href="tel:09535244594"
+              href={`tel:${displayPhone.replace(/\s+/g, '')}`}
               className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-transform hover:scale-105"
             >
-              <span>Call 095352 44594</span>
+              <span>Call {displayPhone}</span>
               <span className="material-symbols-outlined text-[18px]">call</span>
             </a>
 
