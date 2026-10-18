@@ -17,7 +17,6 @@ interface RepairBookingModalProps {
   onClose: () => void;
   preselectedService?: string;
   onBookingCreated?: (booking: RepairBooking) => void;
-  onOpenOwnerPortal?: () => void;
   onTrackToken?: (refNumber: string) => void;
 }
 
@@ -26,7 +25,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   onClose,
   preselectedService,
   onBookingCreated,
-  onOpenOwnerPortal,
   onTrackToken,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -107,6 +105,14 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       }
 
       const cleanPhone = sanitizeIndianPhone(phoneNumber);
+      const cleanEmail = emailAddress.trim();
+
+      // Loose email validation (phone remains required contact)
+      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setErrorMessage('Please enter a valid email address (e.g. name@company.com) or leave it empty.');
+        return;
+      }
+
       const mappedType = serviceMode === 'pickup' ? 'doorstep' : 'centre';
       const fullProblem = `${deviceModel ? `${deviceModel} - ` : ''}${issueType}${
         issueDescription ? `: ${issueDescription}` : ''
@@ -125,6 +131,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
           slot: timeSlot,
           name: fullName.trim(),
           phone: cleanPhone,
+          email: cleanEmail || undefined,
           area: finalArea,
           address: finalAddress,
           devices: fullDevices,
@@ -502,7 +509,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Email Address (For Digital Invoice)
+                    Email (optional)
                   </label>
                   <input
                     type="email"

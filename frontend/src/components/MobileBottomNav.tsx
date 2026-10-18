@@ -6,8 +6,6 @@ interface MobileBottomNavProps {
   cartCount: number;
   onOpenCart: () => void;
   onOpenTrackToken: () => void;
-  onOpenOwnerPortal: () => void;
-  activeBookingsCount: number;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
@@ -16,8 +14,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   cartCount,
   onOpenCart,
   onOpenTrackToken,
-  onOpenOwnerPortal,
-  activeBookingsCount,
 }) => {
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#d8e2ff] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,6px)]">
@@ -58,7 +54,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <span className="text-[10px] font-bold mt-0.5">Services</span>
         </button>
 
-        {/* Shop & Cart */}
+        {/* Shop */}
         <button
           onClick={() => onNavigate('shop')}
           className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer relative ${
@@ -67,13 +63,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <div className="relative">
             <span className={`material-symbols-outlined text-[22px] ${currentScreen === 'shop' ? 'font-black' : ''}`}>
-              shopping_bag
+              storefront
             </span>
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-2 bg-[#cd4811] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                {cartCount}
-              </span>
-            )}
             {currentScreen === 'shop' && (
               <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#0059bb] rounded-full"></span>
             )}
@@ -94,22 +85,22 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <span className="text-[10px] font-bold mt-0.5">Track</span>
         </button>
 
-        {/* Owner / Admin Desk */}
+        {/* Cart Drawer */}
         <button
-          onClick={onOpenOwnerPortal}
-          className="flex flex-col items-center justify-center h-full text-[#cd4811] hover:text-[#a73400] transition-colors cursor-pointer"
+          onClick={onOpenCart}
+          className="flex flex-col items-center justify-center h-full text-[#717786] hover:text-[#0059bb] transition-colors cursor-pointer relative"
         >
           <div className="relative">
             <span className="material-symbols-outlined text-[22px]">
-              admin_panel_settings
+              shopping_cart
             </span>
-            {activeBookingsCount > 0 && (
-              <span className="absolute -top-1 -right-2 bg-[#0059bb] text-white text-[9px] font-mono font-bold px-1 rounded-full">
-                {activeBookingsCount}
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-2 bg-[#cd4811] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
+                {cartCount}
               </span>
             )}
           </div>
-          <span className="text-[10px] font-bold mt-0.5">Admin</span>
+          <span className="text-[10px] font-bold mt-0.5">Cart</span>
         </button>
       </div>
     </div>

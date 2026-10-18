@@ -578,7 +578,7 @@ export const INITIAL_BOOKINGS: RepairBooking[] = [
 
 export const INITIAL_ADMIN = {
   email: process.env.ADMIN_EMAIL || 'rachutinexit4545@gmail.com',
-  passwordHash: process.env.ADMIN_PASSWORD || 'Tinexit@1234',
+  passwordHash: process.env.ADMIN_PASSWORD || '',
   lastUpdated: 'Initial Provisioning',
 };
 

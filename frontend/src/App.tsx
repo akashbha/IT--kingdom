@@ -17,7 +17,6 @@ import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { ArticleModal } from './components/ArticleModal';
-import { OwnerPortalModal } from './components/OwnerPortalModal';
 import { TrackTokenModal } from './components/TrackTokenModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
@@ -25,18 +24,53 @@ import {
   BlogPost,
   ProductItem,
   RepairBooking,
-  RepairStatus,
   INITIAL_BOOKINGS,
   BLOG_POSTS,
   PRODUCTS_DATA,
 } from './data/mockData';
 import { api } from './services/api';
 
+// Code-split admin bundle: loads only when navigating to #/admin
+const AdminDashboard = React.lazy(() => import('./screens/AdminDashboard'));
+
 export default function App() {
+  // Admin Route state (hash #/admin or path /admin)
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(
+    () => window.location.hash === '#/admin' || window.location.pathname === '/admin'
+  );
+
+  useEffect(() => {
+    const checkAdminRoute = () => {
+      const isAdm = window.location.hash === '#/admin' || window.location.pathname === '/admin';
+      setIsAdminRoute(isAdm);
+
+      // Requirement: Admin route must have <meta name="robots" content="noindex,nofollow">
+      let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+      if (isAdm) {
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'robots';
+          document.head.appendChild(meta);
+        }
+        meta.content = 'noindex,nofollow';
+      } else if (meta) {
+        meta.remove();
+      }
+    };
+
+    checkAdminRoute();
+    window.addEventListener('hashchange', checkAdminRoute);
+    window.addEventListener('popstate', checkAdminRoute);
+    return () => {
+      window.removeEventListener('hashchange', checkAdminRoute);
+      window.removeEventListener('popstate', checkAdminRoute);
+    };
+  }, []);
+
   const [currentScreen, setCurrentScreen] = useState<string>('home');
   const [shopCategory, setShopCategory] = useState<string>('All');
   
-  // In-memory application states (no localStorage)
+  // In-memory application states (no localStorage for business data)
   const [bookings, setBookings] = useState<RepairBooking[]>(INITIAL_BOOKINGS);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(BLOG_POSTS);
   const [products, setProducts] = useState<ProductItem[]>(PRODUCTS_DATA);
@@ -63,8 +97,7 @@ export default function App() {
   
   const [activeArticle, setActiveArticle] = useState<BlogPost | null>(null);
 
-  // Owner & Tracking Modals
-  const [isOwnerPortalOpen, setIsOwnerPortalOpen] = useState(false);
+  // Tracking Modal
   const [isTrackTokenOpen, setIsTrackTokenOpen] = useState(false);
   const [trackedTokenId, setTrackedTokenId] = useState<string>('');
 
@@ -90,78 +123,10 @@ export default function App() {
     api.createBooking(newBooking).catch((e) => console.warn('Could not sync booking to API:', e));
   };
 
-  // Update existing booking status & bench notes
-  const handleUpdateBookingStatus = (
-    id: string,
-    newStatus: RepairStatus,
-    statusStep: 1 | 2 | 3 | 4 | 5,
-    notes?: string,
-    tech?: string,
-    cost?: string
-  ) => {
-    setBookings((prev) =>
-      prev.map((b) => {
-        if (b.id === id) {
-          return {
-            ...b,
-            status: newStatus,
-            statusStep,
-            diagnosticNotes: notes !== undefined ? notes : b.diagnosticNotes,
-            assignedTechnician: tech !== undefined ? tech : b.assignedTechnician,
-            estimatedCost: cost !== undefined ? cost : b.estimatedCost,
-          };
-        }
-        return b;
-      })
-    );
-    api.updateBooking(id, {
-      status: newStatus,
-      statusStep,
-      diagnosticNotes: notes,
-      assignedTechnician: tech,
-      estimatedCost: cost,
-    }).catch((e) => console.warn('Could not sync booking update to API:', e));
-  };
-
-  // Open live token tracker for customer / owner
+  // Open live token tracker for customer
   const handleOpenTokenTracker = (tokenId?: string) => {
     setTrackedTokenId(tokenId || (bookings[0]?.id ?? ''));
     setIsTrackTokenOpen(true);
-  };
-
-  // Delete booking handler
-  const handleDeleteBooking = (id: string) => {
-    setBookings((prev) => prev.filter((b) => b.id !== id));
-    api.deleteBooking(id).catch((e) => console.warn('Could not sync booking deletion to API:', e));
-  };
-
-  // Blog operations
-  const handleAddBlogPost = (newPost: BlogPost) => {
-    setBlogPosts((prev) => [newPost, ...prev]);
-    api.createBlogPost(newPost).catch((e) => console.warn('Could not sync blog post creation to API:', e));
-  };
-
-  const handleUpdateBlogPost = (updatedPost: BlogPost) => {
-    setBlogPosts((prev) =>
-      prev.map((p) => (p.id === updatedPost.id ? updatedPost : p))
-    );
-    api.updateBlogPost(updatedPost).catch((e) => console.warn('Could not sync blog post update to API:', e));
-  };
-
-  const handleDeleteBlogPost = (postId: string) => {
-    setBlogPosts((prev) => prev.filter((p) => p.id !== postId));
-    api.deleteBlogPost(postId).catch((e) => console.warn('Could not sync blog post deletion to API:', e));
-  };
-
-  // Hardware product operations
-  const handleAddProduct = (newProduct: ProductItem) => {
-    setProducts((prev) => [newProduct, ...prev]);
-    api.createProduct(newProduct).catch((e) => console.warn('Could not sync product creation to API:', e));
-  };
-
-  const handleDeleteProduct = (productId: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
-    api.deleteProduct(productId).catch((e) => console.warn('Could not sync product deletion to API:', e));
   };
 
   // Cart operations
@@ -201,6 +166,30 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((acc, i) => acc + i.quantity, 0);
 
+  // If visiting the secret hash route #/admin, render the isolated AdminDashboard
+  if (isAdminRoute) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[#071324] flex items-center justify-center text-white font-sans">
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-10 h-10 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+              <span className="text-sm text-slate-400 font-medium tracking-wide">
+                Loading Secure Owner Desk...
+              </span>
+            </div>
+          </div>
+        }
+      >
+        <AdminDashboard
+          onBackToSite={() => {
+            window.location.hash = '';
+          }}
+        />
+      </React.Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
       {/* Top Fixed Navigation Header */}
@@ -210,9 +199,7 @@ export default function App() {
         onOpenBooking={() => handleOpenBooking()}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
-        onOpenOwnerPortal={() => setIsOwnerPortalOpen(true)}
         onOpenTrackToken={() => handleOpenTokenTracker()}
-        activeBookingsCount={bookings.length}
       />
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
@@ -223,7 +210,6 @@ export default function App() {
             onOpenBooking={handleOpenBooking}
             onReadArticle={(post) => setActiveArticle(post)}
             onOpenTrackToken={() => handleOpenTokenTracker()}
-            onOpenOwnerPortal={() => setIsOwnerPortalOpen(true)}
             blogPosts={blogPosts}
           />
         )}
@@ -282,25 +268,7 @@ export default function App() {
         onClose={() => setIsBookingOpen(false)}
         preselectedService={preselectedService}
         onBookingCreated={handleAddNewBooking}
-        onOpenOwnerPortal={() => setIsOwnerPortalOpen(true)}
         onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
-      />
-
-      <OwnerPortalModal
-        isOpen={isOwnerPortalOpen}
-        onClose={() => setIsOwnerPortalOpen(false)}
-        bookings={bookings}
-        onUpdateBookingStatus={handleUpdateBookingStatus}
-        onDeleteBooking={handleDeleteBooking}
-        onViewTokenTracker={(tokenId) => handleOpenTokenTracker(tokenId)}
-        onAddNewBooking={handleAddNewBooking}
-        blogPosts={blogPosts}
-        onAddBlogPost={handleAddBlogPost}
-        onUpdateBlogPost={handleUpdateBlogPost}
-        onDeleteBlogPost={handleDeleteBlogPost}
-        products={products}
-        onAddProduct={handleAddProduct}
-        onDeleteProduct={handleDeleteProduct}
       />
 
       <TrackTokenModal
@@ -308,10 +276,6 @@ export default function App() {
         onClose={() => setIsTrackTokenOpen(false)}
         initialTokenId={trackedTokenId}
         bookings={bookings}
-        onOpenOwnerPortal={() => {
-          setIsTrackTokenOpen(false);
-          setIsOwnerPortalOpen(true);
-        }}
       />
 
       <CartDrawer
@@ -336,8 +300,6 @@ export default function App() {
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenTrackToken={() => handleOpenTokenTracker()}
-        onOpenOwnerPortal={() => setIsOwnerPortalOpen(true)}
-        activeBookingsCount={bookings.length}
       />
 
       {/* Floating Action Button (WhatsApp, Phone, Offline Indicator) */}

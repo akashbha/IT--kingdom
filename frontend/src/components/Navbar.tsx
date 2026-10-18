@@ -7,9 +7,7 @@ interface NavbarProps {
   onOpenBooking: () => void;
   cartCount: number;
   onOpenCart: () => void;
-  onOpenOwnerPortal: () => void;
   onOpenTrackToken: () => void;
-  activeBookingsCount: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -18,9 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenBooking,
   cartCount,
   onOpenCart,
-  onOpenOwnerPortal,
   onOpenTrackToken,
-  activeBookingsCount,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -70,18 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="hidden sm:inline">Track Token</span>
             </button>
 
-            {/* OWNER PORTAL BUTTON (Prominent Direct Watch Trigger) */}
-            <button
-              onClick={onOpenOwnerPortal}
-              className="flex items-center gap-1.5 bg-[#cd4811] hover:bg-[#a73400] text-white text-[11px] font-bold px-2.5 py-1 rounded-md transition-all shadow-sm cursor-pointer"
-              title="Open Owner & Service Operations Control Desk to view all booked tokens"
-            >
-              <span className="material-symbols-outlined text-[15px]">admin_panel_settings</span>
-              <span>Owner Portal</span>
-              <span className="bg-white/25 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono">
-                {activeBookingsCount}
-              </span>
-            </button>
+
 
             <a
               className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
@@ -190,22 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   <div className="py-2.5 space-y-1 text-xs text-[#414754]">
-                    {/* Primary Owner Access */}
-                    <button
-                      onClick={() => {
-                        setShowProfileModal(false);
-                        onOpenOwnerPortal();
-                      }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg bg-[#eff4ff] text-[#0059bb] font-bold hover:bg-[#dce9ff] flex items-center justify-between cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                        <span>Owner Control Desk</span>
-                      </div>
-                      <span className="bg-[#0059bb] text-white px-1.5 py-0.2 rounded font-mono text-[10px]">
-                        {activeBookingsCount}
-                      </span>
-                    </button>
+
 
                     <button
                       onClick={() => {
@@ -280,22 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-b border-[#e5eeff] px-4 py-4 shadow-xl">
           <div className="flex flex-col gap-2">
-            {/* Owner Desk Button inside mobile drawer */}
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenOwnerPortal();
-              }}
-              className="w-full flex items-center justify-between bg-[#213145] text-white px-3 py-2.5 rounded-lg text-xs font-bold"
-            >
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#ffdbd0]">admin_panel_settings</span>
-                <span>Owner &amp; Service Control Desk</span>
-              </div>
-              <span className="bg-[#cd4811] text-white px-2 py-0.5 rounded-full font-mono text-[10px]">
-                {activeBookingsCount} Tokens
-              </span>
-            </button>
+
 
             <button
               onClick={() => {

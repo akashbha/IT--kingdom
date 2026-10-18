@@ -15,12 +15,12 @@
       "address": "DSUFH",
       "pincode": "560038",
       "timeSlot": "2026-10-19 | 10:00 AM - 12:00 PM",
-      "status": "Pending Dispatch",
-      "statusStep": 1,
-      "assignedTechnician": "",
+      "status": "Completed & Invoiced",
+      "statusStep": 5,
+      "assignedTechnician": "Manjunath N. (Chief BGA Specialist - Indiranagar)",
       "technicianPhone": "",
-      "estimatedCost": "",
-      "diagnosticNotes": ""
+      "estimatedCost": "5800",
+      "diagnosticNotes": "Done"
     },
     {
       "id": "ITK-BLR-84920",
@@ -806,14 +806,14 @@
   "orders": [],
   "admin": {
     "email": "rachutinexit4545@gmail.com",
-    "passwordHash": "Tinexit@1234",
+    "passwordHash": "",
     "lastUpdated": "Initial Provisioning"
   },
   "driveState": {
     "isConnected": true,
-    "lastSyncedAt": "08:44 AM",
+    "lastSyncedAt": "08:52 AM",
     "connectedEmail": "rachutinexit4545@gmail.com",
-    "cloudStorageUsedKb": 250.4,
+    "cloudStorageUsedKb": 255.8,
     "files": [
       {
         "name": "IT_Kingdom_Master_Database.json",
@@ -845,6 +845,33 @@
       }
     ],
     "auditLogs": [
+      {
+        "id": "log-1792293739064",
+        "timestamp": "08:52:19 AM",
+        "action": "UPDATE",
+        "entity": "SERVICE_TOKEN",
+        "details": "Updated token BK-1810-0006: Status Completed & Invoiced, Tech: Manjunath N. (Chief BGA Specialist - Indiranagar)",
+        "syncedToDrive": true,
+        "syncedToExcel": true
+      },
+      {
+        "id": "log-1792293728428",
+        "timestamp": "08:52:08 AM",
+        "action": "UPDATE",
+        "entity": "SERVICE_TOKEN",
+        "details": "Advanced token BK-1810-0006 to Completed & Invoiced",
+        "syncedToDrive": true,
+        "syncedToExcel": true
+      },
+      {
+        "id": "log-1792293709834",
+        "timestamp": "08:51:49 AM",
+        "action": "SYNC",
+        "entity": "PASSWORD_CHANGE",
+        "details": "Admin session authenticated for rachutinexit4545@gmail.com",
+        "syncedToDrive": true,
+        "syncedToExcel": true
+      },
       {
         "id": "log-1792293285861",
         "timestamp": "08:44:45 AM",

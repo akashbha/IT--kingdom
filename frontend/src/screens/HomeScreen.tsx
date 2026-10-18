@@ -8,7 +8,6 @@ interface HomeScreenProps {
   onOpenBooking: (serviceName?: string) => void;
   onReadArticle: (post: BlogPost) => void;
   onOpenTrackToken?: () => void;
-  onOpenOwnerPortal?: () => void;
   blogPosts?: BlogPost[];
 }
 
@@ -17,7 +16,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenBooking,
   onReadArticle,
   onOpenTrackToken,
-  onOpenOwnerPortal,
   blogPosts = BLOG_POSTS,
 }) => {
   const [pincodeQuery, setPincodeQuery] = useState('');
@@ -879,16 +877,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       >
                         <span className="material-symbols-outlined text-[15px]">manage_search</span>
                         <span>Track an Existing Token #</span>
-                      </button>
-                    )}
-                    {onOpenOwnerPortal && (
-                      <button
-                        type="button"
-                        onClick={onOpenOwnerPortal}
-                        className="text-[#cd4811] hover:underline font-bold flex items-center gap-1 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[15px]">admin_panel_settings</span>
-                        <span>Owner Desk</span>
                       </button>
                     )}
                   </div>

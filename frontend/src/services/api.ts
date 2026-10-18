@@ -12,8 +12,6 @@ import {
   HUB_COVERAGE,
   REVIEWS_DATA,
 } from '../data/mockData';
-import { DriveCloudState, getInitialDriveCloudState } from './driveCloudService';
-import { getAdminCredentials, saveAdminCredentials as saveLocalAdminCredentials } from './adminAuthService';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -199,42 +197,5 @@ export const api = {
         message: 'Order placed locally.',
       }
     );
-  },
-
-  // --- Admin Authentication ---
-  async verifyAdminLogin(email: string, pass: string): Promise<boolean> {
-    const remote = await fetchJson<{ authenticated: boolean }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password: pass }),
-    });
-    if (remote && typeof remote.authenticated === 'boolean') {
-      return remote.authenticated;
-    }
-    const current = getAdminCredentials();
-    return email.trim().toLowerCase() === current.email.toLowerCase() && pass === current.passwordHash;
-  },
-
-  async saveAdminPassword(newPassword: string): Promise<boolean> {
-    const remote = await fetchJson<{ success: boolean }>('/auth/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ newPassword }),
-    });
-    saveLocalAdminCredentials(newPassword);
-    return remote?.success ?? true;
-  },
-
-  // --- Drive Cloud State & Sync ---
-  async getDriveCloudState(): Promise<DriveCloudState> {
-    const remote = await fetchJson<DriveCloudState>('/drive/state');
-    if (remote) return remote;
-    return getInitialDriveCloudState();
-  },
-
-  async syncDriveState(state: DriveCloudState): Promise<DriveCloudState> {
-    const remote = await fetchJson<DriveCloudState>('/drive/sync', {
-      method: 'POST',
-      body: JSON.stringify(state),
-    });
-    return remote || state;
   },
 };

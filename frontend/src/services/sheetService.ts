@@ -229,6 +229,7 @@ export interface BookingPayload {
   devices: string;
   problem: string;
   website: '';
+  email?: string;
 }
 
 export interface LeadPayload {
@@ -378,5 +379,234 @@ export async function fetchProducts(): Promise<SheetProduct[]> {
   } catch (err) {
     console.error('Sheet GET products error:', err);
     return [];
+  }
+}
+
+// ----------------------------------------------------
+// POST API: Admin Dashboard Endpoints
+// ----------------------------------------------------
+
+export interface AdminLead {
+  row: number;
+  received: string;
+  source: string;
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+  message: string;
+  page: string;
+  status: string;
+}
+
+export interface AdminBooking {
+  row: number;
+  received: string;
+  ref: string;
+  type: string;
+  service: string;
+  date: string;
+  slot: string;
+  name: string;
+  phone: string;
+  area: string;
+  address: string;
+  devices: string;
+  problem: string;
+  status: string;
+  email: string;
+}
+
+export interface AdminJob {
+  row: number;
+  ref: string;
+  phone: string;
+  name: string;
+  service: string;
+  status: string;
+  updated: string;
+  note: string;
+}
+
+export interface AdminStatuses {
+  lead?: string[];
+  booking?: string[];
+  job?: string[];
+}
+
+export interface AdminListResponse {
+  ok: boolean;
+  leads?: AdminLead[];
+  bookings?: AdminBooking[];
+  jobs?: AdminJob[];
+  statuses?: AdminStatuses;
+  error?: string;
+}
+
+export async function adminLogin(key: string): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'admin_off' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'login',
+        key,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'unauthorized' };
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminList(key: string): Promise<AdminListResponse> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'admin_off' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'list',
+        key,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'unauthorized' };
+    }
+
+    const data = (await res.json()) as AdminListResponse;
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSetStatus(
+  key: string,
+  tab: 'Leads' | 'Bookings' | 'Jobs',
+  row: number,
+  phone: string,
+  status: string,
+  notify: boolean
+): Promise<{ ok: boolean; emailed?: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'admin_off' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'setStatus',
+        key,
+        tab,
+        row,
+        phone,
+        status,
+        notify,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'bad_request' };
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminCreateJob(
+  key: string,
+  row: number,
+  phone: string
+): Promise<{ ok: boolean; ref?: string; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'admin_off' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'createJob',
+        key,
+        row,
+        phone,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'bad_request' };
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSaveJob(
+  key: string,
+  row: number,
+  phone: string,
+  status: string,
+  note: string
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'admin_off' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'saveJob',
+        key,
+        row,
+        phone,
+        status,
+        note,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'bad_request' };
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }

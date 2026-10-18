@@ -16,14 +16,12 @@ interface TrackTokenModalProps {
   onClose: () => void;
   initialTokenId?: string;
   bookings?: RepairBooking[];
-  onOpenOwnerPortal: () => void;
 }
 
 export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   isOpen,
   onClose,
   initialTokenId,
-  onOpenOwnerPortal,
 }) => {
   const [refNumber, setRefNumber] = useState(initialTokenId || '');
   const [phone, setPhone] = useState('');
@@ -108,15 +106,6 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                onClose();
-                onOpenOwnerPortal();
-              }}
-              className="text-[11px] font-bold bg-[#ffdbd0]/20 hover:bg-[#ffdbd0]/30 text-[#ffdbd0] px-3 py-1.5 rounded-lg border border-[#ffdbd0]/30 transition-colors cursor-pointer"
-            >
-              Owner Portal →
-            </button>
             <button
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
