@@ -1,0 +1,238 @@
+import React, { useState } from 'react';
+import { ProductItem } from '../data/mockData';
+import { api } from '../services/api';
+
+export interface CartItem {
+  product: ProductItem;
+  quantity: number;
+}
+
+interface CartDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  items: CartItem[];
+  onUpdateQuantity: (productId: string, delta: number) => void;
+  onRemoveItem: (productId: string) => void;
+  onClearCart: () => void;
+}
+
+export const CartDrawer: React.FC<CartDrawerProps> = ({
+  isOpen,
+  onClose,
+  items,
+  onUpdateQuantity,
+  onRemoveItem,
+  onClearCart,
+}) => {
+  const [gstin, setGstin] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [orderRef, setOrderRef] = useState('');
+
+  if (!isOpen) return null;
+
+  const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const gstAmount = Math.round(subtotal * 0.18);
+  const grandTotal = subtotal + gstAmount;
+
+  const handleOrderSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ref = `ITK-QUOTE-${Math.floor(1000 + Math.random() * 9000)}`;
+    setOrderRef(ref);
+    setSubmitted(true);
+    api.submitOrder({
+      customerName: companyName || 'Guest Business',
+      customerPhone: gstin || 'Direct Invoicing',
+      address: 'Bengaluru Delivery',
+      items,
+      subtotal,
+      gstAmount,
+      totalAmount: grandTotal,
+    }).catch((err) => console.warn('Could not submit order to API:', err));
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between border-l border-[#e5eeff]">
+        {/* Drawer Header */}
+        <div className="bg-[#213145] text-white p-5 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="material-symbols-outlined text-[22px] text-[#ffdbd0]">shopping_bag</span>
+            <div>
+              <h3 className="font-headline font-bold text-base">Hardware Quote &amp; Procurement Cart</h3>
+              <p className="text-[11px] text-[#d8e2ff]">Official GST Invoicing &amp; Bengaluru Dispatch</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        {/* Content Body */}
+        <div className="p-5 flex-1 overflow-y-auto">
+          {submitted ? (
+            <div className="text-center py-8 space-y-4">
+              <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                <span className="material-symbols-outlined text-[32px]">check_circle</span>
+              </div>
+              <h4 className="font-headline font-bold text-lg text-[#0b1c30]">
+                Corporate Quote Generated!
+              </h4>
+              <p className="text-xs text-[#414754] leading-relaxed">
+                Reference: <span className="font-mono font-bold text-[#0059bb]">{orderRef}</span>
+              </p>
+              <p className="text-xs text-[#414754]">
+                Our B2B hardware distribution team will reach out with availability, formal stamp proforma invoice, and dispatched tracking.
+              </p>
+              <div className="pt-4 flex flex-col gap-2">
+                <a
+                  href={`https://wa.me/919535244594?text=Hi%20IT%20Kingdom,%20I%20have%20hardware%20quote%20request%20${orderRef}%20for%20total%20₹${grandTotal.toLocaleString('en-IN')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#25D366] text-white py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  <span>Confirm Order on WhatsApp</span>
+                </a>
+                <button
+                  onClick={() => {
+                    setSubmitted(false);
+                    onClearCart();
+                    onClose();
+                  }}
+                  className="py-2.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50"
+                >
+                  Back to Catalog
+                </button>
+              </div>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="text-center py-12 space-y-3">
+              <div className="w-16 h-16 rounded-full bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mx-auto">
+                <span className="material-symbols-outlined text-[32px]">inventory_2</span>
+              </div>
+              <h4 className="font-headline font-semibold text-base text-[#0b1c30]">Your Cart is Empty</h4>
+              <p className="text-xs text-[#414754] max-w-xs mx-auto">
+                Browse our commercial laptops, CCTV systems, enterprise networking switches, and component spares to generate instant quotations.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-xs">
+                <span className="font-bold text-[#0b1c30]">{items.length} Product(s) Selected</span>
+                <button
+                  onClick={onClearCart}
+                  className="text-red-600 hover:underline text-[11px]"
+                >
+                  Clear All
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {items.map(({ product, quantity }) => (
+                  <div
+                    key={product.id}
+                    className="p-3 bg-[#eff4ff] rounded-xl border border-[#dce9ff] flex items-start justify-between gap-3"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-1.5 text-[10px] text-[#0059bb] font-bold">
+                        <span>{product.category}</span>
+                        <span>·</span>
+                        <span className="text-emerald-700">{product.condition}</span>
+                      </div>
+                      <h5 className="font-headline font-bold text-xs text-[#0b1c30] mt-0.5 line-clamp-2">
+                        {product.name}
+                      </h5>
+                      <div className="text-xs font-bold text-[#0059bb] mt-1">
+                        ₹{(product.price * quantity).toLocaleString('en-IN')}
+                        <span className="text-[10px] text-slate-500 font-normal"> (₹{product.price.toLocaleString('en-IN')} ea)</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2">
+                      <button
+                        onClick={() => onRemoveItem(product.id)}
+                        className="text-slate-400 hover:text-red-500"
+                        title="Remove"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
+                      <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
+                        <button
+                          onClick={() => onUpdateQuantity(product.id, -1)}
+                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded"
+                        >
+                          -
+                        </button>
+                        <span className="text-xs font-mono font-bold w-4 text-center">{quantity}</span>
+                        <button
+                          onClick={() => onUpdateQuantity(product.id, 1)}
+                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* GSTIN Invoicing Option */}
+              <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 mt-4">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0b1c30]">
+                  <span className="material-symbols-outlined text-[18px] text-[#0059bb]">receipt_long</span>
+                  <span>GST Tax Credit Details (Optional)</span>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Company / Business Name"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="GSTIN (e.g. 29ABCDE1234F1Z5)"
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                  className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs font-mono"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Drawer Footer with Calculation */}
+        {!submitted && items.length > 0 && (
+          <div className="p-5 bg-[#eff4ff] border-t border-[#dce9ff] space-y-3">
+            <div className="space-y-1.5 text-xs">
+              <div className="flex justify-between text-slate-600">
+                <span>Subtotal (Base Price):</span>
+                <span className="font-mono font-semibold">₹{subtotal.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>GST (18% Input Credit Eligible):</span>
+                <span className="font-mono font-semibold">+₹{gstAmount.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between text-sm font-bold text-[#0b1c30] pt-2 border-t border-slate-300">
+                <span>Total Payable:</span>
+                <span className="text-[#0059bb] font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+
+            <button
+              onClick={handleOrderSubmit}
+              className="w-full bg-[#cd4811] hover:bg-[#a73400] text-white py-3 rounded-lg font-semibold text-xs tracking-wide uppercase shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span className="material-symbols-outlined text-[18px]">description</span>
+              <span>Generate Official GST Quote / Procure</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

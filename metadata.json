@@ -1,0 +1,6 @@
+{
+  "name": "IT Kingdom - IT Hardware Sales & Laptop Service Bengaluru",
+  "description": "Expert chip-level laptop repair, CCTV installation, high-speed networking, and genuine IT hardware sales across Bengaluru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
