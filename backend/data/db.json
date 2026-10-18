@@ -1,6 +1,28 @@
 {
   "bookings": [
     {
+      "id": "BK-1810-0001",
+      "createdAt": "Just now",
+      "customerName": "Akash Bhagoji",
+      "customerPhone": "7829267698",
+      "customerEmail": "akashbhagoji90163@gmail.com",
+      "deviceCategory": "Windows Laptop",
+      "deviceModel": "DELL",
+      "issueType": "No Power / Dead Board",
+      "issueDescription": "ND",
+      "serviceMode": "pickup",
+      "hubLocation": "Doorstep Dispatch - PIN 560038",
+      "address": "# 01",
+      "pincode": "560038",
+      "timeSlot": "2026-10-19 | 12:00 PM - 2:00 PM",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "",
+      "diagnosticNotes": ""
+    },
+    {
       "id": "BK-1810-0006",
       "createdAt": "Just now",
       "customerName": "Akash Bhagoji",
