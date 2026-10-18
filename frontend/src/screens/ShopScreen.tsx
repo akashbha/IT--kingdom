@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ProductItem } from '../data/mockData';
+import { Link } from 'react-router-dom';
+import { ProductItem, PRODUCTS_DATA } from '../data/mockData';
 import { SEO } from '../components/SEO';
 import {
   fetchProducts,
@@ -10,30 +11,52 @@ import {
   sanitizeIndianPhone,
   getFriendlyErrorMessage,
   getWhatsAppFallbackUrl,
-  NOT_CONNECTED_MSG,
 } from '../services/sheetService';
+import {
+  trackProductInteraction,
+  trackWhatsAppClick,
+  trackQuoteRequestSubmit,
+} from '../lib/analytics';
+import { api } from '../services/api';
+import { SearchInput } from '../components/ui/input';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Dialog, DialogHeader } from '../components/ui/dialog';
+import { TextEffect } from '../components/ui/text-effect';
+import { ProductCard } from '../components/common/ProductCard';
+import { ContactCTASection } from '../components/common/ContactCTASection';
+import { AnimatedGroup } from '../components/ui/animated-group';
+import { motion, AnimatePresence } from 'motion/react';
+import { Building2, Receipt, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 interface ShopScreenProps {
   initialCategory?: string;
+  products?: ProductItem[];
   onAddToCart: (product: ProductItem) => void;
   onOpenCart: () => void;
 }
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({
   initialCategory,
+  products: initialProducts,
   onAddToCart,
   onOpenCart,
 }) => {
-  const [products, setProducts] = useState<SheetProduct[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [products, setProducts] = useState<ProductItem[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : PRODUCTS_DATA
+  );
+  const [isLoading, setIsLoading] = useState(
+    !(initialProducts && initialProducts.length > 0) && PRODUCTS_DATA.length === 0
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'All');
+  const [selectedCondition, setSelectedCondition] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [showGstBreakdown, setShowGstBreakdown] = useState(true);
   const [addedToast, setAddedToast] = useState<string | null>(null);
 
   // Product Enquiry Lead Modal State
-  const [enquiryProduct, setEnquiryProduct] = useState<SheetProduct | null>(null);
+  const [enquiryProduct, setEnquiryProduct] = useState<ProductItem | null>(null);
   const [enqName, setEnqName] = useState('');
   const [enqPhone, setEnqPhone] = useState('');
   const [enqEmail, setEnqEmail] = useState('');
@@ -45,46 +68,93 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const [enqError, setEnqError] = useState('');
   const [enqRef, setEnqRef] = useState('');
 
-  // Fetch products directly from Apps Script backend
+  // Fetch products from backend Express API (/api/products), with fallback to Sheet / local mockData
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
 
-    fetchProducts()
-      .then((data) => {
+    const mapSheetToProduct = (sp: SheetProduct, idx: number): ProductItem => ({
+      id: sp.code || `sp-${idx}`,
+      name: sp.name,
+      category: sp.category || 'Hardware',
+      brand: sp.category || 'IT Kingdom',
+      price: Number(sp.price) || 0,
+      mrp: Number(sp.price) || 0,
+      condition: 'Brand New',
+      warranty: 'Standard Warranty Included',
+      inStock: true,
+      hubLocation: 'Indiranagar Hub',
+      specs: sp.description ? [sp.description] : [],
+      gstRate: 18,
+      icon: 'inventory_2',
+      image: sp.image,
+    });
+
+    const loadProducts = async () => {
+      if (initialProducts && initialProducts.length > 0) {
         if (isMounted) {
-          setProducts(Array.isArray(data) ? data : []);
-        }
-      })
-      .catch((err) => {
-        console.warn('Could not fetch products from Sheet backend:', err);
-        if (isMounted) {
-          setProducts([]);
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
+          setProducts(initialProducts);
           setIsLoading(false);
         }
-      });
+      }
+
+      try {
+        const backendData = await api.getProducts();
+        if (isMounted && Array.isArray(backendData) && backendData.length > 0) {
+          setProducts(backendData);
+          setIsLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.warn('Backend /api/products query failed, checking fallbacks:', err);
+      }
+
+      if (isSheetConnected()) {
+        try {
+          const sheetData = await fetchProducts();
+          if (isMounted && Array.isArray(sheetData) && sheetData.length > 0) {
+            setProducts(sheetData.map(mapSheetToProduct));
+            setIsLoading(false);
+            return;
+          }
+        } catch (err) {
+          console.warn('Sheet backend query failed:', err);
+        }
+      }
+
+      if (isMounted) {
+        setProducts(PRODUCTS_DATA);
+        setIsLoading(false);
+      }
+    };
+
+    loadProducts();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialProducts]);
 
-  // Dynamically derive categories from sheet products
+  // Dynamically derive categories from products
   const categories = ['All', ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))];
 
   const filteredProducts = products
     .filter((p) => {
       const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchesCond =
+        selectedCondition === 'All' ||
+        (selectedCondition === 'Brand New' && p.condition === 'Brand New') ||
+        (selectedCondition === 'Certified Refurbished' && p.condition.includes('Refurbished'));
+
+      const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.category || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.description || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.code || '').toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCat && matchesSearch;
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q) ||
+        (p.id || '').toLowerCase().includes(q) ||
+        (p.specs || []).some((s) => s.toLowerCase().includes(q));
+
+      return matchesCat && matchesCond && matchesSearch;
     })
     .sort((a, b) => {
       const priceA = Number(a.price) || 0;
@@ -94,33 +164,19 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       return 0;
     });
 
-  const handleAdd = (product: SheetProduct) => {
-    const cartProduct: ProductItem = {
-      id: product.code || product.name,
-      name: product.name,
-      category: product.category,
-      brand: product.category || 'Hardware',
-      price: Number(product.price) || 0,
-      mrp: Math.round((Number(product.price) || 0) * 1.18),
-      condition: 'Brand New',
-      specs: product.description ? [product.description] : [],
-      warranty: 'Standard Warranty Included',
-      inStock: true,
-      hubLocation: 'Bengaluru Central Hub',
-      gstRate: 18,
-      icon: 'inventory_2',
-    };
-
-    onAddToCart(cartProduct);
+  const handleAdd = (product: ProductItem) => {
+    trackProductInteraction('add_to_quote', product.name, product.price, product.category);
+    onAddToCart(product);
     setAddedToast(product.name);
     setTimeout(() => setAddedToast(null), 3000);
   };
 
-  const handleOpenEnquiry = (prod: SheetProduct) => {
+  const handleOpenEnquiry = (prod: ProductItem) => {
+    trackProductInteraction('enquire', prod.name, prod.price, prod.category);
     setEnquiryProduct(prod);
     setEnqSubmitted(false);
     setEnqError('');
-    setEnqMessage(`Inquiring about availability and bulk procurement for: ${prod.name}`);
+    setEnqMessage(`Inquiring about availability, GST pricing and bulk procurement for: ${prod.name}`);
   };
 
   const handleCloseEnquiry = () => {
@@ -137,11 +193,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       return;
     }
 
-    if (!isSheetConnected()) {
-      setEnqError(NOT_CONNECTED_MSG);
-      return;
-    }
-
     if (!isValidIndianMobile(enqPhone)) {
       setEnqError('Please enter a valid 10-digit Indian phone number starting with 6, 7, 8, or 9.');
       return;
@@ -152,34 +203,69 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     const cleanPhone = sanitizeIndianPhone(enqPhone);
     setIsSubmittingEnq(true);
 
-    try {
-      const fullMessage = `Product Inquiry: ${enquiryProduct.name} (Code: ${enquiryProduct.code || 'N/A'}, Price: ₹${
-        enquiryProduct.price
-      }). Note: ${enqMessage}`;
+    const fullMessage = `Product Inquiry: ${enquiryProduct.name} (Code: ${enquiryProduct.id}, Price: ₹${
+      enquiryProduct.price
+    }). Brand: ${enquiryProduct.brand}. Hub: ${enquiryProduct.hubLocation}. Note: ${enqMessage}`;
 
-      const res = await submitLead({
-        kind: 'lead',
-        source: 'product',
+    try {
+      if (isSheetConnected()) {
+        const res = await submitLead({
+          kind: 'lead',
+          source: 'product',
+          name: enqName.trim(),
+          phone: cleanPhone,
+          email: enqEmail.trim(),
+          company: enqCompany.trim(),
+          message: fullMessage,
+          page: 'shop',
+          website: '',
+        });
+
+        if (res.ok) {
+          setEnqRef(res.ref || `INQ-${Math.floor(1000 + Math.random() * 9000)}`);
+          setEnqSubmitted(true);
+          return;
+        }
+      }
+
+      // Backend API fallback: submit directly to Express backend /api/contact
+      const backendRes = await api.submitContact({
         name: enqName.trim(),
         phone: cleanPhone,
-        email: enqEmail.trim(),
-        company: enqCompany.trim(),
-        message: fullMessage,
-        page: 'shop',
-        website: '',
+        inquiryType: `Product Inquiry: ${enquiryProduct.name}`,
+        message: `${fullMessage} | Email: ${enqEmail.trim() || 'N/A'} | Company: ${enqCompany.trim() || 'N/A'}`,
       });
 
-      if (res.ok) {
-        setEnqRef(res.ref || '');
+      if (backendRes.success) {
+        setEnqRef(`ITK-INQ-${Math.floor(10000 + Math.random() * 90000)}`);
         setEnqSubmitted(true);
       } else {
-        setEnqError(getFriendlyErrorMessage(res.error));
+        setEnqError(backendRes.message || 'Failed to submit inquiry. Please call or WhatsApp us.');
       }
     } catch (err: any) {
-      setEnqError(getFriendlyErrorMessage(err?.message));
+      setEnqError(getFriendlyErrorMessage(err?.message) || 'Failed to submit inquiry. Please call or WhatsApp us.');
     } finally {
       setIsSubmittingEnq(false);
     }
+  };
+
+  const shopBreadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://itkingdom.in/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Hardware Store & Spares',
+        item: 'https://itkingdom.in/shop',
+      },
+    ],
   };
 
   return (
@@ -188,6 +274,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         title="Enterprise & Commercial Hardware Store | IT Kingdom Bengaluru"
         description="Browse certified laptops, workstations, network switches, and commercial IT accessories with official 18% GST input credit tax invoices."
         canonicalPath="/shop"
+        schema={shopBreadcrumbSchema}
       />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
         {/* Header */}
@@ -196,16 +283,21 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             <span className="text-[#0059bb] text-[10px] font-bold tracking-widest uppercase block mb-1">
               OFFICIAL BENGALURU IT HARDWARE REPOSITORY
             </span>
-            <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight">
+            <TextEffect
+              as="h1"
+              preset="blur"
+              per="word"
+              className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
+            >
               Enterprise &amp; Commercial Hardware Store
-            </h1>
-            <p className="text-base text-[#414754] mt-2">
-              Genuine commercial hardware catalog with official GST tax invoices for seamless 18% input tax credit.
+            </TextEffect>
+            <p className="text-sm md:text-base text-[#414754] mt-2 font-normal leading-relaxed">
+              Genuine commercial hardware catalog with official GST tax invoices for seamless 18% input tax credit and doorstep warranty.
             </p>
           </div>
 
           {/* Quick GST Toggle */}
-          <div className="flex items-center gap-2 bg-[#dce9ff] px-3.5 py-2 rounded-xl text-xs font-semibold text-[#001c37] border border-[#c4dcff]">
+          <div className="flex items-center gap-2 bg-[#dce9ff] px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#001c37] border border-[#c4dcff] shrink-0">
             <input
               type="checkbox"
               id="gstToggle"
@@ -214,39 +306,71 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               className="rounded accent-[#0059bb] w-4 h-4 cursor-pointer"
             />
             <label htmlFor="gstToggle" className="cursor-pointer select-none">
-              Show 18% GST Input Credit Deduction
+              Show 18% GST Input Credit Breakdown
             </label>
           </div>
         </div>
 
         {/* Added Toast Notification */}
-        {addedToast && (
-          <div className="fixed top-24 right-6 z-50 bg-[#0059bb] text-white px-4 py-3 rounded-xl shadow-xl flex items-center justify-between gap-4 animate-bounce">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
-              <span>
-                Added to Hardware Quote: <strong>{addedToast}</strong>
-              </span>
-            </div>
-            <button
-              onClick={onOpenCart}
-              className="bg-white text-[#0059bb] text-[11px] font-bold px-2.5 py-1 rounded cursor-pointer"
+        <AnimatePresence>
+          {addedToast && (
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed top-24 right-6 z-50 bg-[#0059bb] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between gap-4 border border-white/20 backdrop-blur-sm"
             >
-              View Cart
-            </button>
-          </div>
-        )}
+              <div className="flex items-center gap-2 text-xs">
+                <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                <span>
+                  Added to Hardware Quote: <strong>{addedToast}</strong>
+                </span>
+              </div>
+              <button
+                onClick={onOpenCart}
+                className="bg-white text-[#0059bb] text-[11px] font-bold px-2.5 py-1 rounded cursor-pointer hover:bg-blue-50 transition-colors"
+              >
+                View Quote
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Category Filter Pills (Scrollable on mobile) */}
+        {/* STAGE 5 REQUIREMENT: CORPORATE PURCHASING PATHWAY BANNER */}
+        <div className="bg-gradient-to-r from-[#213145] via-[#162744] to-[#0059bb] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-[#ffdbd0]">
+              <Building2 className="size-5" />
+            </div>
+            <div>
+              <h3 className="font-headline font-bold text-sm sm:text-base text-white">
+                Procuring 5+ Systems or Enterprise Servers for Your Office?
+              </h3>
+              <p className="text-xs text-[#c1c6d7] mt-0.5">
+                Get custom B2B volume pricing, dedicated account managers, scheduled multi-device delivery, and full 18% GST tax invoicing.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/corporate-b2b"
+            className="inline-flex items-center gap-2 bg-[#cd4811] hover:bg-[#a73400] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shrink-0 shadow-xs"
+          >
+            <span>Request Corporate B2B Quote</span>
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+
+        {/* Category Filter Tabs */}
         {categories.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
                   selectedCategory === cat
-                    ? 'bg-[#0059bb] text-white shadow-sm'
+                    ? 'bg-[#0059bb] text-white shadow-xs'
                     : 'bg-white text-[#414754] border border-[#e5eeff] hover:bg-[#eff4ff]'
                 }`}
               >
@@ -256,33 +380,47 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           </div>
         )}
 
-        {/* Search and Sort Toolbar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#e5eeff] shadow-sm">
-          <div className="relative w-full sm:w-80">
-            <span className="material-symbols-outlined absolute left-3 top-2 text-[18px] text-[#717786]">
-              search
-            </span>
-            <input
-              type="text"
-              placeholder="Search products by name, code or description..."
+        {/* Search, Condition and Sort Toolbar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#e5eeff] shadow-xs">
+          <div className="w-full sm:w-80">
+            <SearchInput
+              placeholder="Search products by model, brand or specs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#eff4ff] border border-transparent rounded-lg pl-9 pr-3 py-1.5 text-xs text-[#0b1c30] focus:outline-none focus:border-[#0059bb]"
+              onClear={() => setSearchQuery('')}
             />
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-end text-xs text-[#414754]">
-            <span>Sort by:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-[#eff4ff] border border-[#e5eeff] rounded-lg px-2.5 py-1.5 text-xs text-[#0b1c30] focus:outline-none"
-            >
-              <option value="featured">Featured Inventory</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
-            <span className="text-slate-400">·</span>
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end text-xs text-[#414754]">
+            {/* Condition Filter */}
+            <div className="flex items-center gap-1.5">
+              <span>Condition:</span>
+              <select
+                value={selectedCondition}
+                onChange={(e) => setSelectedCondition(e.target.value)}
+                className="bg-[#eff4ff] border border-[#dce9ff] rounded-lg px-2.5 py-1.5 text-xs text-[#0b1c30] focus:outline-none"
+              >
+                <option value="All">All Conditions</option>
+                <option value="Brand New">Brand New</option>
+                <option value="Certified Refurbished">Certified Refurbished</option>
+              </select>
+            </div>
+
+            {/* Sort by */}
+            <div className="flex items-center gap-1.5">
+              <span>Sort:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="bg-[#eff4ff] border border-[#dce9ff] rounded-lg px-2.5 py-1.5 text-xs text-[#0b1c30] focus:outline-none"
+              >
+                <option value="featured">Featured Inventory</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+
+            <span className="text-[#c1c6d7]">·</span>
             <span className="font-mono font-bold text-[#0059bb]">{filteredProducts.length} items</span>
           </div>
         </div>
@@ -290,166 +428,77 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         {/* Loading State */}
         {isLoading ? (
           <div className="text-center py-20 space-y-3">
-            <span className="material-symbols-outlined text-[36px] text-[#0059bb] animate-spin">
-              progress_activity
-            </span>
+            <div className="w-10 h-10 border-4 border-blue-500/20 border-t-[#0059bb] rounded-full animate-spin mx-auto" />
             <p className="text-xs text-[#414754]">Loading live hardware repository...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
-          /* Clear Empty State (Required) */
-          <div className="text-center py-16 px-4 bg-white rounded-2xl border border-[#e5eeff] shadow-sm max-w-xl mx-auto space-y-4">
+          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-[#e5eeff] shadow-xs max-w-xl mx-auto space-y-4">
             <div className="w-16 h-16 rounded-full bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mx-auto">
               <span className="material-symbols-outlined text-[32px]">inventory_2</span>
             </div>
             <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
-              No Products Currently Available
+              No Products Found Matching Filters
             </h3>
             <p className="text-xs text-[#414754] leading-relaxed max-w-md mx-auto">
-              There are currently no items listed in our live hardware store catalog. For custom procurement, server quotes, or bulk laptop orders, contact our Bengaluru commercial desk directly.
+              Try resetting your search query or condition filters. For custom hardware procurement, server quotes, or bulk laptop orders, contact our Bengaluru commercial desk directly.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedCondition('All');
+                  setSearchQuery('');
+                }}
+              >
+                Reset All Filters
+              </Button>
               <a
                 href={getWhatsAppFallbackUrl('Hi IT Kingdom, I would like to inquire about hardware availability and custom quotes.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors"
+                className="inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-600 transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">chat</span>
-                <span>Contact Hardware Desk on WhatsApp</span>
-              </a>
-              <a
-                href="tel:09535244594"
-                className="inline-flex items-center gap-2 bg-[#0059bb] text-white px-5 py-2.5 rounded-lg text-xs font-bold hover:bg-[#004493] transition-colors"
-              >
-                <span className="material-symbols-outlined text-[16px]">call</span>
-                <span>Call 095352 44594</span>
+                <span>WhatsApp Hardware Desk</span>
               </a>
             </div>
           </div>
         ) : (
-          /* Product Grid */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProducts.map((p, idx) => {
-              const price = Number(p.price) || 0;
-              const exGst = Math.round(price / 1.18);
-              const gstCredit = price - exGst;
-
-              return (
-                <div
-                  key={p.code || `${p.name}-${idx}`}
-                  className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Top Bar: Code & Category */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span>{p.code || 'IN STOCK'}</span>
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#49607e] bg-[#eff4ff] px-2 py-0.5 rounded">
-                        {p.category}
-                      </span>
-                    </div>
-
-                    {/* Image / Icon Banner */}
-                    {p.image ? (
-                      <div className="w-full h-44 rounded-lg overflow-hidden bg-slate-100 mb-3 flex items-center justify-center">
-                        <img
-                          src={p.image}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-lg bg-[#dce9ff] text-[#0059bb] flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[22px]">devices</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0059bb]">
-                            {p.category}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <h3 className="font-headline font-bold text-sm text-[#0b1c30] leading-snug line-clamp-2 mb-2">
-                      {p.name}
-                    </h3>
-
-                    {/* Description */}
-                    {p.description && (
-                      <p className="text-xs text-[#414754] leading-relaxed line-clamp-3 mb-3 bg-[#eff4ff] p-2.5 rounded-lg border border-[#dce9ff]">
-                        {p.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Pricing & Actions */}
-                  <div className="pt-3 border-t border-[#e5eeff] space-y-3">
-                    <div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-headline font-extrabold text-xl text-[#0b1c30]">
-                          ₹{price.toLocaleString('en-IN')}
-                        </span>
-                      </div>
-
-                      {showGstBreakdown && (
-                        <div className="text-[11px] text-[#0059bb] mt-0.5">
-                          Base: <strong>₹{exGst.toLocaleString('en-IN')}</strong> + 18% GST (Tax Credit: ₹
-                          {gstCredit.toLocaleString('en-IN')})
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() => handleAdd(p)}
-                        className="bg-[#0059bb] hover:bg-[#004493] text-white py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">add_shopping_cart</span>
-                        <span>Add to Quote</span>
-                      </button>
-                      <button
-                        onClick={() => handleOpenEnquiry(p)}
-                        className="bg-[#213145] hover:bg-[#0b1c30] text-white py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
-                        <span>Enquire</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          /* Reusable ProductCard Grid */
+          <AnimatedGroup preset="blur-slide" stagger={0.04} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProducts.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                onAddToCart={handleAdd}
+                onOpenEnquiry={handleOpenEnquiry}
+                showGstBreakdown={showGstBreakdown}
+              />
+            ))}
+          </AnimatedGroup>
         )}
 
-        {/* Product Lead Modal */}
-        {enquiryProduct && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white rounded-2xl shadow-2xl border border-[#e5eeff] w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-              <div className="bg-[#213145] text-white p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[20px] text-[#ffdbd0]">shopping_bag</span>
-                  <h3 className="font-headline font-bold text-sm">Product Inquiry: {enquiryProduct.name}</h3>
-                </div>
-                <button
-                  onClick={handleCloseEnquiry}
-                  className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-                >
-                  <span className="material-symbols-outlined text-[16px]">close</span>
-                </button>
-              </div>
+        {/* Product Lead Inquiry Modal */}
+        <Dialog
+          isOpen={Boolean(enquiryProduct)}
+          onClose={handleCloseEnquiry}
+          maxWidth="lg"
+        >
+          {enquiryProduct && (
+            <>
+              <DialogHeader
+                theme="navy"
+                title={`Product Inquiry: ${enquiryProduct.name}`}
+                icon={<span className="material-symbols-outlined text-[20px]">shopping_bag</span>}
+                onClose={handleCloseEnquiry}
+              />
 
-              <div className="p-5 overflow-y-auto">
+              <div className="p-6 overflow-y-auto">
                 {enqSubmitted ? (
                   <div className="text-center py-6 space-y-3">
                     <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-                      <span className="material-symbols-outlined text-[28px]">check_circle</span>
+                      <CheckCircle2 className="size-7" />
                     </div>
                     <h4 className="font-headline font-bold text-base text-[#0b1c30]">Inquiry Dispatched!</h4>
                     {enqRef && (
@@ -458,19 +507,32 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       </div>
                     )}
                     <p className="text-xs text-[#414754]">
-                      Our hardware team will contact {enqPhone} regarding availability and GST quotation for {enquiryProduct.name}.
+                      Our hardware procurement team will contact {enqPhone} regarding availability, bulk discounts, and GST quotation for {enquiryProduct.name}.
                     </p>
-                    <div className="pt-2">
-                      <button
+                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+                      <a
+                        href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20inquired%20about%20${encodeURIComponent(
+                          enquiryProduct.name
+                        )}%20with%20reference%20${enqRef}.`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackWhatsAppClick('shop_enquiry_success', enqRef)}
+                        className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">chat</span>
+                        <span>Chat on WhatsApp</span>
+                      </a>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={handleCloseEnquiry}
-                        className="bg-[#0059bb] text-white px-5 py-2 rounded-lg text-xs font-bold cursor-pointer"
                       >
                         Close
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmitEnquiry} className="space-y-3">
+                  <form onSubmit={handleSubmitEnquiry} className="space-y-3.5">
                     {/* Honeypot field */}
                     <input
                       type="text"
@@ -483,24 +545,34 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       aria-hidden="true"
                     />
 
-                    {enqError && (
-                      <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs space-y-1">
-                        <div className="font-bold flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px] text-red-600">error</span>
-                          <span>{enqError}</span>
-                        </div>
-                        <a
-                          href={getWhatsAppFallbackUrl(
-                            `Hi IT Kingdom, I have an inquiry for ${enquiryProduct.name}: ${enqError}`
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[#25D366] font-bold hover:underline"
+                    <AnimatePresence>
+                      {enqError && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, height: 0 }}
+                          animate={{ opacity: 1, y: 0, height: 'auto' }}
+                          exit={{ opacity: 0, y: -4, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
                         >
-                          <span>Ask on WhatsApp (919620969619) →</span>
-                        </a>
-                      </div>
-                    )}
+                          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1">
+                            <div className="font-bold flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
+                              <span>{enqError}</span>
+                            </div>
+                            <a
+                              href={getWhatsAppFallbackUrl(
+                                `Hi IT Kingdom, I have an inquiry for ${enquiryProduct.name}: ${enqError}`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#25D366] font-bold hover:underline"
+                            >
+                              <span>Ask on WhatsApp (919620969619) →</span>
+                            </a>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
@@ -511,7 +583,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                           placeholder="Your Name"
                           value={enqName}
                           onChange={(e) => setEnqName(e.target.value)}
-                          className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                         />
                       </div>
                       <div>
@@ -524,7 +596,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                           placeholder="98450 12345"
                           value={enqPhone}
                           onChange={(e) => setEnqPhone(e.target.value)}
-                          className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                         />
                       </div>
                     </div>
@@ -539,7 +611,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                           placeholder="name@company.com"
                           value={enqEmail}
                           onChange={(e) => setEnqEmail(e.target.value)}
-                          className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                         />
                       </div>
                       <div>
@@ -551,55 +623,52 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                           placeholder="Company Ltd"
                           value={enqCompany}
                           onChange={(e) => setEnqCompany(e.target.value)}
-                          className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Message</label>
+                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Inquiry Details</label>
                       <textarea
                         rows={2}
                         value={enqMessage}
                         onChange={(e) => setEnqMessage(e.target.value)}
-                        className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                       />
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={handleCloseEnquiry}
-                        className="px-4 py-2 rounded text-xs font-semibold border border-slate-300 text-slate-700"
                       >
                         Cancel
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="submit"
-                        disabled={isSubmittingEnq}
-                        className="bg-[#0059bb] hover:bg-[#004493] disabled:bg-slate-400 text-white px-5 py-2 rounded text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                        variant="primary"
+                        size="sm"
+                        isLoading={isSubmittingEnq}
+                        className="shadow-xs"
                       >
-                        {isSubmittingEnq ? (
-                          <>
-                            <span className="material-symbols-outlined text-[16px] animate-spin">
-                              progress_activity
-                            </span>
-                            <span>Sending...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Submit Lead</span>
-                            <span className="material-symbols-outlined text-[16px]">send</span>
-                          </>
-                        )}
-                      </button>
+                        Submit Hardware Inquiry
+                      </Button>
                     </div>
                   </form>
                 )}
               </div>
-            </div>
-          </div>
-        )}
+            </>
+          )}
+        </Dialog>
+
+        {/* Pre-footer Call to Action */}
+        <ContactCTASection
+          onOpenBooking={() => onAddToCart(products[0])}
+          onNavigate={(screen) => window.location.assign(`/${screen}`)}
+        />
       </div>
     </div>
   );

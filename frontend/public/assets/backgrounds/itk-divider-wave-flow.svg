@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 96" width="100%" height="96" preserveAspectRatio="none">
+  <!-- Seamless Section Divider Flow (Top: #f8f9ff, Wave Fill: #eff4ff) -->
+  <path fill="#eff4ff" fill-opacity="1" d="M0,32 C360,78 720,12 1080,54 C1260,75 1380,68 1440,48 L1440,96 L0,96 Z" />
+  <!-- Faint 1px Precision Border along transition edge -->
+  <path fill="none" stroke="#e5eeff" stroke-width="1.2" d="M0,32 C360,78 720,12 1080,54 C1260,75 1380,68 1440,48" />
+</svg>

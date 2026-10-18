@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
 import { SEO } from '../components/SEO';
+import { BorderBeam } from '../components/ui/border-beam';
+import { BlurFade } from '../components/ui/blur-fade';
+import { TextEffect } from '../components/ui/text-effect';
+import { AnimatedGroup } from '../components/ui/animated-group';
+import { InView } from '../components/ui/in-view';
+import { motion, AnimatePresence } from 'motion/react';
+import { ContactCTASection } from '../components/common/ContactCTASection';
+
 import {
   isSheetConnected,
   submitLead,
@@ -9,6 +17,7 @@ import {
   getWhatsAppFallbackUrl,
   NOT_CONNECTED_MSG,
 } from '../services/sheetService';
+import { trackCorporateLeadSubmit, trackWhatsAppClick } from '../lib/analytics';
 
 interface CorporateScreenProps {
   onOpenBooking: () => void;
@@ -40,11 +49,6 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
     setErrorMessage('');
 
     if (website.trim() !== '') {
-      return;
-    }
-
-    if (!isSheetConnected()) {
-      setErrorMessage(NOT_CONNECTED_MSG);
       return;
     }
 
@@ -101,18 +105,23 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
             ENTERPRISE IT INFRASTRUCTURE &amp; FLEET MANAGEMENT
           </span>
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight">
+          <TextEffect
+            as="h1"
+            preset="blur"
+            per="word"
+            className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight"
+          >
             Corporate IT AMC &amp; Hardware SLAs in Bengaluru
-          </h1>
+          </TextEffect>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
             Eliminate workforce downtime with guaranteed 2-hour on-site technician dispatch, instant hot-swap laptop loaners, scheduled preventive thermal cleanings, and 100% GST tax invoices.
           </p>
         </div>
 
         {/* 3 Tier Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <AnimatedGroup preset="blur-slide" stagger={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Tier 1 */}
-          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow">
+          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow h-full">
             <div>
               <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
                 For Fast-Growing Teams
@@ -140,8 +149,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           </div>
 
           {/* Tier 2: Popular */}
-          <div className="bg-white rounded-xl p-6 border-2 border-[#0059bb] shadow-xl flex flex-col justify-between relative">
-            <span className="absolute -top-3 right-6 bg-[#cd4811] text-white text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider">
+          <div className="bg-white rounded-xl p-6 border-2 border-[#0059bb] shadow-xl flex flex-col justify-between relative overflow-hidden h-full">
+            <BorderBeam duration={8} rx={12} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
+            <span className="absolute -top-3 right-6 bg-[#cd4811] text-white text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider z-30">
               Most Selected in Bengaluru
             </span>
             <div>
@@ -172,7 +182,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           </div>
 
           {/* Tier 3 */}
-          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow">
+          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow h-full">
             <div>
               <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
                 Multi-Floor / Warehouse
@@ -198,7 +208,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               Contact Enterprise Desk
             </button>
           </div>
-        </div>
+        </AnimatedGroup>
 
         {/* Interactive AMC Retainer Calculator */}
         <div className="bg-[#213145] text-white rounded-2xl p-6 md:p-8 shadow-xl border border-[#314865]">
@@ -274,9 +284,20 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               <div className="text-xs text-[#414754] uppercase font-bold tracking-wider">
                 Projected Monthly Retainer
               </div>
-              <div className="text-3xl font-headline font-extrabold text-[#0059bb]">
-                ₹{monthlyCost.toLocaleString('en-IN')}{' '}
-                <span className="text-xs text-[#414754] font-normal">/ month + GST</span>
+              <div className="overflow-hidden min-h-[44px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={monthlyCost}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15 }}
+                    className="text-3xl font-headline font-extrabold text-[#0059bb]"
+                  >
+                    ₹{monthlyCost.toLocaleString('en-IN')}{' '}
+                    <span className="text-xs text-[#414754] font-normal">/ month + GST</span>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div className="space-y-1.5 text-xs text-[#414754] border-t border-b border-slate-200 py-3">
@@ -305,7 +326,8 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
         </div>
 
         {/* Corporate RFP Form */}
-        <div className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm max-w-3xl mx-auto">
+        <InView preset="slide-up">
+          <div className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm max-w-3xl mx-auto">
           <div className="text-center mb-6">
             <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
               Submit Corporate Procurement or AMC RFP
@@ -316,18 +338,35 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           </div>
 
           {rfpSubmitted ? (
-            <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2 text-emerald-900">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: 'spring', damping: 22, stiffness: 260 }}
+              className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2 text-emerald-900 shadow-2xs"
+            >
               <span className="material-symbols-outlined text-[32px] text-emerald-600">check_circle</span>
               <div className="font-bold text-sm">RFP Proposal Inquiry Received!</div>
               {leadRef && (
-                <div className="text-xs font-mono font-bold text-emerald-800">
+                <div className="text-xs font-mono font-bold text-emerald-800 bg-white/70 py-1 px-3 rounded-md inline-block border border-emerald-200">
                   Reference Number: {leadRef}
                 </div>
               )}
-              <p className="text-xs">
+              <p className="text-xs text-[#414754]">
                 Our Bengaluru Enterprise Accounts Director will connect with {contactPerson} at {contactPhone} shortly with customized quotation and GST schedule.
               </p>
-            </div>
+              <div className="pt-2">
+                <a
+                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20AMC%20RFP%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.%20Estimated%20fleet:%20${laptopsCount}%20laptops.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}
+                  className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px]">chat</span>
+                  <span>Connect with Enterprise Team on WhatsApp</span>
+                </a>
+              </div>
+            </motion.div>
           ) : (
             <form onSubmit={handleRfpSubmit} className="space-y-4">
               {/* Honeypot field */}
@@ -342,27 +381,37 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 aria-hidden="true"
               />
 
-              {errorMessage && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold">
-                    <span className="material-symbols-outlined text-[16px] text-red-600">error</span>
-                    <span>{errorMessage}</span>
-                  </div>
-                  <div>
-                    <a
-                      href={getWhatsAppFallbackUrl(
-                        `Hi IT Kingdom, I had an issue submitting B2B RFP for ${companyName} (${contactPerson}): ${errorMessage}`
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">chat</span>
-                      <span>Reach B2B Accounts Desk on WhatsApp (919620969619) →</span>
-                    </a>
-                  </div>
-                </div>
-              )}
+              <AnimatePresence>
+                {errorMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: 'auto' }}
+                    exit={{ opacity: 0, y: -4, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
+                      <div className="flex items-center gap-2 font-bold">
+                        <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
+                        <span>{errorMessage}</span>
+                      </div>
+                      <div>
+                        <a
+                          href={getWhatsAppFallbackUrl(
+                            `Hi IT Kingdom, I had an issue submitting B2B RFP for ${companyName} (${contactPerson}): ${errorMessage}`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">chat</span>
+                          <span>Reach B2B Accounts Desk on WhatsApp (919620969619) →</span>
+                        </a>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -468,6 +517,13 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
             </form>
           )}
         </div>
+      </InView>
+
+      {/* Pre-footer Call to Action */}
+      <ContactCTASection
+        onOpenBooking={onOpenBooking}
+        onNavigate={(screen) => window.location.assign(`/${screen}`)}
+      />
       </div>
     </div>
   );

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="itk-hero-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff4ff" />
+      <stop offset="50%" stop-color="#f8f9ff" />
+      <stop offset="100%" stop-color="#f8f9ff" />
+    </linearGradient>
+    <linearGradient id="itk-wave-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#adc7ff" stop-opacity="0.3" />
+      <stop offset="70%" stop-color="#d8e2ff" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#ffdbd0" stop-opacity="0.25" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base Surface -->
+  <rect width="1440" height="900" fill="url(#itk-hero-bg)" />
+
+  <!-- Background Ambient Glow Spot 1 (Cobalt / Royal Tech) -->
+  <circle cx="1200" cy="180" r="320" fill="#adc7ff" opacity="0.22" filter="blur(60px)" />
+
+  <!-- Background Ambient Glow Spot 2 (Copper / Tech Warmth) -->
+  <circle cx="160" cy="540" r="280" fill="#ffb59d" opacity="0.2" filter="blur(60px)" />
+
+  <!-- Layer 1: Deep Base Wave -->
+  <path fill="#e5eeff" fill-opacity="0.55" d="M0,450 C320,520 480,380 720,440 C960,500 1120,400 1440,460 L1440,900 L0,900 Z" />
+
+  <!-- Layer 2: Mid-Elevation Wave -->
+  <path fill="#dce9ff" fill-opacity="0.6" d="M0,560 C260,510 520,620 800,550 C1080,480 1240,580 1440,530 L1440,900 L0,900 Z" />
+
+  <!-- Layer 3: High-Surface Crest Wave -->
+  <path fill="#d3e4fe" fill-opacity="0.7" d="M0,660 C360,720 640,610 940,670 C1180,720 1320,650 1440,680 L1440,900 L0,900 Z" />
+
+  <!-- Layer 4: Foreground Horizon Wave (Blended with brand surface) -->
+  <path fill="#f8f9ff" fill-opacity="0.92" d="M0,770 C280,730 620,810 960,760 C1200,720 1340,770 1440,750 L1440,900 L0,900 Z" />
+
+  <!-- Precision Horizon Luminous Accent Edge -->
+  <path fill="none" stroke="url(#itk-wave-glow)" stroke-width="2" d="M0,770 C280,730 620,810 960,760 C1200,720 1340,770 1440,750" />
+</svg>

@@ -1,0 +1,176 @@
+import React from 'react';
+import { ProductItem } from '../../data/mockData';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { cn } from '../../lib/utils';
+import { ShoppingCart, MessageSquare, Check, ShieldCheck, MapPin } from 'lucide-react';
+
+export interface ProductCardProps {
+  product: ProductItem;
+  onAddToCart: (product: ProductItem) => void;
+  onOpenEnquiry: (product: ProductItem) => void;
+  showGstBreakdown?: boolean;
+  className?: string;
+}
+
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  onAddToCart,
+  onOpenEnquiry,
+  showGstBreakdown = true,
+  className,
+}) => {
+  const price = Number(product.price) || 0;
+  const mrp = Number(product.mrp) || 0;
+  const discountPercent = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  // Base price without 18% GST for corporate tax invoice clarity
+  const gstRate = product.gstRate || 18;
+  const basePrice = Math.round(price / (1 + gstRate / 100));
+  const gstAmount = price - basePrice;
+
+  return (
+    <div
+      className={cn(
+        'bg-white rounded-2xl p-5 border border-[#e5eeff] shadow-xs hover:border-[#0059bb]/40 hover:shadow-[0_16px_32px_-12px_rgba(0,89,187,0.12)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between group relative overflow-hidden h-full',
+        className
+      )}
+    >
+      <div>
+        {/* Top Tag Row */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <Badge
+            variant={product.condition === 'Brand New' ? 'primary' : 'orange'}
+            size="sm"
+            className="text-[10px] font-bold"
+          >
+            {product.condition}
+          </Badge>
+          <span className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider bg-[#f8f9ff] px-2 py-0.5 rounded border border-[#e5eeff]">
+            {product.brand}
+          </span>
+        </div>
+
+        {/* Visual Showcase (Image or Stylized Tech Icon) */}
+        <div className="w-full h-40 rounded-xl bg-gradient-to-b from-[#f8faff] to-[#eff4ff] flex items-center justify-center p-3 mb-4 relative overflow-hidden border border-[#f0f4fa]">
+          {product.image ? (
+            <img
+              src={product.image}
+              alt={product.name}
+              className="max-h-full max-w-full object-contain transform-gpu group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              loading="lazy"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center text-[#0059bb]">
+              <span className="material-symbols-outlined text-[48px] opacity-80 group-hover:scale-105 transition-transform duration-300 ease-out">
+                {product.icon || 'inventory_2'}
+              </span>
+              <span className="text-[10px] text-[#717786] font-semibold mt-1">
+                {product.category}
+              </span>
+            </div>
+          )}
+
+          {/* Stock Tag Overlay */}
+          <div className="absolute bottom-2 left-2">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md',
+                product.inStock
+                  ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                  : 'bg-rose-500/10 text-rose-700 border border-rose-500/20'
+              )}
+            >
+              <span
+                className={cn(
+                  'w-1.5 h-1.5 rounded-full',
+                  product.inStock ? 'bg-emerald-500' : 'bg-rose-500'
+                )}
+              />
+              {product.inStock ? 'In Stock (Bengaluru)' : 'Procurement Available'}
+            </span>
+          </div>
+
+          {/* Discount Pill */}
+          {discountPercent > 0 && (
+            <div className="absolute top-2 right-2 bg-[#cd4811] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs">
+              {discountPercent}% OFF
+            </div>
+          )}
+        </div>
+
+        {/* Product Title */}
+        <h3 className="font-headline font-bold text-sm md:text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors line-clamp-2 leading-snug mb-2 min-h-[2.5rem]">
+          {product.name}
+        </h3>
+
+        {/* Key Specifications */}
+        {product.specs && product.specs.length > 0 && (
+          <ul className="space-y-1 mb-4 text-[11px] text-[#414754]">
+            {product.specs.slice(0, 3).map((spec, i) => (
+              <li key={i} className="flex items-start gap-1.5 line-clamp-1">
+                <span className="material-symbols-outlined text-[14px] text-[#0059bb] shrink-0 mt-0.5">
+                  done
+                </span>
+                <span className="truncate">{spec}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Warranty & Hub Info */}
+        <div className="flex items-center justify-between text-[10px] text-[#717786] mb-4 pb-3 border-b border-[#eff4ff]">
+          <div className="flex items-center gap-1">
+            <ShieldCheck className="size-3.5 text-[#0059bb] shrink-0" />
+            <span className="truncate">{product.warranty}</span>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <MapPin className="size-3 text-[#a73400] shrink-0" />
+            <span>{product.hubLocation || 'Bengaluru Hub'}</span>
+          </div>
+        </div>
+
+        {/* Price & GST Breakdown */}
+        <div className="mb-4">
+          <div className="flex items-baseline gap-2">
+            <span className="font-headline font-extrabold text-xl text-[#0b1c30]">
+              ₹{price.toLocaleString('en-IN')}
+            </span>
+            {mrp > price && (
+              <span className="text-xs text-[#717786] line-through">
+                ₹{mrp.toLocaleString('en-IN')}
+              </span>
+            )}
+          </div>
+          {showGstBreakdown && (
+            <div className="text-[10px] text-[#49607e] mt-0.5">
+              Includes {gstRate}% GST (Base: ₹{basePrice.toLocaleString('en-IN')} + GST: ₹{gstAmount.toLocaleString('en-IN')}) · Tax Invoice Eligible
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Card Action Buttons */}
+      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#f0f4fa]">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onOpenEnquiry(product)}
+          leftIcon={<MessageSquare className="size-3.5" />}
+          className="text-xs font-semibold py-2 px-2"
+        >
+          Enquire
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => onAddToCart(product)}
+          leftIcon={<ShoppingCart className="size-3.5" />}
+          className="text-xs font-semibold py-2 px-2 shadow-xs"
+        >
+          Add to Quote
+        </Button>
+      </div>
+    </div>
+  );
+};

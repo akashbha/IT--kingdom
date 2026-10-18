@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RepairBooking } from '../data/mockData';
+import { trackWhatsAppClick } from '../lib/analytics';
 import {
   isSheetConnected,
   submitBooking,
@@ -11,6 +12,13 @@ import {
   getWhatsAppFallbackUrl,
   NOT_CONNECTED_MSG,
 } from '../services/sheetService';
+import { Dialog, DialogHeader } from './ui/dialog';
+import { Stepper } from './ui/stepper';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { Input } from './ui/input';
+import { TransitionPanel } from './ui/transition-panel';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface RepairBookingModalProps {
   isOpen: boolean;
@@ -84,12 +92,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     } else if (step === 3) {
       // Validate honeypot: must be empty
       if (website.trim() !== '') {
-        return;
-      }
-
-      // Check sheet backend connectivity
-      if (!isSheetConnected()) {
-        setErrorMessage(NOT_CONNECTED_MSG);
         return;
       }
 
@@ -190,53 +192,33 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#e5eeff] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="bg-[#213145] text-white p-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#cd4811] flex items-center justify-center text-white">
-              <span className="material-symbols-outlined text-[22px]">build</span>
-            </div>
-            <div>
-              <h3 className="font-headline font-bold text-lg leading-tight">
-                {step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
-              </h3>
-              <p className="text-xs text-[#d8e2ff] mt-0.5">
-                ISO 9001:2015 Precision Lab · Bengaluru Doorstep Dispatch
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleResetAndClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
+    <Dialog isOpen={isOpen} onClose={handleResetAndClose} maxWidth="2xl">
+      {/* Origin UI Dialog Header */}
+      <DialogHeader
+        theme="navy"
+        title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
+        subtitle="ISO 9001:2015 Precision Lab · Bengaluru Doorstep Dispatch"
+        icon={<span className="material-symbols-outlined text-[22px]">build</span>}
+        onClose={handleResetAndClose}
+      />
+
+      {/* Origin UI Stepper for Steps 1-3 */}
+      {step < 4 && (
+        <div className="bg-[#eff4ff] px-6 py-3.5 border-b border-[#e5eeff]">
+          <Stepper
+            steps={[
+              { number: 1, title: 'Device & Issue' },
+              { number: 2, title: 'Service Mode' },
+              { number: 3, title: 'Schedule & Address' },
+            ]}
+            currentStep={step}
+          />
         </div>
+      )}
 
-        {/* Step Indicator (Steps 1-3) */}
-        {step < 4 && (
-          <div className="bg-[#eff4ff] px-6 py-3 border-b border-[#e5eeff] flex items-center justify-between text-xs font-semibold text-[#414754]">
-            <div className={`flex items-center gap-1.5 ${step >= 1 ? 'text-[#0059bb]' : ''}`}>
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step >= 1 ? 'bg-[#0059bb] text-white' : 'bg-slate-200'}`}>1</span>
-              <span>Device &amp; Issue</span>
-            </div>
-            <span className="text-slate-300">→</span>
-            <div className={`flex items-center gap-1.5 ${step >= 2 ? 'text-[#0059bb]' : ''}`}>
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step >= 2 ? 'bg-[#0059bb] text-white' : 'bg-slate-200'}`}>2</span>
-              <span>Service Mode</span>
-            </div>
-            <span className="text-slate-300">→</span>
-            <div className={`flex items-center gap-1.5 ${step >= 3 ? 'text-[#0059bb]' : ''}`}>
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step >= 3 ? 'bg-[#0059bb] text-white' : 'bg-slate-200'}`}>3</span>
-              <span>Schedule &amp; Address</span>
-            </div>
-          </div>
-        )}
-
-        {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1">
+      {/* Content Body */}
+      <div className="p-6 overflow-y-auto flex-1">
+        <TransitionPanel activeIndex={step}>
           {step === 1 && (
             <form onSubmit={handleNextStep} className="space-y-4">
               <div>
@@ -316,13 +298,15 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               </div>
 
               <div className="pt-2 flex justify-end">
-                <button
+                <Button
                   type="submit"
-                  className="bg-[#0059bb] hover:bg-[#004493] text-white px-6 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                  variant="primary"
+                  size="default"
+                  showArrow={true}
+                  className="px-6 py-2.5"
                 >
-                  <span>Continue to Service Mode</span>
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </button>
+                  Continue to Service Mode
+                </Button>
               </div>
             </form>
           )}
@@ -347,9 +331,9 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                       <div className="w-10 h-10 rounded-lg bg-[#d8e2ff] text-[#0059bb] flex items-center justify-center">
                         <span className="material-symbols-outlined text-[24px]">two_wheeler</span>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      <Badge variant="success" size="sm">
                         FREE Doorstep Pickup
-                      </span>
+                      </Badge>
                     </div>
                     <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
                       Bengaluru Doorstep Express Pickup
@@ -372,9 +356,9 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                       <div className="w-10 h-10 rounded-lg bg-[#ffdbd0] text-[#a73400] flex items-center justify-center">
                         <span className="material-symbols-outlined text-[24px]">storefront</span>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                      <Badge variant="surface" size="sm">
                         Walk-In Express Lab
-                      </span>
+                      </Badge>
                     </div>
                     <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
                       Visit Hardware Hub Directly
@@ -423,20 +407,23 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               </div>
 
               <div className="pt-2 flex items-center justify-between">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setStep(1)}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   ← Back to Device
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="bg-[#0059bb] hover:bg-[#004493] text-white px-6 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                  variant="primary"
+                  size="default"
+                  showArrow={true}
+                  className="px-6 py-2.5"
                 >
-                  <span>Continue to Slot Booking</span>
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </button>
+                  Continue to Slot Booking
+                </Button>
               </div>
             </form>
           )}
@@ -455,27 +442,37 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 aria-hidden="true"
               />
 
-              {errorMessage && (
-                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold">
-                    <span className="material-symbols-outlined text-[18px] text-red-600">error</span>
-                    <span>{errorMessage}</span>
-                  </div>
-                  <div className="pt-1">
-                    <a
-                      href={getWhatsAppFallbackUrl(
-                        `Hi IT Kingdom, I encountered an issue booking for ${deviceType} (${fullName}): ${errorMessage}`
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">chat</span>
-                      <span>Chat directly on WhatsApp (919620969619) →</span>
-                    </a>
-                  </div>
-                </div>
-              )}
+              <AnimatePresence>
+                {errorMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: 'auto' }}
+                    exit={{ opacity: 0, y: -4, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
+                      <div className="flex items-center gap-2 font-bold">
+                        <span className="material-symbols-outlined text-[18px] text-rose-600">error</span>
+                        <span>{errorMessage}</span>
+                      </div>
+                      <div className="pt-1">
+                        <a
+                          href={getWhatsAppFallbackUrl(
+                            `Hi IT Kingdom, I encountered an issue booking for ${deviceType} (${fullName}): ${errorMessage}`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">chat</span>
+                          <span>Chat directly on WhatsApp (919620969619) →</span>
+                        </a>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -611,30 +608,23 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               </div>
 
               <div className="pt-2 flex items-center justify-between">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setStep(2)}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   ← Back to Mode
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="bg-[#cd4811] hover:bg-[#a73400] disabled:bg-slate-400 disabled:cursor-not-allowed text-white px-7 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                  variant="orange"
+                  size="default"
+                  isLoading={isSubmitting}
+                  className="px-7 py-2.5 shadow-md"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
-                      <span>Booking Slot...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Confirm Free Diagnosis</span>
-                      <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                    </>
-                  )}
-                </button>
+                  Confirm Free Diagnosis
+                </Button>
               </div>
             </form>
           )}
@@ -645,9 +635,13 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 <span className="material-symbols-outlined text-[36px]">verified</span>
               </div>
               <div>
-                <span className="inline-block px-3 py-1 bg-[#d8e2ff] text-[#001a41] rounded-full text-xs font-mono font-bold tracking-wider mb-2">
+                <Badge
+                  variant="surface"
+                  size="default"
+                  className="font-mono font-bold tracking-wider mb-2 text-[#001a41] bg-[#d8e2ff] border-[#b0c8eb]"
+                >
                   Reference Number: {bookingRef}
-                </span>
+                </Badge>
                 <h4 className="font-headline font-bold text-2xl text-[#0b1c30]">
                   Your Diagnostic Slot is Reserved!
                 </h4>
@@ -703,24 +697,27 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20booked%20service%20with%20reference%20number%20${bookingRef}%20for%20my%20${deviceType}.%20Please%20confirm%20my%20slot.`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('booking_modal_success', bookingRef)}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-600 transition-colors"
                 >
                   <span className="material-symbols-outlined text-[18px]">chat</span>
                   <span>WhatsApp Desk</span>
                 </a>
 
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="default"
                   onClick={handleResetAndClose}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="w-full sm:w-auto"
                 >
                   Done
-                </button>
+                </Button>
               </div>
             </div>
           )}
-        </div>
+        </TransitionPanel>
       </div>
-    </div>
+    </Dialog>
   );
 };

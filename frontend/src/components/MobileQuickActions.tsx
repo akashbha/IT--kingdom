@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useSettings } from '../context/SettingsContext';
+import { SPRING_PRESETS } from '../lib/motion';
 
 interface MobileQuickActionsProps {
   onOpenBooking: () => void;
@@ -13,6 +15,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   const isOnline = useOnlineStatus();
   const { settings } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const cleanWhatsApp = settings.whatsapp || '919620969619';
   const displayPhone = settings.phone || '095352 44594';
@@ -20,68 +23,122 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   return (
     <>
       {/* Offline Mode Banner */}
-      {!isOnline && (
-        <div className="fixed top-20 left-4 right-4 z-50 flex items-center justify-between gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-xl animate-bounce">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
-            <span>Offline Mode Active — Viewing cached data</span>
-          </div>
-          <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">PWA Offline</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {!isOnline && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-20 left-4 right-4 z-50 flex items-center justify-between gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-xl"
+          >
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+              <span>Offline Mode Active — Viewing cached data</span>
+            </div>
+            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">PWA Offline</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Floating Action Button (FAB) for fast WhatsApp & Direct Calls */}
       <div className="fixed bottom-20 md:bottom-6 right-4 z-40 flex flex-col items-end gap-2.5">
-        {isOpen && (
-          <div className="flex flex-col items-end gap-2 animate-fade-in">
-            {/* WhatsApp */}
-            <a
-              href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
-                'Hi IT Kingdom, I need express laptop/mobile repair or hardware quote'
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-transform hover:scale-105"
-            >
-              <span>WhatsApp Chat</span>
-              <span className="material-symbols-outlined text-[18px]">chat</span>
-            </a>
-
-            {/* Direct Phone Call */}
-            <a
-              href={`tel:${displayPhone.replace(/\s+/g, '')}`}
-              className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-transform hover:scale-105"
-            >
-              <span>Call {displayPhone}</span>
-              <span className="material-symbols-outlined text-[18px]">call</span>
-            </a>
-
-            {/* Book Repair Shortcut */}
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenBooking();
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={{
+                hidden: { opacity: 0, y: 10 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { staggerChildren: 0.05, delayChildren: 0.02 },
+                },
+                exit: {
+                  opacity: 0,
+                  y: 10,
+                  transition: { duration: 0.15 },
+                },
               }}
-              className="flex items-center gap-2 bg-[#cd4811] hover:bg-[#a73400] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-transform hover:scale-105 cursor-pointer"
+              className="flex flex-col items-end gap-2"
             >
-              <span>Book Diagnostic</span>
-              <span className="material-symbols-outlined text-[18px]">build</span>
-            </button>
-          </div>
-        )}
+              {/* WhatsApp */}
+              <motion.a
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, x: 10 },
+                  visible: { opacity: 1, scale: 1, x: 0 },
+                  exit: { opacity: 0, scale: 0.8, x: 10 },
+                }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
+                  'Hi IT Kingdom, I need express laptop/mobile repair or hardware quote'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+              >
+                <span>WhatsApp Chat</span>
+                <span className="material-symbols-outlined text-[18px]">chat</span>
+              </motion.a>
 
-        <button
+              {/* Direct Phone Call */}
+              <motion.a
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, x: 10 },
+                  visible: { opacity: 1, scale: 1, x: 0 },
+                  exit: { opacity: 0, scale: 0.8, x: 10 },
+                }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                href={`tel:${displayPhone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+              >
+                <span>Call {displayPhone}</span>
+                <span className="material-symbols-outlined text-[18px]">call</span>
+              </motion.a>
+
+              {/* Book Repair Shortcut */}
+              <motion.button
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, x: 10 },
+                  visible: { opacity: 1, scale: 1, x: 0 },
+                  exit: { opacity: 0, scale: 0.8, x: 10 },
+                }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenBooking();
+                }}
+                className="flex items-center gap-2 bg-[#cd4811] hover:bg-[#a73400] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors cursor-pointer"
+              >
+                <span>Book Diagnostic</span>
+                <span className="material-symbols-outlined text-[18px]">build</span>
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.button
           onClick={() => setIsOpen(!isOpen)}
-          className={`w-12 h-12 rounded-full shadow-2xl flex items-center justify-center text-white transition-all transform cursor-pointer ${
-            isOpen ? 'bg-[#0b1c30] rotate-45' : 'bg-[#25D366] hover:scale-105'
+          animate={shouldReduceMotion ? undefined : { rotate: isOpen ? 45 : 0 }}
+          transition={SPRING_PRESETS.snappy}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+          className={`w-12 h-12 rounded-full shadow-2xl flex items-center justify-center text-white transition-colors cursor-pointer ${
+            isOpen ? 'bg-[#0b1c30]' : 'bg-[#25D366]'
           }`}
           title="Quick Contact & Support"
         >
           <span className="material-symbols-outlined text-[26px]">
             {isOpen ? 'close' : 'forum'}
           </span>
-        </button>
+        </motion.button>
       </div>
     </>
   );
 };
+
+export default MobileQuickActions;

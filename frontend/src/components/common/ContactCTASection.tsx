@@ -1,0 +1,136 @@
+import React from 'react';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Phone, MessageCircle, Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
+import { trackPhoneContactClick, trackWhatsAppClick } from '../../lib/analytics';
+
+export interface ContactCTASectionProps {
+  onOpenBooking: (serviceName?: string) => void;
+  onNavigate: (screen: string) => void;
+}
+
+export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
+  onOpenBooking,
+  onNavigate,
+}) => {
+  const { settings } = useSettings();
+  const phone = settings.phone || '095352 44594';
+  const cleanPhone = (settings.phone || '09535244594').replace(/\s+/g, '');
+  const whatsapp = settings.whatsapp || '919620969619';
+  const hours = settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM';
+
+  return (
+    <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8">
+        <div className="bg-gradient-to-br from-[#213145] via-[#162744] to-[#0b1c30] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#314865] relative overflow-hidden">
+          {/* Subtle Glows */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#0059bb]/25 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#cd4811]/20 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left text lockup */}
+            <div className="lg:col-span-7 space-y-4">
+              <Badge variant="orange" size="sm" className="font-bold">
+                BENGALURU RAPID DISPATCH &amp; LAB BENCH
+              </Badge>
+
+              <h2 className="font-headline font-extrabold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+                Ready to Restore Peak Performance or Equip Your Team?
+              </h2>
+
+              <p className="text-sm sm:text-base text-[#c1c6d7] leading-relaxed max-w-xl">
+                Schedule a zero-obligation diagnostic pickup across Bengaluru, request volume corporate hardware procurement, or speak directly with our senior micro-soldering engineers.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <Button
+                  variant="orange"
+                  size="lg"
+                  onClick={() => onOpenBooking()}
+                  leftIcon={<Calendar className="size-4" />}
+                  className="font-bold text-sm shadow-md"
+                >
+                  Book a Repair / Free Diagnosis
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => onNavigate('corporate-b2b')}
+                  showArrow
+                  className="bg-white/10 text-white hover:bg-white/20 border border-white/20 font-semibold text-sm"
+                >
+                  Request Corporate Quotation
+                </Button>
+              </div>
+            </div>
+
+            {/* Right Contact Quick Cards */}
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Phone card */}
+              <a
+                href={`tel:${cleanPhone}`}
+                onClick={() => trackPhoneContactClick(phone, 'contact_cta_section')}
+                className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-[#0059bb]/30 text-[#adc7ff] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                    <Phone className="size-5" />
+                  </div>
+                  <div className="text-[10px] font-bold text-[#ffdbd0] uppercase tracking-wider">
+                    Direct Phone Line
+                  </div>
+                  <div className="font-headline font-bold text-base text-white mt-0.5 truncate">
+                    {phone}
+                  </div>
+                </div>
+                <div className="text-[11px] text-[#c1c6d7] mt-2 flex items-center gap-1">
+                  <Clock className="size-3 text-[#ffdbd0]" />
+                  <span>{hours}</span>
+                </div>
+              </a>
+
+              {/* WhatsApp card */}
+              <a
+                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
+                  'Hi IT Kingdom, I need express laptop repair / hardware quotation assistance.'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick('contact_cta_section')}
+                className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                    <MessageCircle className="size-5" />
+                  </div>
+                  <div className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                    Instant WhatsApp
+                  </div>
+                  <div className="font-headline font-bold text-base text-white mt-0.5">
+                    Chat with Engineer
+                  </div>
+                </div>
+                <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
+                  <span>Fast Quote &amp; Turnaround SLA →</span>
+                </div>
+              </a>
+
+              {/* Lab Location */}
+              <div className="sm:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-[#c1c6d7]">
+                <MapPin className="size-5 text-[#ffdbd0] shrink-0" />
+                <div>
+                  <span className="font-bold text-white">Chandra Layout HQ &amp; Indiranagar Labs:</span>
+                  <span className="block text-[11px] text-[#adc7ff]">
+                    Same-day doorstep technician dispatch active across all Bengaluru zones.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

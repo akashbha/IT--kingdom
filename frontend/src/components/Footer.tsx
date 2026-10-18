@@ -1,5 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext';
+import { InView } from './ui/in-view';
+import {
+  trackPhoneContactClick,
+  trackEmailContactClick,
+  trackWhatsAppClick,
+} from '../lib/analytics';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -12,7 +19,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
   return (
     <footer className="w-full bg-[#eff4ff] text-[#0b1c30] pt-10 pb-8 border-t border-[#e5eeff]">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+        <InView
+          viewOptions={{ once: true, margin: '-30px' }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10"
+        >
           {/* Col 1: About & Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -23,21 +33,43 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <p className="text-sm text-[#414754] leading-relaxed">
               Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center.
             </p>
-            <div className="space-y-2 text-xs text-[#414754]">
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">call</span>
-                <a className="hover:text-[#0059bb] transition-colors" href={`tel:${settings.phone || '09535244594'}`}>
+            <div className="space-y-2.5 text-xs text-[#414754]">
+              <div className="flex items-start gap-2 group">
+                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">call</span>
+                <a
+                  className="hover:text-[#0059bb] transition-colors"
+                  href={`tel:${settings.phone || '09535244594'}`}
+                  onClick={() => trackPhoneContactClick(settings.phone || '095352 44594', 'footer')}
+                >
                   {settings.phone || '095352 44594'}
                 </a>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">mail</span>
-                <a className="hover:text-[#0059bb] transition-colors" href={`mailto:${settings.email || 'support@itkingdom.in'}`}>
+              <div className="flex items-start gap-2 group">
+                <span className="material-symbols-outlined text-[18px] text-emerald-600 shrink-0 group-hover:scale-110 transition-transform">chat</span>
+                <a
+                  className="hover:text-emerald-700 transition-colors"
+                  href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=${encodeURIComponent(
+                    'Hi IT Kingdom, I have a repair/quotation query.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('footer_contact_list')}
+                >
+                  WhatsApp: +{settings.whatsapp || '91 96209 69619'}
+                </a>
+              </div>
+              <div className="flex items-start gap-2 group">
+                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">mail</span>
+                <a
+                  className="hover:text-[#0059bb] transition-colors"
+                  href={`mailto:${settings.email || 'support@itkingdom.in'}`}
+                  onClick={() => trackEmailContactClick('footer')}
+                >
                   {settings.email || 'support@itkingdom.in'}
                 </a>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0">location_on</span>
+              <div className="flex items-start gap-2 group">
+                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">location_on</span>
                 <span>{settings.address || '100 Feet Rd, Indiranagar, Bengaluru, Karnataka 560038'}</span>
               </div>
             </div>
@@ -48,49 +80,49 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <h4 className="font-headline font-semibold text-lg text-[#0b1c30]">Services</h4>
             <ul className="space-y-2 text-sm text-[#414754]">
               <li>
-                <button
-                  onClick={() => onNavigate('services')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/services/motherboard-repair"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   MacBook Logic Board Repair
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('services')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/services/laptop-screen"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Laptop Screen &amp; Battery Swap
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('corporate-b2b')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/corporate-b2b"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Enterprise AMC Contracts
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('services')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/services/data-recovery"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Data Recovery &amp; Forensic Backup
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('corporate-b2b')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/service-areas"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   On-Site Corporate Fleet Support
-                </button>
+                </Link>
               </li>
               <li>
                 <button
                   onClick={onOpenBooking}
-                  className="hover:text-[#0059bb] text-[#cd4811] font-semibold transition-colors text-left cursor-pointer"
+                  className="hover:text-[#0059bb] hover:translate-x-1 text-[#cd4811] font-semibold transition-all duration-150 text-left cursor-pointer inline-flex items-center gap-1"
                 >
                   Free Diagnostic Pickup →
                 </button>
@@ -103,52 +135,52 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <h4 className="font-headline font-semibold text-lg text-[#0b1c30]">Shop Hardware</h4>
             <ul className="space-y-2 text-sm text-[#414754]">
               <li>
-                <button
-                  onClick={() => onNavigate('shop')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/shop"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Workstations &amp; Gaming Rigs
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('shop')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/shop"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Enterprise Laptops (Dell, Lenovo, HP)
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('shop')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/shop"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Certified Refurbished MacBooks
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('shop')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/shop"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   RAM, NVMe &amp; Component Spares
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('shop')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/shop"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Networking Routers &amp; Server Racks
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('corporate-b2b')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/corporate-b2b"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Bulk Corporate Procurement
-                </button>
+                </Link>
               </li>
             </ul>
           </div>
@@ -158,63 +190,63 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <h4 className="font-headline font-semibold text-lg text-[#0b1c30]">Legal &amp; Compliance</h4>
             <ul className="space-y-2 text-sm text-[#414754]">
               <li>
-                <button
-                  onClick={() => onNavigate('contact')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/privacy-policy"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Privacy Policy
-                </button>
+                  Privacy Policy &amp; DPDP Act
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('corporate-b2b')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/terms-and-conditions"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Terms of Service &amp; SLA
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('contact')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/terms-and-conditions"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Legal Disclaimer
-                </button>
+                  Hardware Warranty Terms
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('services')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/blog"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Warranty Terms &amp; Conditions
-                </button>
+                  Diagnostic Guides &amp; Blog
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('contact')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer"
+                <Link
+                  to="/contact"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  GST Invoice Verification
-                </button>
+                  GST Invoicing &amp; Lab Hubs
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('sonar-demo')}
-                  className="hover:text-[#0059bb] transition-colors text-left cursor-pointer flex items-center gap-1.5 font-medium text-[#0059bb]"
+                <Link
+                  to="/sonar-demo"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left flex items-center gap-1.5 font-medium text-[#0059bb]"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#0059bb] animate-pulse"></span>
-                  <span>Live Sonar Grid Telemetry</span>
-                </button>
+                  <span>Live Dispatch Telemetry</span>
+                </Link>
               </li>
             </ul>
           </div>
-        </div>
+        </InView>
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-[#e5eeff] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#414754]">
           <p>© 2026 IT Kingdom. All rights reserved. Registered under Karnataka Shops &amp; Commercial Establishment Act.</p>
           <div className="flex items-center gap-4">
-            <span>ISO 9001:2015 Certified Repair Facility</span>
+            <span className="hover:text-[#0059bb] transition-colors">ISO 9001:2015 Certified Repair Facility</span>
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]"></span>
             <span>Bengaluru, India</span>
           </div>
@@ -223,3 +255,5 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
     </footer>
   );
 };
+
+export default Footer;

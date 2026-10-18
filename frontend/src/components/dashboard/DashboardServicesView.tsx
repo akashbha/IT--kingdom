@@ -1,0 +1,354 @@
+import React, { useState } from 'react';
+import {
+  Layers,
+  Search,
+  Plus,
+  Edit2,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Shield,
+  Save,
+  X,
+  ExternalLink,
+} from 'lucide-react';
+import { AdminContentService } from '../../services/sheetService';
+
+interface DashboardServicesViewProps {
+  services: AdminContentService[];
+  onSaveService: (service: {
+    row?: number;
+    expect?: string;
+    active: boolean;
+    order: number;
+    name: string;
+    slug?: string;
+    icon: string;
+    short: string;
+    long: string;
+  }) => Promise<void>;
+  actionInProgress: Record<string, boolean>;
+  availableIcons: { value: string; label: string }[];
+}
+
+export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
+  services,
+  onSaveService,
+  actionInProgress,
+  availableIcons,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingDraft, setEditingDraft] = useState<{
+    row?: number;
+    expect?: string;
+    active: boolean;
+    order: number;
+    name: string;
+    slug: string;
+    icon: string;
+    short: string;
+    long: string;
+  }>({
+    active: true,
+    order: 1,
+    name: '',
+    slug: '',
+    icon: 'build',
+    short: '',
+    long: '',
+  });
+
+  const filteredServices = services.filter((s) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.short || '').toLowerCase().includes(q) ||
+      (s.slug || '').toLowerCase().includes(q)
+    );
+  });
+
+  const handleOpenNew = () => {
+    const nextOrder = services.length > 0 ? Math.max(...services.map((s) => s.order || 0)) + 1 : 1;
+    setEditingDraft({
+      active: true,
+      order: nextOrder,
+      name: '',
+      slug: '',
+      icon: 'build',
+      short: '',
+      long: '',
+    });
+    setIsEditing(true);
+  };
+
+  const handleOpenEdit = (s: AdminContentService) => {
+    setEditingDraft({
+      row: s.row,
+      expect: s.slug,
+      active: Boolean(s.active),
+      order: s.order || 1,
+      name: s.name || '',
+      slug: s.slug || '',
+      icon: s.icon || 'build',
+      short: s.short || '',
+      long: s.long || '',
+    });
+    setIsEditing(true);
+  };
+
+  const handleSaveModal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDraft.name.trim()) return;
+    await onSaveService(editingDraft);
+    setIsEditing(false);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header Bar */}
+      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <Layers className="size-5 text-[#60a5fa]" />
+              <span>Service Categories &amp; Repair Capabilities</span>
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Logic board repair, display replacements, battery swaps, CCTV &amp; corporate AMC.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenNew}
+            className="px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold transition-all shadow-md shadow-blue-500/20 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+          >
+            <Plus className="size-4" />
+            <span>Add Service Category</span>
+          </button>
+        </div>
+
+        <div className="relative pt-2 border-t border-[#182a45]">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search service categories..."
+            className="w-full bg-[#081528] border border-[#203759] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#0059bb]"
+          />
+        </div>
+      </div>
+
+      {/* Services Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredServices.map((s) => (
+          <div
+            key={s.row || s.slug}
+            className="bg-[#0b1c34] border border-[#1e3455] hover:border-[#2a4d7d] rounded-2xl p-4 sm:p-5 shadow-md transition-all flex flex-col justify-between group"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="size-10 rounded-xl bg-[#11233e] border border-[#213d68] text-[#60a5fa] flex items-center justify-center font-bold">
+                  <span className="material-symbols-outlined text-[20px]">
+                    {s.icon || 'build'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] text-slate-500">Order #{s.order || 1}</span>
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase border ${
+                      s.active
+                        ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
+                        : 'bg-red-950/80 text-red-300 border-red-500/40'
+                    }`}
+                  >
+                    {s.active ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
+                  {s.name}
+                </h3>
+                <span className="font-mono text-[10px] text-slate-400 block mt-0.5">
+                  /services/{s.slug}
+                </span>
+                <p className="text-xs text-slate-300 mt-2 line-clamp-3">
+                  {s.short || 'High precision diagnostics and OEM parts service backed by warranty.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 mt-4 border-t border-[#182a45] flex items-center justify-between">
+              <a
+                href={`/services/${s.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+              >
+                <span>Live page</span>
+                <ExternalLink className="size-3 text-blue-400" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => handleOpenEdit(s)}
+                className="px-2.5 py-1.5 rounded-lg bg-[#142847] hover:bg-[#1b3560] text-slate-200 hover:text-white border border-[#23426e] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit2 className="size-3" />
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Service Editor Modal */}
+      {isEditing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEditing(false);
+          }}
+        >
+          <div className="w-full max-w-xl bg-[#0b1c34] border border-[#233a5e] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+            <div className="p-4 sm:p-5 border-b border-[#1e3455] flex items-center justify-between bg-[#081528]">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center">
+                  <Layers className="size-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    {editingDraft.row ? 'Edit Service Category' : 'Create Service Category'}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Edits persist to Google Sheet and invalidate the live site cache.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="text-slate-400 hover:text-white p-1 rounded-lg"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveModal} className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2">
+                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    Service Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingDraft.name}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, name: e.target.value })}
+                    placeholder="e.g. MacBook Logic Board Chip-Level Repair"
+                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    URL Slug
+                  </label>
+                  <input
+                    type="text"
+                    value={editingDraft.slug}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, slug: e.target.value })}
+                    placeholder="e.g. motherboard-repair"
+                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    Display Icon
+                  </label>
+                  <select
+                    value={editingDraft.icon}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, icon: e.target.value })}
+                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb] cursor-pointer"
+                  >
+                    {availableIcons.map((ic) => (
+                      <option key={ic.value} value={ic.value}>
+                        {ic.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    Short Summary (Hero / Card)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={editingDraft.short}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, short: e.target.value })}
+                    placeholder="Short description shown on cards and service overview list..."
+                    className="w-full bg-[#081528] border border-[#203759] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    Detailed Markdown Content
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editingDraft.long}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, long: e.target.value })}
+                    placeholder="Markdown explanation of diagnosis protocol, equipment used, warranty terms..."
+                    className="w-full bg-[#081528] border border-[#203759] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#0059bb] font-mono text-[11px]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-2">
+                  <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={editingDraft.active}
+                      onChange={(e) => setEditingDraft({ ...editingDraft, active: e.target.checked })}
+                      className="rounded border-[#203759] bg-[#081528] text-blue-500"
+                    />
+                    <span>Active on Public Website</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="p-4 border-t border-[#1e3455] bg-[#081528] flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-4 py-2 rounded-xl bg-[#142847] text-slate-300 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionInProgress['save-service']}
+                  className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2"
+                >
+                  <Save className="size-4" />
+                  <span>{actionInProgress['save-service'] ? 'Saving...' : 'Save Service'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default DashboardServicesView;

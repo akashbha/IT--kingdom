@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { SPRING_PRESETS } from '../lib/motion';
 
 interface MobileBottomNavProps {
   currentScreen: string;
@@ -15,94 +17,64 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onOpenCart,
   onOpenTrackToken,
 }) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  const navItems = [
+    { id: 'home', label: 'Home', icon: 'home', onClick: () => onNavigate('home') },
+    { id: 'services', label: 'Services', icon: 'build', onClick: () => onNavigate('services') },
+    { id: 'shop', label: 'Shop', icon: 'storefront', onClick: () => onNavigate('shop') },
+    { id: 'track', label: 'Track', icon: 'manage_search', onClick: onOpenTrackToken },
+    { id: 'cart', label: 'Cart', icon: 'shopping_cart', onClick: onOpenCart, badge: cartCount },
+  ];
+
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#d8e2ff] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,6px)]">
       <div className="grid grid-cols-5 h-16 items-center px-1">
-        {/* Home */}
-        <button
-          onClick={() => onNavigate('home')}
-          className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
-            currentScreen === 'home' ? 'text-[#0059bb]' : 'text-[#717786] hover:text-[#0b1c30]'
-          }`}
-        >
-          <div className="relative">
-            <span className={`material-symbols-outlined text-[22px] ${currentScreen === 'home' ? 'font-black' : ''}`}>
-              home
-            </span>
-            {currentScreen === 'home' && (
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#0059bb] rounded-full"></span>
-            )}
-          </div>
-          <span className="text-[10px] font-bold mt-0.5">Home</span>
-        </button>
+        {navItems.map((item) => {
+          const isActive = currentScreen === item.id;
+          return (
+            <motion.button
+              key={item.id}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
+              onClick={item.onClick}
+              className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer relative ${
+                isActive ? 'text-[#0059bb]' : 'text-[#717786] hover:text-[#0b1c30]'
+              }`}
+            >
+              <div className="relative">
+                <span className={`material-symbols-outlined text-[22px] ${isActive ? 'font-black' : ''}`}>
+                  {item.icon}
+                </span>
 
-        {/* Services & Lab Repairs */}
-        <button
-          onClick={() => onNavigate('services')}
-          className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
-            currentScreen === 'services' ? 'text-[#0059bb]' : 'text-[#717786] hover:text-[#0b1c30]'
-          }`}
-        >
-          <div className="relative">
-            <span className={`material-symbols-outlined text-[22px] ${currentScreen === 'services' ? 'font-black' : ''}`}>
-              build
-            </span>
-            {currentScreen === 'services' && (
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#0059bb] rounded-full"></span>
-            )}
-          </div>
-          <span className="text-[10px] font-bold mt-0.5">Services</span>
-        </button>
+                {/* Active indicator dot */}
+                {isActive && (
+                  <motion.span
+                    layoutId={shouldReduceMotion ? undefined : 'mobileBottomNavIndicator'}
+                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#0059bb] rounded-full"
+                    transition={SPRING_PRESETS.snappy}
+                  />
+                )}
 
-        {/* Shop */}
-        <button
-          onClick={() => onNavigate('shop')}
-          className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer relative ${
-            currentScreen === 'shop' ? 'text-[#0059bb]' : 'text-[#717786] hover:text-[#0b1c30]'
-          }`}
-        >
-          <div className="relative">
-            <span className={`material-symbols-outlined text-[22px] ${currentScreen === 'shop' ? 'font-black' : ''}`}>
-              storefront
-            </span>
-            {currentScreen === 'shop' && (
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#0059bb] rounded-full"></span>
-            )}
-          </div>
-          <span className="text-[10px] font-bold mt-0.5">Shop</span>
-        </button>
-
-        {/* Track Token */}
-        <button
-          onClick={onOpenTrackToken}
-          className="flex flex-col items-center justify-center h-full text-[#717786] hover:text-[#0059bb] transition-colors cursor-pointer"
-        >
-          <div className="relative">
-            <span className="material-symbols-outlined text-[22px]">
-              manage_search
-            </span>
-          </div>
-          <span className="text-[10px] font-bold mt-0.5">Track</span>
-        </button>
-
-        {/* Cart Drawer */}
-        <button
-          onClick={onOpenCart}
-          className="flex flex-col items-center justify-center h-full text-[#717786] hover:text-[#0059bb] transition-colors cursor-pointer relative"
-        >
-          <div className="relative">
-            <span className="material-symbols-outlined text-[22px]">
-              shopping_cart
-            </span>
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-2 bg-[#cd4811] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                {cartCount}
+                {/* Badge if present */}
+                {typeof item.badge === 'number' && item.badge > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-1 -right-2 bg-[#cd4811] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs"
+                  >
+                    {item.badge}
+                  </motion.span>
+                )}
+              </div>
+              <span className={`text-[10px] mt-0.5 ${isActive ? 'font-bold' : 'font-medium'}`}>
+                {item.label}
               </span>
-            )}
-          </div>
-          <span className="text-[10px] font-bold mt-0.5">Cart</span>
-        </button>
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );
 };
+
+export default MobileBottomNav;

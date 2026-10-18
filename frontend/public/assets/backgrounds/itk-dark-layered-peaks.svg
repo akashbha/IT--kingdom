@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="itk-dark-base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#213145" />
+      <stop offset="100%" stop-color="#141f2d" />
+    </linearGradient>
+    <linearGradient id="itk-neon-edge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0059bb" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#0070ea" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#cd4811" stop-opacity="0.4" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Slate Background -->
+  <rect width="1440" height="600" fill="url(#itk-dark-base)" />
+
+  <!-- Ambient Glow for Datacenter / Hardware Command feel -->
+  <circle cx="200" cy="100" r="260" fill="#0070ea" opacity="0.15" filter="blur(70px)" />
+  <circle cx="1250" cy="200" r="300" fill="#314865" opacity="0.3" filter="blur(80px)" />
+
+  <!-- Layer 1: Distant Topographic Peaks -->
+  <path fill="#1a2737" fill-opacity="0.9" d="M0,280 L180,240 L390,310 L600,220 L840,290 L1100,210 L1290,270 L1440,230 L1440,600 L0,600 Z" />
+
+  <!-- Layer 2: Mid-Range Angular Facets -->
+  <path fill="#24364c" fill-opacity="0.85" d="M0,350 L220,310 L440,380 L720,290 L950,370 L1200,300 L1440,360 L1440,600 L0,600 Z" />
+
+  <!-- Layer 3: Foreground Technical Ridges -->
+  <path fill="#2c415c" fill-opacity="0.75" d="M0,430 L310,380 L580,450 L890,390 L1140,460 L1360,410 L1440,430 L1440,600 L0,600 Z" />
+
+  <!-- Layer 4: Foundation Baseline -->
+  <path fill="#213145" fill-opacity="0.95" d="M0,510 L260,480 L520,530 L800,470 L1080,520 L1320,490 L1440,510 L1440,600 L0,600 Z" />
+
+  <!-- Precision Infrastructure Apex Trace -->
+  <path fill="none" stroke="url(#itk-neon-edge)" stroke-width="2" d="M0,430 L310,380 L580,450 L890,390 L1140,460 L1360,410 L1440,430" />
+</svg>

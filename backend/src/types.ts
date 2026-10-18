@@ -60,6 +60,8 @@ export interface BlogPost {
   excerpt: string;
   content: string[];
   keyTakeaways: string[];
+  body?: string;
+  updated?: string;
 }
 
 export interface ServiceItem {

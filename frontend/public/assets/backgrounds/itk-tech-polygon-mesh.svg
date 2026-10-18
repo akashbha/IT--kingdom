@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="poly-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff4ff" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#dce9ff" stop-opacity="0.3" />
+    </linearGradient>
+    <linearGradient id="poly-grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8e2ff" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#eff4ff" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base Transparent Viewport -->
+  <rect width="1200" height="600" fill="transparent" />
+
+  <!-- Scattered Low-Poly Geometric Facets (Precision Hardware Heatsink & Die Aesthetics) -->
+  <g stroke="#cbdbf5" stroke-width="0.8" opacity="0.65">
+    <!-- Cluster Alpha (Left Zone) -->
+    <polygon points="120,80 200,60 170,140" fill="url(#poly-grad-1)" />
+    <polygon points="200,60 280,100 240,160 170,140" fill="url(#poly-grad-2)" />
+    <polygon points="90,190 170,140 140,240" fill="#eff4ff" fill-opacity="0.4" />
+    <polygon points="170,140 240,160 210,250 140,240" fill="#dce9ff" fill-opacity="0.3" />
+
+    <!-- Center Upper Sparse Facets -->
+    <polygon points="520,70 600,40 570,120" fill="url(#poly-grad-2)" />
+    <polygon points="600,40 680,80 630,130 570,120" fill="url(#poly-grad-1)" />
+
+    <!-- Cluster Beta (Right Zone) -->
+    <polygon points="980,100 1060,70 1030,160" fill="url(#poly-grad-1)" />
+    <polygon points="1060,70 1140,110 1100,180 1030,160" fill="url(#poly-grad-2)" />
+    <polygon points="950,210 1030,160 1000,260" fill="#eff4ff" fill-opacity="0.45" />
+    <polygon points="1030,160 1100,180 1070,270 1000,260" fill="#dce9ff" fill-opacity="0.35" />
+
+    <!-- Lower Mid Structural Facets -->
+    <polygon points="410,420 490,390 460,480" fill="url(#poly-grad-1)" />
+    <polygon points="490,390 570,430 530,510 460,480" fill="url(#poly-grad-2)" />
+    <polygon points="720,440 800,410 760,500" fill="url(#poly-grad-2)" />
+    <polygon points="800,410 880,450 830,530 760,500" fill="url(#poly-grad-1)" />
+  </g>
+
+  <!-- Accent Nodes at Key Geometric Vertices -->
+  <g fill="#0059bb" opacity="0.25">
+    <circle cx="200" cy="60" r="2.5" />
+    <circle cx="630" cy="130" r="2.5" />
+    <circle cx="1060" cy="70" r="2.5" />
+    <circle cx="530" cy="510" r="2.5" />
+  </g>
+  <g fill="#cd4811" opacity="0.2">
+    <circle cx="240" cy="160" r="2" />
+    <circle cx="1100" cy="180" r="2" />
+    <circle cx="760" cy="500" r="2" />
+  </g>
+</svg>

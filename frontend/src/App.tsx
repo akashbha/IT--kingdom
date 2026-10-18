@@ -16,6 +16,9 @@ import { CoverageScreen } from './screens/CoverageScreen';
 import { BlogScreen } from './screens/BlogScreen';
 import { BlogPostScreen } from './screens/BlogPostScreen';
 import { ContactScreen } from './screens/ContactScreen';
+import { PrivacyPolicyScreen } from './screens/PrivacyPolicyScreen';
+import { TermsScreen } from './screens/TermsScreen';
+import { CookieConsent } from './components/CookieConsent';
 import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
@@ -23,6 +26,7 @@ import { ArticleModal } from './components/ArticleModal';
 import { TrackTokenModal } from './components/TrackTokenModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
+import { ScrollProgress } from './components/ui/scroll-progress';
 import {
   BlogPost,
   ProductItem,
@@ -199,6 +203,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
+      {/* Subtle top scroll progress indicator */}
+      <ScrollProgress />
+
       {/* Top Fixed Navigation Header */}
       <Navbar
         currentScreen={currentScreen}
@@ -240,6 +247,7 @@ export default function App() {
             element={
               <ShopScreen
                 initialCategory={shopCategory}
+                products={products}
                 onAddToCart={handleAddToCart}
                 onOpenCart={() => setIsCartOpen(true)}
               />
@@ -269,6 +277,16 @@ export default function App() {
           <Route
             path="/contact"
             element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
+          />
+
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicyScreen />}
+          />
+
+          <Route
+            path="/terms-and-conditions"
+            element={<TermsScreen />}
           />
 
           <Route
@@ -350,6 +368,9 @@ export default function App() {
         onOpenBooking={() => handleOpenBooking()}
         onOpenTrackToken={() => handleOpenTokenTracker()}
       />
+
+      {/* GDPR / DPDP & AdSense Compliant Cookie Consent */}
+      <CookieConsent />
     </div>
   );
 }
