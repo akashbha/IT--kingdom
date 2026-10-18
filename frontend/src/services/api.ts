@@ -53,18 +53,7 @@ export const api = {
   async getBookings(): Promise<RepairBooking[]> {
     const remote = await fetchJson<RepairBooking[]>('/bookings');
     if (remote && Array.isArray(remote)) {
-      try {
-        localStorage.setItem('itk_bookings', JSON.stringify(remote));
-      } catch (e) {
-        console.error(e);
-      }
       return remote;
-    }
-    try {
-      const saved = localStorage.getItem('itk_bookings');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
     }
     return INITIAL_BOOKINGS;
   },
@@ -107,18 +96,7 @@ export const api = {
   async getProducts(): Promise<ProductItem[]> {
     const remote = await fetchJson<ProductItem[]>('/products');
     if (remote && Array.isArray(remote)) {
-      try {
-        localStorage.setItem('itk_products_data', JSON.stringify(remote));
-      } catch (e) {
-        console.error(e);
-      }
       return remote;
-    }
-    try {
-      const saved = localStorage.getItem('itk_products_data');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
     }
     return PRODUCTS_DATA;
   },
@@ -142,18 +120,7 @@ export const api = {
   async getBlogPosts(): Promise<BlogPost[]> {
     const remote = await fetchJson<BlogPost[]>('/blogs');
     if (remote && Array.isArray(remote)) {
-      try {
-        localStorage.setItem('itk_blog_posts', JSON.stringify(remote));
-      } catch (e) {
-        console.error(e);
-      }
       return remote;
-    }
-    try {
-      const saved = localStorage.getItem('itk_blog_posts');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
     }
     return BLOG_POSTS;
   },

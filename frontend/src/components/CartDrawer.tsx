@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { ProductItem } from '../data/mockData';
-import { api } from '../services/api';
+import {
+  isSheetConnected,
+  submitLead,
+  isValidIndianMobile,
+  sanitizeIndianPhone,
+  getFriendlyErrorMessage,
+  getWhatsAppFallbackUrl,
+  NOT_CONNECTED_MSG,
+} from '../services/sheetService';
 
 export interface CartItem {
   product: ProductItem;
@@ -24,9 +32,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
-  const [gstin, setGstin] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [website, setWebsite] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [orderRef, setOrderRef] = useState('');
 
   if (!isOpen) return null;
@@ -35,20 +50,60 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const gstAmount = Math.round(subtotal * 0.18);
   const grandTotal = subtotal + gstAmount;
 
-  const handleOrderSubmit = (e: React.FormEvent) => {
+  const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const ref = `ITK-QUOTE-${Math.floor(1000 + Math.random() * 9000)}`;
-    setOrderRef(ref);
-    setSubmitted(true);
-    api.submitOrder({
-      customerName: companyName || 'Guest Business',
-      customerPhone: gstin || 'Direct Invoicing',
-      address: 'Bengaluru Delivery',
-      items,
-      subtotal,
-      gstAmount,
-      totalAmount: grandTotal,
-    }).catch((err) => console.warn('Could not submit order to API:', err));
+    setErrorMessage('');
+
+    if (website.trim() !== '') {
+      return;
+    }
+
+    if (!isSheetConnected()) {
+      setErrorMessage(NOT_CONNECTED_MSG);
+      return;
+    }
+
+    if (!isValidIndianMobile(customerPhone)) {
+      setErrorMessage('Please enter a valid 10-digit Indian phone number starting with 6, 7, 8, or 9.');
+      return;
+    }
+
+    const cleanPhone = sanitizeIndianPhone(customerPhone);
+    setIsSubmitting(true);
+
+    try {
+      const itemSummary = items
+        .map((i) => `${i.product.name} (Qty: ${i.quantity}, Price: ₹${i.product.price})`)
+        .join('; ');
+      const message = `Hardware Procurement Quote Request: ${itemSummary}. Total Payable: ₹${grandTotal.toLocaleString(
+        'en-IN'
+      )} (Base: ₹${subtotal.toLocaleString('en-IN')}, GST: ₹${gstAmount.toLocaleString('en-IN')}). GSTIN: ${
+        gstin || 'N/A'
+      }`;
+
+      const res = await submitLead({
+        kind: 'lead',
+        source: 'product',
+        name: customerName.trim(),
+        phone: cleanPhone,
+        email: customerEmail.trim(),
+        company: companyName.trim(),
+        message,
+        page: 'shop-cart',
+        website: '',
+      });
+
+      if (res.ok) {
+        setOrderRef(res.ref || `REF-${Math.floor(1000 + Math.random() * 9000)}`);
+        setSubmitted(true);
+      } else {
+        setErrorMessage(getFriendlyErrorMessage(res.error));
+      }
+    } catch (err: any) {
+      setErrorMessage(getFriendlyErrorMessage(err?.message));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -65,7 +120,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
@@ -82,20 +137,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 Corporate Quote Generated!
               </h4>
               <p className="text-xs text-[#414754] leading-relaxed">
-                Reference: <span className="font-mono font-bold text-[#0059bb]">{orderRef}</span>
+                Reference Number: <span className="font-mono font-bold text-[#0059bb]">{orderRef}</span>
               </p>
               <p className="text-xs text-[#414754]">
-                Our B2B hardware distribution team will reach out with availability, formal stamp proforma invoice, and dispatched tracking.
+                Our B2B hardware distribution team will reach out with availability, formal proforma tax invoice, and dispatch schedule.
               </p>
               <div className="pt-4 flex flex-col gap-2">
                 <a
-                  href={`https://wa.me/919535244594?text=Hi%20IT%20Kingdom,%20I%20have%20hardware%20quote%20request%20${orderRef}%20for%20total%20₹${grandTotal.toLocaleString('en-IN')}`}
+                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20hardware%20quote%20request%20with%20reference%20number%20${orderRef}%20for%20total%20₹${grandTotal.toLocaleString('en-IN')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-[#25D366] text-white py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-[18px]">chat</span>
-                  <span>Confirm Order on WhatsApp</span>
+                  <span>Confirm on WhatsApp (919620969619)</span>
                 </a>
                 <button
                   onClick={() => {
@@ -103,7 +158,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onClearCart();
                     onClose();
                   }}
-                  className="py-2.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50"
+                  className="py-2.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Back to Catalog
                 </button>
@@ -120,12 +175,47 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <form id="cart-form" onSubmit={handleOrderSubmit} className="space-y-4">
+              {/* Honeypot field */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                style={{ display: 'none' }}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              {errorMessage && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold">
+                    <span className="material-symbols-outlined text-[16px] text-red-600">error</span>
+                    <span>{errorMessage}</span>
+                  </div>
+                  <div>
+                    <a
+                      href={getWhatsAppFallbackUrl(
+                        `Hi IT Kingdom, error placing cart quote (${customerName}, ${customerPhone}): ${errorMessage}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">chat</span>
+                      <span>Order directly via WhatsApp (919620969619) →</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-xs">
                 <span className="font-bold text-[#0b1c30]">{items.length} Product(s) Selected</span>
                 <button
+                  type="button"
                   onClick={onClearCart}
-                  className="text-red-600 hover:underline text-[11px]"
+                  className="text-red-600 hover:underline text-[11px] cursor-pointer"
                 >
                   Clear All
                 </button>
@@ -154,23 +244,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                     <div className="flex flex-col items-end gap-2">
                       <button
+                        type="button"
                         onClick={() => onRemoveItem(product.id)}
-                        className="text-slate-400 hover:text-red-500"
+                        className="text-slate-400 hover:text-red-500 cursor-pointer"
                         title="Remove"
                       >
                         <span className="material-symbols-outlined text-[16px]">delete</span>
                       </button>
                       <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
                         <button
+                          type="button"
                           onClick={() => onUpdateQuantity(product.id, -1)}
-                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded"
+                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
                         >
                           -
                         </button>
                         <span className="text-xs font-mono font-bold w-4 text-center">{quantity}</span>
                         <button
+                          type="button"
                           onClick={() => onUpdateQuantity(product.id, 1)}
-                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded"
+                          className="w-5 h-5 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded cursor-pointer"
                         >
                           +
                         </button>
@@ -180,8 +273,39 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 ))}
               </div>
 
-              {/* GSTIN Invoicing Option */}
+              {/* Customer Contact Details */}
               <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 mt-4">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0b1c30]">
+                  <span className="material-symbols-outlined text-[18px] text-[#0059bb]">person</span>
+                  <span>Contact &amp; Delivery Details *</span>
+                </div>
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Full Name *"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="tel"
+                  required
+                  placeholder="Phone Number * (10-digit mobile)"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="email"
+                  placeholder="Email Address (For Proforma PDF)"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+
+              {/* GSTIN Invoicing Option */}
+              <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 mt-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0b1c30]">
                   <span className="material-symbols-outlined text-[18px] text-[#0059bb]">receipt_long</span>
                   <span>GST Tax Credit Details (Optional)</span>
@@ -201,7 +325,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded px-2.5 py-1.5 text-xs font-mono"
                 />
               </div>
-            </div>
+            </form>
           )}
         </div>
 
@@ -224,11 +348,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <button
-              onClick={handleOrderSubmit}
-              className="w-full bg-[#cd4811] hover:bg-[#a73400] text-white py-3 rounded-lg font-semibold text-xs tracking-wide uppercase shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+              form="cart-form"
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-[#cd4811] hover:bg-[#a73400] disabled:bg-slate-400 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold text-xs tracking-wide uppercase shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">description</span>
-              <span>Generate Official GST Quote / Procure</span>
+              {isSubmitting ? (
+                <>
+                  <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                  <span>Submitting Lead...</span>
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-[18px]">description</span>
+                  <span>Generate Official GST Quote / Procure</span>
+                </>
+              )}
             </button>
           </div>
         )}

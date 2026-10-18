@@ -1,4 +1,13 @@
 import React, { useState } from 'react';
+import {
+  isSheetConnected,
+  submitLead,
+  isValidIndianMobile,
+  sanitizeIndianPhone,
+  getFriendlyErrorMessage,
+  getWhatsAppFallbackUrl,
+  NOT_CONNECTED_MSG,
+} from '../services/sheetService';
 
 interface CorporateScreenProps {
   onOpenBooking: () => void;
@@ -11,15 +20,71 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
   const [companyName, setCompanyName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [officeLocation, setOfficeLocation] = useState('');
+  const [requirements, setRequirements] = useState('');
+  const [website, setWebsite] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [rfpSubmitted, setRfpSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [leadRef, setLeadRef] = useState('');
 
   // AMC monthly estimate calculation
   const monthlyCost = laptopsCount * 499 + serversCount * 2500 + cctvCount * 180;
   const freeLoaners = Math.max(1, Math.floor(laptopsCount / 15));
 
-  const handleRfpSubmit = (e: React.FormEvent) => {
+  const handleRfpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRfpSubmitted(true);
+    setErrorMessage('');
+
+    if (website.trim() !== '') {
+      return;
+    }
+
+    if (!isSheetConnected()) {
+      setErrorMessage(NOT_CONNECTED_MSG);
+      return;
+    }
+
+    if (!isValidIndianMobile(contactPhone)) {
+      setErrorMessage('Please enter a valid 10-digit Indian phone number starting with 6, 7, 8, or 9.');
+      return;
+    }
+
+    const cleanPhone = sanitizeIndianPhone(contactPhone);
+    setIsSubmitting(true);
+
+    try {
+      const scopeSummary = `Office: ${officeLocation || 'Bengaluru'}. Scope: ${
+        requirements || 'Corporate AMC / Procurement RFP'
+      }. Fleet: ${laptopsCount} Laptops/Workstations, ${serversCount} Servers, ${cctvCount} CCTV channels. Est Monthly: ₹${monthlyCost.toLocaleString(
+        'en-IN'
+      )}.`;
+
+      const res = await submitLead({
+        kind: 'lead',
+        source: 'business',
+        name: contactPerson.trim(),
+        phone: cleanPhone,
+        email: contactEmail.trim(),
+        company: companyName.trim(),
+        message: scopeSummary,
+        page: 'corporate-b2b',
+        website: '',
+      });
+
+      if (res.ok) {
+        setLeadRef(res.ref || '');
+        setRfpSubmitted(true);
+      } else {
+        setErrorMessage(getFriendlyErrorMessage(res.error));
+      }
+    } catch (err: any) {
+      setErrorMessage(getFriendlyErrorMessage(err?.message));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -248,12 +313,51 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
             <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2 text-emerald-900">
               <span className="material-symbols-outlined text-[32px] text-emerald-600">check_circle</span>
               <div className="font-bold text-sm">RFP Proposal Inquiry Received!</div>
+              {leadRef && (
+                <div className="text-xs font-mono font-bold text-emerald-800">
+                  Reference Number: {leadRef}
+                </div>
+              )}
               <p className="text-xs">
                 Our Bengaluru Enterprise Accounts Director will connect with {contactPerson} at {contactPhone} shortly with customized quotation and GST schedule.
               </p>
             </div>
           ) : (
             <form onSubmit={handleRfpSubmit} className="space-y-4">
+              {/* Honeypot field */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                style={{ display: 'none' }}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              {errorMessage && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold">
+                    <span className="material-symbols-outlined text-[16px] text-red-600">error</span>
+                    <span>{errorMessage}</span>
+                  </div>
+                  <div>
+                    <a
+                      href={getWhatsAppFallbackUrl(
+                        `Hi IT Kingdom, I had an issue submitting B2B RFP for ${companyName} (${contactPerson}): ${errorMessage}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">chat</span>
+                      <span>Reach B2B Accounts Desk on WhatsApp (919620969619) →</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
@@ -283,7 +387,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
                     Phone / WhatsApp *
@@ -291,9 +395,21 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. 095352 44594"
+                    placeholder="e.g. 98450 12345 (10-digit mobile)"
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    Official Work Email
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="anand@acmetech.com"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
@@ -303,7 +419,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Indiranagar, HSR Layout, Whitefield, Electronic City"
+                    placeholder="e.g. Indiranagar, HSR, Whitefield..."
+                    value={officeLocation}
+                    onChange={(e) => setOfficeLocation(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
@@ -316,6 +434,8 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 <textarea
                   rows={3}
                   placeholder="Mention number of devices, existing pain points, need for laptop rentals, CCTV camera expansion..."
+                  value={requirements}
+                  onChange={(e) => setRequirements(e.target.value)}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                 />
               </div>
@@ -323,9 +443,20 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               <div className="flex justify-center pt-2">
                 <button
                   type="submit"
-                  className="bg-[#0059bb] hover:bg-[#004493] text-white px-8 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer"
+                  disabled={isSubmitting}
+                  className="bg-[#0059bb] hover:bg-[#004493] disabled:bg-slate-400 disabled:cursor-not-allowed text-white px-8 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer flex items-center gap-2"
                 >
-                  Submit Corporate RFP Request
+                  {isSubmitting ? (
+                    <>
+                      <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                      <span>Submitting RFP...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Submit Corporate RFP Request</span>
+                      <span className="material-symbols-outlined text-[16px]">send</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

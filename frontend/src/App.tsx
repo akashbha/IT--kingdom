@@ -36,69 +36,10 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<string>('home');
   const [shopCategory, setShopCategory] = useState<string>('All');
   
-  // Bookings state initialized from INITIAL_BOOKINGS or localStorage
-  const [bookings, setBookings] = useState<RepairBooking[]>(() => {
-    try {
-      const saved = localStorage.getItem('itk_bookings');
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error('Could not load saved bookings', e);
-    }
-    return INITIAL_BOOKINGS;
-  });
-
-  // Save to localStorage on change
-  useEffect(() => {
-    try {
-      localStorage.setItem('itk_bookings', JSON.stringify(bookings));
-    } catch (e) {
-      console.error('Could not persist bookings', e);
-    }
-  }, [bookings]);
-
-  // Dynamic Blog Posts state with localStorage persistence
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => {
-    try {
-      const saved = localStorage.getItem('itk_blog_posts');
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error('Could not load saved blog posts', e);
-    }
-    return BLOG_POSTS;
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('itk_blog_posts', JSON.stringify(blogPosts));
-    } catch (e) {
-      console.error('Could not persist blog posts', e);
-    }
-  }, [blogPosts]);
-
-  // Dynamic Products state with localStorage persistence
-  const [products, setProducts] = useState<ProductItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('itk_products_data');
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error('Could not load saved products', e);
-    }
-    return PRODUCTS_DATA;
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('itk_products_data', JSON.stringify(products));
-    } catch (e) {
-      console.error('Could not persist products', e);
-    }
-  }, [products]);
+  // In-memory application states (no localStorage)
+  const [bookings, setBookings] = useState<RepairBooking[]>(INITIAL_BOOKINGS);
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(BLOG_POSTS);
+  const [products, setProducts] = useState<ProductItem[]>(PRODUCTS_DATA);
 
   // Initial fetch from backend API with local cache fallback
   useEffect(() => {
@@ -296,7 +237,6 @@ export default function App() {
             initialCategory={shopCategory}
             onAddToCart={handleAddToCart}
             onOpenCart={() => setIsCartOpen(true)}
-            products={products}
           />
         )}
 
