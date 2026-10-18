@@ -1,6 +1,50 @@
 {
   "bookings": [
     {
+      "id": "ITK-BLR-24316",
+      "createdAt": "Just now",
+      "customerName": "Rachateshwar Kudambul",
+      "customerPhone": "07892946657",
+      "customerEmail": "rachoteshwarkudambul@gmail.com",
+      "deviceCategory": "Apple MacBook",
+      "deviceModel": "macbook",
+      "issueType": "Screen Cracked / Flickering",
+      "issueDescription": "cracked display",
+      "serviceMode": "walkin",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "",
+      "pincode": "560038",
+      "timeSlot": "2:00 PM - 5:00 PM (Afternoon Slot)",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "Karthik Rao (Senior Display Tech)",
+      "technicianPhone": "095352 44594 - Ext 12",
+      "estimatedCost": "Free Bench Diagnostic",
+      "diagnosticNotes": "Ticket registered into IT Kingdom central intake queue. Dispatched technician on standby."
+    },
+    {
+      "id": "ITK-BLR-29844",
+      "createdAt": "Just now",
+      "customerName": "Shree",
+      "customerPhone": "7892946657",
+      "customerEmail": "rachoteshwarkudambul@gmail.com",
+      "deviceCategory": "Apple MacBook",
+      "deviceModel": "macbook",
+      "issueType": "Screen Cracked / Flickering",
+      "issueDescription": "broken display",
+      "serviceMode": "pickup",
+      "hubLocation": "Doorstep Dispatch - PIN 560038",
+      "address": "1/55 mailsandra",
+      "pincode": "560038",
+      "timeSlot": "2:00 PM - 5:00 PM (Afternoon Slot)",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "Karthik Rao (Senior Display Tech)",
+      "technicianPhone": "095352 44594 - Ext 12",
+      "estimatedCost": "Free Bench Diagnostic",
+      "diagnosticNotes": "Ticket registered into IT Kingdom central intake queue. Dispatched technician on standby."
+    },
+    {
       "id": "BK-1810-0006",
       "createdAt": "Just now",
       "customerName": "Akash Bhagoji",
@@ -366,6 +410,24 @@
     }
   ],
   "blogs": [
+    {
+      "id": "blog-1792322263414",
+      "title": "Welcome to IT kingdom",
+      "category": "Data Recovery",
+      "readTime": "5 Min Read",
+      "author": "Lead Hardware Engineer",
+      "authorRole": "Bengaluru Lab Specialist",
+      "date": "Oct 2026",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCc7TXLSMW1Mj8QRF0vAOk9uDedgEgtXb6MjTmrAFoGWwswhc9dVTm4BYLYNRver2qlYGelzUvXVHh6o4am19L7UJevohqcIAaqB3dK-71Wkeu6gPy7dHbwuqlaO5a_hgla22BzXb5_GxiB2-7W-J6tmXKUW92-0_zLK8JPMI0buXAS4U6Q2Hk6oB5iYR41JSkcUiwd4cpIpJjnsAldI2a62nBh6J5jzBK71DVS5NCu6u9ieX9oYaxiGQ",
+      "excerpt": "sells and services",
+      "content": [
+        "from building the clean iot system"
+      ],
+      "keyTakeaways": [
+        "# welcome to world",
+        "#w"
+      ]
+    },
     {
       "id": "battery-warning-signs",
       "title": "5 Warning Signs Your Business Laptop Battery Is Failing (And Fire Hazards to Avoid)",
@@ -803,7 +865,45 @@
       "message": "Testing local fullstack setup"
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "ITK-ORD-52790",
+      "createdAt": "10/18/2026, 4:55:16 PM",
+      "status": "PENDING_CONFIRMATION",
+      "customerName": "Guest Business",
+      "customerPhone": "Direct Invoicing",
+      "address": "Bengaluru Delivery",
+      "items": [
+        {
+          "product": {
+            "id": "p2",
+            "name": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Dell",
+            "price": 36900,
+            "mrp": 82000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout HQ",
+            "specs": [
+              "Intel Core i5 11th Gen vPro",
+              "16GB LPDDR4x RAM",
+              "256GB NVMe SSD",
+              "Carbon Fiber Chassis",
+              "Backlit Spill-Resistant Keyboard"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 36900,
+      "gstAmount": 6642,
+      "totalAmount": 43542
+    }
+  ],
   "admin": {
     "email": "rachutinexit4545@gmail.com",
     "passwordHash": "",
@@ -811,9 +911,9 @@
   },
   "driveState": {
     "isConnected": true,
-    "lastSyncedAt": "08:52 AM",
+    "lastSyncedAt": "04:47 PM",
     "connectedEmail": "rachutinexit4545@gmail.com",
-    "cloudStorageUsedKb": 255.8,
+    "cloudStorageUsedKb": 252.2,
     "files": [
       {
         "name": "IT_Kingdom_Master_Database.json",
@@ -846,35 +946,17 @@
     ],
     "auditLogs": [
       {
-        "id": "log-1792293739064",
-        "timestamp": "08:52:19 AM",
-        "action": "UPDATE",
-        "entity": "SERVICE_TOKEN",
-        "details": "Updated token BK-1810-0006: Status Completed & Invoiced, Tech: Manjunath N. (Chief BGA Specialist - Indiranagar)",
+        "id": "log-1792322263415",
+        "timestamp": "04:47:43 PM",
+        "action": "CREATE",
+        "entity": "BLOG_POST",
+        "details": "Published new article: \"Welcome to IT kingdom\"",
         "syncedToDrive": true,
         "syncedToExcel": true
       },
       {
-        "id": "log-1792293728428",
-        "timestamp": "08:52:08 AM",
-        "action": "UPDATE",
-        "entity": "SERVICE_TOKEN",
-        "details": "Advanced token BK-1810-0006 to Completed & Invoiced",
-        "syncedToDrive": true,
-        "syncedToExcel": true
-      },
-      {
-        "id": "log-1792293709834",
-        "timestamp": "08:51:49 AM",
-        "action": "SYNC",
-        "entity": "PASSWORD_CHANGE",
-        "details": "Admin session authenticated for rachutinexit4545@gmail.com",
-        "syncedToDrive": true,
-        "syncedToExcel": true
-      },
-      {
-        "id": "log-1792293285861",
-        "timestamp": "08:44:45 AM",
+        "id": "log-1792322185956",
+        "timestamp": "04:46:25 PM",
         "action": "SYNC",
         "entity": "PASSWORD_CHANGE",
         "details": "Admin session authenticated for rachutinexit4545@gmail.com",
