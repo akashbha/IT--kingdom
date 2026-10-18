@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { PWAInstallButton } from './PWAInstallButton';
 
+import { useSettings } from '../context/SettingsContext';
+import { AnnouncementBanner } from './AnnouncementBanner';
+
 interface NavbarProps {
   currentScreen: string;
   onNavigate: (screen: string) => void;
@@ -18,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCart,
   onOpenTrackToken,
 }) => {
+  const { settings } = useSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
 
@@ -38,17 +42,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-50">
+      {/* Top Announcement Banner (Dismissible, only renders when non-empty) */}
+      <AnnouncementBanner />
+
       {/* Top Bar matching design */}
       <div className="w-full bg-[#213145] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#314865]/40">
         <div className="max-w-7xl mx-auto h-10 flex items-center justify-between text-xs font-normal">
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[16px] text-[#ffdbd0]">location_on</span>
-              <span className="truncate max-w-[200px] sm:max-w-none">Indiranagar &amp; HSR Hubs, Bengaluru</span>
+              <span className="truncate max-w-[200px] sm:max-w-none">
+                {settings.address || 'Bengaluru (Chandra Layout, Indiranagar, Koramangala)'}
+              </span>
             </div>
             <div className="hidden md:flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[16px] text-[#d8e2ff]">schedule</span>
-              <span>Same-Day On-Site Support • 10:00 AM - 8:30 PM</span>
+              <span>{settings.hours || 'Same-Day On-Site Support • 10:00 AM - 9:30 PM'}</span>
             </div>
           </div>
 
@@ -66,14 +75,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="hidden sm:inline">Track Token</span>
             </button>
 
-
-
             <a
               className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
-              href="tel:09535244594"
+              href={`tel:${settings.phone || '09535244594'}`}
             >
               <span className="material-symbols-outlined text-[16px]">call</span>
-              <span>095352 44594</span>
+              <span>{settings.phone || '095352 44594'}</span>
             </a>
           </div>
         </div>

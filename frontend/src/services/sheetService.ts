@@ -610,3 +610,247 @@ export async function adminSaveJob(
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
+
+// ----------------------------------------------------
+// Admin Content Management Types & API Functions
+// ----------------------------------------------------
+
+export interface AdminContentPost {
+  row: number;
+  status: 'Draft' | 'Published' | 'Archived' | 'Scheduled' | string;
+  title: string;
+  slug: string;
+  category: string;
+  summary: string;
+  image: string;
+  date: string;
+  updated?: string;
+  body?: string;
+}
+
+export interface AdminContentService {
+  row: number;
+  active: boolean;
+  order: number;
+  name: string;
+  slug: string;
+  icon: string;
+  short: string;
+  long: string;
+}
+
+export interface AdminContentProduct {
+  row: number;
+  active: boolean;
+  name: string;
+  category: string;
+  price: string;
+  description: string;
+  image: string;
+  code: string;
+}
+
+export interface AdminContentSetting {
+  row: number;
+  name: string;
+  value: string;
+}
+
+export interface AdminContentListResponse {
+  ok: boolean;
+  posts?: AdminContentPost[];
+  services?: AdminContentService[];
+  products?: AdminContentProduct[];
+  settings?: AdminContentSetting[];
+  postStatuses?: string[];
+  settingKeys?: string[];
+  error?: string;
+}
+
+export async function adminContentList(key: string): Promise<AdminContentListResponse> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', key, action: 'contentList' }),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminGetPost(
+  key: string,
+  row: number
+): Promise<{ ok: boolean; post?: AdminContentPost; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', key, action: 'getPost', row }),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSavePost(
+  key: string,
+  post: {
+    title: string;
+    slug?: string;
+    category: string;
+    summary: string;
+    image: string;
+    body: string;
+    status: string;
+    date?: string;
+  },
+  row?: number,
+  expect?: string
+): Promise<{ ok: boolean; row?: number; slug?: string; date?: string; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const payload: any = {
+      kind: 'admin',
+      key,
+      action: 'savePost',
+      post,
+    };
+    if (typeof row === 'number') payload.row = row;
+    if (expect !== undefined) payload.expect = expect;
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSaveService(
+  key: string,
+  service: {
+    active: boolean;
+    order: number;
+    name: string;
+    slug?: string;
+    icon: string;
+    short: string;
+    long: string;
+  },
+  row?: number,
+  expect?: string
+): Promise<{ ok: boolean; row?: number; slug?: string; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const payload: any = {
+      kind: 'admin',
+      key,
+      action: 'saveService',
+      service,
+    };
+    if (typeof row === 'number') payload.row = row;
+    if (expect !== undefined) payload.expect = expect;
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSaveProduct(
+  key: string,
+  product: {
+    active: boolean;
+    name: string;
+    category: string;
+    price: string;
+    description: string;
+    image: string;
+    code: string;
+  },
+  row?: number,
+  expect?: string
+): Promise<{ ok: boolean; row?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const payload: any = {
+      kind: 'admin',
+      key,
+      action: 'saveProduct',
+      product,
+    };
+    if (typeof row === 'number') payload.row = row;
+    if (expect !== undefined) payload.expect = expect;
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSaveSetting(
+  key: string,
+  name: string,
+  value: string
+): Promise<{ ok: boolean; value?: string; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        key,
+        action: 'saveSetting',
+        name,
+        value,
+      }),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}

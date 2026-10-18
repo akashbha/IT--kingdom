@@ -9,11 +9,15 @@ import {
   NOT_CONNECTED_MSG,
 } from '../services/sheetService';
 
+import { useSettings } from '../context/SettingsContext';
+import { SEO } from '../components/SEO';
+
 interface ContactScreenProps {
   onOpenBooking: () => void;
 }
 
 export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) => {
+  const { settings } = useSettings();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -77,6 +81,12 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
+      <SEO
+        title="Contact Bengaluru Hardware Diagnostic Hubs | IT Kingdom"
+        description="Connect with senior IT Kingdom technicians for motherboard repair, CCTV security blueprinting, and doorstep technician dispatch in Bengaluru."
+        canonicalPath="/contact"
+      />
+
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-10">
         {/* Header */}
         <div className="max-w-3xl">
@@ -87,7 +97,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             Contact IT Kingdom Bengaluru
           </h1>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            Reach our service desk via direct phone, WhatsApp, or visit our high-precision repair laboratories in Indiranagar and Chandra Layout.
+            Reach our service desk via direct phone, WhatsApp, or visit our high-precision repair laboratories in Bengaluru.
           </p>
         </div>
 
@@ -101,12 +111,12 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             <p className="text-xs text-[#414754]">Speak with a senior hardware technician immediately.</p>
             <div className="pt-2">
               <a
-                href="tel:09535244594"
+                href={`tel:${(settings.phone || '09535244594').replace(/\s+/g, '')}`}
                 className="font-headline font-bold text-lg text-[#0059bb] hover:underline"
               >
-                095352 44594
+                {settings.phone || '095352 44594'}
               </a>
-              <div className="text-[11px] text-[#717786] mt-0.5">Mon - Sat · 10:00 AM - 8:30 PM</div>
+              <div className="text-[11px] text-[#717786] mt-0.5">{settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM'}</div>
             </div>
           </div>
 
@@ -118,13 +128,15 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             <p className="text-xs text-[#414754]">Share device photos, error codes, and get instant quotes.</p>
             <div className="pt-2">
               <a
-                href={getWhatsAppFallbackUrl('Hi IT Kingdom, I need assistance with a repair / enquiry.')}
+                href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=${encodeURIComponent(
+                  'Hi IT Kingdom, I need assistance with a repair / enquiry.'
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors"
               >
                 <span className="material-symbols-outlined text-[16px]">chat</span>
-                <span>Chat: 919620969619</span>
+                <span>Chat: {settings.whatsapp || '919620969619'}</span>
               </a>
               <div className="text-[11px] text-[#717786] mt-0.5">Fast Response Under 10 Mins</div>
             </div>

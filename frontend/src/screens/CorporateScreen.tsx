@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SEO } from '../components/SEO';
 import {
   isSheetConnected,
   submitLead,
@@ -89,6 +90,11 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
+      <SEO
+        title="Corporate IT AMC & Hardware SLAs in Bengaluru | IT Kingdom"
+        description="Eliminate workforce downtime with guaranteed 2-hour on-site technician dispatch, instant hot-swap laptop loaners, scheduled preventive thermal cleanings, and 100% GST tax invoices."
+        canonicalPath="/corporate-b2b"
+      />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-12">
         {/* Header */}
         <div className="max-w-3xl">
