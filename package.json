@@ -15,7 +15,7 @@
     "clean": "npm run clean:frontend && npm run clean:backend",
     "clean:frontend": "npm run clean --prefix frontend",
     "clean:backend": "npm run clean --prefix backend",
-    "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend"
+    "install:all": "npm install --include=dev && npm install --prefix frontend --include=dev && npm install --prefix backend --include=dev"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -1,28 +1,6 @@
 {
   "bookings": [
     {
-      "id": "ITK-BLR-43071",
-      "createdAt": "2026-10-19T09:07:13.877Z",
-      "customerName": "Kavitha Ramesh",
-      "customerPhone": "9845012345",
-      "customerEmail": "kavitha@example.com",
-      "deviceCategory": "Laptop",
-      "deviceModel": "MacBook Air M2 (Liquid Spill)",
-      "issueType": "Liquid Damage",
-      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
-      "serviceMode": "pickup",
-      "hubLocation": "Chandra Layout Super Hub (HQ)",
-      "address": "14th Cross, Indiranagar",
-      "pincode": "560038",
-      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
-      "status": "Device Received in Lab",
-      "statusStep": 2,
-      "assignedTechnician": "",
-      "technicianPhone": "",
-      "estimatedCost": "To be estimated post-diagnosis",
-      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
-    },
-    {
       "id": "ITK-BLR-43936",
       "createdAt": "2026-10-19T06:30:07.461Z",
       "customerName": "Kavitha Ramesh",
@@ -227,7 +205,7 @@
       "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
       "category": "Commercial Laptops",
       "brand": "Lenovo",
-      "price": 46500,
+      "price": 500000,
       "mrp": 98000,
       "condition": "Certified Refurbished (Grade A+)",
       "warranty": "1-Year Full Hardware Warranty",
@@ -245,7 +223,8 @@
       "sku": "ITK-LEN-P1",
       "stockQuantity": 2,
       "lowStockThreshold": 3,
-      "published": true
+      "published": true,
+      "image": ""
     },
     {
       "id": "p2",
@@ -2183,7 +2162,7 @@
       "phone": "7892946657",
       "source": "phone_inquiry",
       "serviceCategory": "PRODUCT Inquiry",
-      "status": "NEW",
+      "status": "CONTACTED",
       "priority": "NORMAL",
       "notes": "Hardware Procurement Quote Request: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (Qty: 5, Price: ₹36900). Total Payable: ₹2,17,710 (Base: ₹1,84,500, GST: ₹33,210). GSTIN: N/A [Order: ITK-ORD-79929] [Email: rachoteshwarkudambul@gmail.com] [Page: shop-cart]"
     },
@@ -2646,6 +2625,105 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "audit-1792413577598-394",
+      "timestamp": "2026-10-19T12:39:37.598Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "SETTINGS_UPDATE",
+      "entityType": "SETTINGS",
+      "entityId": "hub_settings",
+      "details": "Updated hub settings: whatsappPhone"
+    },
+    {
+      "id": "audit-1792413253997-365",
+      "timestamp": "2026-10-19T12:34:13.997Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792408866838-639",
+      "details": "Lead status changed from CONVERTED to IN_PROGRESS"
+    },
+    {
+      "id": "audit-1792413248269-103",
+      "timestamp": "2026-10-19T12:34:08.269Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792408866838-639",
+      "details": "Lead status changed from IN_PROGRESS to CONVERTED"
+    },
+    {
+      "id": "audit-1792413242870-915",
+      "timestamp": "2026-10-19T12:34:02.871Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792403776396-206",
+      "details": "Lead status changed from NEW to CONTACTED"
+    },
+    {
+      "id": "audit-1792413238020-530",
+      "timestamp": "2026-10-19T12:33:58.020Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43071",
+      "details": "Deleted booking ticket ITK-BLR-43071"
+    },
+    {
+      "id": "audit-1792413232513-971",
+      "timestamp": "2026-10-19T12:33:52.513Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-22803",
+      "details": "Deleted booking ticket ITK-BLR-22803"
+    },
+    {
+      "id": "audit-1792412762641-104",
+      "timestamp": "2026-10-19T12:26:02.641Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "PRODUCT",
+      "entityId": "p1",
+      "details": "Updated product Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD) [Fields: name, category, price, image, sku, published]"
+    },
+    {
+      "id": "audit-1792412544970-521",
+      "timestamp": "2026-10-19T12:22:24.970Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-22803",
+      "details": "Status updated from \"Ready for Delivery\" to \"Completed & Closed\""
+    },
+    {
+      "id": "audit-1792412542562-612",
+      "timestamp": "2026-10-19T12:22:22.562Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-22803",
+      "details": "Status updated from \"Technician Assigned\" to \"Ready for Delivery\""
+    },
+    {
+      "id": "audit-1792412539821-970",
+      "timestamp": "2026-10-19T12:22:19.821Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-22803",
+      "details": "Status updated from \"Pending Dispatch\" to \"Technician Assigned\""
+    },
+    {
+      "id": "audit-1792412525584-538",
+      "timestamp": "2026-10-19T12:22:05.584Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
     {
       "id": "audit-1792409601928-157",
       "timestamp": "2026-10-19T11:33:21.928Z",
@@ -3659,7 +3737,7 @@
     "businessName": "IT Kingdom Bengaluru",
     "supportPhone": "+91 96209 69619",
     "supportEmail": "support@itkingdom.in",
-    "whatsappPhone": "919620969619",
+    "whatsappPhone": "7892946657",
     "headquartersAddress": "#42, 1st Main, Chandra Layout, Vijayanagar, Bengaluru, Karnataka 560040",
     "gstin": "29ABCDE1234F1Z5",
     "emergencySlaMinutes": 120,
