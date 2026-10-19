@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { BrandLogo } from '../common/BrandLogo';
 
 export interface DashboardLoginViewProps {
   onLogin: (email: string, password: string, remember: boolean) => Promise<{ success: boolean; error?: string }>;
@@ -86,12 +87,12 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         className="relative z-10 w-full max-w-[460px] bg-[#0b1c30]/95 border border-[#1b2d47] rounded-3xl p-7 sm:p-9 shadow-2xl backdrop-blur-xl shadow-black/80"
       >
         {/* Subtle Brand Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center size-14 rounded-2xl bg-gradient-to-br from-blue-600 to-[#004596] shadow-lg shadow-blue-900/40 text-white mb-4 border border-blue-400/30">
-            <Cpu className="size-7 text-white" />
+        <div className="text-center mb-8 flex flex-col items-center">
+          <div className="mb-4">
+            <BrandLogo variant="dark" size="login" animated={true} />
           </div>
 
-          <div className="flex items-center justify-center gap-2 mb-1.5">
+          <div className="flex items-center justify-center gap-2 mb-2">
             <span className="text-[11px] font-bold uppercase tracking-widest text-[#ea580c] bg-orange-950/40 border border-orange-700/40 px-2.5 py-0.5 rounded-full">
               Executive Portal
             </span>
@@ -101,11 +102,11 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            IT Kingdom Control Hub
+          <h1 className="text-xl font-bold text-white tracking-tight">
+            Control Hub Administration
           </h1>
           <p className="text-xs text-slate-400 mt-1 font-medium">
-            Bengaluru IT Hardware & Chip-Level Administration Desk
+            Bengaluru IT Hardware &amp; Chip-Level Diagnostics
           </p>
         </div>
 

@@ -13,6 +13,10 @@ import {
   FileText,
   User,
   ExternalLink,
+  Plus,
+  Trash2,
+  AlertTriangle,
+  Save,
 } from 'lucide-react';
 import { AdminLead } from '../../services/sheetService';
 
@@ -20,6 +24,16 @@ interface DashboardLeadsViewProps {
   leads: AdminLead[];
   statuses: string[];
   onSetStatus: (lead: AdminLead, newStatus: string) => Promise<void>;
+  onCreateLead?: (lead: {
+    name: string;
+    phone: string;
+    email?: string;
+    company?: string;
+    serviceCategory?: string;
+    source?: string;
+    message?: string;
+  }) => Promise<void>;
+  onDeleteLead?: (lead: AdminLead) => Promise<void>;
   actionInProgress: Record<string, boolean>;
 }
 
@@ -27,11 +41,26 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
   leads,
   statuses,
   onSetStatus,
+  onCreateLead,
+  onDeleteLead,
   actionInProgress,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
+  const [isCreatingLead, setIsCreatingLead] = useState(false);
+  const [isSubmittingNew, setIsSubmittingNew] = useState(false);
+  const [leadToDelete, setLeadToDelete] = useState<AdminLead | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [newLeadForm, setNewLeadForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    company: '',
+    serviceCategory: 'Laptop Repair',
+    source: 'Manual Intake',
+    message: '',
+  });
   const itemsPerPage = 8;
 
   // Selected lead for detail inspection
@@ -86,11 +115,34 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Total Leads:</span>
-            <span className="px-2.5 py-0.5 rounded-lg bg-orange-50 text-[#ea580c] font-mono font-bold border border-orange-200">
-              {leads.length}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-slate-500">Total Leads:</span>
+              <span className="px-2.5 py-0.5 rounded-lg bg-orange-50 text-[#ea580c] font-mono font-bold border border-orange-200">
+                {leads.length}
+              </span>
+            </div>
+            {onCreateLead && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNewLeadForm({
+                    name: '',
+                    phone: '',
+                    email: '',
+                    company: '',
+                    serviceCategory: 'Laptop Repair',
+                    source: 'Manual Intake',
+                    message: '',
+                  });
+                  setIsCreatingLead(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#ea580c] hover:bg-[#d44d08] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="size-4" />
+                <span>New Inquiry</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -254,6 +306,17 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                       <Phone className="size-3.5 text-[#0059bb]" />
                       <span>Call Lead</span>
                     </a>
+
+                    {onDeleteLead && (
+                      <button
+                        type="button"
+                        onClick={() => setLeadToDelete(lead)}
+                        title="Delete or archive inquiry"
+                        className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="size-3.5 text-rose-600" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -289,6 +352,245 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
             >
               <ChevronRight className="size-4" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Create Lead Modal */}
+      {isCreatingLead && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSubmittingNew) setIsCreatingLead(false);
+          }}
+        >
+          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/75">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-orange-50 border border-orange-200 text-[#ea580c] flex items-center justify-center">
+                  <PhoneCall className="size-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#0b1c30]">
+                    Create Service Inquiry / Corporate Lead
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Direct manual inquiry intake recorded in database and audit ledger.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCreatingLead(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!onCreateLead || !newLeadForm.name || !newLeadForm.phone) return;
+                setIsSubmittingNew(true);
+                try {
+                  await onCreateLead(newLeadForm);
+                  setIsCreatingLead(false);
+                } finally {
+                  setIsSubmittingNew(false);
+                }
+              }}
+              className="p-5 sm:p-6 overflow-y-auto space-y-3.5 text-xs"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Customer Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newLeadForm.name}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, name: e.target.value })}
+                    placeholder="e.g. Ramesh Kumar"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Mobile Phone *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={newLeadForm.phone}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, phone: e.target.value })}
+                    placeholder="e.g. 9845012345"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={newLeadForm.email}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
+                    placeholder="client@company.in"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Company / Organization
+                  </label>
+                  <input
+                    type="text"
+                    value={newLeadForm.company}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, company: e.target.value })}
+                    placeholder="e.g. Infosys Ltd / Personal"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Service Interest
+                  </label>
+                  <select
+                    value={newLeadForm.serviceCategory}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, serviceCategory: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#ea580c] cursor-pointer"
+                  >
+                    <option value="Laptop Repair">Laptop / MacBook Chip-Level Repair</option>
+                    <option value="CCTV Security">CCTV & Surveillance Installation</option>
+                    <option value="Network Infrastructure">Enterprise Networking & NAS Storage</option>
+                    <option value="Corporate AMC">Annual Maintenance Contract (AMC)</option>
+                    <option value="Hardware Procurement">Enterprise Hardware Procurement</option>
+                  </select>
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Source
+                  </label>
+                  <input
+                    type="text"
+                    value={newLeadForm.source}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, source: e.target.value })}
+                    placeholder="Walk-in Desk, Phone, Referral..."
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Inquiry Notes / Specific Requirements
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={newLeadForm.message}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, message: e.target.value })}
+                    placeholder="Enter customer device specifications, budget, or timeline requirements..."
+                    className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#ea580c]"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 border-t border-slate-100 bg-slate-50/75 flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+                <button
+                  type="button"
+                  onClick={() => setIsCreatingLead(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingNew}
+                  className="px-4 py-2 rounded-xl bg-[#ea580c] hover:bg-[#d44d08] disabled:opacity-50 text-white font-bold flex items-center gap-2 shadow-xs cursor-pointer"
+                >
+                  <Save className="size-4" />
+                  <span>{isSubmittingNew ? 'Saving...' : 'Record Lead'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {leadToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) setLeadToDelete(null);
+          }}
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0b1c30]">
+                  Confirm Lead Deletion
+                </h3>
+                <p className="text-xs text-slate-500">
+                  This action removes the customer inquiry record.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div className="text-slate-500 text-[11px]">Customer Inquiry:</div>
+              <div className="font-bold text-[#0b1c30] text-sm">{leadToDelete.name}</div>
+              <div className="flex items-center gap-2 font-mono text-slate-500 text-[10px]">
+                <span>Phone: {leadToDelete.phone}</span>
+                {leadToDelete.company && <span>· {leadToDelete.company}</span>}
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to delete this customer inquiry? It will be permanently removed from the CRM database and audit logs will record this action.
+            </p>
+
+            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setLeadToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  if (!onDeleteLead) return;
+                  setIsDeleting(true);
+                  try {
+                    await onDeleteLead(leadToDelete);
+                    setLeadToDelete(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{isDeleting ? 'Deleting...' : 'Delete Inquiry'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

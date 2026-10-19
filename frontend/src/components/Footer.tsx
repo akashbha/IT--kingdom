@@ -7,6 +7,7 @@ import {
   trackEmailContactClick,
   trackWhatsAppClick,
 } from '../lib/analytics';
+import { BrandLogo } from './common/BrandLogo';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -25,10 +26,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
         >
           {/* Col 1: About & Info */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="font-headline font-bold text-xl tracking-tight text-[#0059bb] uppercase">
-                IT Kingdom
-              </span>
+            <div className="flex items-center">
+              <Link
+                to="/"
+                onClick={() => {
+                  onNavigate('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-block cursor-pointer focus:outline-none transition-transform duration-200 hover:scale-[1.01]"
+                aria-label="IT KINGDOM Home"
+              >
+                <BrandLogo variant="light" size="footer" animated={false} alt="IT KINGDOM" />
+              </Link>
             </div>
             <p className="text-sm text-[#414754] leading-relaxed">
               Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center.

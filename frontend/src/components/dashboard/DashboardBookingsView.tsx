@@ -18,6 +18,10 @@ import {
   ExternalLink,
   X,
   FileText,
+  Plus,
+  Trash2,
+  AlertTriangle,
+  Save,
 } from 'lucide-react';
 import { AdminBooking } from '../../services/sheetService';
 
@@ -26,6 +30,8 @@ interface DashboardBookingsViewProps {
   statuses: string[];
   onSetStatus: (booking: AdminBooking, newStatus: string) => Promise<void>;
   onStartTracking: (booking: AdminBooking) => Promise<void>;
+  onCreateBooking?: (booking: any) => Promise<void>;
+  onDeleteBooking?: (booking: AdminBooking) => Promise<void>;
   actionInProgress: Record<string, boolean>;
   notifyPreferences: Record<number, boolean>;
   onToggleNotify: (row: number, val: boolean) => void;
@@ -37,6 +43,8 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
   statuses,
   onSetStatus,
   onStartTracking,
+  onCreateBooking,
+  onDeleteBooking,
   actionInProgress,
   notifyPreferences,
   onToggleNotify,
@@ -46,6 +54,23 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState<'all' | 'doorstep' | 'centre' | 'online'>('all');
   const [currentPage, setCurrentPage] = useState(1);
+  const [isCreatingBooking, setIsCreatingBooking] = useState(false);
+  const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
+  const [bookingToDelete, setBookingToDelete] = useState<AdminBooking | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [newBookingForm, setNewBookingForm] = useState({
+    customerName: '',
+    customerPhone: '',
+    customerEmail: '',
+    deviceCategory: 'Laptop',
+    deviceModel: '',
+    issueType: 'Chip-Level Motherboard Diagnostics',
+    issueDescription: '',
+    serviceMode: 'walkin',
+    hubLocation: 'Chandra Layout Super Hub (HQ)',
+    timeSlot: 'Today - Immediate Intake',
+    address: '',
+  });
   const itemsPerPage = 8;
 
   // Selected booking for detailed drawer modal
@@ -107,11 +132,38 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Filtered:</span>
-            <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0059bb] font-mono font-bold border border-blue-200">
-              {filteredBookings.length} of {bookings.length}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-slate-500">Filtered:</span>
+              <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0059bb] font-mono font-bold border border-blue-200">
+                {filteredBookings.length} of {bookings.length}
+              </span>
+            </div>
+            {onCreateBooking && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNewBookingForm({
+                    customerName: '',
+                    customerPhone: '',
+                    customerEmail: '',
+                    deviceCategory: 'Laptop',
+                    deviceModel: '',
+                    issueType: 'Chip-Level Motherboard Diagnostics',
+                    issueDescription: '',
+                    serviceMode: 'walkin',
+                    hubLocation: 'Chandra Layout Super Hub (HQ)',
+                    timeSlot: 'Today - Immediate Intake',
+                    address: '',
+                  });
+                  setIsCreatingBooking(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="size-4" />
+                <span>New Walk-in Intake</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -368,6 +420,18 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                       <Cpu className="size-3.5" />
                       <span>{isCreatingJob ? 'Initializing...' : 'Bench Job'}</span>
                     </button>
+
+                    {/* Cancel / Delete booking */}
+                    {onDeleteBooking && (
+                      <button
+                        type="button"
+                        onClick={() => setBookingToDelete(b)}
+                        title="Cancel or delete booking ticket"
+                        className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="size-3.5 text-rose-600" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -511,15 +575,277 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             </div>
 
             <div className="p-4 border-t border-slate-100 bg-slate-50/75 flex items-center justify-between">
-              <span className="text-[11px] text-slate-500">
-                Current Status: <strong className="text-[#0b1c30]">{selectedBooking.status || 'New'}</strong>
-              </span>
+              <div>
+                {onDeleteBooking && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = selectedBooking;
+                      setSelectedBooking(null);
+                      setBookingToDelete(target);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>Cancel / Delete Ticket</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] text-slate-500">
+                  Current Status: <strong className="text-[#0b1c30]">{selectedBooking.status || 'New'}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBooking(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200 cursor-pointer transition-colors"
+                >
+                  Close Details
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* New Walk-in Intake Creation Modal */}
+      {isCreatingBooking && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSubmittingBooking) setIsCreatingBooking(false);
+          }}
+        >
+          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/75">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-blue-50 border border-blue-200 text-[#0059bb] flex items-center justify-center">
+                  <CalendarClock className="size-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#0b1c30]">
+                    Walk-in Diagnostic Intake
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Register a repair token directly for front-desk walk-in customers.
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => setSelectedBooking(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 border border-slate-200 cursor-pointer transition-colors"
+                onClick={() => setIsCreatingBooking(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
               >
-                Close Details
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!onCreateBooking || !newBookingForm.customerName || !newBookingForm.customerPhone) return;
+                setIsSubmittingBooking(true);
+                try {
+                  await onCreateBooking(newBookingForm);
+                  setIsCreatingBooking(false);
+                } finally {
+                  setIsSubmittingBooking(false);
+                }
+              }}
+              className="p-5 sm:p-6 overflow-y-auto space-y-3.5 text-xs"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Customer Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newBookingForm.customerName}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, customerName: e.target.value })}
+                    placeholder="e.g. Anand Sharma"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Mobile Phone *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={newBookingForm.customerPhone}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, customerPhone: e.target.value })}
+                    placeholder="e.g. 9845012345"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={newBookingForm.customerEmail}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, customerEmail: e.target.value })}
+                    placeholder="customer@domain.com"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Service Mode
+                  </label>
+                  <select
+                    value={newBookingForm.serviceMode}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, serviceMode: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0059bb] cursor-pointer"
+                  >
+                    <option value="walkin">🏢 Walk-in Front Desk Intake</option>
+                    <option value="pickup">🚗 Doorstep Technician Pickup</option>
+                  </select>
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Device Model *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newBookingForm.deviceModel}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, deviceModel: e.target.value })}
+                    placeholder="e.g. MacBook Pro M1 2020 / ThinkPad X1"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Service Category
+                  </label>
+                  <select
+                    value={newBookingForm.issueType}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, issueType: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0059bb] cursor-pointer"
+                  >
+                    <option value="Chip-Level Motherboard Diagnostics">Chip-Level Logic Board Diagnostics</option>
+                    <option value="Display / Retina Screen Replacement">Display / Screen Replacement</option>
+                    <option value="OEM Battery Replacement">OEM Battery Replacement</option>
+                    <option value="Liquid Damage Recovery">Liquid Damage Chemical Bath & QC</option>
+                    <option value="Thermal Overheating / Fan Service">Thermal Paste & Heat Sink Service</option>
+                    <option value="OS Installation / SSD Upgrade">NVMe SSD Upgrade & Data Migration</option>
+                  </select>
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">
+                    Issue Description &amp; Symptoms
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newBookingForm.issueDescription}
+                    onChange={(e) => setNewBookingForm({ ...newBookingForm, issueDescription: e.target.value })}
+                    placeholder="No power, kernel panic on boot, blinking amber light..."
+                    className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 border-t border-slate-100 bg-slate-50/75 flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+                <button
+                  type="button"
+                  onClick={() => setIsCreatingBooking(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingBooking}
+                  className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2 shadow-xs cursor-pointer"
+                >
+                  <Save className="size-4" />
+                  <span>{isSubmittingBooking ? 'Registering...' : 'Register Repair Intake'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete / Cancel Booking Confirmation Modal */}
+      {bookingToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) setBookingToDelete(null);
+          }}
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0b1c30]">
+                  Cancel Repair Booking
+                </h3>
+                <p className="text-xs text-slate-500">
+                  This action removes or cancels the active repair ticket.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div className="text-slate-500 text-[11px]">Booking Ticket:</div>
+              <div className="font-bold text-[#0b1c30] text-sm">#{bookingToDelete.ref || bookingToDelete.row} - {bookingToDelete.name}</div>
+              <div className="flex items-center gap-2 font-mono text-slate-500 text-[10px]">
+                <span>{bookingToDelete.service}</span>
+                <span>·</span>
+                <span>{bookingToDelete.phone}</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to cancel or delete this repair booking? The ticket will be removed from active dispatch schedules and archived in the immutable audit log.
+            </p>
+
+            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setBookingToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                Keep Booking
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  if (!onDeleteBooking) return;
+                  setIsDeleting(true);
+                  try {
+                    await onDeleteBooking(bookingToDelete);
+                    setBookingToDelete(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{isDeleting ? 'Cancelling...' : 'Cancel Booking'}</span>
               </button>
             </div>
           </div>

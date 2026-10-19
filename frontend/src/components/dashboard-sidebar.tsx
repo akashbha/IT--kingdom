@@ -34,6 +34,7 @@ import {
   ShieldAlert,
   History,
 } from 'lucide-react';
+import { BrandLogo } from './common/BrandLogo';
 
 export interface NavItem {
   id: string;
@@ -332,24 +333,20 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div
             onClick={() => handleItemClick('overview')}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-2 cursor-pointer group min-w-0"
+            title="IT Kingdom Control Hub"
           >
-            <div className="relative size-10 rounded-xl bg-gradient-to-tr from-[#0059bb] via-[#0070ea] to-[#2563eb] flex items-center justify-center text-white shadow-md shadow-[#0059bb]/30 border border-blue-400/30 shrink-0 group-hover:scale-105 transition-transform duration-200">
-              <Compass className="size-5.5 text-white" />
-              <div className="absolute -bottom-0.5 -right-0.5 size-2.5 bg-emerald-500 rounded-full border-2 border-[#071324] animate-pulse" />
-            </div>
-
-            {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-sm tracking-tight text-white uppercase font-headline">
-                    IT Kingdom
-                  </span>
-                  <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider rounded bg-[#cd4811] text-white">
-                    PRO
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400 truncate">Control Hub · Bengaluru</p>
+            {collapsed ? (
+              <div className="relative size-10 rounded-xl bg-[#0b1c30] border border-blue-500/30 flex items-center justify-center shadow-md shadow-blue-900/30 shrink-0 group-hover:scale-105 transition-transform duration-200 p-1">
+                <BrandLogo variant="dark" iconOnly size="sidebar-collapsed" animated={true} />
+                <div className="absolute -bottom-0.5 -right-0.5 size-2.5 bg-emerald-500 rounded-full border-2 border-[#071324] animate-pulse" />
+              </div>
+            ) : (
+              <div className="min-w-0 flex-1 flex items-center justify-between gap-1.5">
+                <BrandLogo variant="dark" size="sidebar" animated={true} />
+                <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider rounded bg-[#cd4811] text-white shrink-0">
+                  PRO
+                </span>
               </div>
             )}
           </div>

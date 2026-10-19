@@ -603,7 +603,113 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     return { success: false, error: 'Could not delete order' };
   };
 
-  // Services
+  // Bookings CRUD
+  const handleCreateBookingAction = async (form: any) => {
+    setActionInProgress((prev) => ({ ...prev, 'create-booking': true }));
+    try {
+      const created = await api.createBooking({
+        customerName: form.customerName,
+        customerPhone: form.customerPhone,
+        customerEmail: form.customerEmail,
+        deviceCategory: form.deviceCategory,
+        deviceModel: form.deviceModel,
+        issueType: form.issueType,
+        issueDescription: form.issueDescription,
+        serviceMode: form.serviceMode,
+        hubLocation: form.hubLocation,
+        timeSlot: form.timeSlot,
+        address: form.address,
+        status: 'Pending Dispatch',
+      });
+      setSuccessBanner(`Repair booking ${created.id} registered successfully!`);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Failed to create repair booking: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'create-booking': false }));
+    }
+  };
+
+  const handleDeleteBookingAction = async (booking: AdminBooking) => {
+    setActionInProgress((prev) => ({ ...prev, 'delete-booking': true }));
+    try {
+      const target = rawBookings.find(
+        (b) =>
+          b.id === booking.ref ||
+          (b.customerPhone === booking.phone && b.customerName === booking.name)
+      );
+      const targetId = target?.id || booking.ref;
+      const ok = await api.deleteBooking(targetId);
+      if (ok) {
+        setSuccessBanner(`Booking ticket #${targetId} cancelled and deleted.`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner(`Could not delete booking #${targetId}`);
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error deleting booking: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-booking': false }));
+    }
+  };
+
+  // Leads CRUD
+  const handleCreateLeadAction = async (leadData: any) => {
+    setActionInProgress((prev) => ({ ...prev, 'create-lead': true }));
+    try {
+      const created = await api.adminCreateLead({
+        name: leadData.name,
+        phone: leadData.phone,
+        email: leadData.email,
+        company: leadData.company,
+        serviceCategory: leadData.serviceCategory,
+        source: leadData.source || 'Manual Intake',
+        notes: leadData.message,
+        status: 'NEW',
+        priority: 'NORMAL',
+        estimatedValue: 0,
+      });
+      if (created) {
+        setSuccessBanner(`Service inquiry recorded for ${created.name}!`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner('Failed to create lead inquiry.');
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error creating lead: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'create-lead': false }));
+    }
+  };
+
+  const handleDeleteLeadAction = async (lead: AdminLead) => {
+    setActionInProgress((prev) => ({ ...prev, 'delete-lead': true }));
+    try {
+      const target = rawLeads.find(
+        (l) =>
+          (lead.email && l.email === lead.email) ||
+          l.phone === lead.phone ||
+          l.name === lead.name
+      );
+      if (!target) {
+        setErrorBanner('Lead record not found for deletion.');
+        return;
+      }
+      const ok = await api.adminDeleteLead(target.id);
+      if (ok) {
+        setSuccessBanner(`Customer inquiry from "${lead.name}" deleted.`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner('Could not delete inquiry.');
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error deleting lead: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-lead': false }));
+    }
+  };
+
+  // Services CRUD
   const handleSaveServiceAction = async (draft: {
     row?: number;
     active: boolean;
@@ -653,7 +759,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // Products
+  const handleDeleteServiceAction = async (service: AdminContentService) => {
+    setActionInProgress((prev) => ({ ...prev, 'delete-service': true }));
+    try {
+      const existing = rawServices.find(
+        (s) => s.slug === service.slug || s.title === service.name || s.id === service.slug
+      );
+      const targetId = existing?.id || service.slug || service.name;
+      const ok = await api.deleteService(targetId);
+      if (ok) {
+        setSuccessBanner(`Service category "${service.name}" deleted successfully.`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner(`Failed to delete service "${service.name}".`);
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error deleting service: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-service': false }));
+    }
+  };
+
+  const handleToggleServicePublish = async (service: AdminContentService, active: boolean) => {
+    try {
+      const existing = rawServices.find(
+        (s) => s.slug === service.slug || s.title === service.name || s.id === service.slug
+      );
+      if (!existing) return;
+      await api.updateService(existing.id, { published: active });
+      setSuccessBanner(`Service "${service.name}" is now ${active ? 'Active' : 'Inactive'}.`);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Could not update service status: ${err?.message}`);
+    }
+  };
+
+  // Products CRUD
   const handleSaveProductAction = async (draft: {
     row?: number;
     active: boolean;
@@ -708,10 +849,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // Blog Posts
-  const handleSavePostAction = async (draft: any) => {
+  const handleDeleteProductAction = async (product: AdminContentProduct) => {
+    setActionInProgress((prev) => ({ ...prev, 'delete-product': true }));
+    try {
+      const existing = rawProducts.find(
+        (p) => p.sku === product.code || p.id === product.code || p.name === product.name
+      );
+      const targetId = existing?.id || product.code;
+      const ok = await api.deleteProduct(targetId);
+      if (ok) {
+        setSuccessBanner(`Hardware product "${product.name}" deleted successfully.`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner(`Failed to delete product "${product.name}".`);
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error deleting product: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-product': false }));
+    }
+  };
+
+  const handleToggleProductPublish = async (product: AdminContentProduct, active: boolean) => {
+    try {
+      const existing = rawProducts.find(
+        (p) => p.sku === product.code || p.id === product.code || p.name === product.name
+      );
+      if (!existing) return;
+      await api.updateProduct(existing.id, { published: active, inStock: active });
+      setSuccessBanner(`Product "${product.name}" is now ${active ? 'Active' : 'Inactive'}.`);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Could not update product status: ${err?.message}`);
+    }
+  };
+
+  // Blog Posts CRUD
+  const handleSavePostAction = async (
+    draft: any,
+    statusOverride?: 'Draft' | 'Published' | 'Archived'
+  ) => {
     setActionInProgress((prev) => ({ ...prev, 'save-post': true }));
     try {
+      const finalStatus = statusOverride || draft.status || 'Draft';
       const existing = rawBlogs.find((b) => b.slug === draft.slug || b.title === draft.title);
       if (existing) {
         await api.updateBlogPost({
@@ -722,7 +902,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           excerpt: draft.summary,
           image: draft.image,
           body: draft.body,
-          status: draft.status,
+          status: finalStatus,
         });
       } else {
         await api.createBlogPost({
@@ -739,16 +919,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           content: [draft.body],
           keyTakeaways: ['Preventive diagnostics', 'OEM verified components'],
           body: draft.body,
-          status: draft.status,
+          status: finalStatus,
         });
       }
-      setSuccessBanner(`Article "${draft.title}" saved!`);
+      setSuccessBanner(`Article "${draft.title}" saved as ${finalStatus}!`);
       setIsEditingPost(false);
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error saving post: ${err?.message}`);
     } finally {
       setActionInProgress((prev) => ({ ...prev, 'save-post': false }));
+    }
+  };
+
+  const handleDeletePostAction = async (post: AdminContentPost) => {
+    setActionInProgress((prev) => ({ ...prev, 'delete-post': true }));
+    try {
+      const existing = rawBlogs.find(
+        (b) => b.slug === post.slug || b.id === post.slug || b.title === post.title
+      );
+      const targetId = existing?.id || post.slug;
+      const ok = await api.deleteBlogPost(targetId);
+      if (ok) {
+        setSuccessBanner(`Technical article "${post.title}" deleted.`);
+        loadDashboardData(true);
+      } else {
+        setErrorBanner(`Failed to delete article "${post.title}".`);
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error deleting article: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-post': false }));
+    }
+  };
+
+  const handleTogglePostStatus = async (
+    post: AdminContentPost,
+    status: 'Draft' | 'Published' | 'Archived'
+  ) => {
+    try {
+      const existing = rawBlogs.find(
+        (b) => b.slug === post.slug || b.id === post.slug || b.title === post.title
+      );
+      if (!existing) return;
+      await api.updateBlogPost({ ...existing, status });
+      setSuccessBanner(`Article "${post.title}" status changed to ${status}.`);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Could not update article status: ${err?.message}`);
     }
   };
 
@@ -918,6 +1136,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               onStartTracking={async (b) => {
                 handleSelectTab('jobs');
               }}
+              onCreateBooking={handleCreateBookingAction}
+              onDeleteBooking={handleDeleteBookingAction}
               actionInProgress={actionInProgress}
               notifyPreferences={{}}
               onToggleNotify={() => {}}
@@ -937,6 +1157,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
                   loadDashboardData(true);
                 }
               }}
+              onCreateLead={handleCreateLeadAction}
+              onDeleteLead={handleDeleteLeadAction}
               actionInProgress={actionInProgress}
             />
           )}
@@ -988,6 +1210,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             <DashboardProductsView
               products={mappedProducts}
               onSaveProduct={handleSaveProductAction}
+              onDeleteProduct={handleDeleteProductAction}
+              onTogglePublish={handleToggleProductPublish}
               actionInProgress={actionInProgress}
             />
           )}
@@ -1008,6 +1232,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             <DashboardServicesView
               services={mappedServices}
               onSaveService={handleSaveServiceAction}
+              onDeleteService={handleDeleteServiceAction}
+              onTogglePublish={handleToggleServicePublish}
               actionInProgress={actionInProgress}
               availableIcons={AVAILABLE_SERVICE_ICONS}
             />
@@ -1058,6 +1284,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               postDraft={postDraft}
               setPostDraft={setPostDraft}
               onSavePost={handleSavePostAction}
+              onDeletePost={handleDeletePostAction}
+              onToggleStatus={handleTogglePostStatus}
               actionInProgress={actionInProgress}
               isLoadingFullPost={false}
             />

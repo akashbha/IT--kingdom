@@ -4,6 +4,7 @@ import {
   Search,
   Plus,
   Edit2,
+  Trash2,
   CheckCircle2,
   XCircle,
   Tag,
@@ -16,6 +17,7 @@ import {
   X,
   Save,
   Image as ImageIcon,
+  AlertTriangle,
 } from 'lucide-react';
 import { AdminContentProduct } from '../../services/sheetService';
 
@@ -32,18 +34,24 @@ interface DashboardProductsViewProps {
     image: string;
     code: string;
   }) => Promise<void>;
+  onDeleteProduct?: (product: AdminContentProduct) => Promise<void>;
+  onTogglePublish?: (product: AdminContentProduct, active: boolean) => Promise<void>;
   actionInProgress: Record<string, boolean>;
 }
 
 export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
   products,
   onSaveProduct,
+  onDeleteProduct,
+  onTogglePublish,
   actionInProgress,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
+  const [productToDelete, setProductToDelete] = useState<AdminContentProduct | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const itemsPerPage = 8;
 
   // Product editor modal state
@@ -245,15 +253,18 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                     <Laptop className="size-10 text-slate-400" />
                   )}
 
-                  <span
-                    className={`absolute top-2 right-2 px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase border ${
+                  <button
+                    type="button"
+                    onClick={() => onTogglePublish && onTogglePublish(p, !p.active)}
+                    title={p.active ? 'Click to deactivate / unpublish' : 'Click to activate / publish'}
+                    className={`absolute top-2 right-2 px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase border cursor-pointer transition-colors ${
                       p.active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                     }`}
                   >
                     {p.active ? 'Active' : 'Inactive'}
-                  </span>
+                  </button>
 
                   <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-xs text-slate-800 text-[10px] font-mono border border-slate-200 shadow-2xs">
                     {p.category || 'General'}
@@ -280,14 +291,24 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleOpenEdit(p)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <Edit2 className="size-3" />
-                  <span>Edit</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setProductToDelete(p)}
+                    title="Delete product item"
+                    className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="size-3.5 text-rose-600" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(p)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Edit2 className="size-3" />
+                    <span>Edit</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -442,23 +463,118 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               </div>
 
               <div className="p-4 border-t border-slate-100 bg-slate-50/75 flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={actionInProgress['save-product']}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 disabled:opacity-50 text-white font-semibold flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
-                >
-                  <Save className="size-4" />
-                  <span>{actionInProgress['save-product'] ? 'Saving...' : 'Save Product'}</span>
-                </button>
+                <div>
+                  {editingDraft.row && onDeleteProduct && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditing(false);
+                        const target = products.find(
+                          (x) =>
+                            x.row === editingDraft.row ||
+                            x.code === editingDraft.code ||
+                            x.name === editingDraft.name
+                        );
+                        if (target) setProductToDelete(target);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span>Delete Product</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 cursor-pointer transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={actionInProgress['save-product']}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 disabled:opacity-50 text-white font-semibold flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
+                  >
+                    <Save className="size-4" />
+                    <span>{actionInProgress['save-product'] ? 'Saving...' : 'Save Product'}</span>
+                  </button>
+                </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Product Delete Confirmation Modal */}
+      {productToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) setProductToDelete(null);
+          }}
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0b1c30]">
+                  Confirm Hardware Deletion
+                </h3>
+                <p className="text-xs text-slate-500">
+                  This action removes the hardware unit from the catalog.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div className="text-slate-500 text-[11px]">Hardware product:</div>
+              <div className="font-bold text-[#0b1c30] text-sm">{productToDelete.name}</div>
+              <div className="flex items-center gap-2 font-mono text-slate-500 text-[10px]">
+                <span>SKU: {productToDelete.code}</span>
+                <span>·</span>
+                <span>Price: {productToDelete.price}</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to delete this hardware product? It will be permanently removed from inventory records and immediately taken down from the public online store.
+            </p>
+
+            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setProductToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  if (!onDeleteProduct) return;
+                  setIsDeleting(true);
+                  try {
+                    await onDeleteProduct(productToDelete);
+                    setProductToDelete(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{isDeleting ? 'Deleting...' : 'Delete Product'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

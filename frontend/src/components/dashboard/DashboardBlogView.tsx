@@ -4,6 +4,7 @@ import {
   Search,
   Plus,
   Edit2,
+  Trash2,
   FileText,
   Clock,
   Save,
@@ -11,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import { AdminContentPost } from '../../services/sheetService';
 import { SafeMarkdown } from '../SafeMarkdown';
@@ -47,7 +49,9 @@ interface DashboardBlogViewProps {
       date: string;
     }>
   >;
-  onSavePost: (status: 'Draft' | 'Published' | 'Archived') => Promise<void>;
+  onSavePost: (draft: any, status?: 'Draft' | 'Published' | 'Archived') => Promise<void>;
+  onDeletePost?: (post: AdminContentPost) => Promise<void>;
+  onToggleStatus?: (post: AdminContentPost, status: 'Draft' | 'Published' | 'Archived') => Promise<void>;
   actionInProgress: Record<string, boolean>;
   isLoadingFullPost?: boolean;
 }
@@ -61,12 +65,16 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
   postDraft,
   setPostDraft,
   onSavePost,
+  onDeletePost,
+  onToggleStatus,
   actionInProgress,
   isLoadingFullPost = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
+  const [postToDelete, setPostToDelete] = useState<AdminContentPost | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const filteredPosts = posts.filter((p) => {
     const matchesStatus =
@@ -184,6 +192,18 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              {onToggleStatus && (
+                <select
+                  value={p.status || 'Draft'}
+                  onChange={(e) => onToggleStatus(p, e.target.value as any)}
+                  className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 cursor-pointer focus:outline-none focus:border-[#0059bb]"
+                >
+                  <option value="Published">Published</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Archived">Archived</option>
+                </select>
+              )}
+
               <a
                 href={`/blog/${p.slug}`}
                 target="_blank"
@@ -193,6 +213,15 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                 <span>Live</span>
                 <ExternalLink className="size-3 text-[#0059bb]" />
               </a>
+
+              <button
+                type="button"
+                onClick={() => setPostToDelete(p)}
+                title="Delete article"
+                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <Trash2 className="size-3.5 text-rose-600" />
+              </button>
 
               <button
                 type="button"
@@ -343,19 +372,37 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
 
             {/* Bottom Actions Bar */}
             <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setIsEditingPost(false)}
-                className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
+              <div>
+                {postDraft.row && onDeletePost && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditingPost(false);
+                      const target = posts.find(
+                        (x) => x.row === postDraft.row || x.slug === postDraft.slug
+                      );
+                      if (target) setPostToDelete(target);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>Delete Article</span>
+                  </button>
+                )}
+              </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setIsEditingPost(false)}
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
                   disabled={actionInProgress['save-post']}
-                  onClick={() => onSavePost('Draft')}
+                  onClick={() => onSavePost({ ...postDraft, status: 'Draft' }, 'Draft')}
                   className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-xs cursor-pointer"
                 >
                   Save Draft
@@ -363,13 +410,80 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                 <button
                   type="button"
                   disabled={actionInProgress['save-post']}
-                  onClick={() => onSavePost('Published')}
+                  onClick={() => onSavePost({ ...postDraft, status: 'Published' }, 'Published')}
                   className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2 text-xs shadow-xs cursor-pointer"
                 >
                   <Save className="size-4" />
                   <span>{actionInProgress['save-post'] ? 'Publishing...' : 'Publish Live'}</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {postToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) setPostToDelete(null);
+          }}
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0b1c30]">
+                  Confirm Article Deletion
+                </h3>
+                <p className="text-xs text-slate-500">
+                  This action removes the article from the knowledge base.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div className="text-slate-500 text-[11px]">Article to be deleted:</div>
+              <div className="font-bold text-[#0b1c30] text-sm">{postToDelete.title}</div>
+              <div className="font-mono text-slate-400 text-[10px]">/blog/{postToDelete.slug}</div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to delete this technical article? It will be permanently deleted from the database and Google Sheet CMS, and immediately removed from the public website.
+            </p>
+
+            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setPostToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  if (!onDeletePost) return;
+                  setIsDeleting(true);
+                  try {
+                    await onDeletePost(postToDelete);
+                    setPostToDelete(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{isDeleting ? 'Deleting...' : 'Delete Article'}</span>
+              </button>
             </div>
           </div>
         </div>

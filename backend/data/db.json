@@ -1,72 +1,6 @@
 {
   "bookings": [
     {
-      "id": "ITK-BLR-52048",
-      "createdAt": "2026-10-19T09:13:54.577Z",
-      "customerName": "Rachateshwar Kudambul",
-      "customerPhone": "7892946657",
-      "customerEmail": "rachoteshwarkudambul@gmail.com",
-      "deviceCategory": "Apple MacBook",
-      "deviceModel": "Apple MacBook (macbook)",
-      "issueType": "Apple MacBook",
-      "issueDescription": "macbook - Screen Cracked / Flickering: dum",
-      "serviceMode": "pickup",
-      "hubLocation": "560038",
-      "address": "78 mailsandra",
-      "pincode": "560038",
-      "timeSlot": "2026-10-19 (6:00 PM - 8:00 PM)",
-      "status": "Device Received in Lab",
-      "statusStep": 2,
-      "assignedTechnician": "Mobile Dispatch Unit #4",
-      "technicianPhone": "095352 44594",
-      "estimatedCost": "To be estimated post-diagnosis",
-      "diagnosticNotes": "Booked via web portal for Doorstep Pickup. Slot: 6:00 PM - 8:00 PM"
-    },
-    {
-      "id": "ITK-BLR-63720",
-      "createdAt": "2026-10-19T09:10:28.989Z",
-      "customerName": "Kavitha Ramesh",
-      "customerPhone": "9845012345",
-      "customerEmail": "kavitha@example.com",
-      "deviceCategory": "Laptop",
-      "deviceModel": "MacBook Air M2 (Liquid Spill)",
-      "issueType": "Liquid Damage",
-      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
-      "serviceMode": "pickup",
-      "hubLocation": "Chandra Layout Super Hub (HQ)",
-      "address": "14th Cross, Indiranagar",
-      "pincode": "560038",
-      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
-      "status": "Device Received in Lab",
-      "statusStep": 2,
-      "assignedTechnician": "",
-      "technicianPhone": "",
-      "estimatedCost": "To be estimated post-diagnosis",
-      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
-    },
-    {
-      "id": "ITK-BLR-66317",
-      "createdAt": "2026-10-19T09:09:38.213Z",
-      "customerName": "Kavitha Ramesh",
-      "customerPhone": "9845012345",
-      "customerEmail": "kavitha@example.com",
-      "deviceCategory": "Laptop",
-      "deviceModel": "MacBook Air M2 (Liquid Spill)",
-      "issueType": "Liquid Damage",
-      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
-      "serviceMode": "pickup",
-      "hubLocation": "Chandra Layout Super Hub (HQ)",
-      "address": "14th Cross, Indiranagar",
-      "pincode": "560038",
-      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
-      "status": "Device Received in Lab",
-      "statusStep": 2,
-      "assignedTechnician": "",
-      "technicianPhone": "",
-      "estimatedCost": "To be estimated post-diagnosis",
-      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
-    },
-    {
       "id": "ITK-BLR-43071",
       "createdAt": "2026-10-19T09:07:13.877Z",
       "customerName": "Kavitha Ramesh",
@@ -309,7 +243,7 @@
       "gstRate": 18,
       "icon": "computer",
       "sku": "ITK-LEN-P1",
-      "stockQuantity": 3,
+      "stockQuantity": 2,
       "lowStockThreshold": 3,
       "published": true
     },
@@ -891,6 +825,18 @@
   ],
   "blogs": [
     {
+      "id": "bga-reballing-1792408867097",
+      "title": "BGA Reballing for Liquid-Damaged MacBooks 1792408867097",
+      "slug": "bga-reballing-1792408867097",
+      "category": "Hardware Repair",
+      "status": "Published",
+      "excerpt": "Internal lab procedure for micro-soldering.",
+      "content": [
+        "Step-by-step soldering flux application."
+      ],
+      "date": "Oct 19, 2026"
+    },
+    {
       "id": "bga-reballing-1792401029118",
       "title": "BGA Reballing for Liquid-Damaged MacBooks 1792401029118",
       "slug": "bga-reballing-1792401029118",
@@ -1169,88 +1115,6 @@
   ],
   "services": [
     {
-      "title": "Thermal Overhaul & Fan Bearing Service",
-      "slug": "thermal-overhaul-fan-service",
-      "category": "laptop",
-      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
-      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
-      "startingPrice": 999,
-      "published": true,
-      "id": "thermal-overhaul-fan-bearing-service"
-    },
-    {
-      "title": "Thermal Overhaul & Fan Bearing Service",
-      "slug": "thermal-overhaul-fan-service",
-      "category": "laptop",
-      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
-      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
-      "startingPrice": 999,
-      "published": true,
-      "id": "thermal-overhaul-fan-bearing-service"
-    },
-    {
-      "title": "Thermal Overhaul & Fan Bearing Service",
-      "slug": "thermal-overhaul-fan-service",
-      "category": "laptop",
-      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
-      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
-      "startingPrice": 999,
-      "published": true,
-      "id": "thermal-overhaul-fan-bearing-service"
-    },
-    {
-      "title": "Thermal Overhaul & Fan Bearing Service",
-      "slug": "thermal-overhaul-fan-service",
-      "category": "laptop",
-      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
-      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
-      "startingPrice": 999,
-      "published": true,
-      "id": "thermal-overhaul-fan-bearing-service"
-    },
-    {
-      "id": "laptop-screen",
-      "title": "Laptop Screen Repair",
-      "category": "laptop",
-      "icon": "laptop_chromebook",
-      "badge": "6-Month Warranty",
-      "shortDesc": "Cracked OLED/FHD screens, flickering, dead vertical lines, or dim backlight. Original panels installed with color calibration.",
-      "fullDesc": "We stock original OEM display panels for Apple MacBook Retina, Dell XPS/Latitude, Lenovo ThinkPad, HP EliteBook, and high-refresh ASUS/Acer gaming laptops. Includes bezel realignment, hinge torque adjustment, and display color profiling.",
-      "startingPrice": 1850,
-      "priceDisplay": "From ₹1,850",
-      "warranty": "6 Months Replacement Warranty",
-      "turnaround": "2 - 4 Hours (Same Day)",
-      "highlights": [
-        "Original IPS / OLED / FHD 120Hz-240Hz Panels",
-        "Zero Dead Pixel Guarantee",
-        "TrueTone & Color Profile Calibration",
-        "Hinge Re-torque & Bezel Resealing"
-      ],
-      "slug": "laptop-screen",
-      "published": true
-    },
-    {
-      "id": "battery-replacement",
-      "title": "Battery & Power Replacement",
-      "category": "laptop",
-      "icon": "battery_charging_full",
-      "badge": "1-Year Warranty",
-      "shortDesc": "Swift OEM battery swaps for swollen cells, fast draining, degraded cycle counts, and charging IC power rail diagnosis.",
-      "fullDesc": "Degraded or swollen lithium-polymer batteries can crack your trackpad or warp aluminum chassis. We test internal resistance, calibrate SMBus charge controllers, and swap cells using OEM battery packs backed by a 1-year warranty.",
-      "startingPrice": 1450,
-      "priceDisplay": "From ₹1,450",
-      "warranty": "1-Year Comprehensive Warranty",
-      "turnaround": "45 - 90 Minutes",
-      "highlights": [
-        "Grade-A Japanese / Korean Li-Ion Cells",
-        "Zero Swelling Safety Guarantee",
-        "Type-C USB-PD Charging IC Testing",
-        "Eco-friendly disposal of hazardous cells"
-      ],
-      "slug": "battery-replacement",
-      "published": true
-    },
-    {
       "id": "motherboard-repair",
       "title": "Motherboard Chip-Level Repair",
       "category": "laptop",
@@ -1293,27 +1157,6 @@
       "published": true
     },
     {
-      "id": "network-cabling",
-      "title": "Enterprise Network & Wi-Fi Cabling",
-      "category": "network",
-      "icon": "hub",
-      "badge": "Enterprise Cat6",
-      "shortDesc": "Structured fiber/Cat6 trunking, server rack installation, VLAN routing, and Cisco/Ubiquiti enterprise mesh Wi-Fi optimization.",
-      "fullDesc": "Complete office IT infrastructure cabling. We organize server racks with cable management patch panels, install Cisco Catalyst and Ubiquiti UniFi enterprise access points with zero dead zones, and configure segmented VLANs for guest and corporate traffic.",
-      "startingPrice": 4500,
-      "priceDisplay": "Custom Blueprint",
-      "warranty": "5-Year Structural Cabling Warranty",
-      "turnaround": "Custom Timeline",
-      "highlights": [
-        "Cat6 / Cat6A Gigabit Structured Trunking",
-        "Ubiquiti UniFi Mesh Wi-Fi Roaming",
-        "Server Rack & Patch Panel Termination",
-        "Fluke Certified Cable Continuity Tests"
-      ],
-      "slug": "network-cabling",
-      "published": true
-    },
-    {
       "id": "corporate-amc",
       "title": "Corporate AMC & On-Site SLA",
       "category": "amc",
@@ -1332,91 +1175,7 @@
         "100% Tax-Deductible GST Billing"
       ],
       "slug": "corporate-amc",
-      "published": true
-    },
-    {
-      "id": "data-recovery",
-      "title": "Data Recovery & Forensic Backup",
-      "category": "laptop",
-      "icon": "hard_drive",
-      "badge": "Cleanroom Recovery",
-      "shortDesc": "Deep sector recovery from clicking hard drives, corrupted SSD controllers, formatted partitions, and water-damaged NVMe modules.",
-      "fullDesc": "Cleanroom head swaps, NAND chip-off extraction, and cryptographic bitstream recovery with strict Non-Disclosure Agreements (NDA). Your sensitive client and accounting data is treated with clinical confidentiality.",
-      "startingPrice": 2500,
-      "priceDisplay": "From ₹2,500",
-      "warranty": "Verified File Integrity",
-      "turnaround": "24 - 72 Hours",
-      "highlights": [
-        "No Data, No Recovery Fee Guarantee",
-        "Strict Corporate Non-Disclosure (NDA)",
-        "Cleanroom Mechanical Platter Restoration",
-        "Encrypted Delivery on Secure Storage"
-      ],
-      "slug": "data-recovery",
-      "published": true
-    },
-    {
-      "id": "keyboard-trackpad",
-      "title": "Keyboard & Trackpad Overhaul",
-      "category": "laptop",
-      "icon": "keyboard",
-      "badge": "OEM Riveted Fitting",
-      "shortDesc": "Sticky keys, missed keypresses, broken scissor mechanisms, liquid spillage, or unresponsive multi-touch glass trackpads.",
-      "fullDesc": "OEM backlit keyboard assemblies with precision rivet or screw mounting. We restore natural tactile response and calibrate haptic feedback on MacBook Force Touch trackpads.",
-      "startingPrice": 1200,
-      "priceDisplay": "From ₹1,200",
-      "warranty": "6 Months Warranty",
-      "turnaround": "2 - 4 Hours",
-      "highlights": [
-        "Original Backlit Key Mechanisms",
-        "Rivet-precision Chassis Installation",
-        "Haptic Touchpad Calibration",
-        "Complete Dust and Debris Removal"
-      ],
-      "slug": "keyboard-trackpad",
-      "published": true
-    },
-    {
-      "id": "thermal-cooling",
-      "title": "Thermal Overhaul & Fan Optimization",
-      "category": "laptop",
-      "icon": "mode_fan",
-      "badge": "Kryonaut Compound",
-      "shortDesc": "Aggressive thermal throttling, fan grinding noise, sudden shutdowns under load, and clogged copper heat pipes.",
-      "fullDesc": "We disassemble cooling shrouds, clean high-density microfins, replace degraded thermal pads with high-conductivity silicone, and apply enthusiast-grade Thermal Grizzly Kryonaut compound.",
-      "startingPrice": 850,
-      "priceDisplay": "From ₹850",
-      "warranty": "100% Drop in Peak Temps",
-      "turnaround": "1 Hour Express",
-      "highlights": [
-        "Thermal Grizzly Kryonaut Paste",
-        "High-speed Magnetic Levitation Fan Inspection",
-        "Copper Vapor Chamber Heat-pipe Check",
-        "15°C - 25°C Sustained Temperature Drop"
-      ],
-      "slug": "thermal-cooling",
-      "published": true
-    },
-    {
-      "id": "nas-server-setup",
-      "title": "Office NAS & Local Cloud Storage",
-      "category": "network",
-      "icon": "dns",
-      "badge": "Synology / QNAP",
-      "shortDesc": "Centralized high-speed storage for media agencies, architects, and engineering teams with automatic mirrored RAID redundancy.",
-      "fullDesc": "Say goodbye to slow public clouds. We set up 10GbE network-attached storage with Synology or QNAP systems, automatic Mac Time Machine / Windows snapshots, and role-based folder permissions.",
-      "startingPrice": 6500,
-      "priceDisplay": "From ₹6,500",
-      "warranty": "2-Year Configuration Support",
-      "turnaround": "1 - 2 Days",
-      "highlights": [
-        "RAID 1 / RAID 5 Automated Redundancy",
-        "10-Gigabit Local File Access Speeds",
-        "Encrypted Off-Site Ransomware Protection",
-        "Seamless Multi-User Access Permissions"
-      ],
-      "slug": "nas-server-setup",
-      "published": true
+      "published": false
     }
   ],
   "coverage": [
@@ -1585,6 +1344,15 @@
   ],
   "contactInquiries": [
     {
+      "id": "INQ-1792408866838-702",
+      "createdAt": "2026-10-19T11:21:06.838Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
       "id": "INQ-1792403776395-285",
       "createdAt": "2026-10-19T09:56:16.395Z",
       "status": "NEW",
@@ -1658,6 +1426,106 @@
     }
   ],
   "orders": [
+    {
+      "id": "ITK-ORD-17468",
+      "createdAt": "2026-10-19T11:21:07.032Z",
+      "customerName": "Arjun Das",
+      "customerPhone": "9741223344",
+      "customerEmail": "",
+      "address": "HSR Layout, Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p1",
+            "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Lenovo",
+            "price": 46500,
+            "mrp": 98000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Indiranagar Hub",
+            "specs": [
+              "Intel Core i7 12th Gen",
+              "16GB DDR4 3200MHz",
+              "512GB NVMe M.2 SSD",
+              "14\" FHD IPS Anti-Glare",
+              "Windows 11 Pro Licenced"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-LEN-P1",
+            "stockQuantity": 3,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p1",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 46500,
+      "gstAmount": 8370,
+      "totalAmount": 54870,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": ""
+    },
+    {
+      "id": "ITK-ORD-50174",
+      "createdAt": "2026-10-19T11:21:06.961Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "address": "Infosys Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-1",
+            "name": "OEM MacBook Pro 16 Battery",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "OEM MacBook Pro 16 Battery"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        },
+        {
+          "product": {
+            "id": "item-line-2",
+            "name": "Logic Board Ultrasonic Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 3500,
+            "mrp": 3500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "Logic Board Ultrasonic Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 12500,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-2242."
+    },
     {
       "id": "ITK-ORD-79929",
       "createdAt": "2026-10-19T09:56:16.319Z",
@@ -2298,6 +2166,17 @@
   },
   "leads": [
     {
+      "id": "lead-1792408866838-639",
+      "createdAt": "2026-10-19T11:21:06.838Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "IN_PROGRESS",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
       "id": "lead-1792403776396-206",
       "createdAt": "2026-10-19T09:56:16.396Z",
       "name": "Rachateshwar Kudambul",
@@ -2315,7 +2194,7 @@
       "phone": "9844112233",
       "source": "phone_inquiry",
       "serviceCategory": "Corporate AMC",
-      "status": "NEW",
+      "status": "CONTACTED",
       "priority": "NORMAL",
       "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
     },
@@ -2423,6 +2302,37 @@
     }
   ],
   "quotes": [
+    {
+      "id": "QT-2026-2242",
+      "createdAt": "2026-10-19T11:21:06.892Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "company": "Infosys Ltd",
+      "items": [
+        {
+          "id": "line-1",
+          "description": "OEM MacBook Pro 16 Battery",
+          "quantity": 2,
+          "unitPrice": 4500,
+          "amount": 9000
+        },
+        {
+          "id": "line-2",
+          "description": "Logic Board Ultrasonic Rework",
+          "quantity": 1,
+          "unitPrice": 3500,
+          "amount": 3500
+        }
+      ],
+      "subtotal": 12500,
+      "gstRate": 18,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "validUntil": "2026-11-02",
+      "status": "ACCEPTED",
+      "notes": "",
+      "convertedOrderId": "ITK-ORD-50174"
+    },
     {
       "id": "QT-2026-7580",
       "createdAt": "2026-10-19T09:10:29.054Z",
@@ -2605,6 +2515,19 @@
   ],
   "stockMovements": [
     {
+      "id": "mov-1792408867032-564",
+      "timestamp": "2026-10-19T11:21:07.032Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": -1,
+      "previousStock": 3,
+      "newStock": 2,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-17468",
+      "adminUser": "E-Commerce System"
+    },
+    {
       "id": "mov-1792403776321-161",
       "timestamp": "2026-10-19T09:56:16.321Z",
       "productId": "p2",
@@ -2723,6 +2646,402 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "audit-1792409601928-157",
+      "timestamp": "2026-10-19T11:33:21.928Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-66317",
+      "details": "Deleted booking ticket ITK-BLR-66317"
+    },
+    {
+      "id": "audit-1792409597641-526",
+      "timestamp": "2026-10-19T11:33:17.641Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Deleted booking ticket ITK-BLR-52048"
+    },
+    {
+      "id": "audit-1792409512301-500",
+      "timestamp": "2026-10-19T11:31:52.301Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-cooling",
+      "details": "Deleted service Thermal Overhaul & Fan Optimization"
+    },
+    {
+      "id": "audit-1792409509533-801",
+      "timestamp": "2026-10-19T11:31:49.533Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "data-recovery",
+      "details": "Deleted service Data Recovery & Forensic Backup"
+    },
+    {
+      "id": "audit-1792409504812-450",
+      "timestamp": "2026-10-19T11:31:44.812Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "battery-replacement",
+      "details": "Deleted service Battery & Power Replacement"
+    },
+    {
+      "id": "audit-1792409500530-230",
+      "timestamp": "2026-10-19T11:31:40.530Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "network-cabling",
+      "details": "Deleted service Enterprise Network & Wi-Fi Cabling"
+    },
+    {
+      "id": "audit-1792409497087-672",
+      "timestamp": "2026-10-19T11:31:37.087Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "nas-server-setup",
+      "details": "Deleted service Office NAS & Local Cloud Storage"
+    },
+    {
+      "id": "audit-1792409494932-559",
+      "timestamp": "2026-10-19T11:31:34.932Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "keyboard-trackpad",
+      "details": "Deleted service Keyboard & Trackpad Overhaul"
+    },
+    {
+      "id": "audit-1792409484946-637",
+      "timestamp": "2026-10-19T11:31:24.946Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-63720",
+      "details": "Deleted booking ticket ITK-BLR-63720"
+    },
+    {
+      "id": "audit-1792409477906-929",
+      "timestamp": "2026-10-19T11:31:17.906Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-35927",
+      "details": "Deleted booking ticket ITK-BLR-35927"
+    },
+    {
+      "id": "audit-1792409356031-641",
+      "timestamp": "2026-10-19T11:29:16.031Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "laptop-screen",
+      "details": "Deleted service Laptop Screen Repair"
+    },
+    {
+      "id": "audit-1792409353730-121",
+      "timestamp": "2026-10-19T11:29:13.730Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Deleted service Thermal Overhaul & Fan Bearing Service"
+    },
+    {
+      "id": "audit-1792409312136-894",
+      "timestamp": "2026-10-19T11:28:32.136Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-35927",
+      "details": "Updated booking details: diagnosticNotes, status"
+    },
+    {
+      "id": "audit-1792409296774-301",
+      "timestamp": "2026-10-19T11:28:16.774Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-35927",
+      "details": "Status updated from \"Device Received in Lab\" to \"Quality Testing & QC\""
+    },
+    {
+      "id": "audit-1792409264869-221",
+      "timestamp": "2026-10-19T11:27:44.869Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792408866838-639",
+      "details": "Lead status changed from NEW to IN_PROGRESS"
+    },
+    {
+      "id": "audit-1792409249235-167",
+      "timestamp": "2026-10-19T11:27:29.235Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792408867217-956",
+      "timestamp": "2026-10-19T11:21:07.217Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Created new service catalog item: Thermal Overhaul & Fan Bearing Service (laptop)"
+    },
+    {
+      "id": "audit-1792408867180-610",
+      "timestamp": "2026-10-19T11:21:07.180Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-1792408867097",
+      "details": "Updated blog article \"BGA Reballing for Liquid-Damaged MacBooks 1792408867097\" [Status: Published]"
+    },
+    {
+      "id": "audit-1792408867129-468",
+      "timestamp": "2026-10-19T11:21:07.129Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-1792408867097",
+      "details": "Authored new technical article: \"BGA Reballing for Liquid-Damaged MacBooks 1792408867097\" (Status: Draft)"
+    },
+    {
+      "id": "audit-1792408867046-760",
+      "timestamp": "2026-10-19T11:21:07.046Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 2"
+    },
+    {
+      "id": "audit-1792408866998-285",
+      "timestamp": "2026-10-19T11:21:06.998Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-50174",
+      "details": "Converted accepted quote QT-2026-2242 into confirmed Sales Order ITK-ORD-50174"
+    },
+    {
+      "id": "audit-1792408866917-641",
+      "timestamp": "2026-10-19T11:21:06.917Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-2242",
+      "details": "Generated quotation QT-2026-2242 for Infosys Team Lead (Total: ₹14,750)"
+    },
+    {
+      "id": "audit-1792408866742-174",
+      "timestamp": "2026-10-19T11:21:06.742Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-35927",
+      "details": "Status updated from \"Pending Dispatch\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792408866528-170",
+      "timestamp": "2026-10-19T11:21:06.528Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792406966409-328",
+      "timestamp": "2026-10-19T10:49:26.409Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792401029036-668",
+      "details": "Lead status changed from NEW to CONTACTED"
+    },
+    {
+      "id": "audit-1792406929112-284",
+      "timestamp": "2026-10-19T10:48:49.112Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406921101-886",
+      "timestamp": "2026-10-19T10:48:41.102Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406916276-500",
+      "timestamp": "2026-10-19T10:48:36.276Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406910911-355",
+      "timestamp": "2026-10-19T10:48:30.911Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406900570-355",
+      "timestamp": "2026-10-19T10:48:20.570Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "nas-server-setup",
+      "details": "Updated service Office NAS & Local Cloud Storage [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406891183-282",
+      "timestamp": "2026-10-19T10:48:11.183Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "corporate-amc",
+      "details": "Updated service Corporate AMC & On-Site SLA [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406886584-282",
+      "timestamp": "2026-10-19T10:48:06.584Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-cooling",
+      "details": "Updated service Thermal Overhaul & Fan Optimization [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406801666-280",
+      "timestamp": "2026-10-19T10:46:41.666Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406727486-414",
+      "timestamp": "2026-10-19T10:45:27.486Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "data-recovery",
+      "details": "Updated service Data Recovery & Forensic Backup [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406723041-747",
+      "timestamp": "2026-10-19T10:45:23.041Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "corporate-amc",
+      "details": "Updated service Corporate AMC & On-Site SLA [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406716406-950",
+      "timestamp": "2026-10-19T10:45:16.406Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "corporate-amc",
+      "details": "Updated service Corporate AMC & On-Site SLA [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406688114-128",
+      "timestamp": "2026-10-19T10:44:48.114Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406678107-931",
+      "timestamp": "2026-10-19T10:44:38.107Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406672583-198",
+      "timestamp": "2026-10-19T10:44:32.583Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406664833-444",
+      "timestamp": "2026-10-19T10:44:24.833Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-cooling",
+      "details": "Updated service Thermal Overhaul & Fan Optimization [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406647505-261",
+      "timestamp": "2026-10-19T10:44:07.505Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406591947-846",
+      "timestamp": "2026-10-19T10:43:11.947Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406582188-896",
+      "timestamp": "2026-10-19T10:43:02.189Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Updated service Thermal Overhaul & Fan Bearing Service [Fields: title, slug, icon, shortDesc, fullDesc, published]"
+    },
+    {
+      "id": "audit-1792406566171-501",
+      "timestamp": "2026-10-19T10:42:46.171Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
     {
       "id": "audit-1792403993461-364",
       "timestamp": "2026-10-19T09:59:53.461Z",

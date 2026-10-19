@@ -7,6 +7,7 @@ import { AnnouncementBanner } from './AnnouncementBanner';
 import { Button } from './ui/button';
 import { Popover } from './ui/popover';
 import { trackPhoneContactClick } from '../lib/analytics';
+import { BrandLogo } from './common/BrandLogo';
 
 
 interface NavbarProps {
@@ -111,25 +112,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-4">
           {/* Brand Logo & Wordmark */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/"
               onClick={() => handleNavClick('home')}
-              className="flex items-center gap-2 text-left group cursor-pointer focus:outline-none"
+              className="flex items-center text-left group cursor-pointer focus:outline-none transition-transform duration-200 hover:scale-[1.01]"
+              aria-label="IT KINGDOM Home"
             >
-              <img
-                alt="IT Kingdom Brand Logo"
-                className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-                src="https://lh3.googleusercontent.com/aida/AEtjO1UjpGAsViyrTqU88847oIQDNB5WheqokPfGgspJ6fib-L2ErT2Ee9xg3SQCo7SmrRFhWQCHUzAkqnB-IHmZo1wbJ5fI9d2bptlQq43GX8xDRQtWHZBf0FitXp91ovEE8Kgu-Pya57MeIztKFg5EFvLRZQfrVARrzAQQ1kN-s8kRZIgmp7QqHN9raKFBM9d8AvHVGtHNT5SL_HYC7rZQ7Cj8XUu9jYfdws54MtRipA0_8aUYlavZCzj-U2BG"
+              <BrandLogo
+                variant="light"
+                size="header"
+                animated={true}
+                alt="IT KINGDOM"
               />
-              <div className="flex flex-col">
-                <span className="font-headline font-semibold text-[20px] tracking-tight text-[#0b1c30] uppercase leading-none">
-                  IT Kingdom
-                </span>
-                <span className="text-[10px] font-bold text-[#414754] tracking-wider uppercase mt-0.5">
-                  Hardware &amp; Service Hub
-                </span>
-              </div>
             </Link>
           </div>
 
@@ -162,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Action CTAs & Profile */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Cart / Hardware Quote trigger */}
             <button
               onClick={onOpenCart}
@@ -186,14 +181,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Book a Repair Button */}
-            <Button
-              variant="orange"
-              size="default"
-              onClick={onOpenBooking}
-              className="hidden sm:inline-flex text-xs md:text-sm font-semibold shadow-md active:scale-95"
-            >
-              Book a Repair / Free Diagnosis
-            </Button>
+            <div className="hidden lg:block">
+              <Button
+                variant="orange"
+                size="default"
+                onClick={onOpenBooking}
+                className="text-xs md:text-sm font-semibold shadow-md active:scale-95"
+              >
+                Book a Repair / Free Diagnosis
+              </Button>
+            </div>
 
             {/* User Profile Icon */}
             <div className="relative">
