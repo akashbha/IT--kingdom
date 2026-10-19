@@ -108,36 +108,40 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-              <Layers className="size-5 text-[#60a5fa]" />
-              <span>Service Categories &amp; Repair Capabilities</span>
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Logic board repair, display replacements, battery swaps, CCTV &amp; corporate AMC.
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="size-10 rounded-xl bg-blue-50 border border-blue-200 text-[#0059bb] flex items-center justify-center shrink-0">
+              <Layers className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] tracking-tight">
+                Service Categories &amp; Repair Capabilities
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Logic board repair, display replacements, battery swaps, CCTV &amp; corporate AMC.
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={handleOpenNew}
-            className="px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold transition-all shadow-md shadow-blue-500/20 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="size-4" />
             <span>Add Service Category</span>
           </button>
         </div>
 
-        <div className="relative pt-2 border-t border-[#182a45]">
+        <div className="relative pt-2 border-t border-slate-100">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search service categories..."
-            className="w-full bg-[#081528] border border-[#203759] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#0059bb]"
+            className="w-full bg-slate-50/80 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white transition-colors"
           />
         </div>
       </div>
@@ -147,22 +151,22 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
         {filteredServices.map((s) => (
           <div
             key={s.row || s.slug}
-            className="bg-[#0b1c34] border border-[#1e3455] hover:border-[#2a4d7d] rounded-2xl p-4 sm:p-5 shadow-md transition-all flex flex-col justify-between group"
+            className="bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="size-10 rounded-xl bg-[#11233e] border border-[#213d68] text-[#60a5fa] flex items-center justify-center font-bold">
+                <div className="size-10 rounded-xl bg-blue-50 border border-blue-100 text-[#0059bb] flex items-center justify-center font-bold">
                   <span className="material-symbols-outlined text-[20px]">
                     {s.icon || 'build'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-slate-500">Order #{s.order || 1}</span>
+                  <span className="font-mono text-[10px] text-slate-400 font-semibold">Order #{s.order || 1}</span>
                   <span
                     className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase border ${
                       s.active
-                        ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
-                        : 'bg-red-950/80 text-red-300 border-red-500/40'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     }`}
                   >
                     {s.active ? 'Active' : 'Inactive'}
@@ -171,33 +175,33 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
+                <h3 className="text-sm font-bold text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">
                   {s.name}
                 </h3>
                 <span className="font-mono text-[10px] text-slate-400 block mt-0.5">
                   /services/{s.slug}
                 </span>
-                <p className="text-xs text-slate-300 mt-2 line-clamp-3">
+                <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
                   {s.short || 'High precision diagnostics and OEM parts service backed by warranty.'}
                 </p>
               </div>
             </div>
 
-            <div className="pt-3 mt-4 border-t border-[#182a45] flex items-center justify-between">
+            <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between">
               <a
                 href={`/services/${s.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                className="text-xs font-semibold text-slate-500 hover:text-[#0059bb] flex items-center gap-1 transition-colors"
               >
                 <span>Live page</span>
-                <ExternalLink className="size-3 text-blue-400" />
+                <ExternalLink className="size-3 text-[#0059bb]" />
               </a>
 
               <button
                 type="button"
                 onClick={() => handleOpenEdit(s)}
-                className="px-2.5 py-1.5 rounded-lg bg-[#142847] hover:bg-[#1b3560] text-slate-200 hover:text-white border border-[#23426e] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Edit2 className="size-3" />
                 <span>Edit</span>
@@ -212,22 +216,22 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsEditing(false);
           }}
         >
-          <div className="w-full max-w-xl bg-[#0b1c34] border border-[#233a5e] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
-            <div className="p-4 sm:p-5 border-b border-[#1e3455] flex items-center justify-between bg-[#081528]">
+          <div className="w-full max-w-xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-2.5">
-                <div className="size-9 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center">
+                <div className="size-9 rounded-xl bg-blue-50 border border-blue-200 text-[#0059bb] flex items-center justify-center">
                   <Layers className="size-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-white">
+                  <h3 className="text-base font-extrabold text-[#0b1c30]">
                     {editingDraft.row ? 'Edit Service Category' : 'Create Service Category'}
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Edits persist to Google Sheet and invalidate the live site cache.
                   </p>
                 </div>
@@ -235,7 +239,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg"
               >
                 <X className="size-5" />
               </button>
@@ -244,7 +248,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
             <form onSubmit={handleSaveModal} className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Service Name *
                   </label>
                   <input
@@ -253,12 +257,12 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                     value={editingDraft.name}
                     onChange={(e) => setEditingDraft({ ...editingDraft, name: e.target.value })}
                     placeholder="e.g. MacBook Logic Board Chip-Level Repair"
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     URL Slug
                   </label>
                   <input
@@ -266,18 +270,18 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                     value={editingDraft.slug}
                     onChange={(e) => setEditingDraft({ ...editingDraft, slug: e.target.value })}
                     placeholder="e.g. motherboard-repair"
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Display Icon
                   </label>
                   <select
                     value={editingDraft.icon}
                     onChange={(e) => setEditingDraft({ ...editingDraft, icon: e.target.value })}
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb] cursor-pointer"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:border-[#0059bb] focus:bg-white cursor-pointer"
                   >
                     {availableIcons.map((ic) => (
                       <option key={ic.value} value={ic.value}>
@@ -288,7 +292,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                 </div>
 
                 <div className="col-span-2">
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Short Summary (Hero / Card)
                   </label>
                   <textarea
@@ -296,12 +300,12 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                     value={editingDraft.short}
                     onChange={(e) => setEditingDraft({ ...editingDraft, short: e.target.value })}
                     placeholder="Short description shown on cards and service overview list..."
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl p-3 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>
 
                 <div className="col-span-2">
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Detailed Markdown Content
                   </label>
                   <textarea
@@ -309,35 +313,35 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                     value={editingDraft.long}
                     onChange={(e) => setEditingDraft({ ...editingDraft, long: e.target.value })}
                     placeholder="Markdown explanation of diagnosis protocol, equipment used, warranty terms..."
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#0059bb] font-mono text-[11px]"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl p-3 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white font-mono text-[11px]"
                   />
                 </div>
 
                 <div className="flex items-center gap-2 pt-2">
-                  <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={editingDraft.active}
                       onChange={(e) => setEditingDraft({ ...editingDraft, active: e.target.checked })}
-                      className="rounded border-[#203759] bg-[#081528] text-blue-500"
+                      className="rounded border-slate-300 text-[#0059bb] focus:ring-blue-500"
                     />
-                    <span>Active on Public Website</span>
+                    <span className="font-semibold">Active on Public Website</span>
                   </label>
                 </div>
               </div>
 
-              <div className="p-4 border-t border-[#1e3455] bg-[#081528] flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+              <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-xl bg-[#142847] text-slate-300 hover:text-white"
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionInProgress['save-service']}
-                  className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2"
+                  className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2 text-xs shadow-xs cursor-pointer"
                 >
                   <Save className="size-4" />
                   <span>{actionInProgress['save-service'] ? 'Saving...' : 'Save Service'}</span>

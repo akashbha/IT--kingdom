@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchServices, fetchSettings, SiteSettings } from '../lib/content';
 import { PublicServiceItem, FALLBACK_SERVICES } from '../data/fallbackServices';
 import { SERVICES_DATA, ServiceItem } from '../data/mockData';
+import { api } from '../services/api';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -352,22 +353,28 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
 
     const normalizedSlug = slug.toLowerCase();
 
-    // Match against SERVICES_DATA first (either by id or matching slug substring)
-    const foundService = SERVICES_DATA.find(
-      (s) =>
-        s.id.toLowerCase() === normalizedSlug ||
-        normalizedSlug.includes(s.id.toLowerCase()) ||
-        s.id.toLowerCase().includes(normalizedSlug)
-    );
-
-    fetchSettings()
-      .then((siteSettings) => {
+    Promise.all([
+      api.getServices().catch(() => [] as ServiceItem[]),
+      fetchSettings().catch(() => null),
+    ])
+      .then(([apiServices, siteSettings]) => {
         if (!isMounted) return;
         setSettings(siteSettings);
 
+        const allServices = apiServices && apiServices.length > 0 ? apiServices : SERVICES_DATA;
+
+        // Match against database services first (either by id or matching slug substring)
+        const foundService = allServices.find(
+          (s) =>
+            (s.slug && s.slug.toLowerCase() === normalizedSlug) ||
+            s.id.toLowerCase() === normalizedSlug ||
+            normalizedSlug.includes(s.id.toLowerCase()) ||
+            (s.slug && normalizedSlug.includes(s.slug.toLowerCase()))
+        );
+
         if (foundService) {
-          setService({ ...foundService, slug: foundService.id });
-          setOtherServices(SERVICES_DATA.filter((s) => s.id !== foundService.id).slice(0, 3));
+          setService({ ...foundService, slug: foundService.slug || foundService.id });
+          setOtherServices(allServices.filter((s) => s.id !== foundService.id).slice(0, 3));
         } else {
           // Check fallbackServices
           const fallback = FALLBACK_SERVICES.find(
@@ -389,7 +396,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
               turnaround: 'Same-Day Service',
               highlights: ['Certified Lab Diagnosis', 'OEM Replacement Parts', 'Zero Data Loss Protocol'],
             });
-            setOtherServices(SERVICES_DATA.slice(0, 3));
+            setOtherServices(allServices.slice(0, 3));
           } else {
             setIsNotFound(true);
           }

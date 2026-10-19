@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" fill="none">
+  <rect x="30" y="30" width="260" height="180" rx="16" fill="#f8f9ff" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6 6" />
+  
+  <!-- Server / Diagnostics Tray Base -->
+  <rect x="70" y="70" width="180" height="100" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  
+  <!-- Subtle Internal Grid -->
+  <line x1="70" y1="105" x2="250" y2="105" stroke="#f1f5f9" stroke-width="1.5" />
+  <line x1="70" y1="135" x2="250" y2="135" stroke="#f1f5f9" stroke-width="1.5" />
+  
+  <!-- Status Indicator Nodes -->
+  <circle cx="95" cy="88" r="5" fill="#0059bb" fill-opacity="0.3" />
+  <rect x="110" y="85" width="80" height="6" rx="3" fill="#cbd5e1" />
+  
+  <circle cx="95" cy="120" r="5" fill="#ea580c" fill-opacity="0.4" />
+  <rect x="110" y="117" width="110" height="6" rx="3" fill="#e2e8f0" />
+  
+  <circle cx="95" cy="152" r="5" fill="#10b981" fill-opacity="0.4" />
+  <rect x="110" y="149" width="65" height="6" rx="3" fill="#e2e8f0" />
+  
+  <!-- Magnifying Diagnostic Lens -->
+  <circle cx="210" cy="145" r="26" fill="#071324" fill-opacity="0.06" stroke="#0059bb" stroke-width="2.5" />
+  <line x1="228" y1="163" x2="245" y2="180" stroke="#0059bb" stroke-width="3" stroke-linecap="round" />
+  <circle cx="206" cy="141" r="5" fill="#ea580c" />
+</svg>

@@ -82,21 +82,27 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-5 shadow-lg space-y-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-          <Sliders className="size-5 text-[#60a5fa]" />
-          <span>Operational Hub Settings &amp; Public Metadata</span>
-        </h2>
-        <p className="text-xs text-slate-400">
-          Save per-field changes directly to the Google Sheet backend. Updates immediately invalidate
-          the public website cache.
-        </p>
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-xl bg-blue-50 border border-blue-200 text-[#0059bb] flex items-center justify-center shrink-0">
+            <Sliders className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] tracking-tight">
+              Operational Hub Settings &amp; Public Metadata
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Save per-field changes directly to the Google Sheet backend. Updates immediately invalidate
+              the public website cache.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Connected Server Settings */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-          <Shield className="size-4 text-emerald-400" />
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <Shield className="size-4 text-emerald-600" />
           <span>Connected Google Sheet &amp; Website Parameters</span>
         </div>
 
@@ -109,12 +115,12 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
             return (
               <div
                 key={f.name}
-                className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-4 sm:p-5 shadow-md space-y-3 flex flex-col justify-between"
+                className="bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between transition-colors"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-white flex items-center gap-2">
-                      <Icon className="size-3.5 text-[#60a5fa]" />
+                    <label className="text-xs font-bold text-[#0b1c30] flex items-center gap-2">
+                      <Icon className="size-3.5 text-[#0059bb]" />
                       <span>{f.label}</span>
                     </label>
 
@@ -122,8 +128,8 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
                           status.type === 'success'
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                            : 'bg-red-950 text-red-300 border border-red-500/40'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
                         }`}
                       >
                         {status.type === 'success' ? (
@@ -144,10 +150,10 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
                       setSettingsForm((prev) => ({ ...prev, [f.name]: e.target.value }))
                     }
                     placeholder={f.placeholder}
-                    className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0059bb]"
+                    className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white transition-colors"
                   />
 
-                  <p className="text-[11px] text-slate-400">{f.helper}</p>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">{f.helper}</p>
                 </div>
 
                 <div className="pt-2 flex justify-end">
@@ -168,27 +174,27 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
       </div>
 
       {/* Local Preferences (Clearly Labeled as Frontend-Only) */}
-      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-5 shadow-lg space-y-4">
-        <div className="flex items-center justify-between border-b border-[#182a45] pb-3">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="space-y-0.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <Laptop className="size-4 text-slate-400" />
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+              <Laptop className="size-4 text-slate-500" />
               <span>Local Session Controls</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-500">
               Browser-local preferences for the owner workstation. Not synced to remote database.
             </p>
           </div>
-          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono text-[10px] border border-slate-700">
+          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-semibold border border-slate-200">
             Frontend-Only Local
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="p-3 rounded-xl bg-[#0e203a] border border-[#1d3558] flex items-center justify-between">
+          <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
             <div>
-              <div className="font-semibold text-white">Audio Intake Chime</div>
-              <div className="text-[11px] text-slate-400">Play chime on incoming repair booking</div>
+              <div className="font-bold text-[#0b1c30]">Audio Intake Chime</div>
+              <div className="text-[11px] text-slate-500">Play chime on incoming repair booking</div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
@@ -197,19 +203,19 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
                 onChange={(e) => setLocalAudioAlerts(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0059bb]"></div>
+              <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0059bb]"></div>
             </label>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#0e203a] border border-[#1d3558] flex items-center justify-between">
+          <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
             <div>
-              <div className="font-semibold text-white">Auto-Sync Heartbeat</div>
-              <div className="text-[11px] text-slate-400">Background sheet polling interval</div>
+              <div className="font-bold text-[#0b1c30]">Auto-Sync Heartbeat</div>
+              <div className="text-[11px] text-slate-500">Background sheet polling interval</div>
             </div>
             <select
               value={autoRefreshRate}
               onChange={(e) => setAutoRefreshRate(e.target.value)}
-              className="bg-[#081528] border border-[#203759] rounded-lg px-2.5 py-1 text-xs text-white"
+              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-[#0b1c30] focus:border-[#0059bb] cursor-pointer"
             >
               <option value="30">30 Seconds</option>
               <option value="60">60 Seconds</option>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071324" />
+      <stop offset="50%" stop-color="#0b1c30" />
+      <stop offset="100%" stop-color="#030914" />
+    </linearGradient>
+    <linearGradient id="accent-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0059bb" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#2563eb" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0.08" />
+    </linearGradient>
+    <radialGradient id="radial-spot" cx="80%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#0059bb" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#071324" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="circuit-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#1e293b" stroke-width="0.75" stroke-opacity="0.4" />
+      <circle cx="48" cy="0" r="1.5" fill="#0059bb" fill-opacity="0.4" />
+    </pattern>
+  </defs>
+
+  <!-- Deep Navy Base -->
+  <rect width="1440" height="900" fill="url(#bg-grad)" />
+
+  <!-- Radial Blue Glow -->
+  <rect width="1440" height="900" fill="url(#radial-spot)" />
+
+  <!-- Subtle Circuit Grid Overlay -->
+  <rect width="1440" height="900" fill="url(#circuit-grid)" />
+
+  <!-- Abstract Hardware Polygon Waves (Haikei inspired) -->
+  <path d="M0,320L60,336C120,352,240,384,360,368C480,352,600,288,720,277.3C840,267,960,309,1080,325.3C1200,341,1320,331,1380,325.3L1440,320L1440,900L1380,900C1320,900,1200,900,1080,900C960,900,840,900,720,900C600,900,480,900,360,900C240,900,120,900,60,900L0,900Z" fill="url(#accent-glow)" />
+
+  <!-- High-tech Trace Lines -->
+  <path d="M 120 180 L 340 180 L 420 260 L 780 260" fill="none" stroke="#0059bb" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="6,4" />
+  <circle cx="780" cy="260" r="3" fill="#ea580c" fill-opacity="0.8" />
+  <path d="M 980 720 L 1120 720 L 1200 640 L 1380 640" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-opacity="0.25" stroke-dasharray="8,6" />
+  <circle cx="980" cy="720" r="3" fill="#0059bb" fill-opacity="0.8" />
+</svg>

@@ -37,7 +37,8 @@ export const DashboardNotificationsView: React.FC<DashboardNotificationsViewProp
       time: b.received || 'Recent',
       tab: 'bookings',
       badge: 'Pending Assignment',
-      color: 'border-emerald-500/40 bg-emerald-950/20 text-emerald-400',
+      badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      borderStyle: 'border-l-4 border-l-emerald-500 border-slate-200/80',
     })),
     ...newLeads.map((l) => ({
       id: `lead-${l.row}`,
@@ -47,7 +48,8 @@ export const DashboardNotificationsView: React.FC<DashboardNotificationsViewProp
       time: l.received || 'Recent',
       tab: 'leads',
       badge: 'Action Required',
-      color: 'border-[#cd4811]/40 bg-[#cd4811]/10 text-[#ffb59d]',
+      badgeStyle: 'bg-orange-50 text-[#cd4811] border-orange-200',
+      borderStyle: 'border-l-4 border-l-[#cd4811] border-slate-200/80',
     })),
     ...handoverJobs.map((j) => ({
       id: `job-${j.row}`,
@@ -57,27 +59,34 @@ export const DashboardNotificationsView: React.FC<DashboardNotificationsViewProp
       time: j.updated || 'Recent',
       tab: 'jobs',
       badge: 'Ready for Delivery',
-      color: 'border-blue-500/40 bg-blue-950/20 text-blue-400',
+      badgeStyle: 'bg-blue-50 text-[#0059bb] border-blue-200',
+      borderStyle: 'border-l-4 border-l-[#0059bb] border-slate-200/80',
     })),
   ];
 
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-5 shadow-lg space-y-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-          <Bell className="size-5 text-[#ffb59d]" />
-          <span>Real-Time Notifications &amp; Operational Alerts</span>
-        </h2>
-        <p className="text-xs text-slate-400">
-          Automated intake alerts, customer booking requests awaiting technician dispatch, and completed repair handovers.
-        </p>
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-xl bg-orange-50 border border-orange-200 text-[#cd4811] flex items-center justify-center shrink-0">
+            <Bell className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] tracking-tight">
+              Real-Time Notifications &amp; Operational Alerts
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Automated intake alerts, customer booking requests awaiting technician dispatch, and completed repair handovers.
+            </p>
+          </div>
+        </div>
       </div>
 
       {alerts.length === 0 ? (
-        <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-12 text-center text-slate-400 shadow-lg">
-          <CheckCircle2 className="size-10 mx-auto mb-3 text-emerald-400" />
-          <h3 className="text-sm font-bold text-white">All Caught Up!</h3>
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center text-slate-500 shadow-xs">
+          <CheckCircle2 className="size-10 mx-auto mb-3 text-emerald-500" />
+          <h3 className="text-sm font-bold text-[#0b1c30]">All Caught Up!</h3>
           <p className="text-xs text-slate-500 mt-1">
             No pending bookings, uncontacted leads, or uncollected repair tokens require immediate attention.
           </p>
@@ -87,26 +96,26 @@ export const DashboardNotificationsView: React.FC<DashboardNotificationsViewProp
           {alerts.map((al) => (
             <div
               key={al.id}
-              className={`p-4 rounded-2xl border ${al.color} transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md`}
+              className={`p-4 rounded-2xl border bg-white ${al.borderStyle} transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:shadow-md`}
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-white">{al.title}</span>
-                  <span className="px-2 py-0.2 rounded-full text-[10px] font-bold uppercase bg-black/40 border border-white/10">
+                  <span className="text-xs font-bold text-[#0b1c30]">{al.title}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${al.badgeStyle}`}>
                     {al.badge}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 line-clamp-2">{al.desc}</p>
+                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{al.desc}</p>
                 <div className="text-[10px] text-slate-400 font-mono pt-0.5">{al.time}</div>
               </div>
 
               <button
                 type="button"
                 onClick={() => onNavigateTab(al.tab)}
-                className="px-3.5 py-1.5 rounded-xl bg-[#142847] hover:bg-[#1c3863] text-xs font-bold text-white border border-[#244575] flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer transition-colors shadow-xs"
               >
                 <span>View in Module</span>
-                <ArrowRight className="size-3.5" />
+                <ArrowRight className="size-3.5 text-[#0059bb]" />
               </button>
             </div>
           ))}

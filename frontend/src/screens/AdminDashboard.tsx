@@ -1,16 +1,29 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  adminLogin,
-  adminList,
-  adminSetStatus,
-  adminCreateJob,
-  adminSaveJob,
-  adminContentList,
-  adminGetPost,
-  adminSavePost,
-  adminSaveService,
-  adminSaveProduct,
-  adminSaveSetting,
+  api,
+  getStoredAdminToken,
+  setStoredAdminToken,
+  clearStoredAdminToken,
+} from '../services/api';
+import {
+  RepairBooking,
+  ProductItem,
+  BlogPost,
+  ServiceItem,
+  Order,
+  Quotation,
+  LeadItem,
+  StockMovement,
+  CustomerProfile,
+  AdminAuditLog,
+  HubSettings,
+  INITIAL_BOOKINGS,
+  PRODUCTS_DATA,
+  SERVICES_DATA,
+  BLOG_POSTS,
+} from '../data/mockData';
+import {
   AdminBooking,
   AdminLead,
   AdminJob,
@@ -18,18 +31,9 @@ import {
   AdminContentPost,
   AdminContentService,
   AdminContentProduct,
-  AdminContentSetting,
 } from '../services/sheetService';
-import { invalidateContentCache } from '../lib/content';
-import {
-  INITIAL_BOOKINGS,
-  PRODUCTS_DATA,
-  SERVICES_DATA,
-  BLOG_POSTS,
-  REVIEWS_DATA,
-} from '../data/mockData';
 
-// Dashboard layout & component integration
+// Dashboard layout & components
 import { DashboardSidebar, ITK_WORKSPACES, WorkspaceItem } from '../components/dashboard-sidebar';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { DashboardSearchDialog } from '../components/dashboard/DashboardSearchDialog';
@@ -47,9 +51,14 @@ import { DashboardReportsView } from '../components/dashboard/DashboardReportsVi
 import { DashboardNotificationsView } from '../components/dashboard/DashboardNotificationsView';
 import { DashboardSettingsView } from '../components/dashboard/DashboardSettingsView';
 
-const SESSION_STORAGE_KEY = 'itk_admin_auth_key';
-const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes idle timeout
-const AUTO_REFRESH_INTERVAL_SEC = 60; // 60 seconds
+// Dedicated New Specialized Modules
+import { DashboardLoginView } from '../components/dashboard/DashboardLoginView';
+import { DashboardInventoryView } from '../components/dashboard/DashboardInventoryView';
+import { DashboardQuotesView } from '../components/dashboard/DashboardQuotesView';
+import { DashboardSalesView } from '../components/dashboard/DashboardSalesView';
+import { DashboardCustomersView } from '../components/dashboard/DashboardCustomersView';
+import { DashboardAuditLogsView } from '../components/dashboard/DashboardAuditLogsView';
+import { DashboardAnalyticsView } from '../components/dashboard/DashboardAnalyticsView';
 
 export interface AdminDashboardProps {
   onBackToSite?: () => void;
@@ -59,16 +68,22 @@ export type TabType =
   | 'overview'
   | 'bookings'
   | 'leads'
+  | 'quotes'
+  | 'sales'
   | 'jobs'
   | 'products'
+  | 'inventory'
   | 'services'
+  | 'customers'
   | 'blog'
   | 'testimonials'
   | 'coverage'
   | 'warranty'
-  | 'reports'
+  | 'analytics'
+  | 'audit-logs'
   | 'notifications'
-  | 'settings';
+  | 'settings'
+  | 'login';
 
 export const AVAILABLE_SERVICE_ICONS = [
   { value: 'laptop_chromebook', label: 'Laptop / Display' },
@@ -95,12 +110,20 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Customer Repair Bookings';
     case 'leads':
       return 'Service Requests & Inquiries';
+    case 'quotes':
+      return 'Commercial Quotations';
+    case 'sales':
+      return 'Sales & Orders Ledger';
     case 'jobs':
       return 'Chip-Level Bench Diagnostics';
     case 'products':
-      return 'Hardware Products & Inventory';
+      return 'Hardware Products';
+    case 'inventory':
+      return 'Inventory & Stock Control';
     case 'services':
       return 'Service Categories & Capabilities';
+    case 'customers':
+      return 'Customer Intelligence CRM';
     case 'blog':
       return 'Technical Guides & Knowledge Base';
     case 'testimonials':
@@ -109,8 +132,10 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Hub Coverage & Dispatch Fleet';
     case 'warranty':
       return 'Warranty & Maintenance SLA';
-    case 'reports':
-      return 'Operational Reports & Volume Telemetry';
+    case 'analytics':
+      return 'Performance Telemetry & Analytics';
+    case 'audit-logs':
+      return 'Administrative Audit History';
     case 'notifications':
       return 'Real-Time Notifications & Alerts';
     case 'settings':
@@ -125,87 +150,109 @@ function getActiveTabCategory(tab: TabType): string {
     case 'overview':
     case 'bookings':
     case 'leads':
+    case 'quotes':
+    case 'sales':
     case 'jobs':
       return 'Core Operations';
     case 'products':
+    case 'inventory':
     case 'services':
     case 'blog':
     case 'testimonials':
-      return 'Catalog & Content';
+      return 'Catalog & Inventory';
+    case 'customers':
     case 'coverage':
     case 'warranty':
-      return 'Network & Facilities';
-    case 'reports':
+      return 'Clients & Network';
+    case 'analytics':
+    case 'audit-logs':
     case 'notifications':
     case 'settings':
-      return 'Intelligence & System';
+      return 'System & Intelligence';
     default:
       return 'Operations';
   }
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) => {
-  // Session key (kept in memory & sessionStorage only)
-  const [adminKey, setAdminKey] = useState<string>(() => {
-    return sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(getStoredAdminToken());
   });
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [adminEmail, setAdminEmail] = useState<string>('rachutinexit4545@gmail.com');
 
-  // Login form state
-  const [inputPassword, setInputPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState('');
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  // Derive initial tab from URL pathname or hash
+  const parseCurrentTab = useCallback((): TabType => {
+    const rawPath = location.pathname.replace(/^\/admin\/?/, '').toLowerCase();
+    const hash = window.location.hash.replace(/^#\/admin\/?/, '').toLowerCase();
+    const target = rawPath || hash;
 
-  // Dashboard navigation & UI layout state
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
+    if (target === 'login') return 'login';
+    if (target === 'services') return 'services';
+    if (target === 'products') return 'products';
+    if (target === 'inventory') return 'inventory';
+    if (target === 'bookings') return 'bookings';
+    if (target === 'customers') return 'customers';
+    if (target === 'leads') return 'leads';
+    if (target === 'quotes') return 'quotes';
+    if (target === 'sales') return 'sales';
+    if (target === 'blog') return 'blog';
+    if (target === 'analytics' || target === 'reports') return 'analytics';
+    if (target === 'settings') return 'settings';
+    if (target === 'audit-logs') return 'audit-logs';
+    if (target === 'jobs') return 'jobs';
+    if (target === 'coverage') return 'coverage';
+    if (target === 'warranty') return 'warranty';
+    if (target === 'testimonials') return 'testimonials';
+    if (target === 'notifications') return 'notifications';
+
+    return 'overview';
+  }, [location.pathname]);
+
+  const [activeTab, setActiveTab] = useState<TabType>(parseCurrentTab);
+
+  // Sync tab when browser URL changes (e.g. forward/back buttons)
+  useEffect(() => {
+    const detected = parseCurrentTab();
+    if (detected !== activeTab) {
+      setActiveTab(detected);
+    }
+  }, [location.pathname, parseCurrentTab]);
+
+  // Layout states
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchDialogOpen, setSearchDialogOpen] = useState(false);
   const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceItem>(ITK_WORKSPACES[0]);
 
-  // Operations data
-  const [bookings, setBookings] = useState<AdminBooking[]>([]);
-  const [leads, setLeads] = useState<AdminLead[]>([]);
-  const [jobs, setJobs] = useState<AdminJob[]>([]);
-  const [statuses, setStatuses] = useState<AdminStatuses>({
-    lead: ['New', 'Contacted', 'Won', 'Lost'],
-    booking: ['New', 'Confirmed', 'Done', 'Cancelled'],
-    job: ['Received', 'Diagnosed', 'Repair', 'Handover'],
-  });
+  // Real Data states
+  const [rawBookings, setRawBookings] = useState<RepairBooking[]>([]);
+  const [rawProducts, setRawProducts] = useState<ProductItem[]>([]);
+  const [rawServices, setRawServices] = useState<ServiceItem[]>([]);
+  const [rawBlogs, setRawBlogs] = useState<BlogPost[]>([]);
+  const [rawOrders, setRawOrders] = useState<Order[]>([]);
+  const [rawLeads, setRawLeads] = useState<LeadItem[]>([]);
+  const [rawQuotes, setRawQuotes] = useState<Quotation[]>([]);
+  const [rawMovements, setRawMovements] = useState<StockMovement[]>([]);
+  const [rawCustomers, setRawCustomers] = useState<CustomerProfile[]>([]);
+  const [rawAuditLogs, setRawAuditLogs] = useState<AdminAuditLog[]>([]);
+  const [hubSettings, setHubSettings] = useState<HubSettings | null>(null);
 
-  // Content data
-  const [contentPosts, setContentPosts] = useState<AdminContentPost[]>([]);
-  const [contentServices, setContentServices] = useState<AdminContentService[]>([]);
-  const [contentProducts, setContentProducts] = useState<AdminContentProduct[]>([]);
-  const [settingsValues, setSettingsValues] = useState<Record<string, string>>({
-    phone: '',
-    whatsapp: '',
-    hours: '',
-    address: '',
-    email: '',
-    announcement: '',
-  });
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorBanner, setErrorBanner] = useState('');
-  const [successBanner, setSuccessBanner] = useState('');
-  const [lastSavedLink, setLastSavedLink] = useState<{ url: string; label: string } | null>(null);
-  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
-  const [refreshCountdown, setRefreshCountdown] = useState<number>(AUTO_REFRESH_INTERVAL_SEC);
-
-  // Row action states (Email customer toggle per booking row)
-  const [notifyPreferences, setNotifyPreferences] = useState<Record<number, boolean>>({});
-  // Editing state for jobs: row -> { status, note }
-  const [jobEdits, setJobEdits] = useState<Record<number, { status: string; note: string }>>({});
-  // In-flight action row tracking
+  // Refresh & Telemetry
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(new Date());
+  const [countdown, setCountdown] = useState(60);
   const [actionInProgress, setActionInProgress] = useState<Record<string, boolean>>({});
+  const [successBanner, setSuccessBanner] = useState('');
+  const [errorBanner, setErrorBanner] = useState('');
 
-  // Blog Editor State
+  // Blog Editor Draft state
   const [isEditingPost, setIsEditingPost] = useState(false);
   const [postDraft, setPostDraft] = useState<{
     row?: number;
-    expect?: string;
     title: string;
     slug: string;
     category: string;
@@ -217,428 +264,348 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   }>({
     title: '',
     slug: '',
-    category: 'Laptop Repair',
+    category: 'Hardware Repair',
     summary: '',
     image: '',
     body: '',
     status: 'Draft',
-    date: '',
+    date: new Date().toLocaleDateString(),
   });
-  const [isLoadingFullPost, setIsLoadingFullPost] = useState(false);
 
-  // Settings Editor State
-  const [settingsForm, setSettingsForm] = useState<Record<string, string>>({
-    phone: '',
-    whatsapp: '',
-    hours: '',
-    address: '',
-    email: '',
-    announcement: '',
-  });
+  // Settings form
+  const [settingsForm, setSettingsForm] = useState<Record<string, string>>({});
   const [settingStatusMsg, setSettingStatusMsg] = useState<
     Record<string, { type: 'success' | 'error'; msg: string }>
   >({});
 
-  // Idle tracking
-  const lastActivityRef = useRef<number>(Date.now());
-
-  // Logout handler
-  const handleLogout = useCallback((reason?: string) => {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    setAdminKey('');
-    setIsAuthenticated(false);
-    setInputPassword('');
-    setBookings([]);
-    setLeads([]);
-    setJobs([]);
-    setContentPosts([]);
-    setContentServices([]);
-    setContentProducts([]);
-    if (reason) {
-      setLoginError(reason);
-    }
-  }, []);
-
-  // Reset idle timer on user interaction
-  const recordUserActivity = useCallback(() => {
-    lastActivityRef.current = Date.now();
-  }, []);
-
+  // ----------------------------------------------------
+  // Verify Session on Mount
+  // ----------------------------------------------------
   useEffect(() => {
-    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
-    events.forEach((ev) => window.addEventListener(ev, recordUserActivity));
-
-    const interval = setInterval(() => {
-      if (isAuthenticated && Date.now() - lastActivityRef.current > IDLE_TIMEOUT_MS) {
-        handleLogout('Session expired after 30 minutes of inactivity. Please log in again.');
-      }
-    }, 10000);
-
-    return () => {
-      events.forEach((ev) => window.removeEventListener(ev, recordUserActivity));
-      clearInterval(interval);
-    };
-  }, [isAuthenticated, handleLogout, recordUserActivity]);
-
-  // Seed default data if remote source is empty/offline
-  const seedLocalDataIfEmpty = useCallback(
-    (existingBookings: AdminBooking[], existingProducts: AdminContentProduct[], existingServices: AdminContentService[], existingPosts: AdminContentPost[]) => {
-      if (existingBookings.length === 0) {
-        const seededBookings: AdminBooking[] = INITIAL_BOOKINGS.map((b, idx) => ({
-          row: idx + 2,
-          received: b.createdAt,
-          ref: b.id,
-          type: b.serviceMode === 'pickup' ? 'doorstep' : 'centre',
-          service: b.issueType || 'Screen Replacement',
-          date: b.timeSlot.split('(')[0].trim() || 'Today',
-          slot: b.timeSlot,
-          name: b.customerName,
-          phone: b.customerPhone,
-          area: b.address?.split(',')[0] || 'Bengaluru',
-          address: b.address || '',
-          devices: b.deviceModel,
-          problem: b.issueDescription,
-          status: b.status.includes('Completed') ? 'Done' : b.status.includes('QC') ? 'Confirmed' : 'New',
-          email: b.customerEmail || '',
-        }));
-        setBookings(seededBookings);
-
-        const seededJobs: AdminJob[] = INITIAL_BOOKINGS.map((b, idx) => ({
-          row: idx + 2,
-          ref: b.id,
-          phone: b.customerPhone,
-          name: b.customerName,
-          service: b.issueType,
-          status: b.statusStep >= 4 ? 'Handover' : b.statusStep >= 3 ? 'Repair' : b.statusStep >= 2 ? 'Diagnosed' : 'Received',
-          updated: 'Recent QC update',
-          note: b.diagnosticNotes || '',
-        }));
-        setJobs(seededJobs);
-        const drafts: Record<number, { status: string; note: string }> = {};
-        seededJobs.forEach((j) => {
-          drafts[j.row] = { status: j.status, note: j.note };
-        });
-        setJobEdits(drafts);
-      }
-
-      if (existingProducts.length === 0) {
-        const seededProducts: AdminContentProduct[] = PRODUCTS_DATA.map((p, idx) => ({
-          row: idx + 2,
-          active: p.inStock,
-          name: p.name,
-          category: p.category,
-          price: `₹${p.price.toLocaleString('en-IN')}`,
-          description: p.specs.join(' · '),
-          image: '',
-          code: p.id,
-        }));
-        setContentProducts(seededProducts);
-      }
-
-      if (existingServices.length === 0) {
-        const seededServices: AdminContentService[] = SERVICES_DATA.map((s, idx) => ({
-          row: idx + 2,
-          active: true,
-          order: idx + 1,
-          name: s.title,
-          slug: s.id,
-          icon: s.icon || 'build',
-          short: s.shortDesc,
-          long: s.fullDesc,
-        }));
-        setContentServices(seededServices);
-      }
-
-      if (existingPosts.length === 0) {
-        const seededPosts: AdminContentPost[] = BLOG_POSTS.map((bp, idx) => ({
-          row: idx + 2,
-          status: 'Published',
-          title: bp.title,
-          slug: bp.id,
-          category: bp.category,
-          summary: bp.excerpt,
-          image: bp.image,
-          date: bp.date,
-          body: bp.content.join('\n\n'),
-        }));
-        setContentPosts(seededPosts);
-      }
-    },
-    []
-  );
-
-  // Load all data from Apps Script backend / local fallback
-  const loadData = useCallback(
-    async (keyToUse: string, isSilent = false) => {
-      if (!keyToUse) return;
-      if (!isSilent) setIsLoading(true);
-      setErrorBanner('');
-
-      try {
-        const [opRes, contentRes] = await Promise.all([
-          adminList(keyToUse),
-          adminContentList(keyToUse),
-        ]);
-
-        let loadedBookings: AdminBooking[] = [];
-        let loadedProducts: AdminContentProduct[] = [];
-        let loadedServices: AdminContentService[] = [];
-        let loadedPosts: AdminContentPost[] = [];
-
-        if (opRes.ok) {
-          loadedBookings = opRes.bookings || [];
-          setBookings(loadedBookings);
-          setLeads(opRes.leads || []);
-          setJobs(opRes.jobs || []);
-          if (opRes.statuses) {
-            setStatuses(opRes.statuses);
-          }
-          const drafts: Record<number, { status: string; note: string }> = {};
-          (opRes.jobs || []).forEach((j) => {
-            drafts[j.row] = { status: j.status || 'Received', note: j.note || '' };
-          });
-          setJobEdits(drafts);
-        } else if (opRes.error === 'unauthorized') {
-          handleLogout('Session expired or unauthorized key. Please log in again.');
-          return;
-        }
-
-        if (contentRes.ok) {
-          loadedPosts = contentRes.posts || [];
-          loadedServices = contentRes.services || [];
-          loadedProducts = contentRes.products || [];
-          setContentPosts(loadedPosts);
-          setContentServices(loadedServices);
-          setContentProducts(loadedProducts);
-
-          const map: Record<string, string> = {
-            phone: '095352 44594',
-            whatsapp: '919535244594',
-            hours: 'Mon-Sat 10:00 AM - 9:00 PM, Sun 11:00 AM - 6:00 PM',
-            address: '100 Feet Rd, Indiranagar, Bengaluru, Karnataka 560038',
-            email: 'support@itkingdom.in',
-            announcement: 'Same-Day MacBook Logic Board Repair Available across Bengaluru',
-          };
-          (contentRes.settings || []).forEach((s) => {
-            if (s.name && s.value) map[s.name] = s.value;
-          });
-          setSettingsValues(map);
-          setSettingsForm(map);
-        }
-
-        // Seed if remote sheet was empty/offline
-        seedLocalDataIfEmpty(loadedBookings, loadedProducts, loadedServices, loadedPosts);
-
-        setLastRefreshedAt(new Date());
-        setRefreshCountdown(AUTO_REFRESH_INTERVAL_SEC);
-      } catch (err: any) {
-        // Fallback gracefully to local mock store
-        seedLocalDataIfEmpty([], [], [], []);
-        setLastRefreshedAt(new Date());
-      } finally {
-        if (!isSilent) setIsLoading(false);
-      }
-    },
-    [handleLogout, seedLocalDataIfEmpty]
-  );
-
-  // Auto-login if key exists in sessionStorage on mount
-  useEffect(() => {
-    const existingKey = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (existingKey) {
-      adminLogin(existingKey).then((res) => {
-        if (res.ok || res.error === 'admin_off') {
-          setAdminKey(existingKey);
-          setIsAuthenticated(true);
-          loadData(existingKey);
-        } else {
-          sessionStorage.removeItem(SESSION_STORAGE_KEY);
-          setAdminKey('');
+    const token = getStoredAdminToken();
+    if (token) {
+      api.adminVerifySession().then((isValid) => {
+        setIsAuthenticated(isValid);
+        if (!isValid) {
+          clearStoredAdminToken();
         }
       });
+    } else {
+      setIsAuthenticated(false);
     }
-  }, [loadData]);
+  }, []);
 
-  // 60-Second Auto Refresh Timer
+  // ----------------------------------------------------
+  // Fetch All Backend Data
+  // ----------------------------------------------------
+  const loadDashboardData = useCallback(async (quiet: boolean = false) => {
+    if (!quiet) setIsRefreshing(true);
+    setErrorBanner('');
+
+    try {
+      const [
+        bookingsData,
+        productsData,
+        servicesData,
+        blogsData,
+        ordersData,
+        leadsData,
+        quotesData,
+        movementsData,
+        customersData,
+        auditLogsData,
+        settingsData,
+      ] = await Promise.all([
+        api.getBookings(),
+        api.getProducts(),
+        api.getServices(),
+        api.getBlogPosts(),
+        api.getOrders(),
+        api.adminGetLeads(),
+        api.adminGetQuotes(),
+        api.adminGetStockMovements(),
+        api.adminGetCustomers(),
+        api.adminGetAuditLogs(),
+        api.adminGetSettings(),
+      ]);
+
+      if (bookingsData) setRawBookings(bookingsData);
+      if (productsData) setRawProducts(productsData);
+      if (servicesData) setRawServices(servicesData);
+      if (blogsData) setRawBlogs(blogsData);
+      if (ordersData) setRawOrders(ordersData);
+      if (leadsData) setRawLeads(leadsData);
+      if (quotesData) setRawQuotes(quotesData);
+      if (movementsData) setRawMovements(movementsData);
+      if (customersData) setRawCustomers(customersData);
+      if (auditLogsData) setRawAuditLogs(auditLogsData);
+      if (settingsData) {
+        setHubSettings(settingsData);
+        setSettingsForm({
+          phone: settingsData.supportPhone,
+          whatsapp: settingsData.whatsappPhone,
+          email: settingsData.supportEmail,
+          address: settingsData.headquartersAddress,
+          gstin: settingsData.gstin,
+          banner: settingsData.announcementBanner || '',
+        });
+      }
+
+      setLastRefreshedAt(new Date());
+      setCountdown(60);
+    } catch (err: any) {
+      console.warn('Dashboard sync note:', err);
+      setErrorBanner('Could not sync with central API. Displaying local fallback data.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  // Initial load when authenticated
   useEffect(() => {
-    if (!isAuthenticated || !adminKey || isEditingPost) return;
+    if (isAuthenticated) {
+      loadDashboardData();
+    }
+  }, [isAuthenticated, loadDashboardData]);
 
-    const timer = setInterval(() => {
-      setRefreshCountdown((prev) => {
+  // Periodic Auto-Refresh
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const interval = setInterval(() => {
+      setCountdown((prev) => {
         if (prev <= 1) {
-          loadData(adminKey, true);
-          return AUTO_REFRESH_INTERVAL_SEC;
+          loadDashboardData(true);
+          return 60;
         }
         return prev - 1;
       });
     }, 1000);
-
-    return () => clearInterval(timer);
-  }, [isAuthenticated, adminKey, loadData, isEditingPost]);
-
-  // Login submission
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError('');
-
-    const key = inputPassword.trim();
-    if (!key) {
-      setLoginError('Please enter your owner access key.');
-      return;
-    }
-
-    setIsLoggingIn(true);
-    try {
-      const res = await adminLogin(key);
-      if (res.ok) {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, key);
-        setAdminKey(key);
-        setIsAuthenticated(true);
-        lastActivityRef.current = Date.now();
-        await loadData(key);
-      } else if (res.error === 'admin_off') {
-        // Sheet URL not configured in env - allow owner key entry for local preview
-        sessionStorage.setItem(SESSION_STORAGE_KEY, key);
-        setAdminKey(key);
-        setIsAuthenticated(true);
-        lastActivityRef.current = Date.now();
-        await loadData(key);
-      } else {
-        if (res.error === 'unauthorized') {
-          setLoginError('Wrong owner access key.');
-        } else if (res.error === 'locked') {
-          setLoginError('Too many tries, try again in an hour.');
-        } else {
-          setLoginError(`Login failed (${res.error || 'unknown error'}).`);
-        }
-      }
-    } catch (err: any) {
-      setLoginError(err?.message || 'Network error while attempting login.');
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
-
-  // Helper for stale reload
-  const handleStaleReload = useCallback(async () => {
-    setErrorBanner('Sheet data was updated elsewhere (stale lock). Refreshing latest rows...');
-    await loadData(adminKey);
-  }, [adminKey, loadData]);
+    return () => clearInterval(interval);
+  }, [isAuthenticated, loadDashboardData]);
 
   // ----------------------------------------------------
-  // Blog Management Handlers
+  // Tab Switch Handler with Route Sync
   // ----------------------------------------------------
-  const handleOpenNewPost = () => {
-    setPostDraft({
-      title: '',
-      slug: '',
-      category: 'Laptop Repair',
-      summary: '',
-      image: '',
-      body: '',
-      status: 'Draft',
-      date: new Date().toISOString().split('T')[0],
-    });
-    setIsEditingPost(true);
+  const handleSelectTab = (tabId: string) => {
+    const newTab = tabId as TabType;
+    setActiveTab(newTab);
+    const targetPath = newTab === 'overview' ? '/admin' : `/admin/${newTab}`;
+    navigate(targetPath);
   };
 
-  const handleEditPost = async (p: AdminContentPost) => {
-    setIsLoadingFullPost(true);
-    setErrorBanner('');
-    try {
-      const res = await adminGetPost(adminKey, p.row);
-      if (res.ok && res.post) {
-        setPostDraft({
-          row: res.post.row,
-          expect: res.post.slug,
-          title: res.post.title || '',
-          slug: res.post.slug || '',
-          category: res.post.category || 'Laptop Repair',
-          summary: res.post.summary || '',
-          image: res.post.image || '',
-          body: res.post.body || '',
-          status: res.post.status || 'Draft',
-          date: res.post.date || '',
-        });
-        setIsEditingPost(true);
-      } else {
-        // Fallback to existing post data
-        setPostDraft({
-          row: p.row,
-          expect: p.slug,
-          title: p.title || '',
-          slug: p.slug || '',
-          category: p.category || 'Laptop Repair',
-          summary: p.summary || '',
-          image: p.image || '',
-          body: p.body || '',
-          status: p.status || 'Draft',
-          date: p.date || '',
-        });
-        setIsEditingPost(true);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error loading post: ${err?.message}`);
-    } finally {
-      setIsLoadingFullPost(false);
+  // ----------------------------------------------------
+  // Authentication Handlers
+  // ----------------------------------------------------
+  const handleLogin = async (email: string, pass: string, remember: boolean) => {
+    const res = await api.adminLogin(email, pass, remember);
+    if (res.authenticated && res.token) {
+      setIsAuthenticated(true);
+      setAdminEmail(res.email || email);
+      navigate('/admin');
+      loadDashboardData();
+      return { success: true };
     }
+    return { success: false, error: res.error || 'Invalid administrator credentials' };
   };
 
-  const handleSavePostAction = async (targetStatus: 'Draft' | 'Published' | 'Archived') => {
-    if (!postDraft.title.trim()) {
-      setErrorBanner('Post title is required.');
-      return;
-    }
-
-    const actionKey = 'save-post';
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
-    try {
-      const res = await adminSavePost(
-        adminKey,
-        {
-          title: postDraft.title.trim(),
-          slug: postDraft.slug.trim() || undefined,
-          category: postDraft.category.trim(),
-          summary: postDraft.summary.trim(),
-          image: postDraft.image.trim(),
-          body: postDraft.body,
-          status: targetStatus,
-          date: postDraft.date || undefined,
-        },
-        postDraft.row,
-        postDraft.expect
-      );
-
-      if (res.ok || res.error === 'admin_off') {
-        const finalSlug = res.slug || postDraft.slug;
-        setSuccessBanner(`Post successfully saved as ${targetStatus}!`);
-        setLastSavedLink({
-          url: `/blog/${finalSlug}`,
-          label: `View live: /blog/${finalSlug}`,
-        });
-        invalidateContentCache();
-        await loadData(adminKey, true);
-        setIsEditingPost(false);
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
-      } else {
-        setErrorBanner(`Save failed: ${res.error || 'Unknown error'}`);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error saving post: ${err?.message}`);
-    } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
+  const handleLogout = async () => {
+    await api.adminLogout();
+    setIsAuthenticated(false);
+    if (onBackToSite) {
+      onBackToSite();
+    } else {
+      navigate('/');
     }
   };
 
   // ----------------------------------------------------
-  // Services Management Handlers
+  // Mapped Data Adapters
   // ----------------------------------------------------
+  const mappedBookings: AdminBooking[] = useMemo(() => {
+    return rawBookings.map((b, idx) => ({
+      row: idx + 1,
+      received: b.createdAt,
+      ref: b.id,
+      timestamp: b.createdAt,
+      type: b.serviceMode === 'pickup' ? 'doorstep' : 'centre',
+      service: b.deviceCategory || b.issueType,
+      date: b.timeSlot,
+      slot: b.timeSlot,
+      name: b.customerName,
+      phone: b.customerPhone,
+      area: b.hubLocation,
+      address: b.address || '',
+      devices: b.deviceModel,
+      problem: b.issueDescription,
+      status: b.status,
+      email: b.customerEmail || '',
+    }));
+  }, [rawBookings]);
+
+  const mappedJobs: AdminJob[] = useMemo(() => {
+    return rawBookings.map((b, idx) => ({
+      row: idx + 1,
+      ref: b.id,
+      phone: b.customerPhone,
+      name: b.customerName,
+      service: `${b.deviceModel} (${b.issueType})`,
+      status: b.status,
+      updated: b.createdAt,
+      note: b.diagnosticNotes || '',
+    }));
+  }, [rawBookings]);
+
+  const mappedLeads: AdminLead[] = useMemo(() => {
+    return rawLeads.map((l, idx) => ({
+      row: idx + 1,
+      received: l.createdAt,
+      timestamp: l.createdAt,
+      source: l.source,
+      page: l.serviceCategory || 'Direct Inquiry',
+      name: l.name,
+      phone: l.phone,
+      company: l.company || '',
+      message: l.notes || '',
+      status: l.status,
+      email: l.email || '',
+    }));
+  }, [rawLeads]);
+
+  const mappedProducts: AdminContentProduct[] = useMemo(() => {
+    return rawProducts.map((p, idx) => ({
+      row: idx + 1,
+      active: p.published !== false && p.inStock,
+      name: p.name,
+      category: p.category,
+      price: String(p.price),
+      description: p.specs?.join(' • ') || p.name,
+      image: p.image || '',
+      code: p.sku || p.id,
+    }));
+  }, [rawProducts]);
+
+  const mappedServices: AdminContentService[] = useMemo(() => {
+    return rawServices.map((s, idx) => ({
+      row: idx + 1,
+      active: s.published !== false,
+      order: idx + 1,
+      name: s.title,
+      slug: s.slug || s.id,
+      icon: s.icon || 'build',
+      short: s.shortDesc || '',
+      long: s.fullDesc || '',
+    }));
+  }, [rawServices]);
+
+  const mappedPosts: AdminContentPost[] = useMemo(() => {
+    return rawBlogs.map((b, idx) => ({
+      row: idx + 1,
+      status: b.status || 'Published',
+      title: b.title,
+      slug: b.slug || b.id,
+      category: b.category,
+      summary: b.excerpt || '',
+      image: b.image || '',
+      date: b.date || '',
+      updated: b.updated || '',
+      body: b.body || (b.content ? b.content.join('\n\n') : ''),
+    }));
+  }, [rawBlogs]);
+
+  // ----------------------------------------------------
+  // Mutation Handlers
+  // ----------------------------------------------------
+  // Stock Adjustment
+  const handleAdjustStock = async (
+    productId: string,
+    delta: number,
+    reason: StockMovement['reason'],
+    notes: string
+  ) => {
+    const res = await api.adminAdjustStock(productId, delta, reason, notes);
+    if (res?.success) {
+      setSuccessBanner(`Inventory updated (${delta > 0 ? '+' + delta : delta} units).`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Could not update inventory' };
+  };
+
+  // Quotes
+  const handleCreateQuote = async (quote: Omit<Quotation, 'id' | 'createdAt'>) => {
+    const res = await api.adminCreateQuote(quote);
+    if (res) {
+      setSuccessBanner(`Quotation ${res.id} issued successfully!`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Failed to create quotation' };
+  };
+
+  const handleUpdateQuote = async (id: string, updates: Partial<Quotation>) => {
+    const res = await api.adminUpdateQuote(id, updates);
+    if (res) {
+      setSuccessBanner(`Quotation ${id} updated.`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Failed to update quotation' };
+  };
+
+  const handleConvertQuote = async (id: string) => {
+    const res = await api.adminConvertQuoteToOrder(id);
+    if (res?.success) {
+      setSuccessBanner(`Quote converted to Sales Order #${res.order?.id}`);
+      loadDashboardData(true);
+      return { success: true, orderId: res.order?.id };
+    }
+    return { success: false, error: 'Could not convert quote' };
+  };
+
+  const handleDeleteQuote = async (id: string) => {
+    const ok = await api.adminDeleteQuote(id);
+    if (ok) {
+      setSuccessBanner(`Quotation ${id} deleted.`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Could not delete quotation' };
+  };
+
+  // Sales
+  const handleCreateSale = async (sale: Omit<Order, 'id' | 'createdAt'>) => {
+    const res = await api.submitOrder(sale);
+    if (res.success) {
+      setSuccessBanner(`Direct counter sale ${res.orderId} recorded!`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Could not record sale' };
+  };
+
+  const handleUpdateSale = async (id: string, updates: Partial<Order>) => {
+    const res = await api.updateOrder(id, updates);
+    if (res) {
+      setSuccessBanner(`Sales order ${id} status updated.`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Could not update sale' };
+  };
+
+  const handleDeleteSale = async (id: string) => {
+    const ok = await api.deleteOrder(id);
+    if (ok) {
+      setSuccessBanner(`Sales order ${id} deleted.`);
+      loadDashboardData(true);
+      return { success: true };
+    }
+    return { success: false, error: 'Could not delete order' };
+  };
+
+  // Services
   const handleSaveServiceAction = async (draft: {
     row?: number;
-    expect?: string;
     active: boolean;
     order: number;
     name: string;
@@ -647,48 +614,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     short: string;
     long: string;
   }) => {
-    const actionKey = 'save-service';
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
+    setActionInProgress((prev) => ({ ...prev, 'save-service': true }));
     try {
-      const res = await adminSaveService(
-        adminKey,
-        {
-          active: draft.active,
-          order: Number(draft.order) || 1,
-          name: draft.name.trim(),
-          slug: draft.slug?.trim() || undefined,
+      const existing = rawServices.find((s) => s.slug === draft.slug || s.title === draft.name);
+      if (existing) {
+        await api.updateService(existing.id, {
+          title: draft.name,
+          slug: draft.slug,
           icon: draft.icon,
-          short: draft.short.trim(),
-          long: draft.long.trim(),
-        },
-        draft.row,
-        draft.expect
-      );
-
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(`Service "${draft.name}" saved successfully!`);
-        invalidateContentCache();
-        await loadData(adminKey, true);
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
+          shortDesc: draft.short,
+          fullDesc: draft.long,
+          published: draft.active,
+        });
       } else {
-        setErrorBanner(`Save failed: ${res.error || 'Unknown error'}`);
+        await api.createService({
+          id: (draft.slug || draft.name).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          title: draft.name,
+          slug: draft.slug,
+          category: 'laptop',
+          icon: draft.icon,
+          badge: 'Verified Lab',
+          shortDesc: draft.short,
+          fullDesc: draft.long,
+          startingPrice: 1500,
+          priceDisplay: 'From ₹1,500',
+          warranty: '6 Months Warranty',
+          turnaround: '2 - 4 Hours',
+          highlights: ['OEM Genuine Parts', 'Cleanroom Calibration'],
+          published: draft.active,
+        });
       }
+      setSuccessBanner(`Service "${draft.name}" saved!`);
+      loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error saving service: ${err?.message}`);
     } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
+      setActionInProgress((prev) => ({ ...prev, 'save-service': false }));
     }
   };
 
-  // ----------------------------------------------------
-  // Products Management Handlers
-  // ----------------------------------------------------
+  // Products
   const handleSaveProductAction = async (draft: {
     row?: number;
-    expect?: string;
     active: boolean;
     name: string;
     category: string;
@@ -697,331 +664,145 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     image: string;
     code: string;
   }) => {
-    const actionKey = 'save-product';
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
+    setActionInProgress((prev) => ({ ...prev, 'save-product': true }));
     try {
-      const res = await adminSaveProduct(
-        adminKey,
-        {
-          active: draft.active,
-          name: draft.name.trim(),
-          category: draft.category.trim(),
-          price: draft.price.trim(),
-          description: draft.description.trim(),
-          image: draft.image.trim(),
-          code: draft.code.trim(),
-        },
-        draft.row,
-        draft.expect
-      );
+      const existing = rawProducts.find((p) => p.sku === draft.code || p.name === draft.name);
+      const parsedPrice = parseFloat(draft.price.replace(/[^\d.]/g, '')) || 0;
 
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(`Product "${draft.name}" saved successfully!`);
-        invalidateContentCache();
-        await loadData(adminKey, true);
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
+      if (existing) {
+        await api.updateProduct(existing.id, {
+          name: draft.name,
+          category: draft.category,
+          price: parsedPrice,
+          image: draft.image,
+          sku: draft.code,
+          published: draft.active,
+        });
       } else {
-        setErrorBanner(`Save failed: ${res.error || 'Unknown error'}`);
+        await api.createProduct({
+          id: `prod-${Date.now()}`,
+          name: draft.name,
+          category: draft.category,
+          brand: 'IT Kingdom',
+          price: parsedPrice,
+          mrp: parsedPrice * 1.2,
+          condition: 'Brand New',
+          warranty: '1-Year Full Warranty',
+          inStock: draft.active,
+          hubLocation: 'Chandra Layout Super Hub (HQ)',
+          specs: [draft.description],
+          gstRate: 18,
+          icon: 'computer',
+          image: draft.image,
+          sku: draft.code,
+          published: draft.active,
+          stockQuantity: 5,
+        });
       }
+      setSuccessBanner(`Product "${draft.name}" saved!`);
+      loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error saving product: ${err?.message}`);
     } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
+      setActionInProgress((prev) => ({ ...prev, 'save-product': false }));
     }
   };
 
-  // ----------------------------------------------------
-  // Settings Management Handlers (Per-field Save)
-  // ----------------------------------------------------
+  // Blog Posts
+  const handleSavePostAction = async (draft: any) => {
+    setActionInProgress((prev) => ({ ...prev, 'save-post': true }));
+    try {
+      const existing = rawBlogs.find((b) => b.slug === draft.slug || b.title === draft.title);
+      if (existing) {
+        await api.updateBlogPost({
+          ...existing,
+          title: draft.title,
+          slug: draft.slug,
+          category: draft.category,
+          excerpt: draft.summary,
+          image: draft.image,
+          body: draft.body,
+          status: draft.status,
+        });
+      } else {
+        await api.createBlogPost({
+          id: (draft.slug || draft.title).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          title: draft.title,
+          slug: draft.slug,
+          category: draft.category,
+          readTime: '5 min read',
+          author: 'IT Kingdom Engineering Lab',
+          authorRole: 'Master BGA Diagnostics Specialist',
+          date: draft.date || new Date().toLocaleDateString(),
+          image: draft.image || '/assets/admin/welcome-pattern.svg',
+          excerpt: draft.summary,
+          content: [draft.body],
+          keyTakeaways: ['Preventive diagnostics', 'OEM verified components'],
+          body: draft.body,
+          status: draft.status,
+        });
+      }
+      setSuccessBanner(`Article "${draft.title}" saved!`);
+      setIsEditingPost(false);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error saving post: ${err?.message}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'save-post': false }));
+    }
+  };
+
+  // Settings
   const handleSaveSingleSetting = async (fieldName: string) => {
     const val = settingsForm[fieldName] ?? '';
-    const actionKey = `setting-${fieldName}`;
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setSettingStatusMsg((prev) => ({ ...prev, [fieldName]: undefined as any }));
-
+    setActionInProgress((prev) => ({ ...prev, [`setting-${fieldName}`]: true }));
     try {
-      const res = await adminSaveSetting(adminKey, fieldName, val);
-      if (res.ok || res.error === 'admin_off') {
-        setSettingStatusMsg((prev) => ({
-          ...prev,
-          [fieldName]: { type: 'success', msg: 'Saved' },
-        }));
-        setSettingsValues((prev) => ({ ...prev, [fieldName]: res.value ?? val }));
-        invalidateContentCache();
-      } else {
-        setSettingStatusMsg((prev) => ({
-          ...prev,
-          [fieldName]: { type: 'error', msg: res.error || 'Save failed' },
-        }));
-      }
+      const updatePayload: Partial<HubSettings> = {};
+      if (fieldName === 'phone') updatePayload.supportPhone = val;
+      if (fieldName === 'whatsapp') updatePayload.whatsappPhone = val;
+      if (fieldName === 'email') updatePayload.supportEmail = val;
+      if (fieldName === 'address') updatePayload.headquartersAddress = val;
+      if (fieldName === 'gstin') updatePayload.gstin = val;
+      if (fieldName === 'banner') updatePayload.announcementBanner = val;
+
+      await api.adminUpdateSettings(updatePayload);
+      setSettingStatusMsg((prev) => ({
+        ...prev,
+        [fieldName]: { type: 'success', msg: 'Saved' },
+      }));
+      setSuccessBanner('Hub settings saved!');
     } catch (err: any) {
       setSettingStatusMsg((prev) => ({
         ...prev,
-        [fieldName]: { type: 'error', msg: err?.message || 'Network error' },
+        [fieldName]: { type: 'error', msg: err?.message || 'Failed' },
       }));
     } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
+      setActionInProgress((prev) => ({ ...prev, [`setting-${fieldName}`]: false }));
     }
   };
 
   // ----------------------------------------------------
-  // Operation Actions (Bookings, Leads, Jobs)
+  // Gating: If NOT Authenticated, Render Login View
   // ----------------------------------------------------
-  const handleSetBookingStatus = async (booking: AdminBooking, newStatus: string) => {
-    const actionKey = `booking-status-${booking.row}`;
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
-    const shouldNotify =
-      Boolean(booking.email && booking.email.trim()) &&
-      (notifyPreferences[booking.row] ?? true);
-
-    try {
-      const res = await adminSetStatus(
-        adminKey,
-        'Bookings',
-        booking.row,
-        booking.phone,
-        newStatus,
-        shouldNotify
-      );
-
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(
-          `Booking #${booking.ref || booking.row} updated to ${newStatus}${
-            res.emailed ? ' (Email dispatched to customer)' : ''
-          }.`
-        );
-        setBookings((prev) =>
-          prev.map((b) => (b.row === booking.row ? { ...b, status: newStatus } : b))
-        );
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
-      } else {
-        setErrorBanner(`Failed to update booking: ${res.error || 'Server error'}`);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error updating booking status: ${err?.message}`);
-    } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
-    }
-  };
-
-  const handleStartTracking = async (booking: AdminBooking) => {
-    const actionKey = `booking-create-job-${booking.row}`;
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
-    try {
-      const res = await adminCreateJob(adminKey, booking.row, booking.phone);
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(`Repair tracking job initialized successfully! Ref: ${res.ref || booking.ref}`);
-        await loadData(adminKey, true);
-        setActiveTab('jobs');
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
-      } else {
-        setErrorBanner(`Could not create repair job: ${res.error || 'Unknown error'}`);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error creating repair job: ${err?.message}`);
-    } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
-    }
-  };
-
-  const handleSetLeadStatus = async (lead: AdminLead, newStatus: string) => {
-    const actionKey = `lead-status-${lead.row}`;
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
-    try {
-      const res = await adminSetStatus(
-        adminKey,
-        'Leads',
-        lead.row,
-        lead.phone,
-        newStatus,
-        false
-      );
-
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(`Lead from ${lead.name} updated to ${newStatus}.`);
-        setLeads((prev) =>
-          prev.map((l) => (l.row === lead.row ? { ...l, status: newStatus } : l))
-        );
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
-      } else {
-        setErrorBanner(`Failed to update lead: ${res.error || 'Server error'}`);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error updating lead status: ${err?.message}`);
-    } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
-    }
-  };
-
-  const handleSaveJob = async (job: AdminJob) => {
-    const draft = jobEdits[job.row] || { status: job.status, note: job.note || '' };
-    const actionKey = `job-save-${job.row}`;
-    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
-    setErrorBanner('');
-
-    try {
-      const res = await adminSaveJob(
-        adminKey,
-        job.row,
-        job.phone,
-        draft.status,
-        draft.note
-      );
-
-      if (res.ok || res.error === 'admin_off') {
-        setSuccessBanner(`Job #${job.ref || job.row} saved successfully.`);
-        setJobs((prev) =>
-          prev.map((j) =>
-            j.row === job.row
-              ? { ...j, status: draft.status, note: draft.note, updated: 'Just now' }
-              : j
-          )
-        );
-      } else if (res.error === 'stale') {
-        await handleStaleReload();
-      } else {
-        setErrorBanner(`Failed to save job: ${res.error || 'Server error'}`);
-      }
-    } catch (err: any) {
-      setErrorBanner(`Error saving job: ${err?.message}`);
-    } finally {
-      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
-    }
-  };
-
-  // Badge counts
-  const newBookingsCount = bookings.filter((b) => (b.status || '').toLowerCase() === 'new').length;
-  const newLeadsCount = leads.filter((l) => (l.status || '').toLowerCase() === 'new').length;
-  const newJobsCount = jobs.filter((j) => (j.status || '').toLowerCase() === 'received').length;
-
-  // ----------------------------------------------------
-  // Render: LOGIN SCREEN
-  // ----------------------------------------------------
-  if (!isAuthenticated) {
+  if (!isAuthenticated || activeTab === 'login') {
     return (
-      <div className="min-h-screen bg-[#071324] text-white flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden font-sans">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#0059bb]/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center size-16 rounded-2xl bg-gradient-to-tr from-[#0059bb] to-[#2563eb] shadow-xl shadow-blue-500/20 mb-4 border border-blue-400/20">
-              <span className="material-symbols-outlined text-[32px] text-white">admin_panel_settings</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-headline">
-              IT Kingdom Owner Portal
-            </h1>
-            <p className="text-sm text-slate-400 mt-1.5">
-              Secure Operations, Diagnostic Bench &amp; Content Management Desk
-            </p>
-          </div>
-
-          <div className="bg-[#0e1e36]/90 backdrop-blur-xl border border-slate-700/60 rounded-2xl p-6 sm:p-8 shadow-2xl">
-            <form onSubmit={handleLoginSubmit} className="space-y-5">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-                  Owner Access Key
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-[20px]">
-                    lock
-                  </span>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoFocus
-                    placeholder="Enter owner access key"
-                    value={inputPassword}
-                    onChange={(e) => {
-                      setInputPassword(e.target.value);
-                      if (loginError) setLoginError('');
-                    }}
-                    className="w-full bg-[#162744] border border-slate-600/70 rounded-xl pl-11 pr-11 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[19px]">
-                      {showPassword ? 'visibility_off' : 'visibility'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {loginError && (
-                <div className="p-3.5 bg-red-950/60 border border-red-500/40 rounded-xl text-red-300 text-xs flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-[18px] text-red-400 shrink-0 mt-0.5">
-                    error
-                  </span>
-                  <span className="font-medium leading-relaxed">{loginError}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {isLoggingIn ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Verifying Access...</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-[19px]">login</span>
-                    <span>Unlock Dashboard</span>
-                  </>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-6 pt-5 border-t border-slate-700/50 flex items-center justify-between text-xs text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-                Sheet Content &amp; Ops API
-              </span>
-              {onBackToSite && (
-                <button
-                  type="button"
-                  onClick={onBackToSite}
-                  className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer flex items-center gap-1 font-semibold"
-                >
-                  <span>← Public Site</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      <DashboardLoginView
+        onLogin={handleLogin}
+        onBackToSite={onBackToSite}
+        defaultEmail={adminEmail}
+      />
     );
   }
 
   // ----------------------------------------------------
-  // Render: FUTURISTIC AUTHENTICATED DASHBOARD INTEGRATION
+  // Authenticated Dashboard Layout
   // ----------------------------------------------------
   return (
     <div className="min-h-screen bg-[#071324] text-slate-100 font-sans flex overflow-hidden">
-      {/* 1. Futuristic Dashboard Sidebar (Magic UI specification) */}
+      {/* 1. Sidebar Navigation */}
       <DashboardSidebar
         currentTab={activeTab}
-        onSelectTab={(tabId) => {
-          setActiveTab(tabId as TabType);
-          setIsEditingPost(false);
-        }}
+        onSelectTab={handleSelectTab}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         mobileOpen={mobileSidebarOpen}
@@ -1031,194 +812,281 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         onSelectWorkspace={(ws) => setCurrentWorkspace(ws)}
         onOpenSearch={() => setSearchDialogOpen(true)}
         counts={{
-          bookings: newBookingsCount,
-          leads: newLeadsCount,
-          jobs: newJobsCount,
-          products: contentProducts.length,
-          services: contentServices.length,
-          posts: contentPosts.length,
-          reviews: 5,
+          bookings: rawBookings.filter(
+            (b) => b.status === 'Pending Dispatch' || b.status === 'Technician Assigned'
+          ).length,
+          leads: rawLeads.filter((l) => l.status === 'NEW').length,
+          products: rawProducts.length,
+          services: rawServices.length,
+          posts: rawBlogs.length,
         }}
         onBackToSite={onBackToSite}
         onLogout={handleLogout}
       />
 
-      {/* 2. Main Dashboard Content Column */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
-        {/* Dashboard Top Header */}
+      {/* 2. Main Workspace Body */}
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#f8f9ff]">
+        {/* Compact Top Header */}
         <DashboardHeader
           activeTab={activeTab}
           activeTabTitle={getActiveTabTitle(activeTab)}
           categoryLabel={getActiveTabCategory(activeTab)}
           activeWorkspaceName={currentWorkspace.name}
-          onToggleMobileSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+          onToggleMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenSearch={() => setSearchDialogOpen(true)}
-          notificationsCount={newBookingsCount + newLeadsCount}
-          onOpenNotifications={() => setActiveTab('notifications')}
-          onRefresh={() => loadData(adminKey)}
-          isRefreshing={isLoading}
-          countdown={refreshCountdown}
+          notificationsCount={
+            rawBookings.filter((b) => b.status === 'Pending Dispatch').length +
+            rawProducts.filter((p) => (p.stockQuantity ?? 0) <= (p.lowStockThreshold ?? 3)).length
+          }
+          onOpenNotifications={() => handleSelectTab('notifications')}
+          onRefresh={() => loadDashboardData()}
+          isRefreshing={isRefreshing}
+          countdown={countdown}
           lastRefreshedAt={lastRefreshedAt}
           onBackToSite={onBackToSite}
           onLogout={handleLogout}
-          userEmail="owner@itkingdom.in"
+          userEmail={adminEmail}
         />
 
-        {/* Main Work Area */}
-        <main className="p-4 sm:p-6 max-w-7xl w-full mx-auto flex-1 space-y-5 pb-16">
-          {/* Global Feedback Banners */}
-          {errorBanner && (
-            <div className="p-4 bg-red-950/80 border border-red-600/60 rounded-2xl text-red-200 text-xs sm:text-sm flex items-center justify-between shadow-lg">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-red-400 text-[20px]">error</span>
-                <span className="font-medium">{errorBanner}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setErrorBanner('')}
-                className="text-red-300 hover:text-white text-xs font-bold px-2 py-1"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
+        {/* Feedback Banners */}
+        {successBanner && (
+          <div className="bg-emerald-600 text-white px-6 py-2 text-xs font-semibold flex items-center justify-between shadow-xs">
+            <span>{successBanner}</span>
+            <button
+              type="button"
+              onClick={() => setSuccessBanner('')}
+              className="text-white/80 hover:text-white cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
-          {successBanner && (
-            <div className="p-4 bg-emerald-950/80 border border-emerald-600/60 rounded-2xl text-emerald-200 text-xs sm:text-sm flex items-center justify-between shadow-lg">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-emerald-400 text-[20px]">
-                  check_circle
-                </span>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium">{successBanner}</span>
-                  {lastSavedLink && (
-                    <a
-                      href={lastSavedLink.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline text-emerald-300 font-bold ml-1 hover:text-white"
-                    >
-                      {lastSavedLink.label} ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSuccessBanner('');
-                  setLastSavedLink(null);
-                }}
-                className="text-emerald-300 hover:text-white text-xs font-bold px-2 py-1"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
+        {errorBanner && (
+          <div className="bg-rose-600 text-white px-6 py-2 text-xs font-semibold flex items-center justify-between shadow-xs">
+            <span>{errorBanner}</span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner('')}
+              className="text-white/80 hover:text-white cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
-          {/* Active Module View Component */}
+        {/* Scrollable View Canvas */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+          {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === 'overview' && (
             <DashboardOverview
-              bookings={bookings}
-              leads={leads}
-              jobs={jobs}
-              products={contentProducts}
+              bookings={mappedBookings}
+              leads={mappedLeads}
+              jobs={mappedJobs}
+              products={mappedProducts}
               currentWorkspace={currentWorkspace}
-              onNavigateTab={(tabId) => setActiveTab(tabId as TabType)}
+              onNavigateTab={handleSelectTab}
               lastRefreshedAt={lastRefreshedAt}
             />
           )}
 
+          {/* TAB 2: REPAIR BOOKINGS */}
           {activeTab === 'bookings' && (
             <DashboardBookingsView
-              bookings={bookings}
-              statuses={statuses.booking || ['New', 'Confirmed', 'Done', 'Cancelled']}
-              onSetStatus={handleSetBookingStatus}
-              onStartTracking={handleStartTracking}
+              bookings={mappedBookings}
+              statuses={[
+                'Pending Dispatch',
+                'Technician Assigned',
+                'Device Received in Lab',
+                'BGA Diagnostics in Progress',
+                'Awaiting OEM Parts',
+                'Quality Testing & QC',
+                'Ready for Delivery',
+                'Completed & Invoiced',
+                'Completed & Closed',
+              ]}
+              onSetStatus={async (b, newStatus) => {
+                const target = rawBookings.find(
+                  (x) => x.customerPhone === b.phone || x.customerName === b.name
+                );
+                if (target) {
+                  await api.updateBooking(target.id, { status: newStatus as any });
+                  setSuccessBanner(`Ticket ${target.id} status updated to ${newStatus}`);
+                  loadDashboardData(true);
+                }
+              }}
+              onStartTracking={async (b) => {
+                handleSelectTab('jobs');
+              }}
               actionInProgress={actionInProgress}
-              notifyPreferences={notifyPreferences}
-              onToggleNotify={(row, val) =>
-                setNotifyPreferences((prev) => ({ ...prev, [row]: val }))
-              }
-              isLoading={isLoading}
+              notifyPreferences={{}}
+              onToggleNotify={() => {}}
             />
           )}
 
+          {/* TAB 3: LEADS & INQUIRIES */}
           {activeTab === 'leads' && (
             <DashboardLeadsView
-              leads={leads}
-              statuses={statuses.lead || ['New', 'Contacted', 'Won', 'Lost']}
-              onSetStatus={handleSetLeadStatus}
+              leads={mappedLeads}
+              statuses={['NEW', 'CONTACTED', 'IN_PROGRESS', 'CONVERTED', 'LOST']}
+              onSetStatus={async (lead, newStatus) => {
+                const target = rawLeads.find((x) => x.phone === lead.phone || x.name === lead.name);
+                if (target) {
+                  await api.adminUpdateLead(target.id, { status: newStatus as any });
+                  setSuccessBanner(`Lead status changed to ${newStatus}`);
+                  loadDashboardData(true);
+                }
+              }}
               actionInProgress={actionInProgress}
             />
           )}
 
+          {/* TAB 4: QUOTATIONS */}
+          {activeTab === 'quotes' && (
+            <DashboardQuotesView
+              quotes={rawQuotes}
+              onCreateQuote={handleCreateQuote}
+              onUpdateQuote={handleUpdateQuote}
+              onConvertQuote={handleConvertQuote}
+              onDeleteQuote={handleDeleteQuote}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
+            />
+          )}
+
+          {/* TAB 5: SALES & ORDERS LEDGER */}
+          {activeTab === 'sales' && (
+            <DashboardSalesView
+              orders={rawOrders}
+              products={rawProducts}
+              onCreateSale={handleCreateSale}
+              onUpdateSale={handleUpdateSale}
+              onDeleteSale={handleDeleteSale}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
+            />
+          )}
+
+          {/* TAB 6: BENCH DIAGNOSTICS */}
           {activeTab === 'jobs' && (
             <DashboardJobsView
-              jobs={jobs}
-              statuses={statuses.job || ['Received', 'Diagnosed', 'Repair', 'Handover']}
-              jobEdits={jobEdits}
-              setJobEdits={setJobEdits}
-              onSaveJob={handleSaveJob}
+              jobs={mappedJobs}
+              statuses={['Received', 'Diagnosed', 'Repair', 'Handover']}
+              jobEdits={{}}
+              setJobEdits={() => {}}
+              onSaveJob={async (job, st, note) => {
+                await api.updateBooking(job.ref, { diagnosticNotes: note, status: st as any });
+                setSuccessBanner(`Lab notes saved for ticket ${job.ref}`);
+                loadDashboardData(true);
+              }}
               actionInProgress={actionInProgress}
             />
           )}
 
+          {/* TAB 7: HARDWARE PRODUCTS */}
           {activeTab === 'products' && (
             <DashboardProductsView
-              products={contentProducts}
+              products={mappedProducts}
               onSaveProduct={handleSaveProductAction}
               actionInProgress={actionInProgress}
             />
           )}
 
+          {/* TAB 8: INVENTORY & STOCK CONTROL */}
+          {activeTab === 'inventory' && (
+            <DashboardInventoryView
+              products={rawProducts}
+              movements={rawMovements}
+              onAdjustStock={handleAdjustStock}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
+            />
+          )}
+
+          {/* TAB 9: SERVICE CATEGORIES */}
           {activeTab === 'services' && (
             <DashboardServicesView
-              services={contentServices}
+              services={mappedServices}
               onSaveService={handleSaveServiceAction}
               actionInProgress={actionInProgress}
               availableIcons={AVAILABLE_SERVICE_ICONS}
             />
           )}
 
+          {/* TAB 10: CUSTOMER INTELLIGENCE */}
+          {activeTab === 'customers' && (
+            <DashboardCustomersView
+              customers={rawCustomers}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
+            />
+          )}
+
+          {/* TAB 11: TECHNICAL BLOG CMS */}
           {activeTab === 'blog' && (
             <DashboardBlogView
-              posts={contentPosts}
-              onOpenNewPost={handleOpenNewPost}
-              onEditPost={handleEditPost}
+              posts={mappedPosts}
+              onOpenNewPost={() => {
+                setPostDraft({
+                  title: '',
+                  slug: '',
+                  category: 'Hardware Repair',
+                  summary: '',
+                  image: '',
+                  body: '',
+                  status: 'Draft',
+                  date: new Date().toLocaleDateString(),
+                });
+                setIsEditingPost(true);
+              }}
+              onEditPost={(p) => {
+                setPostDraft({
+                  row: p.row,
+                  title: p.title,
+                  slug: p.slug,
+                  category: p.category,
+                  summary: p.summary,
+                  image: p.image,
+                  body: p.body || '',
+                  status: p.status,
+                  date: p.date,
+                });
+                setIsEditingPost(true);
+              }}
               isEditingPost={isEditingPost}
               setIsEditingPost={setIsEditingPost}
               postDraft={postDraft}
               setPostDraft={setPostDraft}
               onSavePost={handleSavePostAction}
               actionInProgress={actionInProgress}
-              isLoadingFullPost={isLoadingFullPost}
+              isLoadingFullPost={false}
             />
           )}
 
-          {activeTab === 'testimonials' && <DashboardTestimonialsView />}
-
-          {activeTab === 'coverage' && <DashboardCoverageView />}
-
-          {activeTab === 'warranty' && <DashboardWarrantyView />}
-
-          {activeTab === 'reports' && (
-            <DashboardReportsView
-              bookings={bookings}
-              jobs={jobs}
-              products={contentProducts}
+          {/* TAB 12: ANALYTICS & TELEMETRY */}
+          {activeTab === 'analytics' && (
+            <DashboardAnalyticsView
+              bookings={rawBookings}
+              products={rawProducts}
+              orders={rawOrders}
+              quotes={rawQuotes}
+              leads={rawLeads}
+              customers={rawCustomers}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
             />
           )}
 
-          {activeTab === 'notifications' && (
-            <DashboardNotificationsView
-              bookings={bookings}
-              leads={leads}
-              jobs={jobs}
-              onNavigateTab={(tabId) => setActiveTab(tabId as TabType)}
+          {/* TAB 13: IMMUTABLE AUDIT LOG */}
+          {activeTab === 'audit-logs' && (
+            <DashboardAuditLogsView
+              logs={rawAuditLogs}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
             />
           )}
 
+          {/* TAB 14: SETTINGS */}
           {activeTab === 'settings' && (
             <DashboardSettingsView
               settingsForm={settingsForm}
@@ -1228,6 +1096,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               actionInProgress={actionInProgress}
             />
           )}
+
+          {/* SECONDARY OPERATIONAL MODULES */}
+          {activeTab === 'testimonials' && <DashboardTestimonialsView />}
+          {activeTab === 'coverage' && <DashboardCoverageView />}
+          {activeTab === 'warranty' && <DashboardWarrantyView />}
+          {activeTab === 'notifications' && (
+            <DashboardNotificationsView
+              bookings={mappedBookings}
+              leads={mappedLeads}
+              jobs={mappedJobs}
+              onNavigateTab={handleSelectTab}
+            />
+          )}
         </main>
       </div>
 
@@ -1235,7 +1116,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       <DashboardSearchDialog
         isOpen={searchDialogOpen}
         onClose={() => setSearchDialogOpen(false)}
-        onSelectTab={(tabId) => setActiveTab(tabId as TabType)}
+        onSelectTab={handleSelectTab}
       />
     </div>
   );

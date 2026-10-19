@@ -21,7 +21,7 @@ interface DashboardJobsViewProps {
   statuses: string[];
   jobEdits: Record<number, { status: string; note: string }>;
   setJobEdits: React.Dispatch<React.SetStateAction<Record<number, { status: string; note: string }>>>;
-  onSaveJob: (job: AdminJob) => Promise<void>;
+  onSaveJob: (job: AdminJob, status: string, note: string) => Promise<void>;
   actionInProgress: Record<string, boolean>;
 }
 
@@ -82,28 +82,28 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-              <Cpu className="size-5 text-amber-400" />
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] flex items-center gap-2">
+              <Cpu className="size-5 text-amber-600" />
               <span>Chip-Level Bench Diagnostics &amp; Repair Tracking</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Live token tracker jobs. Updates sync directly to the customer token portal.
             </p>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Bench Tokens:</span>
-            <span className="px-2 py-0.5 rounded-lg bg-[#142847] text-amber-300 font-mono font-bold border border-[#23426e]">
+            <span className="text-slate-500">Bench Tokens:</span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-mono font-bold border border-amber-200">
               {jobs.length}
             </span>
           </div>
         </div>
 
         {/* Filter Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-[#182a45]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-slate-100">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
             <input
@@ -114,13 +114,13 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                 setCurrentPage(1);
               }}
               placeholder="Search by repair reference token, customer, phone, or service..."
-              className="w-full bg-[#081528] border border-[#203759] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500"
+              className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 <X className="size-3.5" />
               </button>
@@ -136,10 +136,10 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                   setStatusFilter(st);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                   statusFilter === st
-                    ? 'bg-amber-500 text-black'
-                    : 'bg-[#102038] text-slate-400 hover:text-white hover:bg-[#162c4d]'
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
                 }`}
               >
                 {st}
@@ -151,10 +151,10 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
 
       {/* Jobs List */}
       {paginatedJobs.length === 0 ? (
-        <div className="bg-[#0b1c34] border border-[#1e3455] rounded-2xl p-12 text-center text-slate-400 shadow-lg">
-          <Cpu className="size-10 mx-auto mb-3 text-slate-500" />
-          <h3 className="text-sm font-bold text-white">No repair tracking tokens found</h3>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center text-slate-500 shadow-xs">
+          <Cpu className="size-10 mx-auto mb-3 text-slate-400" />
+          <h3 className="text-sm font-bold text-[#0b1c30]">No repair tracking tokens found</h3>
+          <p className="text-xs text-slate-400 mt-1">
             Initialize a bench job from the Bookings tab to start precision diagnostic tracking.
           </p>
         </div>
@@ -171,27 +171,27 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
             return (
               <div
                 key={job.row}
-                className="bg-[#0b1c34] border border-[#1e3455] hover:border-amber-500/50 rounded-2xl p-4 sm:p-5 shadow-lg transition-all space-y-4"
+                className="bg-white border border-slate-200/80 hover:border-amber-300 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition-all space-y-4"
               >
                 {/* Top Info Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#182a45]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-extrabold text-amber-300 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                    <span className="font-mono text-sm font-extrabold text-amber-800 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200">
                       {job.ref || `JOB-${job.row}`}
                     </span>
-                    <span className="text-xs text-white font-bold">{job.name}</span>
-                    <span className="text-xs font-mono text-slate-400">· {job.phone}</span>
+                    <span className="text-xs text-[#0b1c30] font-bold">{job.name}</span>
+                    <span className="text-xs font-mono text-slate-500">· {job.phone}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-slate-400">
-                    <Clock className="size-3.5 text-slate-500" />
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <Clock className="size-3.5 text-slate-400" />
                     <span>Last updated: {job.updated || 'Recent'}</span>
                   </div>
                 </div>
 
                 {/* 4-Phase Diagnostic Stepper */}
-                <div className="p-3.5 rounded-xl bg-[#081528] border border-[#1a3050]">
-                  <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-2.5">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2.5">
                     Repair Progress Pipeline
                   </div>
 
@@ -205,15 +205,15 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                           key={st.title}
                           className={`p-2 rounded-lg border text-center transition-all ${
                             isCurrent
-                              ? 'bg-amber-500/20 border-amber-500/60 text-white font-bold'
+                              ? 'bg-amber-100/70 border-amber-300 text-amber-900 font-bold shadow-2xs'
                               : isComplete
-                              ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300'
-                              : 'bg-[#0f1d33] border-[#182944] text-slate-500'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : 'bg-white border-slate-200 text-slate-400'
                           }`}
                         >
                           <div className="text-[10px] font-mono">Step {idx + 1}</div>
                           <div className="text-xs font-bold truncate mt-0.5">{st.title}</div>
-                          <div className="hidden sm:block text-[9px] text-slate-400 truncate mt-0.5">
+                          <div className="hidden sm:block text-[9px] text-slate-500 truncate mt-0.5">
                             {st.desc}
                           </div>
                         </div>
@@ -225,7 +225,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                 {/* Inline Editing Controls */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                       Status Stage
                     </label>
                     <select
@@ -238,7 +238,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                           [job.row]: { ...currentDraft, status: newStatus },
                         }));
                       }}
-                      className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 cursor-pointer"
                     >
                       {statuses.map((s) => (
                         <option key={s} value={s}>
@@ -249,7 +249,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">
+                    <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                       Technician Diagnostic Note (Visible to Customer Tracker)
                     </label>
                     <input
@@ -264,16 +264,16 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                         }));
                       }}
                       placeholder="e.g. Logic board ultrasonically cleaned, PPBUS_G3H short cleared. Running QC stress test."
-                      className="w-full bg-[#081528] border border-[#203759] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 placeholder-slate-500"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 placeholder:text-slate-400"
                     />
                   </div>
                 </div>
 
                 {/* Bottom Actions */}
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <span className="text-slate-500">Device Service:</span>
-                    <span className="text-white font-medium">{job.service || 'Precision Repair'}</span>
+                  <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <span>Device Service:</span>
+                    <span className="text-slate-800 font-medium">{job.service || 'Precision Repair'}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -283,17 +283,17 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/50 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <MessageSquare className="size-3.5 text-emerald-400" />
+                      <MessageSquare className="size-3.5 text-emerald-600" />
                       <span>WhatsApp Update</span>
                     </a>
 
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={() => onSaveJob(job)}
-                      className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      onClick={() => onSaveJob(job, currentDraft.status, currentDraft.note)}
+                      className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <Save className="size-3.5" />
                       <span>{isSaving ? 'Saving...' : 'Save Job Changes'}</span>
@@ -308,7 +308,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
 
       {/* Pagination */}
       {filteredJobs.length > itemsPerPage && (
-        <div className="flex items-center justify-between p-4 bg-[#0b1c34] border border-[#1e3455] rounded-2xl text-xs text-slate-400 shadow-md">
+        <div className="flex items-center justify-between p-4 bg-white border border-slate-200/80 rounded-2xl text-xs text-slate-600 shadow-xs">
           <div>
             Showing {(currentPage - 1) * itemsPerPage + 1} to{' '}
             {Math.min(currentPage * itemsPerPage, filteredJobs.length)} of {filteredJobs.length} bench jobs
@@ -318,18 +318,18 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
               type="button"
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-lg bg-[#11233e] hover:bg-[#183158] disabled:opacity-30 text-slate-300 border border-[#203b68]"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
             >
               <ChevronLeft className="size-4" />
             </button>
-            <span className="px-2.5 font-mono text-white font-bold">
+            <span className="px-2.5 font-mono text-[#0b1c30] font-bold">
               {currentPage} / {totalPages}
             </span>
             <button
               type="button"
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-lg bg-[#11233e] hover:bg-[#183158] disabled:opacity-30 text-slate-300 border border-[#203b68]"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
             >
               <ChevronRight className="size-4" />
             </button>

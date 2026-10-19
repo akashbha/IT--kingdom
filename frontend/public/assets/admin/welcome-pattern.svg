@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="100%" height="100%" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="welcome-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071324" />
+      <stop offset="60%" stop-color="#0f243e" />
+      <stop offset="100%" stop-color="#163863" />
+    </linearGradient>
+    <radialGradient id="welcome-spot" cx="95%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#0059bb" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#071324" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="welcome-mesh" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#2563eb" stroke-width="0.5" stroke-opacity="0.15" />
+      <circle cx="32" cy="0" r="1" fill="#ea580c" fill-opacity="0.3" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="240" fill="url(#welcome-grad)" rx="16" />
+  <rect width="1200" height="240" fill="url(#welcome-spot)" rx="16" />
+  <rect width="1200" height="240" fill="url(#welcome-mesh)" rx="16" />
+
+  <!-- Flowing Geometric Curves -->
+  <path d="M 650 240 C 780 180, 850 60, 1020 80 C 1100 90, 1160 40, 1200 20 L 1200 240 Z" fill="#0059bb" fill-opacity="0.15" />
+  <path d="M 750 240 C 860 210, 920 120, 1080 130 C 1140 135, 1180 100, 1200 90 L 1200 240 Z" fill="#ea580c" fill-opacity="0.08" />
+</svg>

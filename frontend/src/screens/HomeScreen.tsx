@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
@@ -6,8 +6,10 @@ import {
   BlogPost,
   HUBS_DATA,
   SERVICES_DATA,
+  ServiceItem,
   REVIEWS_DATA,
 } from '../data/mockData';
+import { api } from '../services/api';
 import { SonarGrid } from '../components/ui/sonar-grid';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -45,6 +47,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenTrackToken,
   blogPosts = BLOG_POSTS,
 }) => {
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+
+  useEffect(() => {
+    api.getServices().then((data) => {
+      if (data && data.length > 0) {
+        setServices(data.filter((s) => s.published !== false));
+      }
+    }).catch((e) => console.debug('Home services load note:', e));
+  }, []);
+
   const [pincodeQuery, setPincodeQuery] = useState('');
   const [pincodeResult, setPincodeResult] = useState<{
     found: boolean;
@@ -396,7 +408,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           />
 
           <AnimatedGroup preset="blur-slide" stagger={0.07} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES_DATA.slice(0, 6).map((service) => (
+            {services.slice(0, 6).map((service) => (
               <ServiceCard
                 key={service.id}
                 service={service}

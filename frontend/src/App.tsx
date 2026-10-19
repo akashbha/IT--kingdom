@@ -44,8 +44,8 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Admin Route state (hash #/admin or path /admin)
-  const isAdminRoute = location.pathname === '/admin' || window.location.hash === '#/admin';
+  // Admin Route state (path /admin/* or hash #/admin/*)
+  const isAdminRoute = location.pathname.startsWith('/admin') || window.location.hash.startsWith('#/admin');
 
   useEffect(() => {
     // Requirement: Admin route must have <meta name="robots" content="noindex,nofollow">
@@ -127,10 +127,9 @@ export default function App() {
     setIsBookingOpen(true);
   };
 
-  // Add new booking created by user or walk-in
+  // Add new booking created by user or walk-in (already saved to database by booking flow)
   const handleAddNewBooking = (newBooking: RepairBooking) => {
     setBookings((prev) => [newBooking, ...prev]);
-    api.createBooking(newBooking).catch((e) => console.warn('Could not sync booking to API:', e));
   };
 
   // Open live token tracker for customer

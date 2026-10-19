@@ -27,6 +27,12 @@ import {
   Command,
   ArrowRight,
   Compass,
+  Boxes,
+  FileText,
+  CreditCard,
+  Users,
+  ShieldAlert,
+  History,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -194,6 +200,18 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           description: 'Customer inquiries & corporate leads',
         },
         {
+          id: 'quotes',
+          title: 'Quotations',
+          icon: FileText,
+          description: 'Commercial RFPs & line item quotes',
+        },
+        {
+          id: 'sales',
+          title: 'Sales & Orders',
+          icon: CreditCard,
+          description: 'Genuine order ledger & tax invoices',
+        },
+        {
           id: 'jobs',
           title: 'Bench Diagnostics',
           icon: Cpu,
@@ -205,14 +223,20 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     },
     {
       id: 'catalog',
-      label: 'Catalog & Content',
+      label: 'Catalog & Inventory',
       items: [
         {
           id: 'products',
-          title: 'Products & Inventory',
+          title: 'Hardware Products',
           icon: Package,
           badge: counts.products,
           description: 'Laptops, parts, RAM & workstations',
+        },
+        {
+          id: 'inventory',
+          title: 'Inventory & Stock',
+          icon: Boxes,
+          description: 'Live counts, thresholds & movements',
         },
         {
           id: 'services',
@@ -239,8 +263,14 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     },
     {
       id: 'network',
-      label: 'Network & Warranty',
+      label: 'Clients & Network',
       items: [
+        {
+          id: 'customers',
+          title: 'Customer Directory',
+          icon: Users,
+          description: 'Verified clients & service history',
+        },
         {
           id: 'coverage',
           title: 'Hub Coverage & Dispatch',
@@ -260,10 +290,16 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       label: 'System & Intelligence',
       items: [
         {
-          id: 'reports',
-          title: 'Reports & Analytics',
+          id: 'analytics',
+          title: 'Performance Analytics',
           icon: BarChart3,
-          description: 'Turnaround telemetry & statistics',
+          description: 'Real database telemetry & conversions',
+        },
+        {
+          id: 'audit-logs',
+          title: 'Audit History',
+          icon: ShieldAlert,
+          description: 'Immutable admin activity trail',
         },
         {
           id: 'notifications',

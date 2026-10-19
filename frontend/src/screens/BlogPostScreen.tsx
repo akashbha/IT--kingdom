@@ -67,11 +67,11 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         }
         // Priority 2: Check backend Express API post
         else {
-          const apiMatch = apiBlogPosts?.find((p) => p.id === slug);
+          const apiMatch = apiBlogPosts?.find((p) => p.id === slug || p.slug === slug);
           if (apiMatch) {
             setPost({
               title: apiMatch.title,
-              slug: apiMatch.id,
+              slug: apiMatch.slug || apiMatch.id,
               category: apiMatch.category,
               summary: apiMatch.excerpt,
               image: apiMatch.image,

@@ -15,6 +15,7 @@ import contactRouter from './routes/contact.js';
 import ordersRouter from './routes/orders.js';
 import authRouter from './routes/auth.js';
 import driveRouter from './routes/drive.js';
+import adminRouter from './routes/admin.js';
 
 dotenv.config();
 
@@ -29,13 +30,21 @@ app.use(
   cors({
     origin: '*',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token'],
   })
 );
 
 // Body parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Admin Privacy & Security Headers
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.path.startsWith('/admin') || req.path.startsWith('/api/admin')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+  next();
+});
 
 // Request logging middleware
 app.use((req: Request, _res: Response, next: NextFunction) => {
@@ -65,6 +74,7 @@ app.use('/api/contact', contactRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/drive', driveRouter);
+app.use('/api/admin', adminRouter);
 
 // Serve static frontend build if it exists (for single-server local production deployment)
 const candidateFrontendPaths = [
@@ -98,24 +108,13 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 // Start listening
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`
-=====================================================
-  IT KINGDOM BENGALURU - BACKEND SERVER RUNNING
-=====================================================
-  Local URL:      http://localhost:${PORT}
-  Health Check:   http://localhost:${PORT}/api/health
-  API Endpoints:
-    - Bookings:   http://localhost:${PORT}/api/bookings
-    - Products:   http://localhost:${PORT}/api/products
-    - Blogs:      http://localhost:${PORT}/api/blogs
-    - Services:   http://localhost:${PORT}/api/services
-    - Coverage:   http://localhost:${PORT}/api/coverage
-    - Reviews:    http://localhost:${PORT}/api/reviews
-    - Contact:    http://localhost:${PORT}/api/contact
-    - Orders:     http://localhost:${PORT}/api/orders
-    - Auth:       http://localhost:${PORT}/api/auth/profile
-    - Drive Sync: http://localhost:${PORT}/api/drive/state
-=====================================================
-`);
+======================================================
+  IT Kingdom Express API Server is Running!
+  Local Port:     ${PORT}
+  Environment:    ${process.env.NODE_ENV || 'development'}
+  Admin Security: Bearer Session Cryptographic Guard Active
+======================================================
+  `);
 });
 
 export default app;

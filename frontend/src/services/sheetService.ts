@@ -290,27 +290,13 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
 }
 
 export async function submitBooking(payload: BookingPayload): Promise<SheetPostResult> {
-  let result: SheetPostResult = { ok: false };
-  const sheetUrl = getSheetUrl();
-  if (sheetUrl) {
-    try {
-      result = await postToSheet(payload);
-    } catch (e) {
-      console.warn('Sheet submission failed, falling back to local Express API:', e);
-    }
-  }
-
-  // Fallback or primary local token generation
-  const finalRef = result.ref || `ITK-BLR-${Math.floor(10000 + Math.random() * 90000)}`;
-
-  // Sync to Express backend API
+  const cleanPhone = sanitizeIndianPhone(payload.phone);
   try {
-    await api.createBooking({
-      id: finalRef,
-      createdAt: 'Just now',
-      customerName: payload.name,
-      customerPhone: payload.phone,
-      customerEmail: payload.email || '',
+    // 1. Authoritative Backend REST API Persistence
+    const createdBooking = await api.createBooking({
+      customerName: payload.name.trim(),
+      customerPhone: cleanPhone,
+      customerEmail: payload.email?.trim() || '',
       deviceCategory: payload.service || 'Laptop',
       deviceModel: payload.devices || payload.service || 'General Unit',
       issueType: payload.service || 'Hardware Repair',
@@ -327,76 +313,85 @@ export async function submitBooking(payload: BookingPayload): Promise<SheetPostR
       estimatedCost: 'To be estimated post-diagnosis',
       diagnosticNotes: `Booked via web portal for ${payload.type === 'doorstep' ? 'Doorstep Pickup' : 'Lab Bench Drop'}. Slot: ${payload.slot}`,
     });
-  } catch (apiErr) {
-    console.debug('Backend API sync notice:', apiErr);
+
+    const finalRef = createdBooking.id;
+
+    // 2. Secondary non-blocking mirror to Google Sheet if configured
+    const sheetUrl = getSheetUrl();
+    if (sheetUrl) {
+      postToSheet({ ...payload, phone: cleanPhone, ref: finalRef }).catch((e) => {
+        console.debug('Sheet secondary mirror sync note:', e);
+      });
+    }
+
+    trackServiceEnquirySubmit({
+      service: payload.service,
+      type: payload.type,
+      date: payload.date,
+      slot: payload.slot,
+      ref: finalRef,
+    });
+
+    fireDataLayer('booking_submit', {
+      ref: finalRef,
+      type: payload.type,
+      service: payload.service,
+      date: payload.date,
+      slot: payload.slot,
+    });
+
+    return { ok: true, ref: finalRef };
+  } catch (apiErr: any) {
+    console.error('Authoritative backend booking persistence failed:', apiErr);
+    return { ok: false, error: apiErr?.message || 'Server error creating booking' };
   }
-
-  trackServiceEnquirySubmit({
-    service: payload.service,
-    type: payload.type,
-    date: payload.date,
-    slot: payload.slot,
-    ref: finalRef,
-  });
-
-  fireDataLayer('booking_submit', {
-    ref: finalRef,
-    type: payload.type,
-    service: payload.service,
-    date: payload.date,
-    slot: payload.slot,
-  });
-
-  return { ok: true, ref: finalRef };
 }
 
 export async function submitLead(payload: LeadPayload): Promise<SheetPostResult> {
-  let result: SheetPostResult = { ok: false };
-  const sheetUrl = getSheetUrl();
-  if (sheetUrl) {
-    try {
-      result = await postToSheet(payload);
-    } catch (e) {
-      console.warn('Sheet lead submission failed, falling back to local Express API:', e);
-    }
-  }
-
-  const prefix = payload.source === 'business' ? 'ITK-CORP' : payload.source === 'product' ? 'ITK-QUOTE' : 'ITK-INQ';
-  const finalRef = result.ref || `${prefix}-${Math.floor(10000 + Math.random() * 90000)}`;
-
-  // Sync to Express backend API
+  const cleanPhone = sanitizeIndianPhone(payload.phone);
   try {
-    await api.submitContact({
-      name: payload.name,
-      phone: payload.phone,
-      inquiryType: payload.company ? `B2B RFP: ${payload.company}` : `${payload.source.toUpperCase()} Inquiry`,
-      message: `${payload.message} [Email: ${payload.email || 'N/A'}] [Ref: ${finalRef}]`,
-    });
-  } catch (apiErr) {
-    console.debug('Backend API contact lead sync notice:', apiErr);
-  }
+    const finalInquiryType = payload.company ? `B2B RFP: ${payload.company}` : `${payload.source.toUpperCase()} Inquiry`;
+    const messageDetail = `${payload.message}${payload.email ? ` [Email: ${payload.email}]` : ''}${payload.page ? ` [Page: ${payload.page}]` : ''}`;
 
-  if (payload.source === 'business') {
-    trackCorporateLeadSubmit({
+    const res = await api.submitContact({
+      name: payload.name.trim(),
+      phone: cleanPhone,
+      inquiryType: finalInquiryType,
+      message: messageDetail,
+    });
+
+    const finalRef = res?.inquiry?.id || `ITK-INQ-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    const sheetUrl = getSheetUrl();
+    if (sheetUrl) {
+      postToSheet({ ...payload, phone: cleanPhone, ref: finalRef }).catch((e) => {
+        console.debug('Sheet secondary mirror lead sync note:', e);
+      });
+    }
+
+    if (payload.source === 'business') {
+      trackCorporateLeadSubmit({ ref: finalRef });
+    } else if (payload.source === 'product') {
+      trackQuoteRequestSubmit({
+        itemCount: 1,
+        totalAmount: 0,
+        source: 'product_modal',
+        ref: finalRef,
+      });
+    }
+
+    fireDataLayer('lead_submit', {
       ref: finalRef,
+      source: payload.source,
+      page: payload.page,
+      company: payload.company,
     });
-  } else if (payload.source === 'product') {
-    trackQuoteRequestSubmit({
-      itemCount: 1,
-      totalAmount: 0,
-      source: 'product_modal',
-      ref: finalRef,
-    });
+
+    return { ok: true, ref: finalRef };
+  } catch (apiErr: any) {
+    console.error('Authoritative backend lead submission failed:', apiErr);
+    return { ok: false, error: apiErr?.message || 'Failed to submit inquiry' };
   }
-
-  fireDataLayer('lead_submit', {
-    ref: finalRef,
-    source: payload.source,
-    page: payload.page,
-    company: payload.company,
-  });
-
-  return { ok: true, ref: finalRef };
 }
 
 // ----------------------------------------------------
@@ -420,25 +415,53 @@ export const STATUS_MAP: Record<number, string> = {
 };
 
 export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
-  const url = getSheetUrl();
-  if (!url) {
-    return { found: false };
-  }
-
   const cleanPhone = sanitizeIndianPhone(phone);
-  const target = `${url}?action=track&ref=${encodeURIComponent(ref.trim())}&phone=${encodeURIComponent(cleanPhone)}`;
+  const trimmedRef = ref.trim();
 
+  // 1. Authoritative Backend REST API Lookup
   try {
-    const res = await fetch(target, { method: 'GET' });
-    if (!res.ok) {
-      return { found: false };
+    const res = await api.getBookingById(trimmedRef, cleanPhone);
+    if (res && (res.booking || res.found || res.id)) {
+      const b = res.booking || res;
+      // Map statusStep (1..5) to TrackResult status (0..3)
+      let mappedStatus = 0;
+      if (b.statusStep === 2) {
+        mappedStatus = 1;
+      } else if (b.statusStep === 3 || b.statusStep === 4) {
+        mappedStatus = 2;
+      } else if (b.statusStep >= 5) {
+        mappedStatus = 3;
+      }
+
+      return {
+        found: true,
+        status: mappedStatus,
+        service: `${b.deviceCategory || 'Device'} - ${b.deviceModel || 'General Unit'} (${b.issueType || 'Diagnostics'})`,
+        updated: b.updatedAt || b.createdAt ? new Date(b.updatedAt || b.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recently updated',
+        note: b.diagnosticNotes || b.status || 'Under inspection in technical laboratory',
+        locked: false,
+      };
     }
-    const data = (await res.json()) as TrackResult;
-    return data;
-  } catch (err) {
-    console.error('Sheet GET track error:', err);
-    return { found: false };
+  } catch (err: any) {
+    console.debug('Backend track repair error, checking fallback:', err?.message);
   }
+
+  // 2. Secondary fallback to Google Sheets if configured
+  const url = getSheetUrl();
+  if (url) {
+    const target = `${url}?action=track&ref=${encodeURIComponent(trimmedRef)}&phone=${encodeURIComponent(cleanPhone)}`;
+    try {
+      const res = await fetch(target, { method: 'GET' });
+      if (res.ok) {
+        const data = (await res.json()) as TrackResult;
+        return data;
+      }
+    } catch (err) {
+      console.error('Sheet GET track error:', err);
+    }
+  }
+
+  return { found: false };
 }
 
 export interface SheetProduct {
@@ -455,6 +478,22 @@ export interface ProductsResponse {
 }
 
 export async function fetchProducts(): Promise<SheetProduct[]> {
+  try {
+    const products = await api.getProducts();
+    if (Array.isArray(products) && products.length > 0) {
+      return products.map((p) => ({
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        description: p.specs?.join(', ') || p.condition || '',
+        image: p.image,
+        code: p.id,
+      }));
+    }
+  } catch (e) {
+    console.warn('API getProducts failed, falling back to sheet:', e);
+  }
+
   const url = getSheetUrl();
   if (!url) {
     return [];

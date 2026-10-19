@@ -17,12 +17,20 @@ import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction } from '../lib/analytics';
 import { ShieldCheck, Clock, Award, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
 
+import { api } from '../services/api';
+
 interface ServicesScreenProps {
   onOpenBooking: (serviceName?: string) => void;
 }
 
 export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking }) => {
-  const [services] = useState<ServiceItem[]>(SERVICES_DATA);
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+
+  useEffect(() => {
+    api.getServices().then((data) => {
+      if (data && data.length > 0) setServices(data);
+    });
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 

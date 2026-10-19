@@ -72,7 +72,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
           setPosts(
             apiPosts.map((p) => ({
               title: p.title,
-              slug: p.id,
+              slug: p.slug || p.id,
               category: p.category,
               summary: p.excerpt,
               image: p.image,

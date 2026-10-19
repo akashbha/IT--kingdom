@@ -1,6 +1,182 @@
 {
   "bookings": [
     {
+      "id": "ITK-BLR-52048",
+      "createdAt": "2026-10-19T09:13:54.577Z",
+      "customerName": "Rachateshwar Kudambul",
+      "customerPhone": "7892946657",
+      "customerEmail": "rachoteshwarkudambul@gmail.com",
+      "deviceCategory": "Apple MacBook",
+      "deviceModel": "Apple MacBook (macbook)",
+      "issueType": "Apple MacBook",
+      "issueDescription": "macbook - Screen Cracked / Flickering: dum",
+      "serviceMode": "pickup",
+      "hubLocation": "560038",
+      "address": "78 mailsandra",
+      "pincode": "560038",
+      "timeSlot": "2026-10-19 (6:00 PM - 8:00 PM)",
+      "status": "Device Received in Lab",
+      "statusStep": 2,
+      "assignedTechnician": "Mobile Dispatch Unit #4",
+      "technicianPhone": "095352 44594",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Booked via web portal for Doorstep Pickup. Slot: 6:00 PM - 8:00 PM"
+    },
+    {
+      "id": "ITK-BLR-63720",
+      "createdAt": "2026-10-19T09:10:28.989Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Device Received in Lab",
+      "statusStep": 2,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
+    },
+    {
+      "id": "ITK-BLR-66317",
+      "createdAt": "2026-10-19T09:09:38.213Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Device Received in Lab",
+      "statusStep": 2,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
+    },
+    {
+      "id": "ITK-BLR-43071",
+      "createdAt": "2026-10-19T09:07:13.877Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Device Received in Lab",
+      "statusStep": 2,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
+    },
+    {
+      "id": "ITK-BLR-43936",
+      "createdAt": "2026-10-19T06:30:07.461Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Ready for Delivery",
+      "statusStep": 4,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Cleanroom intake inspection: corrosion on 3.3V rail. Ultrasonic bath scheduled."
+    },
+    {
+      "id": "ITK-BLR-61092",
+      "createdAt": "2026-10-19T06:28:24.193Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Booked online for Doorstep Pickup."
+    },
+    {
+      "id": "ITK-BLR-38705",
+      "createdAt": "2026-10-19T06:25:35.298Z",
+      "customerName": "Kavitha Ramesh",
+      "customerPhone": "9845012345",
+      "customerEmail": "kavitha@example.com",
+      "deviceCategory": "Laptop",
+      "deviceModel": "MacBook Air M2 (Liquid Spill)",
+      "issueType": "Liquid Damage",
+      "issueDescription": "Coffee spilt on keyboard, unit will not boot.",
+      "serviceMode": "pickup",
+      "hubLocation": "Chandra Layout Super Hub (HQ)",
+      "address": "14th Cross, Indiranagar",
+      "pincode": "560038",
+      "timeSlot": "2026-10-20 | 10:00 AM - 12:00 PM",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "To be estimated post-diagnosis",
+      "diagnosticNotes": "Booked online for Doorstep Pickup."
+    },
+    {
+      "id": "ITK-BLR-43857",
+      "createdAt": "Just now",
+      "customerName": "rahul",
+      "customerPhone": "9741397331",
+      "customerEmail": "108CS21042@GMAIL.COM",
+      "deviceCategory": "Apple MacBook",
+      "deviceModel": "hi",
+      "issueType": "Screen Cracked / Flickering",
+      "issueDescription": "broken",
+      "serviceMode": "walkin",
+      "hubLocation": "Indiranagar 100ft Rd Hub",
+      "address": "Indiranagar 100ft Rd Hub",
+      "pincode": "560038",
+      "timeSlot": "2026-10-19 | 12:00 PM - 2:00 PM",
+      "status": "Pending Dispatch",
+      "statusStep": 1,
+      "assignedTechnician": "",
+      "technicianPhone": "",
+      "estimatedCost": "",
+      "diagnosticNotes": ""
+    },
+    {
       "id": "BK-1810-0006",
       "createdAt": "Just now",
       "customerName": "Akash Bhagoji",
@@ -131,7 +307,11 @@
         "Windows 11 Pro Licenced"
       ],
       "gstRate": 18,
-      "icon": "computer"
+      "icon": "computer",
+      "sku": "ITK-LEN-P1",
+      "stockQuantity": 3,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p2",
@@ -152,7 +332,11 @@
         "Backlit Spill-Resistant Keyboard"
       ],
       "gstRate": 18,
-      "icon": "computer"
+      "icon": "computer",
+      "sku": "ITK-DEL-P2",
+      "stockQuantity": 3,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p3",
@@ -173,7 +357,11 @@
         "94% Battery Health"
       ],
       "gstRate": 18,
-      "icon": "computer"
+      "icon": "computer",
+      "sku": "ITK-APP-P3",
+      "stockQuantity": 10,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p4",
@@ -194,7 +382,11 @@
         "Mobile App Remote View"
       ],
       "gstRate": 18,
-      "icon": "videocam"
+      "icon": "videocam",
+      "sku": "ITK-HIK-P4",
+      "stockQuantity": 11,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p5",
@@ -215,7 +407,11 @@
         "PIN Printing Security"
       ],
       "gstRate": 18,
-      "icon": "print"
+      "icon": "print",
+      "sku": "ITK-HP-P5",
+      "stockQuantity": 12,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p6",
@@ -236,7 +432,11 @@
         "Gigabit Uplink"
       ],
       "gstRate": 18,
-      "icon": "router"
+      "icon": "router",
+      "sku": "ITK-UBI-P6",
+      "stockQuantity": 2,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p7",
@@ -257,7 +457,11 @@
         "Built-in KVM Switch"
       ],
       "gstRate": 18,
-      "icon": "display_settings"
+      "icon": "display_settings",
+      "sku": "ITK-DEL-P7",
+      "stockQuantity": 14,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p8",
@@ -278,7 +482,11 @@
         "Free Data Migration Service"
       ],
       "gstRate": 18,
-      "icon": "hard_drive"
+      "icon": "hard_drive",
+      "sku": "ITK-SAM-P8",
+      "stockQuantity": 8,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p9",
@@ -299,7 +507,11 @@
         "High-Density PVC Sheath"
       ],
       "gstRate": 18,
-      "icon": "cable"
+      "icon": "cable",
+      "sku": "ITK-D-L-P9",
+      "stockQuantity": 9,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p10",
@@ -320,7 +532,11 @@
         "Includes 100W e-Mark Cable"
       ],
       "gstRate": 18,
-      "icon": "keyboard"
+      "icon": "keyboard",
+      "sku": "ITK-BAS-P10",
+      "stockQuantity": 10,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p11",
@@ -341,7 +557,11 @@
         "Lifetime Single PC Activation"
       ],
       "gstRate": 18,
-      "icon": "security"
+      "icon": "security",
+      "sku": "ITK-MIC-P11",
+      "stockQuantity": 2,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p12",
@@ -362,7 +582,11 @@
         "850W Gold Modular PSU"
       ],
       "gstRate": 18,
-      "icon": "desktop_windows"
+      "icon": "desktop_windows",
+      "sku": "ITK-IT -P12",
+      "stockQuantity": 12,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p13",
@@ -383,7 +607,11 @@
         "Bang & Olufsen Audio + Backlit Keyboard"
       ],
       "gstRate": 18,
-      "icon": "computer"
+      "icon": "computer",
+      "sku": "ITK-HP-P13",
+      "stockQuantity": 13,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p14",
@@ -404,7 +632,11 @@
         "MagSafe 3 Charging + 100% Battery Health"
       ],
       "gstRate": 18,
-      "icon": "computer"
+      "icon": "computer",
+      "sku": "ITK-APP-P14",
+      "stockQuantity": 14,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p15",
@@ -425,7 +657,11 @@
         "Matte Black Aluminum Heat Spreader"
       ],
       "gstRate": 18,
-      "icon": "memory"
+      "icon": "memory",
+      "sku": "ITK-CRU-P15",
+      "stockQuantity": 8,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p16",
@@ -446,7 +682,11 @@
         "NASware 3.0 Firmware Technology"
       ],
       "gstRate": 18,
-      "icon": "hard_drive"
+      "icon": "hard_drive",
+      "sku": "ITK-WES-P16",
+      "stockQuantity": 2,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p17",
@@ -467,7 +707,11 @@
         "Enterprise Layer 2 VLAN & QoS Management"
       ],
       "gstRate": 18,
-      "icon": "router"
+      "icon": "router",
+      "sku": "ITK-CIS-P17",
+      "stockQuantity": 10,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p18",
@@ -488,7 +732,11 @@
         "IP67 Weatherproof Outdoor Rating"
       ],
       "gstRate": 18,
-      "icon": "videocam"
+      "icon": "videocam",
+      "sku": "ITK-DAH-P18",
+      "stockQuantity": 11,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p19",
@@ -509,7 +757,11 @@
         "Zero Thermal Bleed or Degradation"
       ],
       "gstRate": 18,
-      "icon": "mode_fan"
+      "icon": "mode_fan",
+      "sku": "ITK-THE-P19",
+      "stockQuantity": 12,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p20",
@@ -530,7 +782,11 @@
         "Lead-Free Chip-Level Micro-Soldering Certified"
       ],
       "gstRate": 18,
-      "icon": "build"
+      "icon": "build",
+      "sku": "ITK-QUI-P20",
+      "stockQuantity": 13,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p21",
@@ -551,7 +807,11 @@
         "100% Genuine OEM Apple Accessory"
       ],
       "gstRate": 18,
-      "icon": "battery_charging_full"
+      "icon": "battery_charging_full",
+      "sku": "ITK-APP-P21",
+      "stockQuantity": 2,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p22",
@@ -572,7 +832,11 @@
         "Bluetooth PC & Mobile Telemetry Sync"
       ],
       "gstRate": 18,
-      "icon": "speed"
+      "icon": "speed",
+      "sku": "ITK-FNI-P22",
+      "stockQuantity": 8,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p23",
@@ -593,7 +857,11 @@
         "Double-Walled Clamshell Heavy-Duty Casing"
       ],
       "gstRate": 18,
-      "icon": "print"
+      "icon": "print",
+      "sku": "ITK-ZEB-P23",
+      "stockQuantity": 9,
+      "lowStockThreshold": 3,
+      "published": true
     },
     {
       "id": "p24",
@@ -614,10 +882,62 @@
         "Direct Link to Official Microsoft Account"
       ],
       "gstRate": 18,
-      "icon": "verified"
+      "icon": "verified",
+      "sku": "ITK-MIC-P24",
+      "stockQuantity": 10,
+      "lowStockThreshold": 3,
+      "published": true
     }
   ],
   "blogs": [
+    {
+      "id": "bga-reballing-1792401029118",
+      "title": "BGA Reballing for Liquid-Damaged MacBooks 1792401029118",
+      "slug": "bga-reballing-1792401029118",
+      "category": "Hardware Repair",
+      "status": "Published",
+      "excerpt": "Internal lab procedure for micro-soldering.",
+      "content": [
+        "Step-by-step soldering flux application."
+      ],
+      "date": "Oct 19, 2026"
+    },
+    {
+      "title": "BGA Reballing for Liquid-Damaged MacBooks",
+      "slug": "bga-reballing-1792400978571",
+      "category": "Hardware Repair",
+      "status": "Published",
+      "excerpt": "Internal lab procedure for micro-soldering.",
+      "content": [
+        "Step-by-step soldering flux application."
+      ],
+      "id": "bga-reballing-for-liquid-damaged-macbooks",
+      "date": "Oct 19, 2026"
+    },
+    {
+      "title": "BGA Reballing for Liquid-Damaged MacBooks",
+      "slug": "bga-reballing-macbook",
+      "category": "Hardware Repair",
+      "status": "Published",
+      "excerpt": "Internal lab procedure for micro-soldering.",
+      "content": [
+        "Step-by-step soldering flux application."
+      ],
+      "id": "bga-reballing-for-liquid-damaged-macbooks",
+      "date": "Oct 19, 2026"
+    },
+    {
+      "title": "BGA Reballing for Liquid-Damaged MacBooks",
+      "slug": "bga-reballing-macbook",
+      "category": "Hardware Repair",
+      "status": "Published",
+      "excerpt": "Internal lab procedure for micro-soldering.",
+      "content": [
+        "Step-by-step soldering flux application."
+      ],
+      "id": "bga-reballing-for-liquid-damaged-macbooks",
+      "date": "Oct 19, 2026"
+    },
     {
       "id": "battery-warning-signs",
       "title": "5 Warning Signs Your Business Laptop Battery Is Failing (And Fire Hazards to Avoid)",
@@ -641,7 +961,9 @@
         "Always use original OEM chargers with proper USB-PD negotiated profiles.",
         "Swap degrading batteries early to prevent permanent aluminum chassis warping."
       ],
-      "body": "## The Mechanics of Lithium-Polymer Cell Aging\n\nModern laptops utilize high-energy-density Lithium-ion Polymer (LiPo) soft pouch cells rather than rigid cylindrical 18650 cells. In ultrabooks such as Apple MacBooks, Dell Latitudes, and Lenovo ThinkPads, these battery packs are adhesively bonded directly underneath the keyboard deck and haptic glass trackpad.\n\nAs pouch cells undergo charge and discharge cycles, electrolytic oxidation generates carbon dioxide, hydrogen, and volatile organic gases. In healthy cells, this outgassing is negligible. However, under high thermal loads or overcharging, outgassing expands the sealed polymer pouch, turning a flat battery pack into a rigid cushion.\n\n### Critical Warning Indicators to Watch For\n\n1. **Trackpad Stiffening or Failure to Click**: Because the battery sits directly underneath the click mechanism, an outgassing battery immediately absorbs the travel distance of the trackpad. If your trackpad feels rigid, resists clicks, or displays an uneven edge, discontinue AC charging immediately.\n2. **Abrupt Capacity Drop Offs**: If battery percentage plummets from 45% to 7% within minutes of unplugging, one of the series-wired cell banks (e.g., in a 3S or 4S configuration) has suffered a severe drop in cell balance.\n3. **Elevated Palmrest Surface Temperatures**: High internal resistance (impedance) forces charging current to dissipate as raw thermal energy, making the aluminum deck uncomfortably hot even while idle.\n4. **Sudden Power Cuts Under Load**: When CPU clock speeds boost, the battery must deliver high transient current. High-impedance degraded cells suffer voltage droop, tripping the undervoltage protection circuit on the Battery Management System (BMS).\n\n| Battery Health State | Cycle Count Metric | Full Charge vs Design Capacity | Safe Action |\n| :--- | :--- | :--- | :--- |\n| **Normal / Healthy** | 0 - 350 cycles | 85% - 100% | Regular use; avoid 0% deep discharges |\n| **Degraded** | 350 - 600 cycles | 70% - 84% | Schedule replacement within 60 days |\n| **End of Life / Swollen** | 600+ cycles or physical bulge | Below 70% or cell imbalance | Unplug immediately; replace at lab |\n\n### Dangerous Mistakes to Avoid\n\n> [!CAUTION]\n> **Never puncture a swollen battery pouch.** Puncturing a swollen pouch cell exposes lithium salts and volatile solvents to atmospheric moisture and oxygen, inducing violent ignition and toxic hydrofluoric fumes. Do not attempt to force the warped bottom cover closed with screws.\n\n### Safe Maintenance & Replacement Protocol\n\nTo diagnose battery health in Windows, run PowerShell as Administrator and execute:\n```powershell\npowercfg /batteryreport /output \"C:\\battery-report.html\"\n```\nOn macOS, hold the **Option (⌥)** key and click the Apple icon in the menu bar &gt; **System Information** &gt; **Power**, and review the Cycle Count and Condition rating.\n\nIf your battery condition indicates \"Service Recommended\" or displays physical expansion, swap the pack with an authentic OEM unit featuring calibrated SMBus gas gauges. IT Kingdom provides same-day Grade-A OEM battery replacements with comprehensive 1-year warranties across Bengaluru."
+      "body": "## The Mechanics of Lithium-Polymer Cell Aging\n\nModern laptops utilize high-energy-density Lithium-ion Polymer (LiPo) soft pouch cells rather than rigid cylindrical 18650 cells. In ultrabooks such as Apple MacBooks, Dell Latitudes, and Lenovo ThinkPads, these battery packs are adhesively bonded directly underneath the keyboard deck and haptic glass trackpad.\n\nAs pouch cells undergo charge and discharge cycles, electrolytic oxidation generates carbon dioxide, hydrogen, and volatile organic gases. In healthy cells, this outgassing is negligible. However, under high thermal loads or overcharging, outgassing expands the sealed polymer pouch, turning a flat battery pack into a rigid cushion.\n\n### Critical Warning Indicators to Watch For\n\n1. **Trackpad Stiffening or Failure to Click**: Because the battery sits directly underneath the click mechanism, an outgassing battery immediately absorbs the travel distance of the trackpad. If your trackpad feels rigid, resists clicks, or displays an uneven edge, discontinue AC charging immediately.\n2. **Abrupt Capacity Drop Offs**: If battery percentage plummets from 45% to 7% within minutes of unplugging, one of the series-wired cell banks (e.g., in a 3S or 4S configuration) has suffered a severe drop in cell balance.\n3. **Elevated Palmrest Surface Temperatures**: High internal resistance (impedance) forces charging current to dissipate as raw thermal energy, making the aluminum deck uncomfortably hot even while idle.\n4. **Sudden Power Cuts Under Load**: When CPU clock speeds boost, the battery must deliver high transient current. High-impedance degraded cells suffer voltage droop, tripping the undervoltage protection circuit on the Battery Management System (BMS).\n\n| Battery Health State | Cycle Count Metric | Full Charge vs Design Capacity | Safe Action |\n| :--- | :--- | :--- | :--- |\n| **Normal / Healthy** | 0 - 350 cycles | 85% - 100% | Regular use; avoid 0% deep discharges |\n| **Degraded** | 350 - 600 cycles | 70% - 84% | Schedule replacement within 60 days |\n| **End of Life / Swollen** | 600+ cycles or physical bulge | Below 70% or cell imbalance | Unplug immediately; replace at lab |\n\n### Dangerous Mistakes to Avoid\n\n> [!CAUTION]\n> **Never puncture a swollen battery pouch.** Puncturing a swollen pouch cell exposes lithium salts and volatile solvents to atmospheric moisture and oxygen, inducing violent ignition and toxic hydrofluoric fumes. Do not attempt to force the warped bottom cover closed with screws.\n\n### Safe Maintenance & Replacement Protocol\n\nTo diagnose battery health in Windows, run PowerShell as Administrator and execute:\n```powershell\npowercfg /batteryreport /output \"C:\\battery-report.html\"\n```\nOn macOS, hold the **Option (⌥)** key and click the Apple icon in the menu bar &gt; **System Information** &gt; **Power**, and review the Cycle Count and Condition rating.\n\nIf your battery condition indicates \"Service Recommended\" or displays physical expansion, swap the pack with an authentic OEM unit featuring calibrated SMBus gas gauges. IT Kingdom provides same-day Grade-A OEM battery replacements with comprehensive 1-year warranties across Bengaluru.",
+      "status": "Published",
+      "slug": "battery-warning-signs"
     },
     {
       "id": "cctv-setup-guide",
@@ -664,7 +986,9 @@
         "Always mandate Surveillance-rated hard drives (WD Purple / Seagate SkyHawk) engineered for 24/7 continuous write workloads.",
         "Ensure camera subnets are isolated on dedicated VLANs to prevent unauthorized IoT intrusion."
       ],
-      "body": "## Modern Surveillance Architecture: IP PoE vs Analog HD\n\nSelecting a commercial surveillance system for an office, warehouse, or retail facility in Bengaluru requires evaluating initial deployment costs, cabling complexity, long-term scalability, and data security.\n\nTwo primary technologies dominate modern commercial security: **Analog High Definition (AHD/TVI/CVI)** and **Digital IP with Power-over-Ethernet (PoE)**.\n\n### Architecture Comparison\n\n| Feature | Legacy Analog HD (RG59 Coax) | Modern IP PoE (Cat6 Ethernet) |\n| :--- | :--- | :--- |\n| **Cabling Requirement** | Dual cables: Coaxial for video + 2-core 12V DC copper | Single standard 4-pair Cat6 cable carries power and data |\n| **Maximum Run Distance** | 60 - 80m before video degradation and signal loss | 100m per standard run (extendable via PoE repeater switches) |\n| **Resolution Ceiling** | Usually capped at 2MP - 5MP with analog compression artifacts | 4K UHD (8MP - 12MP) crisp uncompressed digital streams |\n| **Edge AI Intelligence** | Centralized DVR motion detection (prone to rain/bug false alarms) | On-camera neural chipsets (Human / Vehicle classification, Tripwire) |\n| **Future Expansion** | Requires pulling new home-run cables back to central DVR | Add a local PoE switch and link via a single Cat6 or fiber trunk |\n\n### Storage Sizing & SMR vs CMR Hard Drive Traps\n\nA common failure point in commercial CCTV installations is hard drive selection. Standard desktop hard drives (such as budget PC drives using Shingled Magnetic Recording - SMR) are designed for intermittent read/write bursts (8 hours per day, 5 days per week).\n\nWhen subjected to 16 concurrent 4K camera streams writing 24 hours a day, SMR drive cache buffers fill up within days, resulting in frame dropping, recording gaps, and premature head crashes.\n\n> [!IMPORTANT]\n> **Always insist on dedicated Surveillance-Grade drives** (such as Western Digital Purple or Seagate SkyHawk). These drives feature Conventional Magnetic Recording (CMR), vibration dampening sensors for multi-bay NVRs, and firmware tuned for streaming writes with zero frame skipping.\n\n### Network Segmentation & Cyber Hygiene\n\nIP cameras are network endpoints running Linux-based firmware. If connected directly to your office's main local area network, an unpatched camera can serve as a pivot point for network penetration.\n\n1. **VLAN Isolation**: Configure an isolated, non-routable Virtual LAN (VLAN) solely for the NVR and IP camera interfaces.\n2. **Disable UPnP and P2P Cloud Defaults**: Disable Universal Plug-and-Play (UPnP) on your gateway router to prevent cameras from punching open external firewall ports.\n3. **Dedicated PoE Switches**: Utilize managed 802.3af/at PoE switches with storm control and port isolation to ensure surveillance packets do not degrade corporate Wi-Fi bandwidth."
+      "body": "## Modern Surveillance Architecture: IP PoE vs Analog HD\n\nSelecting a commercial surveillance system for an office, warehouse, or retail facility in Bengaluru requires evaluating initial deployment costs, cabling complexity, long-term scalability, and data security.\n\nTwo primary technologies dominate modern commercial security: **Analog High Definition (AHD/TVI/CVI)** and **Digital IP with Power-over-Ethernet (PoE)**.\n\n### Architecture Comparison\n\n| Feature | Legacy Analog HD (RG59 Coax) | Modern IP PoE (Cat6 Ethernet) |\n| :--- | :--- | :--- |\n| **Cabling Requirement** | Dual cables: Coaxial for video + 2-core 12V DC copper | Single standard 4-pair Cat6 cable carries power and data |\n| **Maximum Run Distance** | 60 - 80m before video degradation and signal loss | 100m per standard run (extendable via PoE repeater switches) |\n| **Resolution Ceiling** | Usually capped at 2MP - 5MP with analog compression artifacts | 4K UHD (8MP - 12MP) crisp uncompressed digital streams |\n| **Edge AI Intelligence** | Centralized DVR motion detection (prone to rain/bug false alarms) | On-camera neural chipsets (Human / Vehicle classification, Tripwire) |\n| **Future Expansion** | Requires pulling new home-run cables back to central DVR | Add a local PoE switch and link via a single Cat6 or fiber trunk |\n\n### Storage Sizing & SMR vs CMR Hard Drive Traps\n\nA common failure point in commercial CCTV installations is hard drive selection. Standard desktop hard drives (such as budget PC drives using Shingled Magnetic Recording - SMR) are designed for intermittent read/write bursts (8 hours per day, 5 days per week).\n\nWhen subjected to 16 concurrent 4K camera streams writing 24 hours a day, SMR drive cache buffers fill up within days, resulting in frame dropping, recording gaps, and premature head crashes.\n\n> [!IMPORTANT]\n> **Always insist on dedicated Surveillance-Grade drives** (such as Western Digital Purple or Seagate SkyHawk). These drives feature Conventional Magnetic Recording (CMR), vibration dampening sensors for multi-bay NVRs, and firmware tuned for streaming writes with zero frame skipping.\n\n### Network Segmentation & Cyber Hygiene\n\nIP cameras are network endpoints running Linux-based firmware. If connected directly to your office's main local area network, an unpatched camera can serve as a pivot point for network penetration.\n\n1. **VLAN Isolation**: Configure an isolated, non-routable Virtual LAN (VLAN) solely for the NVR and IP camera interfaces.\n2. **Disable UPnP and P2P Cloud Defaults**: Disable Universal Plug-and-Play (UPnP) on your gateway router to prevent cameras from punching open external firewall ports.\n3. **Dedicated PoE Switches**: Utilize managed 802.3af/at PoE switches with storm control and port isolation to ensure surveillance packets do not degrade corporate Wi-Fi bandwidth.",
+      "status": "Published",
+      "slug": "cctv-setup-guide"
     },
     {
       "id": "screen-flickering-troubleshooting",
@@ -688,7 +1012,9 @@
         "Pinched eDP cables can be replaced for 1/4th the price of a full OLED display.",
         "IT Kingdom provides free bench diagnostics with zero inspection fees if not repaired."
       ],
-      "body": "## Systematic Diagnostic Steps for Laptop Display Flickering\n\nBefore paying for an expensive whole-display replacement, follow this systematic isolation protocol used on our cleanroom diagnostic benches in Bengaluru.\n\nA display flicker can stem from three distinct fault domains: **Software/Driver mismatch**, **Physical eDP ribbon cable friction**, or **Internal LCD panel/backlight failure**.\n\n### Step 1: The External Display Verification Test\n\nConnect your laptop to an external desktop monitor or conference TV via HDMI, DisplayPort, or USB-C DisplayPort Alt Mode.\n\n- **If the external monitor also flickers**: The problem is located within the graphics pipeline (corrupted GPU driver, DirectX runtime error, or failing dedicated GPU VRAM). Replacing the laptop screen will not fix this!\n- **If the external monitor remains perfectly stable**: The GPU, VRAM, and operating system display pipeline are functioning normally. The issue is isolated to the laptop's internal panel, eDP cable, or hinge routing.\n\n### Step 2: The Physical Hinge Angle & Torque Test\n\nGently move the laptop screen back and forth between 60 degrees and 135 degrees.\n\n- If the flicker, colored vertical banding, or backlight dimming changes frequency, disappears, or triggers at specific physical angles, the issue is almost certainly a **frayed embedded DisplayPort (eDP) ribbon cable**.\n- The eDP cable consists of 30 or 40 micro-coaxial strands wrapped in conductive shielding routed directly through the left or right mechanical hinge. Over thousands of open-close cycles, metal fatigue can sever the grounding or signal strands. Replacing the ribbon cable costs a fraction of a full display assembly.\n\n### Step 3: BIOS / UEFI Firmware Isolation\n\nRestart your laptop and enter the firmware screen (repeatedly press **F2**, **F12**, or **Del** depending on manufacturer):\n\n- **If flickering vanishes inside BIOS/UEFI**: The hardware is physically sound. In Windows, this indicates a refresh rate conflict (e.g., mismatched 60Hz vs 120Hz switching), Intel Graphics Command Center Self-Refresh bug, or a corrupted graphics driver. Reinstall display drivers using Display Driver Uninstaller (DDU) in Safe Mode.\n- **If flickering persists inside BIOS/UEFI**: The issue is verified hardware degradation.\n\n### Step 4: Logic Board Backlight Power Rail Checks\n\nIf the screen exhibits rapid brightness pulsing or goes pitch dark while the image remains faintly visible under a phone flashlight, the panel itself is undamaged. The failure is on the motherboard's backlight boost circuit (typically converting 19V DC to 35-50V for LED strips). Micro-soldering a shorted ceramic filtering capacitor or PWM driver IC restores the backlight completely."
+      "body": "## Systematic Diagnostic Steps for Laptop Display Flickering\n\nBefore paying for an expensive whole-display replacement, follow this systematic isolation protocol used on our cleanroom diagnostic benches in Bengaluru.\n\nA display flicker can stem from three distinct fault domains: **Software/Driver mismatch**, **Physical eDP ribbon cable friction**, or **Internal LCD panel/backlight failure**.\n\n### Step 1: The External Display Verification Test\n\nConnect your laptop to an external desktop monitor or conference TV via HDMI, DisplayPort, or USB-C DisplayPort Alt Mode.\n\n- **If the external monitor also flickers**: The problem is located within the graphics pipeline (corrupted GPU driver, DirectX runtime error, or failing dedicated GPU VRAM). Replacing the laptop screen will not fix this!\n- **If the external monitor remains perfectly stable**: The GPU, VRAM, and operating system display pipeline are functioning normally. The issue is isolated to the laptop's internal panel, eDP cable, or hinge routing.\n\n### Step 2: The Physical Hinge Angle & Torque Test\n\nGently move the laptop screen back and forth between 60 degrees and 135 degrees.\n\n- If the flicker, colored vertical banding, or backlight dimming changes frequency, disappears, or triggers at specific physical angles, the issue is almost certainly a **frayed embedded DisplayPort (eDP) ribbon cable**.\n- The eDP cable consists of 30 or 40 micro-coaxial strands wrapped in conductive shielding routed directly through the left or right mechanical hinge. Over thousands of open-close cycles, metal fatigue can sever the grounding or signal strands. Replacing the ribbon cable costs a fraction of a full display assembly.\n\n### Step 3: BIOS / UEFI Firmware Isolation\n\nRestart your laptop and enter the firmware screen (repeatedly press **F2**, **F12**, or **Del** depending on manufacturer):\n\n- **If flickering vanishes inside BIOS/UEFI**: The hardware is physically sound. In Windows, this indicates a refresh rate conflict (e.g., mismatched 60Hz vs 120Hz switching), Intel Graphics Command Center Self-Refresh bug, or a corrupted graphics driver. Reinstall display drivers using Display Driver Uninstaller (DDU) in Safe Mode.\n- **If flickering persists inside BIOS/UEFI**: The issue is verified hardware degradation.\n\n### Step 4: Logic Board Backlight Power Rail Checks\n\nIf the screen exhibits rapid brightness pulsing or goes pitch dark while the image remains faintly visible under a phone flashlight, the panel itself is undamaged. The failure is on the motherboard's backlight boost circuit (typically converting 19V DC to 35-50V for LED strips). Micro-soldering a shorted ceramic filtering capacitor or PWM driver IC restores the backlight completely.",
+      "status": "Published",
+      "slug": "screen-flickering-troubleshooting"
     },
     {
       "id": "laptop-overheating-troubleshooting",
@@ -711,7 +1037,9 @@
         "Always immobilize cooling fan blades before using pressurized air.",
         "High-viscosity thermal paste or phase-change pads prevent the silicone pump-out effect."
       ],
-      "body": "## Understanding Laptop Thermal Throttling\n\nWhen laptops experience sustained high temperatures, modern processors automatically throttle their operational frequencies (reducing clock speeds from 4.5GHz down to 1.2GHz or lower) to prevent catastrophic silicon destruction. This thermal throttling manifests as sluggish user interfaces, audio crackling, frame drops in CAD and video editing software, and battery drainage.\n\n### Anatomy of Laptop Heat Transfer\n\nUnlike desktop PCs equipped with massive aluminum fin towers, a laptop relies on a compact thermal solution:\n1. **Copper Vapor Chamber / Heat Pipes**: Sealed copper pipes containing a tiny volume of pure water under partial vacuum. Silicon heat vaporizes the liquid at the CPU die, which travels to the fin stack, condenses, and returns via capillary wick action.\n2. **Micro-Fin Exhaust Radiators**: Copper or aluminum foil fins spaced less than 1mm apart.\n3. **Radial Blower Fans**: High-RPM impellers drawing air from bottom vents and expelling heat through side and rear exhausts.\n\n### Common Root Causes of Overheating\n\n- **The Thermal Paste \"Pump-Out\" Effect**: Laptops operate with bare silicon dies without integrated heat spreaders (IHS). Due to the microscopic flexing of copper heatsinks during thermal cycling, low-viscosity thermal pastes are squeezed outward over 12-24 months, leaving the silicon core dry.\n- **Lint & Pet Hair \"Felt Blankets\"**: Dust drawn into bottom intake vents gathers directly behind the exhaust fin stack, creating an insulating mat that blocks all airflow.\n- **Uneven Heatsink Screw Torque**: Loose or stripped mounting spring-screws create an air gap between the heatsink contact plate and the processor.\n\n### Step-by-Step Diagnostic Test\n\n```\n1. Download and run HWiNFO64 (Sensors-only mode).\n2. Note CPU Package Temperature at Idle: Healthy baseline is 42°C - 55°C.\n3. Run a short multi-core stress test (e.g. Cinebench or 7-Zip benchmark).\n4. Monitor \"Thermal Throttling\" status flags:\n   - If cores hit 98°C - 105°C within 3 seconds of load: Thermal paste has completely pumped out.\n   - If temps rise gradually over 4 minutes before reaching 95°C: Heatsink fins are clogged with dust.\n   - If Core 1 is 98°C while Core 4 is 72°C: Uneven heatsink pressure or defective heat pipe wick.\n```\n\n### Safe Cleaning & Repasting Precautions\n\n> [!WARNING]\n> **Do not allow cooling fans to spin freely under compressed air.** High-speed spinning acts as an electrical generator, producing back-EMF voltage spikes through the 4-pin PWM header that can blow the motherboard's Super I/O (EC) controller chip. Always hold fan blades stationary with an anti-static spudger while dusting.\n\nFor bare-die laptops, use high-viscosity non-conductive pastes (such as Noctua NT-H2, Thermal Grizzly Kryonaut Extreme) or modern phase-change pads (Honeywell PTM7950). Avoid liquid metal unless your chassis was factory-engineered with a sealed silicone gasket."
+      "body": "## Understanding Laptop Thermal Throttling\n\nWhen laptops experience sustained high temperatures, modern processors automatically throttle their operational frequencies (reducing clock speeds from 4.5GHz down to 1.2GHz or lower) to prevent catastrophic silicon destruction. This thermal throttling manifests as sluggish user interfaces, audio crackling, frame drops in CAD and video editing software, and battery drainage.\n\n### Anatomy of Laptop Heat Transfer\n\nUnlike desktop PCs equipped with massive aluminum fin towers, a laptop relies on a compact thermal solution:\n1. **Copper Vapor Chamber / Heat Pipes**: Sealed copper pipes containing a tiny volume of pure water under partial vacuum. Silicon heat vaporizes the liquid at the CPU die, which travels to the fin stack, condenses, and returns via capillary wick action.\n2. **Micro-Fin Exhaust Radiators**: Copper or aluminum foil fins spaced less than 1mm apart.\n3. **Radial Blower Fans**: High-RPM impellers drawing air from bottom vents and expelling heat through side and rear exhausts.\n\n### Common Root Causes of Overheating\n\n- **The Thermal Paste \"Pump-Out\" Effect**: Laptops operate with bare silicon dies without integrated heat spreaders (IHS). Due to the microscopic flexing of copper heatsinks during thermal cycling, low-viscosity thermal pastes are squeezed outward over 12-24 months, leaving the silicon core dry.\n- **Lint & Pet Hair \"Felt Blankets\"**: Dust drawn into bottom intake vents gathers directly behind the exhaust fin stack, creating an insulating mat that blocks all airflow.\n- **Uneven Heatsink Screw Torque**: Loose or stripped mounting spring-screws create an air gap between the heatsink contact plate and the processor.\n\n### Step-by-Step Diagnostic Test\n\n```\n1. Download and run HWiNFO64 (Sensors-only mode).\n2. Note CPU Package Temperature at Idle: Healthy baseline is 42°C - 55°C.\n3. Run a short multi-core stress test (e.g. Cinebench or 7-Zip benchmark).\n4. Monitor \"Thermal Throttling\" status flags:\n   - If cores hit 98°C - 105°C within 3 seconds of load: Thermal paste has completely pumped out.\n   - If temps rise gradually over 4 minutes before reaching 95°C: Heatsink fins are clogged with dust.\n   - If Core 1 is 98°C while Core 4 is 72°C: Uneven heatsink pressure or defective heat pipe wick.\n```\n\n### Safe Cleaning & Repasting Precautions\n\n> [!WARNING]\n> **Do not allow cooling fans to spin freely under compressed air.** High-speed spinning acts as an electrical generator, producing back-EMF voltage spikes through the 4-pin PWM header that can blow the motherboard's Super I/O (EC) controller chip. Always hold fan blades stationary with an anti-static spudger while dusting.\n\nFor bare-die laptops, use high-viscosity non-conductive pastes (such as Noctua NT-H2, Thermal Grizzly Kryonaut Extreme) or modern phase-change pads (Honeywell PTM7950). Avoid liquid metal unless your chassis was factory-engineered with a sealed silicone gasket.",
+      "status": "Published",
+      "slug": "laptop-overheating-troubleshooting"
     },
     {
       "id": "ssd-ram-upgrade-guide",
@@ -734,7 +1062,9 @@
         "Confirm whether your laptop has SO-DIMM expandable slots or non-upgradeable soldered LPDDR.",
         "NVMe Gen 4 drives operate backwards-compatible on Gen 3 slots, but require thermal pads to prevent thermal throttling."
       ],
-      "body": "## Diagnosing Your True Hardware Bottleneck\n\nBefore investing in upgrades, accurately identifying whether your system is constrained by memory capacity, disk I/O latency, or CPU compute limits prevents wasted expenditure.\n\n### 1. Memory Starvation vs Storage Bottlenecks\n\nOpen **Windows Task Manager** (**Ctrl + Shift + Esc**) and navigate to the **Performance** tab during your regular heavy workload:\n\n- **100% Active Disk Time with low transfer rates**: Typical symptom of an aging mechanical hard drive (HDD) or a cheap DRAM-less SATA SSD experiencing controller queue saturation. Upgrading to a fast NVMe M.2 SSD resolves this instantly.\n- **Committed Memory Exceeding Physical RAM**: Look at \"Committed\" memory (e.g., `22.4 / 15.8 GB`). When committed memory exceeds physical RAM, Windows aggressively swaps memory pages onto the storage drive (paging file), degrading responsiveness. Upgrading from 8GB or 16GB to 32GB eliminates paging lag.\n\n### RAM Compatibility: Soldered LPDDR vs Socketed SO-DIMM\n\n| RAM Architecture | Physical Appearance | Upgrade Potential | Common Devices |\n| :--- | :--- | :--- | :--- |\n| **Soldered LPDDR4x / LPDDR5** | BGA chips soldered directly onto motherboard PCB | **Non-upgradeable** | MacBook Air/Pro (M-series), Dell XPS 13, ultra-thin portables |\n| **Single SO-DIMM Slot** | 1 soldered bank + 1 removable SODIMM slot | **Semi-upgradeable** (e.g. 8GB fixed + 16GB stick) | Many budget Asus, Lenovo IdeaPad, Acer Aspire laptops |\n| **Dual SO-DIMM Slots** | Two removable vertical/horizontal click-in sockets | **Fully upgradeable** (up to 64GB or 96GB DDR5) | ThinkPad T/P series, Dell Latitude, gaming laptops, workstations |\n\n### Storage Form Factors & PCIe Generations\n\nWhen selecting an SSD replacement, verify the physical form factor and bus interface:\n\n- **M.2 2280 vs 2230/2242**: \"2280\" designates a module 22mm wide by 80mm long—the industry standard for 90% of business laptops. Compact handhelds (Steam Deck, Surface Pro) use short 2230 drives.\n- **M-Key (PCIe NVMe) vs B+M Key (Legacy SATA M.2)**: An NVMe slot features a single physical notch on the right side.\n- **PCIe Gen 3 vs Gen 4**: PCIe 3.0 delivers practical transfer speeds up to ~3,500 MB/s, while PCIe 4.0 reaches ~7,500 MB/s. While Gen 4 drives work seamlessly in Gen 3 slots due to backward compatibility, they generate more heat and benefit from a thermal interface pad.\n\n### Safe Drive Migration Protocol\n\n1. Connect the new SSD via an external NVMe USB enclosure.\n2. Utilize reliable cloning tools (e.g. Macrium Reflect Free, Clonezilla) to duplicate the EFI System Partition, Windows OS partition, and Recovery partition with proportional sector expansion.\n3. Swap the physical drives and confirm UEFI boot order in BIOS."
+      "body": "## Diagnosing Your True Hardware Bottleneck\n\nBefore investing in upgrades, accurately identifying whether your system is constrained by memory capacity, disk I/O latency, or CPU compute limits prevents wasted expenditure.\n\n### 1. Memory Starvation vs Storage Bottlenecks\n\nOpen **Windows Task Manager** (**Ctrl + Shift + Esc**) and navigate to the **Performance** tab during your regular heavy workload:\n\n- **100% Active Disk Time with low transfer rates**: Typical symptom of an aging mechanical hard drive (HDD) or a cheap DRAM-less SATA SSD experiencing controller queue saturation. Upgrading to a fast NVMe M.2 SSD resolves this instantly.\n- **Committed Memory Exceeding Physical RAM**: Look at \"Committed\" memory (e.g., `22.4 / 15.8 GB`). When committed memory exceeds physical RAM, Windows aggressively swaps memory pages onto the storage drive (paging file), degrading responsiveness. Upgrading from 8GB or 16GB to 32GB eliminates paging lag.\n\n### RAM Compatibility: Soldered LPDDR vs Socketed SO-DIMM\n\n| RAM Architecture | Physical Appearance | Upgrade Potential | Common Devices |\n| :--- | :--- | :--- | :--- |\n| **Soldered LPDDR4x / LPDDR5** | BGA chips soldered directly onto motherboard PCB | **Non-upgradeable** | MacBook Air/Pro (M-series), Dell XPS 13, ultra-thin portables |\n| **Single SO-DIMM Slot** | 1 soldered bank + 1 removable SODIMM slot | **Semi-upgradeable** (e.g. 8GB fixed + 16GB stick) | Many budget Asus, Lenovo IdeaPad, Acer Aspire laptops |\n| **Dual SO-DIMM Slots** | Two removable vertical/horizontal click-in sockets | **Fully upgradeable** (up to 64GB or 96GB DDR5) | ThinkPad T/P series, Dell Latitude, gaming laptops, workstations |\n\n### Storage Form Factors & PCIe Generations\n\nWhen selecting an SSD replacement, verify the physical form factor and bus interface:\n\n- **M.2 2280 vs 2230/2242**: \"2280\" designates a module 22mm wide by 80mm long—the industry standard for 90% of business laptops. Compact handhelds (Steam Deck, Surface Pro) use short 2230 drives.\n- **M-Key (PCIe NVMe) vs B+M Key (Legacy SATA M.2)**: An NVMe slot features a single physical notch on the right side.\n- **PCIe Gen 3 vs Gen 4**: PCIe 3.0 delivers practical transfer speeds up to ~3,500 MB/s, while PCIe 4.0 reaches ~7,500 MB/s. While Gen 4 drives work seamlessly in Gen 3 slots due to backward compatibility, they generate more heat and benefit from a thermal interface pad.\n\n### Safe Drive Migration Protocol\n\n1. Connect the new SSD via an external NVMe USB enclosure.\n2. Utilize reliable cloning tools (e.g. Macrium Reflect Free, Clonezilla) to duplicate the EFI System Partition, Windows OS partition, and Recovery partition with proportional sector expansion.\n3. Swap the physical drives and confirm UEFI boot order in BIOS.",
+      "status": "Published",
+      "slug": "ssd-ram-upgrade-guide"
     },
     {
       "id": "business-student-laptop-buying-guide",
@@ -757,7 +1087,9 @@
         "Verify display specifications: Avoid dim 250-nit 45% NTSC panels in favor of 300+ nit 100% sRGB displays.",
         "Certified Grade-A+ refurbished laptops provide high durability and warranty coverage at half the cost."
       ],
-      "body": "## The Hidden Engineering Divide: Consumer vs Commercial Laptops\n\nWhen buying a laptop for college coursework, programming, or running a business in Bengaluru, retail showrooms typically display shiny consumer laptops with high headline specs (e.g., latest processor) at tempting price points.\n\nHowever, repair bench statistics reveal a different story: over 70% of laptops arriving with broken hinges, cracked palmrests, and dead motherboards within 18 months are retail consumer-grade machines.\n\n### Structural Comparison: Consumer vs Enterprise\n\n| Engineering Factor | Consumer Retail Models (Inspiron, IdeaPad, Pavilion) | Enterprise Commercial Models (ThinkPad T/P, Latitude 7000, EliteBook) |\n| :--- | :--- | :--- |\n| **Chassis Framework** | ABS plastic with snap-tabs and exterior paint | Magnesium alloy internal roll cage or CNC machined aerospace aluminum |\n| **Hinge Anchoring** | Brass nuts heated into 1.2mm thin plastic posts | Steel hinge brackets bolted through magnesium internal structural subframes |\n| **Keyboard Drainage** | Liquid spills seep directly onto motherboard circuits | Sealed keyboard wells with dedicated under-chassis water drainage channels |\n| **Spare Parts Availability** | Proprietary components discontinued after 12-18 months | Standardized enterprise parts catalog stocked for 5+ years |\n| **Cooling & Longevity** | Single slim heat pipe shared across CPU and GPU | Dual copper heat pipes with easily serviceable modular fans |\n\n### The 2026 Minimum Specification Baseline\n\nTo ensure your laptop remains productive for at least 4 to 5 years without frustrating slowdowns, adhere to this hardware checklist:\n\n- **Processor**: At least 4 Performance Cores (8 threads). Intel Core 12th/13th Gen (Core i5-1240P / 1335U) or AMD Ryzen 5000/6000/7000 Zen 3+ series (Ryzen 5 5625U / 6600U or higher).\n- **RAM**: Minimum 16GB dual-channel. 8GB is insufficient for running Windows 11 with 15 browser tabs, Zoom, and office productivity suites simultaneously.\n- **Display Quality**: Insist on minimum **300 nits brightness** with an **IPS panel**. Inexpensive 220-nit 45% NTSC panels cause severe eye fatigue under office LED lighting.\n- **Storage**: Minimum 512GB NVMe M.2 SSD with PCIe 3.0 or 4.0 transfer rates.\n\n### The Value of Certified Refurbished Commercial Laptops\n\nFortune 500 tech companies in Bengaluru regularly retire enterprise fleets (Lenovo ThinkPad T14, Dell Latitude 7420, HP EliteBook 840) under 3-year corporate leasing cycles.\n\nThese machines were built to survive harsh travel, heavy typing, and daily commercial use. When certified, ultrasonic cleaned, fitted with fresh OEM batteries, and tested by technicians, a Grade-A+ refurbished commercial laptop delivers superior keyboard feel, robust hinge durability, and full official 18% GST invoice credit for less than the price of a fragile new budget plastic laptop."
+      "body": "## The Hidden Engineering Divide: Consumer vs Commercial Laptops\n\nWhen buying a laptop for college coursework, programming, or running a business in Bengaluru, retail showrooms typically display shiny consumer laptops with high headline specs (e.g., latest processor) at tempting price points.\n\nHowever, repair bench statistics reveal a different story: over 70% of laptops arriving with broken hinges, cracked palmrests, and dead motherboards within 18 months are retail consumer-grade machines.\n\n### Structural Comparison: Consumer vs Enterprise\n\n| Engineering Factor | Consumer Retail Models (Inspiron, IdeaPad, Pavilion) | Enterprise Commercial Models (ThinkPad T/P, Latitude 7000, EliteBook) |\n| :--- | :--- | :--- |\n| **Chassis Framework** | ABS plastic with snap-tabs and exterior paint | Magnesium alloy internal roll cage or CNC machined aerospace aluminum |\n| **Hinge Anchoring** | Brass nuts heated into 1.2mm thin plastic posts | Steel hinge brackets bolted through magnesium internal structural subframes |\n| **Keyboard Drainage** | Liquid spills seep directly onto motherboard circuits | Sealed keyboard wells with dedicated under-chassis water drainage channels |\n| **Spare Parts Availability** | Proprietary components discontinued after 12-18 months | Standardized enterprise parts catalog stocked for 5+ years |\n| **Cooling & Longevity** | Single slim heat pipe shared across CPU and GPU | Dual copper heat pipes with easily serviceable modular fans |\n\n### The 2026 Minimum Specification Baseline\n\nTo ensure your laptop remains productive for at least 4 to 5 years without frustrating slowdowns, adhere to this hardware checklist:\n\n- **Processor**: At least 4 Performance Cores (8 threads). Intel Core 12th/13th Gen (Core i5-1240P / 1335U) or AMD Ryzen 5000/6000/7000 Zen 3+ series (Ryzen 5 5625U / 6600U or higher).\n- **RAM**: Minimum 16GB dual-channel. 8GB is insufficient for running Windows 11 with 15 browser tabs, Zoom, and office productivity suites simultaneously.\n- **Display Quality**: Insist on minimum **300 nits brightness** with an **IPS panel**. Inexpensive 220-nit 45% NTSC panels cause severe eye fatigue under office LED lighting.\n- **Storage**: Minimum 512GB NVMe M.2 SSD with PCIe 3.0 or 4.0 transfer rates.\n\n### The Value of Certified Refurbished Commercial Laptops\n\nFortune 500 tech companies in Bengaluru regularly retire enterprise fleets (Lenovo ThinkPad T14, Dell Latitude 7420, HP EliteBook 840) under 3-year corporate leasing cycles.\n\nThese machines were built to survive harsh travel, heavy typing, and daily commercial use. When certified, ultrasonic cleaned, fitted with fresh OEM batteries, and tested by technicians, a Grade-A+ refurbished commercial laptop delivers superior keyboard feel, robust hinge durability, and full official 18% GST invoice credit for less than the price of a fragile new budget plastic laptop.",
+      "status": "Published",
+      "slug": "business-student-laptop-buying-guide"
     },
     {
       "id": "office-wifi-networking-troubleshooting",
@@ -780,7 +1112,9 @@
         "Manually assign non-overlapping 20MHz channels on 2.4GHz (1, 6, 11) and 40/80MHz on 5GHz.",
         "Deploy hardwired Cat6 backhauls for access points; wireless mesh hops cut effective bandwidth by 50% per node."
       ],
-      "body": "## The Root Causes of Office Wi-Fi Instability\n\nWhen office staff complain that \"the internet is down\" or video calls freeze during conference presentations, the problem is rarely the fiber broadband provider. In over 85% of cases diagnosed across Bengaluru offices, the failure is due to **local network architecture overload**.\n\n### Why Consumer All-in-One ISP Routers Fail\n\nInternet Service Providers (ISPs) supply an all-in-one plastic box that functions as an optical network terminal (ONT), router, DHCP server, 4-port switch, and Wi-Fi radio.\n\nThese entry-level devices are equipped with basic 800MHz processors and 128MB of RAM. When an office team of 20 people connects 20 laptops, 20 smartphones, 4 smart TVs, and 6 printers (50+ active IP devices), the router's Network Address Translation (NAT) table overflows, causing packet loss and random device disconnections.\n\n### The 2.4GHz vs 5GHz Congestion Dilemma\n\n```\n2.4GHz Spectrum (Crowded):\n[ Channel 1 ] ---overlaps--- [ Channel 6 ] ---overlaps--- [ Channel 11 ]\n(Only 3 non-overlapping channels; heavily congested by Bluetooth, microwaves, and neighbor Wi-Fi)\n\n5GHz Spectrum (Clean & Fast):\n[ Ch 36 ] [ Ch 40 ] [ Ch 44 ] [ Ch 48 ] ... [ Ch 149 ] [ Ch 153 ] [ Ch 157 ] [ Ch 161 ]\n(24+ non-overlapping channels; higher bandwidth, lower wall penetration)\n```\n\n- **The 2.4GHz Band**: Travels further through concrete walls, but only possesses **three non-overlapping 20MHz channels (1, 6, and 11)**. In tech parks like Indiranagar, HSR Layout, or Whitefield, dozens of neighboring routers broadcast on the same channels, causing packet collisions.\n- **The 5GHz Band**: Offers dozens of clean channels and wide 80MHz channel widths, delivering gigabit speeds with minimal interference.\n\n### The Professional Enterprise Architecture\n\nTo support 20 to 200+ team members with zero dropouts, separate your network into dedicated hardware layers:\n\n1. **Dedicated Gateway / Firewall**: A rack-mounted router (e.g. Ubiquiti UniFi Dream Machine, Mikrotik CCR, or pfSense appliance) dedicated solely to routing, NAT, and stateful firewall rules.\n2. **Managed Gigabit PoE+ Switch**: Powers access points, IP phones, and security cameras over Cat6 cables while segmenting traffic into Virtual LANs.\n3. **Ceiling-Mounted Enterprise Access Points (AP)**: Hardwired Wi-Fi 6 / 6E access points (such as Ubiquiti UniFi 6 Pro or Aruba Instant On) placed centrally in open office ceilings.\n4. **802.11k/v/r Seamless Roaming**: Allows employees walking with laptops between meeting rooms to transition between access points in less than 50 milliseconds without dropping VoIP or video calls."
+      "body": "## The Root Causes of Office Wi-Fi Instability\n\nWhen office staff complain that \"the internet is down\" or video calls freeze during conference presentations, the problem is rarely the fiber broadband provider. In over 85% of cases diagnosed across Bengaluru offices, the failure is due to **local network architecture overload**.\n\n### Why Consumer All-in-One ISP Routers Fail\n\nInternet Service Providers (ISPs) supply an all-in-one plastic box that functions as an optical network terminal (ONT), router, DHCP server, 4-port switch, and Wi-Fi radio.\n\nThese entry-level devices are equipped with basic 800MHz processors and 128MB of RAM. When an office team of 20 people connects 20 laptops, 20 smartphones, 4 smart TVs, and 6 printers (50+ active IP devices), the router's Network Address Translation (NAT) table overflows, causing packet loss and random device disconnections.\n\n### The 2.4GHz vs 5GHz Congestion Dilemma\n\n```\n2.4GHz Spectrum (Crowded):\n[ Channel 1 ] ---overlaps--- [ Channel 6 ] ---overlaps--- [ Channel 11 ]\n(Only 3 non-overlapping channels; heavily congested by Bluetooth, microwaves, and neighbor Wi-Fi)\n\n5GHz Spectrum (Clean & Fast):\n[ Ch 36 ] [ Ch 40 ] [ Ch 44 ] [ Ch 48 ] ... [ Ch 149 ] [ Ch 153 ] [ Ch 157 ] [ Ch 161 ]\n(24+ non-overlapping channels; higher bandwidth, lower wall penetration)\n```\n\n- **The 2.4GHz Band**: Travels further through concrete walls, but only possesses **three non-overlapping 20MHz channels (1, 6, and 11)**. In tech parks like Indiranagar, HSR Layout, or Whitefield, dozens of neighboring routers broadcast on the same channels, causing packet collisions.\n- **The 5GHz Band**: Offers dozens of clean channels and wide 80MHz channel widths, delivering gigabit speeds with minimal interference.\n\n### The Professional Enterprise Architecture\n\nTo support 20 to 200+ team members with zero dropouts, separate your network into dedicated hardware layers:\n\n1. **Dedicated Gateway / Firewall**: A rack-mounted router (e.g. Ubiquiti UniFi Dream Machine, Mikrotik CCR, or pfSense appliance) dedicated solely to routing, NAT, and stateful firewall rules.\n2. **Managed Gigabit PoE+ Switch**: Powers access points, IP phones, and security cameras over Cat6 cables while segmenting traffic into Virtual LANs.\n3. **Ceiling-Mounted Enterprise Access Points (AP)**: Hardwired Wi-Fi 6 / 6E access points (such as Ubiquiti UniFi 6 Pro or Aruba Instant On) placed centrally in open office ceilings.\n4. **802.11k/v/r Seamless Roaming**: Allows employees walking with laptops between meeting rooms to transition between access points in less than 50 milliseconds without dropping VoIP or video calls.",
+      "status": "Published",
+      "slug": "office-wifi-networking-troubleshooting"
     },
     {
       "id": "hardware-maintenance-data-backup-strategy",
@@ -803,7 +1137,9 @@
         "Maintain an immutable, air-gapped offsite or cloud backup copy to protect against ransomware.",
         "Conduct a full dry-run restore drill every quarter to verify backup file integrity."
       ],
-      "body": "## Why Storage Drives Inevitably Fail\n\nEvery solid-state drive (SSD) and mechanical hard drive (HDD) has a finite operational lifespan. While magnetic HDDs suffer from mechanical bearing wear and read-write head degradation, modern NAND flash SSDs degrade through electronic wear on floating-gate or charge-trap cells.\n\nWhen an SSD controller encounters uncorrectable ECC errors, it enters a protective read-only lock or fails to detect entirely on the PCIe bus. When this happens, traditional file recovery software is useless, requiring specialized cleanroom NAND chip-off extraction.\n\n### S.M.A.R.T. Telemetry Metrics You Must Monitor\n\nUtilize diagnostic tools such as CrystalDiskInfo or smartmontools to monitor these critical S.M.A.R.T. attributes:\n\n| Metric Name | Critical Threshold | Engineering Meaning |\n| :--- | :--- | :--- |\n| **05: Reallocated Sectors Count** | &gt; 0 | Bad magnetic sectors swapped to reserve pool; drive is degrading |\n| **C5: Current Pending Sector Count** | &gt; 0 | Sectors waiting to be remapped due to read errors; data corruption imminent |\n| **SSD Percentage Used / Endurance** | &gt; 90% | NAND flash has exhausted written terabytes (TBW); controller failure risk rises |\n| **Media and Data Integrity Errors** | &gt; 0 | NVMe controller unable to verify CRC data packets |\n\n### The Universal 3-2-1 Backup Architecture\n\nTo protect accounting ledgers, source code repositories, and customer databases against fire, theft, hardware death, and ransomware, implement the **3-2-1 rule**:\n\n```\n       [ Primary Working Data ]\n           (Laptop / Server)\n                 |\n     +-----------+-----------+\n     |                       |\n[ Copy 1: Local NAS ]   [ Copy 2: Cloud / Offsite ]\n(Synology Btrfs RAID)     (Encrypted S3 / Glacier)\n```\n\n1. **3 Copies of Data**: Maintain your live production data plus at least two independent backup duplicates.\n2. **2 Different Storage Media**: Do not store backups on identical devices. For example: maintain your live data on fast internal NVMe storage, and backup to an on-premise Network Attached Storage (NAS) running redundant ZFS or Btrfs RAID.\n3. **1 Copy Located Offsite**: At least one duplicate must reside outside your physical office (such as an encrypted cloud storage repository or an air-gapped external drive kept in a safe off-site location). This guarantees survival even if physical office flooding, electrical fire, or theft occurs.\n\n### Regular Physical Hardware Maintenance\n\n- **Biannual Thermal & Dust Blowouts**: Clean internal heatsinks and fan impellers to keep operating temperatures below 75°C.\n- **UPS Battery Runtime Tests**: Test office Uninterruptible Power Supplies under simulated load every 6 months to ensure lead-acid batteries have not dried out."
+      "body": "## Why Storage Drives Inevitably Fail\n\nEvery solid-state drive (SSD) and mechanical hard drive (HDD) has a finite operational lifespan. While magnetic HDDs suffer from mechanical bearing wear and read-write head degradation, modern NAND flash SSDs degrade through electronic wear on floating-gate or charge-trap cells.\n\nWhen an SSD controller encounters uncorrectable ECC errors, it enters a protective read-only lock or fails to detect entirely on the PCIe bus. When this happens, traditional file recovery software is useless, requiring specialized cleanroom NAND chip-off extraction.\n\n### S.M.A.R.T. Telemetry Metrics You Must Monitor\n\nUtilize diagnostic tools such as CrystalDiskInfo or smartmontools to monitor these critical S.M.A.R.T. attributes:\n\n| Metric Name | Critical Threshold | Engineering Meaning |\n| :--- | :--- | :--- |\n| **05: Reallocated Sectors Count** | &gt; 0 | Bad magnetic sectors swapped to reserve pool; drive is degrading |\n| **C5: Current Pending Sector Count** | &gt; 0 | Sectors waiting to be remapped due to read errors; data corruption imminent |\n| **SSD Percentage Used / Endurance** | &gt; 90% | NAND flash has exhausted written terabytes (TBW); controller failure risk rises |\n| **Media and Data Integrity Errors** | &gt; 0 | NVMe controller unable to verify CRC data packets |\n\n### The Universal 3-2-1 Backup Architecture\n\nTo protect accounting ledgers, source code repositories, and customer databases against fire, theft, hardware death, and ransomware, implement the **3-2-1 rule**:\n\n```\n       [ Primary Working Data ]\n           (Laptop / Server)\n                 |\n     +-----------+-----------+\n     |                       |\n[ Copy 1: Local NAS ]   [ Copy 2: Cloud / Offsite ]\n(Synology Btrfs RAID)     (Encrypted S3 / Glacier)\n```\n\n1. **3 Copies of Data**: Maintain your live production data plus at least two independent backup duplicates.\n2. **2 Different Storage Media**: Do not store backups on identical devices. For example: maintain your live data on fast internal NVMe storage, and backup to an on-premise Network Attached Storage (NAS) running redundant ZFS or Btrfs RAID.\n3. **1 Copy Located Offsite**: At least one duplicate must reside outside your physical office (such as an encrypted cloud storage repository or an air-gapped external drive kept in a safe off-site location). This guarantees survival even if physical office flooding, electrical fire, or theft occurs.\n\n### Regular Physical Hardware Maintenance\n\n- **Biannual Thermal & Dust Blowouts**: Clean internal heatsinks and fan impellers to keep operating temperatures below 75°C.\n- **UPS Battery Runtime Tests**: Test office Uninterruptible Power Supplies under simulated load every 6 months to ensure lead-acid batteries have not dried out.",
+      "status": "Published",
+      "slug": "hardware-maintenance-data-backup-strategy"
     },
     {
       "id": "enterprise-it-maintenance-amc-guide",
@@ -826,10 +1162,52 @@
         "Ensure your AMC provider stocks immediate hardware loaners to maintain zero employee downtime.",
         "Schedule quarterly preventative cleanings, thermal repasting, and security patch audits."
       ],
-      "body": "## The Hidden Cost of Reactive IT Maintenance\n\nFor small businesses, legal practices, and software development agencies across Bengaluru, relying on reactive \"break-fix\" IT repairs (calling a local technician only after a workstation crashes or a network switch dies) is the single most expensive way to manage hardware.\n\nWhen a developer, accountant, or designer is paralyzed by a dead laptop:\n- Project deadlines and client billing hours slip.\n- Ad-hoc repair shops take 3 to 7 days diagnosing logic boards without loaner devices.\n- Unscheduled emergency repair expenses create volatile, unpredictable monthly IT costs.\n\n### What is an Enterprise IT AMC?\n\nAn **Annual Maintenance Contract (AMC)** is a formalized service level agreement between your business and a dedicated hardware engineering provider. The provider assumes responsibility for maintaining your entire workstation, server, and networking inventory for a fixed, predictable quarterly or annual fee.\n\n### Comprehensive vs Non-Comprehensive AMC\n\n| Contract Feature | Comprehensive AMC | Non-Comprehensive AMC |\n| :--- | :--- | :--- |\n| **Labor & Diagnostic Fees** | 100% Included with zero bench charges | 100% Included with zero bench charges |\n| **Component Replacement Costs** | Replaced hardware parts (fans, power supplies, logic boards) covered | Customer pays for raw wholesale cost of approved replacement parts |\n| **Standby Loaner Hardware** | Immediate loaner laptop provided during lab rework | Subject to availability |\n| **Preventative Maintenance** | Scheduled quarterly thermal audits and cleanouts | Scheduled quarterly thermal audits and cleanouts |\n| **Best Suited For** | High-utilization teams where zero downtime is critical | Budget-conscious teams with modern hardware under OEM warranty |\n\n### Key SLA Benchmarks to Demand\n\nWhen contracting an IT partner in Bengaluru, ensure your contract specifies measurable Service Level Agreements (SLAs):\n\n1. **Remote Triage SLA**: Dedicated helpdesk technician connected via encrypted remote support within 15 minutes of ticket creation.\n2. **Doorstep On-Site Dispatch**: Field engineer on-site at your facility within **2 hours** across primary tech hubs (Indiranagar, Koramangala, HSR Layout, Whitefield, Chandra Layout).\n3. **Standby Hardware Loaners**: If a device requires board-level ultrasonic cleaning or BGA rework exceeding 4 hours, a pre-configured workstation loaner is issued immediately so the employee remains productive.\n4. **Preventative Quarterly Audits**: Every 90 days, technicians perform thermal repasting, fan cleaning, storage S.M.A.R.T. health scans, OS security update verification, and cable organization."
+      "body": "## The Hidden Cost of Reactive IT Maintenance\n\nFor small businesses, legal practices, and software development agencies across Bengaluru, relying on reactive \"break-fix\" IT repairs (calling a local technician only after a workstation crashes or a network switch dies) is the single most expensive way to manage hardware.\n\nWhen a developer, accountant, or designer is paralyzed by a dead laptop:\n- Project deadlines and client billing hours slip.\n- Ad-hoc repair shops take 3 to 7 days diagnosing logic boards without loaner devices.\n- Unscheduled emergency repair expenses create volatile, unpredictable monthly IT costs.\n\n### What is an Enterprise IT AMC?\n\nAn **Annual Maintenance Contract (AMC)** is a formalized service level agreement between your business and a dedicated hardware engineering provider. The provider assumes responsibility for maintaining your entire workstation, server, and networking inventory for a fixed, predictable quarterly or annual fee.\n\n### Comprehensive vs Non-Comprehensive AMC\n\n| Contract Feature | Comprehensive AMC | Non-Comprehensive AMC |\n| :--- | :--- | :--- |\n| **Labor & Diagnostic Fees** | 100% Included with zero bench charges | 100% Included with zero bench charges |\n| **Component Replacement Costs** | Replaced hardware parts (fans, power supplies, logic boards) covered | Customer pays for raw wholesale cost of approved replacement parts |\n| **Standby Loaner Hardware** | Immediate loaner laptop provided during lab rework | Subject to availability |\n| **Preventative Maintenance** | Scheduled quarterly thermal audits and cleanouts | Scheduled quarterly thermal audits and cleanouts |\n| **Best Suited For** | High-utilization teams where zero downtime is critical | Budget-conscious teams with modern hardware under OEM warranty |\n\n### Key SLA Benchmarks to Demand\n\nWhen contracting an IT partner in Bengaluru, ensure your contract specifies measurable Service Level Agreements (SLAs):\n\n1. **Remote Triage SLA**: Dedicated helpdesk technician connected via encrypted remote support within 15 minutes of ticket creation.\n2. **Doorstep On-Site Dispatch**: Field engineer on-site at your facility within **2 hours** across primary tech hubs (Indiranagar, Koramangala, HSR Layout, Whitefield, Chandra Layout).\n3. **Standby Hardware Loaners**: If a device requires board-level ultrasonic cleaning or BGA rework exceeding 4 hours, a pre-configured workstation loaner is issued immediately so the employee remains productive.\n4. **Preventative Quarterly Audits**: Every 90 days, technicians perform thermal repasting, fan cleaning, storage S.M.A.R.T. health scans, OS security update verification, and cable organization.",
+      "status": "Published",
+      "slug": "enterprise-it-maintenance-amc-guide"
     }
   ],
   "services": [
+    {
+      "title": "Thermal Overhaul & Fan Bearing Service",
+      "slug": "thermal-overhaul-fan-service",
+      "category": "laptop",
+      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
+      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
+      "startingPrice": 999,
+      "published": true,
+      "id": "thermal-overhaul-fan-bearing-service"
+    },
+    {
+      "title": "Thermal Overhaul & Fan Bearing Service",
+      "slug": "thermal-overhaul-fan-service",
+      "category": "laptop",
+      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
+      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
+      "startingPrice": 999,
+      "published": true,
+      "id": "thermal-overhaul-fan-bearing-service"
+    },
+    {
+      "title": "Thermal Overhaul & Fan Bearing Service",
+      "slug": "thermal-overhaul-fan-service",
+      "category": "laptop",
+      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
+      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
+      "startingPrice": 999,
+      "published": true,
+      "id": "thermal-overhaul-fan-bearing-service"
+    },
+    {
+      "title": "Thermal Overhaul & Fan Bearing Service",
+      "slug": "thermal-overhaul-fan-service",
+      "category": "laptop",
+      "shortDesc": "Ultrasonic microfin cleaning and Thermal Grizzly Kryonaut repaste",
+      "fullDesc": "Comprehensive thermal benchmarking, fan re-lubrication, and thermal pad upgrade.",
+      "startingPrice": 999,
+      "published": true,
+      "id": "thermal-overhaul-fan-bearing-service"
+    },
     {
       "id": "laptop-screen",
       "title": "Laptop Screen Repair",
@@ -847,7 +1225,9 @@
         "Zero Dead Pixel Guarantee",
         "TrueTone & Color Profile Calibration",
         "Hinge Re-torque & Bezel Resealing"
-      ]
+      ],
+      "slug": "laptop-screen",
+      "published": true
     },
     {
       "id": "battery-replacement",
@@ -866,7 +1246,9 @@
         "Zero Swelling Safety Guarantee",
         "Type-C USB-PD Charging IC Testing",
         "Eco-friendly disposal of hazardous cells"
-      ]
+      ],
+      "slug": "battery-replacement",
+      "published": true
     },
     {
       "id": "motherboard-repair",
@@ -885,7 +1267,9 @@
         "Ultrasonic Liquid Damage Chemical Wash",
         "Thermal Camera Short Circuit Tracing",
         "Schematic-level board diagnostics"
-      ]
+      ],
+      "slug": "motherboard-repair",
+      "published": true
     },
     {
       "id": "cctv-surveillance",
@@ -904,7 +1288,9 @@
         "AI Tripwire & Intrusion Warning Alerts",
         "PoE Structured Switch Architecture",
         "Centralized NVR / Cloud Remote Streaming"
-      ]
+      ],
+      "slug": "cctv-surveillance",
+      "published": true
     },
     {
       "id": "network-cabling",
@@ -923,7 +1309,9 @@
         "Ubiquiti UniFi Mesh Wi-Fi Roaming",
         "Server Rack & Patch Panel Termination",
         "Fluke Certified Cable Continuity Tests"
-      ]
+      ],
+      "slug": "network-cabling",
+      "published": true
     },
     {
       "id": "corporate-amc",
@@ -942,7 +1330,9 @@
         "Immediate Free Backup Loaner Laptops",
         "Quarterly Preventive Hardware Servicing",
         "100% Tax-Deductible GST Billing"
-      ]
+      ],
+      "slug": "corporate-amc",
+      "published": true
     },
     {
       "id": "data-recovery",
@@ -961,7 +1351,9 @@
         "Strict Corporate Non-Disclosure (NDA)",
         "Cleanroom Mechanical Platter Restoration",
         "Encrypted Delivery on Secure Storage"
-      ]
+      ],
+      "slug": "data-recovery",
+      "published": true
     },
     {
       "id": "keyboard-trackpad",
@@ -980,7 +1372,9 @@
         "Rivet-precision Chassis Installation",
         "Haptic Touchpad Calibration",
         "Complete Dust and Debris Removal"
-      ]
+      ],
+      "slug": "keyboard-trackpad",
+      "published": true
     },
     {
       "id": "thermal-cooling",
@@ -999,7 +1393,9 @@
         "High-speed Magnetic Levitation Fan Inspection",
         "Copper Vapor Chamber Heat-pipe Check",
         "15°C - 25°C Sustained Temperature Drop"
-      ]
+      ],
+      "slug": "thermal-cooling",
+      "published": true
     },
     {
       "id": "nas-server-setup",
@@ -1018,7 +1414,9 @@
         "10-Gigabit Local File Access Speeds",
         "Encrypted Off-Site Ransomware Protection",
         "Seamless Multi-User Access Permissions"
-      ]
+      ],
+      "slug": "nas-server-setup",
+      "published": true
     }
   ],
   "coverage": [
@@ -1187,6 +1585,69 @@
   ],
   "contactInquiries": [
     {
+      "id": "INQ-1792403776395-285",
+      "createdAt": "2026-10-19T09:56:16.395Z",
+      "status": "NEW",
+      "name": "Rachateshwar Kudambul",
+      "phone": "7892946657",
+      "inquiryType": "PRODUCT Inquiry",
+      "message": "Hardware Procurement Quote Request: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (Qty: 5, Price: ₹36900). Total Payable: ₹2,17,710 (Base: ₹1,84,500, GST: ₹33,210). GSTIN: N/A [Order: ITK-ORD-79929] [Email: rachoteshwarkudambul@gmail.com] [Page: shop-cart]"
+    },
+    {
+      "id": "INQ-1792401029036-953",
+      "createdAt": "2026-10-19T09:10:29.036Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "INQ-1792400978376-842",
+      "createdAt": "2026-10-19T09:09:38.376Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "INQ-1792400834392-637",
+      "createdAt": "2026-10-19T09:07:14.392Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "INQ-1792399215006-136",
+      "createdAt": "2026-10-19T08:40:15.006Z",
+      "status": "NEW",
+      "name": "shree",
+      "phone": "7892946657",
+      "inquiryType": "PRODUCT Inquiry",
+      "message": "Hardware Procurement Quote Request: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (Qty: 1, Price: ₹36900). Total Payable: ₹43,542 (Base: ₹36,900, GST: ₹6,642). GSTIN: N/A [Order: ITK-ORD-45051] [Email: rachoteshwarkudambul@gmail.com] [Page: shop-cart]"
+    },
+    {
+      "id": "INQ-1792391407546-419",
+      "createdAt": "2026-10-19T06:30:07.546Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "INQ-1792391304268-102",
+      "createdAt": "2026-10-19T06:28:24.268Z",
+      "status": "NEW",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "inquiryType": "Corporate AMC",
+      "message": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
       "id": "INQ-1792299092770-118",
       "createdAt": "10/18/2026, 10:21:32 AM",
       "status": "NEW",
@@ -1197,6 +1658,536 @@
     }
   ],
   "orders": [
+    {
+      "id": "ITK-ORD-79929",
+      "createdAt": "2026-10-19T09:56:16.319Z",
+      "customerName": "Rachateshwar Kudambul",
+      "customerPhone": "7892946657",
+      "customerEmail": "rachoteshwarkudambul@gmail.com",
+      "address": "Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p2",
+            "name": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Dell",
+            "price": 36900,
+            "mrp": 82000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout HQ",
+            "specs": [
+              "Intel Core i5 11th Gen vPro",
+              "16GB LPDDR4x RAM",
+              "256GB NVMe SSD",
+              "Carbon Fiber Chassis",
+              "Backlit Spill-Resistant Keyboard"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-DEL-P2",
+            "stockQuantity": 8,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p2",
+          "name": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+          "price": 36900,
+          "quantity": 5
+        }
+      ],
+      "subtotal": 184500,
+      "gstAmount": 33210,
+      "totalAmount": 217710,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": "Cart Order: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (x5). GSTIN: N/A"
+    },
+    {
+      "id": "ITK-ORD-41926",
+      "createdAt": "2026-10-19T09:10:29.097Z",
+      "customerName": "Arjun Das",
+      "customerPhone": "9741223344",
+      "customerEmail": "",
+      "address": "HSR Layout, Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p1",
+            "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Lenovo",
+            "price": 46500,
+            "mrp": 98000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Indiranagar Hub",
+            "specs": [
+              "Intel Core i7 12th Gen",
+              "16GB DDR4 3200MHz",
+              "512GB NVMe M.2 SSD",
+              "14\" FHD IPS Anti-Glare",
+              "Windows 11 Pro Licenced"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-LEN-P1",
+            "stockQuantity": 4,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p1",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 46500,
+      "gstAmount": 8370,
+      "totalAmount": 54870,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": ""
+    },
+    {
+      "id": "ITK-ORD-95745",
+      "createdAt": "2026-10-19T09:10:29.076Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "address": "Infosys Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-1",
+            "name": "OEM MacBook Pro 16 Battery",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "OEM MacBook Pro 16 Battery"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        },
+        {
+          "product": {
+            "id": "item-line-2",
+            "name": "Logic Board Ultrasonic Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 3500,
+            "mrp": 3500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "Logic Board Ultrasonic Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 12500,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-7580."
+    },
+    {
+      "id": "ITK-ORD-37016",
+      "createdAt": "2026-10-19T09:09:38.528Z",
+      "customerName": "Arjun Das",
+      "customerPhone": "9741223344",
+      "customerEmail": "",
+      "address": "HSR Layout, Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p1",
+            "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Lenovo",
+            "price": 46500,
+            "mrp": 98000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Indiranagar Hub",
+            "specs": [
+              "Intel Core i7 12th Gen",
+              "16GB DDR4 3200MHz",
+              "512GB NVMe M.2 SSD",
+              "14\" FHD IPS Anti-Glare",
+              "Windows 11 Pro Licenced"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-LEN-P1",
+            "stockQuantity": 5,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p1",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 46500,
+      "gstAmount": 8370,
+      "totalAmount": 54870,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": ""
+    },
+    {
+      "id": "ITK-ORD-66632",
+      "createdAt": "2026-10-19T09:09:38.489Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "address": "Infosys Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-1",
+            "name": "OEM MacBook Pro 16 Battery",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "OEM MacBook Pro 16 Battery"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        },
+        {
+          "product": {
+            "id": "item-line-2",
+            "name": "Logic Board Ultrasonic Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 3500,
+            "mrp": 3500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "Logic Board Ultrasonic Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 12500,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-5339."
+    },
+    {
+      "id": "ITK-ORD-73029",
+      "createdAt": "2026-10-19T09:07:15.035Z",
+      "customerName": "Arjun Das",
+      "customerPhone": "9741223344",
+      "customerEmail": "",
+      "address": "HSR Layout, Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p1",
+            "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Lenovo",
+            "price": 46500,
+            "mrp": 98000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Indiranagar Hub",
+            "specs": [
+              "Intel Core i7 12th Gen",
+              "16GB DDR4 3200MHz",
+              "512GB NVMe M.2 SSD",
+              "14\" FHD IPS Anti-Glare",
+              "Windows 11 Pro Licenced"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-LEN-P1",
+            "stockQuantity": 6,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p1",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 46500,
+      "gstAmount": 8370,
+      "totalAmount": 54870,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": ""
+    },
+    {
+      "id": "ITK-ORD-12468",
+      "createdAt": "2026-10-19T09:07:14.840Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "address": "Infosys Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-1",
+            "name": "OEM MacBook Pro 16 Battery",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "OEM MacBook Pro 16 Battery"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        },
+        {
+          "product": {
+            "id": "item-line-2",
+            "name": "Logic Board Ultrasonic Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 3500,
+            "mrp": 3500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "Logic Board Ultrasonic Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 12500,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-9458."
+    },
+    {
+      "id": "ITK-ORD-45051",
+      "createdAt": "2026-10-19T08:40:14.913Z",
+      "customerName": "shree",
+      "customerPhone": "7892946657",
+      "customerEmail": "rachoteshwarkudambul@gmail.com",
+      "address": "Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p2",
+            "name": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Dell",
+            "price": 36900,
+            "mrp": 82000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout HQ",
+            "specs": [
+              "Intel Core i5 11th Gen vPro",
+              "16GB LPDDR4x RAM",
+              "256GB NVMe SSD",
+              "Carbon Fiber Chassis",
+              "Backlit Spill-Resistant Keyboard"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-DEL-P2",
+            "stockQuantity": 9,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p2",
+          "name": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+          "price": 36900,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 36900,
+      "gstAmount": 6642,
+      "totalAmount": 43542,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": "Cart Order: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (x1). GSTIN: N/A"
+    },
+    {
+      "id": "ITK-ORD-56488",
+      "createdAt": "2026-10-19T06:30:07.629Z",
+      "customerName": "Arjun Das",
+      "customerPhone": "9741223344",
+      "customerEmail": "",
+      "address": "HSR Layout, Bengaluru",
+      "items": [
+        {
+          "product": {
+            "id": "p1",
+            "name": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+            "category": "Commercial Laptops",
+            "brand": "Lenovo",
+            "price": 46500,
+            "mrp": 98000,
+            "condition": "Certified Refurbished (Grade A+)",
+            "warranty": "1-Year Full Hardware Warranty",
+            "inStock": true,
+            "hubLocation": "Indiranagar Hub",
+            "specs": [
+              "Intel Core i7 12th Gen",
+              "16GB DDR4 3200MHz",
+              "512GB NVMe M.2 SSD",
+              "14\" FHD IPS Anti-Glare",
+              "Windows 11 Pro Licenced"
+            ],
+            "gstRate": 18,
+            "icon": "computer",
+            "sku": "ITK-LEN-P1",
+            "stockQuantity": 7,
+            "lowStockThreshold": 3,
+            "published": true
+          },
+          "productId": "p1",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 46500,
+      "gstAmount": 8370,
+      "totalAmount": 54870,
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "PENDING_CONFIRMATION",
+      "notes": ""
+    },
+    {
+      "id": "ITK-ORD-84267",
+      "createdAt": "2026-10-19T06:30:07.605Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "address": "Infosys Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-1",
+            "name": "OEM MacBook Pro 16 Battery",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "OEM MacBook Pro 16 Battery"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        },
+        {
+          "product": {
+            "id": "item-line-2",
+            "name": "Logic Board Ultrasonic Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 3500,
+            "mrp": 3500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "Logic Board Ultrasonic Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 1
+        }
+      ],
+      "subtotal": 12500,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-4295."
+    },
+    {
+      "id": "ITK-ORD-43224",
+      "createdAt": "2026-10-19T05:34:57.745Z",
+      "customerName": "Test Corporate Client (Bangalore Labs)",
+      "customerPhone": "9845012345",
+      "customerEmail": "test@bangalorelabs.io",
+      "address": "Bangalore Labs Pvt Ltd",
+      "items": [
+        {
+          "product": {
+            "id": "item-line-test-1",
+            "name": "ThinkPad T14 Motherboard Cleanroom Rework",
+            "category": "Quotation Order",
+            "brand": "IT Kingdom",
+            "price": 4500,
+            "mrp": 4500,
+            "condition": "Brand New",
+            "warranty": "Standard Warranty",
+            "inStock": true,
+            "hubLocation": "Chandra Layout Super Hub (HQ)",
+            "specs": [
+              "ThinkPad T14 Motherboard Cleanroom Rework"
+            ],
+            "gstRate": 18,
+            "icon": "computer"
+          },
+          "quantity": 2
+        }
+      ],
+      "subtotal": 9000,
+      "gstAmount": 1620,
+      "totalAmount": 10620,
+      "paymentStatus": "PAID_NEFT",
+      "fulfillmentStatus": "PROCESSING",
+      "notes": "Converted from accepted quotation QT-2026-6151."
+    },
     {
       "id": "ITK-ORD-52790",
       "createdAt": "10/18/2026, 4:55:16 PM",
@@ -1304,5 +2295,1057 @@
         "syncedToExcel": true
       }
     ]
+  },
+  "leads": [
+    {
+      "id": "lead-1792403776396-206",
+      "createdAt": "2026-10-19T09:56:16.396Z",
+      "name": "Rachateshwar Kudambul",
+      "phone": "7892946657",
+      "source": "phone_inquiry",
+      "serviceCategory": "PRODUCT Inquiry",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Hardware Procurement Quote Request: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (Qty: 5, Price: ₹36900). Total Payable: ₹2,17,710 (Base: ₹1,84,500, GST: ₹33,210). GSTIN: N/A [Order: ITK-ORD-79929] [Email: rachoteshwarkudambul@gmail.com] [Page: shop-cart]"
+    },
+    {
+      "id": "lead-1792401029036-668",
+      "createdAt": "2026-10-19T09:10:29.036Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "lead-1792400978377-941",
+      "createdAt": "2026-10-19T09:09:38.377Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "lead-1792400834392-736",
+      "createdAt": "2026-10-19T09:07:14.392Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "lead-1792399215007-278",
+      "createdAt": "2026-10-19T08:40:15.007Z",
+      "name": "shree",
+      "phone": "7892946657",
+      "source": "phone_inquiry",
+      "serviceCategory": "PRODUCT Inquiry",
+      "status": "LOST",
+      "priority": "NORMAL",
+      "notes": "Hardware Procurement Quote Request: Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD) (Qty: 1, Price: ₹36900). Total Payable: ₹43,542 (Base: ₹36,900, GST: ₹6,642). GSTIN: N/A [Order: ITK-ORD-45051] [Email: rachoteshwarkudambul@gmail.com] [Page: shop-cart]"
+    },
+    {
+      "id": "lead-1792391407547-953",
+      "createdAt": "2026-10-19T06:30:07.547Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "lead-1792391304269-814",
+      "createdAt": "2026-10-19T06:28:24.269Z",
+      "name": "Suresh Kumar",
+      "phone": "9844112233",
+      "source": "phone_inquiry",
+      "serviceCategory": "Corporate AMC",
+      "status": "NEW",
+      "priority": "NORMAL",
+      "notes": "Need 50 ThinkPad workstations covered under 2-hour SLA"
+    },
+    {
+      "id": "lead-101",
+      "createdAt": "2026-10-18T05:34:57.677Z",
+      "name": "Vikramaditya Rao",
+      "phone": "9845012345",
+      "email": "vikram.rao@techblr.io",
+      "company": "TechBlr Solutions Pvt Ltd",
+      "source": "web_rfp",
+      "serviceCategory": "amc",
+      "status": "IN_PROGRESS",
+      "priority": "HIGH",
+      "followUpDate": "2026-10-20",
+      "assignedTo": "Suresh Kumar (B2B Lead)",
+      "notes": "Requested 50-workstation annual maintenance contract proposal for Indiranagar office.",
+      "estimatedValue": 185000
+    },
+    {
+      "id": "lead-102",
+      "createdAt": "2026-10-18T17:34:57.677Z",
+      "name": "Dr. Ananya Hegde",
+      "phone": "9740088991",
+      "email": "ananya.hegde@apollohealth.org",
+      "source": "doorstep",
+      "serviceCategory": "laptop",
+      "status": "NEW",
+      "priority": "URGENT",
+      "followUpDate": "2026-10-19",
+      "assignedTo": "Darshan V. (Rapid Dispatch)",
+      "notes": "MacBook Air M2 logic board liquid spill. Emergency diagnostic pickup required at Jayanagar.",
+      "estimatedValue": 8500
+    },
+    {
+      "id": "lead-103",
+      "createdAt": "2026-10-17T05:34:57.677Z",
+      "name": "Karthik Narayanan",
+      "phone": "9900234567",
+      "email": "karthik.n@nexusdesign.in",
+      "company": "Nexus Creative Studio",
+      "source": "quote_request",
+      "serviceCategory": "hardware",
+      "status": "CONTACTED",
+      "priority": "NORMAL",
+      "followUpDate": "2026-10-21",
+      "assignedTo": "Admin Desk",
+      "notes": "Enquired about 4x Refurbished ThinkPad T14 units for new design interns.",
+      "estimatedValue": 186000
+    }
+  ],
+  "quotes": [
+    {
+      "id": "QT-2026-7580",
+      "createdAt": "2026-10-19T09:10:29.054Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "company": "Infosys Ltd",
+      "items": [
+        {
+          "id": "line-1",
+          "description": "OEM MacBook Pro 16 Battery",
+          "quantity": 2,
+          "unitPrice": 4500,
+          "amount": 9000
+        },
+        {
+          "id": "line-2",
+          "description": "Logic Board Ultrasonic Rework",
+          "quantity": 1,
+          "unitPrice": 3500,
+          "amount": 3500
+        }
+      ],
+      "subtotal": 12500,
+      "gstRate": 18,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "validUntil": "2026-11-02",
+      "status": "ACCEPTED",
+      "notes": "",
+      "convertedOrderId": "ITK-ORD-95745"
+    },
+    {
+      "id": "QT-2026-5339",
+      "createdAt": "2026-10-19T09:09:38.442Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "company": "Infosys Ltd",
+      "items": [
+        {
+          "id": "line-1",
+          "description": "OEM MacBook Pro 16 Battery",
+          "quantity": 2,
+          "unitPrice": 4500,
+          "amount": 9000
+        },
+        {
+          "id": "line-2",
+          "description": "Logic Board Ultrasonic Rework",
+          "quantity": 1,
+          "unitPrice": 3500,
+          "amount": 3500
+        }
+      ],
+      "subtotal": 12500,
+      "gstRate": 18,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "validUntil": "2026-11-02",
+      "status": "ACCEPTED",
+      "notes": "",
+      "convertedOrderId": "ITK-ORD-66632"
+    },
+    {
+      "id": "QT-2026-9458",
+      "createdAt": "2026-10-19T09:07:14.494Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "company": "Infosys Ltd",
+      "items": [
+        {
+          "id": "line-1",
+          "description": "OEM MacBook Pro 16 Battery",
+          "quantity": 2,
+          "unitPrice": 4500,
+          "amount": 9000
+        },
+        {
+          "id": "line-2",
+          "description": "Logic Board Ultrasonic Rework",
+          "quantity": 1,
+          "unitPrice": 3500,
+          "amount": 3500
+        }
+      ],
+      "subtotal": 12500,
+      "gstRate": 18,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "validUntil": "2026-11-02",
+      "status": "ACCEPTED",
+      "notes": "",
+      "convertedOrderId": "ITK-ORD-12468"
+    },
+    {
+      "id": "QT-2026-4295",
+      "createdAt": "2026-10-19T06:30:07.571Z",
+      "customerName": "Infosys Team Lead",
+      "customerPhone": "9880011223",
+      "company": "Infosys Ltd",
+      "items": [
+        {
+          "id": "line-1",
+          "description": "OEM MacBook Pro 16 Battery",
+          "quantity": 2,
+          "unitPrice": 4500,
+          "amount": 9000
+        },
+        {
+          "id": "line-2",
+          "description": "Logic Board Ultrasonic Rework",
+          "quantity": 1,
+          "unitPrice": 3500,
+          "amount": 3500
+        }
+      ],
+      "subtotal": 12500,
+      "gstRate": 18,
+      "gstAmount": 2250,
+      "totalAmount": 14750,
+      "validUntil": "2026-11-02",
+      "status": "ACCEPTED",
+      "notes": "",
+      "convertedOrderId": "ITK-ORD-84267"
+    },
+    {
+      "id": "QT-2026-0042",
+      "createdAt": "2026-10-17T17:34:57.677Z",
+      "validUntil": "2026-11-02",
+      "customerName": "TechBlr Solutions Pvt Ltd (Attn: Vikramaditya Rao)",
+      "customerPhone": "9845012345",
+      "customerEmail": "vikram.rao@techblr.io",
+      "company": "TechBlr Solutions Pvt Ltd",
+      "items": [
+        {
+          "id": "q-line-1",
+          "description": "Annual Maintenance Contract (50 Workstations & Servers) - Tier 1 Gold SLA",
+          "quantity": 1,
+          "unitPrice": 150000,
+          "amount": 150000
+        },
+        {
+          "id": "q-line-2",
+          "description": "Cisco Gigabit 24-Port Managed PoE Switch Setup & Structured Cat6 Cabling",
+          "quantity": 2,
+          "unitPrice": 14500,
+          "amount": 29000
+        }
+      ],
+      "subtotal": 179000,
+      "gstRate": 18,
+      "gstAmount": 32220,
+      "totalAmount": 211220,
+      "status": "SENT",
+      "notes": "Quotation includes quarterly preventive thermal repasting, OS patch deployment, and 2-hr emergency technician dispatch."
+    },
+    {
+      "id": "QT-2026-0043",
+      "createdAt": "2026-10-18T21:34:57.677Z",
+      "validUntil": "2026-10-26",
+      "customerName": "Karthik Narayanan (Nexus Creative)",
+      "customerPhone": "9900234567",
+      "customerEmail": "karthik.n@nexusdesign.in",
+      "company": "Nexus Creative Studio",
+      "items": [
+        {
+          "id": "q-line-3",
+          "description": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD) Grade A+ Refurbished",
+          "quantity": 4,
+          "unitPrice": 46500,
+          "amount": 186000
+        }
+      ],
+      "subtotal": 186000,
+      "gstRate": 18,
+      "gstAmount": 33480,
+      "totalAmount": 219480,
+      "status": "DRAFT",
+      "notes": "Includes 1-Year hardware warranty and complimentary laptop bags."
+    }
+  ],
+  "stockMovements": [
+    {
+      "id": "mov-1792403776321-161",
+      "timestamp": "2026-10-19T09:56:16.321Z",
+      "productId": "p2",
+      "productName": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+      "sku": "ITK-DEL-P2",
+      "delta": -5,
+      "previousStock": 8,
+      "newStock": 3,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-79929",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792401029097-920",
+      "timestamp": "2026-10-19T09:10:29.097Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": -1,
+      "previousStock": 4,
+      "newStock": 3,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-41926",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792400978529-640",
+      "timestamp": "2026-10-19T09:09:38.529Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": -1,
+      "previousStock": 5,
+      "newStock": 4,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-37016",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792400835039-729",
+      "timestamp": "2026-10-19T09:07:15.039Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": -1,
+      "previousStock": 6,
+      "newStock": 5,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-73029",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792399214914-522",
+      "timestamp": "2026-10-19T08:40:14.914Z",
+      "productId": "p2",
+      "productName": "Dell Latitude 7420 Business Ultrabook (i5 / 16GB / 256GB SSD)",
+      "sku": "ITK-DEL-P2",
+      "delta": -1,
+      "previousStock": 9,
+      "newStock": 8,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-45051",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792391407630-665",
+      "timestamp": "2026-10-19T06:30:07.630Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": -1,
+      "previousStock": 7,
+      "newStock": 6,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Auto inventory deduction for order ITK-ORD-56488",
+      "adminUser": "E-Commerce System"
+    },
+    {
+      "id": "mov-1792388097726-759",
+      "timestamp": "2026-10-19T05:34:57.726Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3 (Core i7 / 16GB / 512GB SSD)",
+      "sku": "ITK-LEN-P1",
+      "delta": 5,
+      "previousStock": 2,
+      "newStock": 7,
+      "reason": "PROCUREMENT",
+      "notes": "Automated Test Batch Intake",
+      "adminUser": "Test Administrator"
+    },
+    {
+      "id": "mov-1",
+      "timestamp": "2026-10-16T05:34:57.677Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3",
+      "sku": "ITK-THINKPAD-T14-G3",
+      "delta": 10,
+      "previousStock": 0,
+      "newStock": 10,
+      "reason": "PROCUREMENT",
+      "notes": "Batch procurement from OEM certified leasing partner.",
+      "adminUser": "Admin Superuser"
+    },
+    {
+      "id": "mov-2",
+      "timestamp": "2026-10-18T05:34:57.677Z",
+      "productId": "p1",
+      "productName": "Lenovo ThinkPad T14 Gen 3",
+      "sku": "ITK-THINKPAD-T14-G3",
+      "delta": -2,
+      "previousStock": 10,
+      "newStock": 8,
+      "reason": "CUSTOMER_SALE",
+      "notes": "Order fulfillment ITK-ORD-84920",
+      "adminUser": "System Automation"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "audit-1792403993461-364",
+      "timestamp": "2026-10-19T09:59:53.461Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Updated booking details: diagnosticNotes, status"
+    },
+    {
+      "id": "audit-1792403936645-796",
+      "timestamp": "2026-10-19T09:58:56.646Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Status updated from \"Completed & Closed\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792403896964-659",
+      "timestamp": "2026-10-19T09:58:16.965Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792403776335-829",
+      "timestamp": "2026-10-19T09:56:16.335Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p2",
+      "details": "Stock adjusted by -5 units (CUSTOMER_SALE). New stock: 3"
+    },
+    {
+      "id": "audit-1792401368808-837",
+      "timestamp": "2026-10-19T09:16:08.808Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Status updated from \"Ready for Delivery\" to \"Completed & Closed\""
+    },
+    {
+      "id": "audit-1792401352951-921",
+      "timestamp": "2026-10-19T09:15:52.951Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Updated booking details: diagnosticNotes, status"
+    },
+    {
+      "id": "audit-1792401337787-443",
+      "timestamp": "2026-10-19T09:15:37.787Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Updated booking details: diagnosticNotes, status"
+    },
+    {
+      "id": "audit-1792401309707-431",
+      "timestamp": "2026-10-19T09:15:09.707Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-52048",
+      "details": "Status updated from \"Pending Dispatch\" to \"Ready for Delivery\""
+    },
+    {
+      "id": "audit-1792401290912-918",
+      "timestamp": "2026-10-19T09:14:50.912Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792401029167-605",
+      "timestamp": "2026-10-19T09:10:29.167Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Created new service catalog item: Thermal Overhaul & Fan Bearing Service (laptop)"
+    },
+    {
+      "id": "audit-1792401029149-831",
+      "timestamp": "2026-10-19T09:10:29.149Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-1792401029118",
+      "details": "Updated blog article \"BGA Reballing for Liquid-Damaged MacBooks 1792401029118\" [Status: Published]"
+    },
+    {
+      "id": "audit-1792401029125-899",
+      "timestamp": "2026-10-19T09:10:29.125Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-1792401029118",
+      "details": "Authored new technical article: \"BGA Reballing for Liquid-Damaged MacBooks 1792401029118\" (Status: Draft)"
+    },
+    {
+      "id": "audit-1792401029101-326",
+      "timestamp": "2026-10-19T09:10:29.101Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 3"
+    },
+    {
+      "id": "audit-1792401029081-461",
+      "timestamp": "2026-10-19T09:10:29.081Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-95745",
+      "details": "Converted accepted quote QT-2026-7580 into confirmed Sales Order ITK-ORD-95745"
+    },
+    {
+      "id": "audit-1792401029067-395",
+      "timestamp": "2026-10-19T09:10:29.067Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-7580",
+      "details": "Generated quotation QT-2026-7580 for Infosys Team Lead (Total: ₹14,750)"
+    },
+    {
+      "id": "audit-1792401029022-230",
+      "timestamp": "2026-10-19T09:10:29.022Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-63720",
+      "details": "Status updated from \"Pending Dispatch\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792401028965-642",
+      "timestamp": "2026-10-19T09:10:28.965Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792400978676-332",
+      "timestamp": "2026-10-19T09:09:38.676Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Created new service catalog item: Thermal Overhaul & Fan Bearing Service (laptop)"
+    },
+    {
+      "id": "audit-1792400978642-689",
+      "timestamp": "2026-10-19T09:09:38.643Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Updated blog article \"BGA Reballing for Liquid-Damaged MacBooks\" [Status: Published]"
+    },
+    {
+      "id": "audit-1792400978586-602",
+      "timestamp": "2026-10-19T09:09:38.586Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Authored new technical article: \"BGA Reballing for Liquid-Damaged MacBooks\" (Status: Draft)"
+    },
+    {
+      "id": "audit-1792400978538-145",
+      "timestamp": "2026-10-19T09:09:38.538Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 4"
+    },
+    {
+      "id": "audit-1792400978495-203",
+      "timestamp": "2026-10-19T09:09:38.495Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-66632",
+      "details": "Converted accepted quote QT-2026-5339 into confirmed Sales Order ITK-ORD-66632"
+    },
+    {
+      "id": "audit-1792400978474-917",
+      "timestamp": "2026-10-19T09:09:38.474Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-5339",
+      "details": "Generated quotation QT-2026-5339 for Infosys Team Lead (Total: ₹14,750)"
+    },
+    {
+      "id": "audit-1792400978344-684",
+      "timestamp": "2026-10-19T09:09:38.344Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-66317",
+      "details": "Status updated from \"Pending Dispatch\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792400978108-386",
+      "timestamp": "2026-10-19T09:09:38.108Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792400836126-351",
+      "timestamp": "2026-10-19T09:07:16.126Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Created new service catalog item: Thermal Overhaul & Fan Bearing Service (laptop)"
+    },
+    {
+      "id": "audit-1792400836014-555",
+      "timestamp": "2026-10-19T09:07:16.014Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Updated blog article \"BGA Reballing for Liquid-Damaged MacBooks\" [Status: Published]"
+    },
+    {
+      "id": "audit-1792400835747-596",
+      "timestamp": "2026-10-19T09:07:15.747Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Authored new technical article: \"BGA Reballing for Liquid-Damaged MacBooks\" (Status: Draft)"
+    },
+    {
+      "id": "audit-1792400835116-777",
+      "timestamp": "2026-10-19T09:07:15.116Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 5"
+    },
+    {
+      "id": "audit-1792400834878-896",
+      "timestamp": "2026-10-19T09:07:14.878Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-12468",
+      "details": "Converted accepted quote QT-2026-9458 into confirmed Sales Order ITK-ORD-12468"
+    },
+    {
+      "id": "audit-1792400834694-460",
+      "timestamp": "2026-10-19T09:07:14.694Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-9458",
+      "details": "Generated quotation QT-2026-9458 for Infosys Team Lead (Total: ₹14,750)"
+    },
+    {
+      "id": "audit-1792400834251-793",
+      "timestamp": "2026-10-19T09:07:14.251Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43071",
+      "details": "Status updated from \"Pending Dispatch\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792400833415-479",
+      "timestamp": "2026-10-19T09:07:13.415Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792400756878-266",
+      "timestamp": "2026-10-19T09:05:56.878Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792399933914-521",
+      "timestamp": "2026-10-19T08:52:13.915Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43936",
+      "details": "Status updated from \"Technician Assigned\" to \"Ready for Delivery\""
+    },
+    {
+      "id": "audit-1792399888073-784",
+      "timestamp": "2026-10-19T08:51:28.073Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43936",
+      "details": "Status updated from \"Device Received in Lab\" to \"Technician Assigned\""
+    },
+    {
+      "id": "audit-1792399268574-363",
+      "timestamp": "2026-10-19T08:41:08.574Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792399215007-278",
+      "details": "Lead status changed from CONTACTED to LOST"
+    },
+    {
+      "id": "audit-1792399264186-126",
+      "timestamp": "2026-10-19T08:41:04.186Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "LEAD",
+      "entityId": "lead-1792399215007-278",
+      "details": "Lead status changed from NEW to CONTACTED"
+    },
+    {
+      "id": "audit-1792399238505-710",
+      "timestamp": "2026-10-19T08:40:38.505Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792399214923-746",
+      "timestamp": "2026-10-19T08:40:14.924Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p2",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 8"
+    },
+    {
+      "id": "audit-1792391407707-715",
+      "timestamp": "2026-10-19T06:30:07.707Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SERVICE",
+      "entityId": "thermal-overhaul-fan-bearing-service",
+      "details": "Created new service catalog item: Thermal Overhaul & Fan Bearing Service (laptop)"
+    },
+    {
+      "id": "audit-1792391407689-755",
+      "timestamp": "2026-10-19T06:30:07.689Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Updated blog article \"BGA Reballing for Liquid-Damaged MacBooks\" [Status: Published]"
+    },
+    {
+      "id": "audit-1792391407662-334",
+      "timestamp": "2026-10-19T06:30:07.662Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "BLOG",
+      "entityId": "bga-reballing-for-liquid-damaged-macbooks",
+      "details": "Authored new technical article: \"BGA Reballing for Liquid-Damaged MacBooks\" (Status: Draft)"
+    },
+    {
+      "id": "audit-1792391407634-148",
+      "timestamp": "2026-10-19T06:30:07.634Z",
+      "adminEmail": "E-Commerce System",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by -1 units (CUSTOMER_SALE). New stock: 6"
+    },
+    {
+      "id": "audit-1792391407610-826",
+      "timestamp": "2026-10-19T06:30:07.610Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-84267",
+      "details": "Converted accepted quote QT-2026-4295 into confirmed Sales Order ITK-ORD-84267"
+    },
+    {
+      "id": "audit-1792391407593-408",
+      "timestamp": "2026-10-19T06:30:07.593Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-4295",
+      "details": "Generated quotation QT-2026-4295 for Infosys Team Lead (Total: ₹14,750)"
+    },
+    {
+      "id": "audit-1792391407533-948",
+      "timestamp": "2026-10-19T06:30:07.533Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43936",
+      "details": "Status updated from \"Pending Dispatch\" to \"Device Received in Lab\""
+    },
+    {
+      "id": "audit-1792391407417-509",
+      "timestamp": "2026-10-19T06:30:07.417Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792391304247-691",
+      "timestamp": "2026-10-19T06:28:24.247Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-61092",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792391304163-569",
+      "timestamp": "2026-10-19T06:28:24.163Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792391135266-382",
+      "timestamp": "2026-10-19T06:25:35.266Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792388428880-758",
+      "timestamp": "2026-10-19T05:40:28.880Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "DELETE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-6151",
+      "details": "Deleted quotation QT-2026-6151"
+    },
+    {
+      "id": "audit-1792388420797-400",
+      "timestamp": "2026-10-19T05:40:20.797Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43857",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388377751-305",
+      "timestamp": "2026-10-19T05:39:37.751Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43857",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388329050-389",
+      "timestamp": "2026-10-19T05:38:49.050Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "BK-1810-0006",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388325896-262",
+      "timestamp": "2026-10-19T05:38:45.896Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "BK-1810-0006",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388324230-439",
+      "timestamp": "2026-10-19T05:38:44.230Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "BK-1810-0006",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388305612-442",
+      "timestamp": "2026-10-19T05:38:25.612Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "BK-1810-0006",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388298406-904",
+      "timestamp": "2026-10-19T05:38:18.406Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43857",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388292404-393",
+      "timestamp": "2026-10-19T05:38:12.404Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "BOOKING",
+      "entityId": "ITK-BLR-43857",
+      "details": "Updated booking details: "
+    },
+    {
+      "id": "audit-1792388278109-899",
+      "timestamp": "2026-10-19T05:37:58.109Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-1792388097753-183",
+      "timestamp": "2026-10-19T05:34:57.753Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "UPDATE",
+      "entityType": "SETTINGS",
+      "entityId": "test-config",
+      "details": "Verified test audit trail entry"
+    },
+    {
+      "id": "audit-1792388097750-285",
+      "timestamp": "2026-10-19T05:34:57.750Z",
+      "adminEmail": "Test Admin",
+      "action": "CREATE",
+      "entityType": "SALE",
+      "entityId": "ITK-ORD-43224",
+      "details": "Converted accepted quote QT-2026-6151 into confirmed Sales Order ITK-ORD-43224"
+    },
+    {
+      "id": "audit-1792388097742-373",
+      "timestamp": "2026-10-19T05:34:57.742Z",
+      "adminEmail": "Test Admin",
+      "action": "CREATE",
+      "entityType": "QUOTE",
+      "entityId": "QT-2026-6151",
+      "details": "Generated quotation QT-2026-6151 for Test Corporate Client (Bangalore Labs) (Total: ₹10,620)"
+    },
+    {
+      "id": "audit-1792388097728-221",
+      "timestamp": "2026-10-19T05:34:57.728Z",
+      "adminEmail": "Test Administrator",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Stock adjusted by +5 units (PROCUREMENT). New stock: 7"
+    },
+    {
+      "id": "audit-1792388097721-340",
+      "timestamp": "2026-10-19T05:34:57.721Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "session",
+      "details": "Admin user logged in from verified portal session."
+    },
+    {
+      "id": "audit-001",
+      "timestamp": "2026-10-17T05:34:57.677Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "LOGIN",
+      "entityType": "SETTINGS",
+      "entityId": "admin-auth",
+      "details": "Admin superuser logged into IT Kingdom Control Hub."
+    },
+    {
+      "id": "audit-002",
+      "timestamp": "2026-10-18T05:34:57.677Z",
+      "adminEmail": "rachutinexit4545@gmail.com",
+      "action": "STOCK_ADJUST",
+      "entityType": "INVENTORY",
+      "entityId": "p1",
+      "details": "Initial procurement intake of 10x Lenovo ThinkPad T14 laptops."
+    }
+  ],
+  "settings": {
+    "businessName": "IT Kingdom Bengaluru",
+    "supportPhone": "+91 96209 69619",
+    "supportEmail": "support@itkingdom.in",
+    "whatsappPhone": "919620969619",
+    "headquartersAddress": "#42, 1st Main, Chandra Layout, Vijayanagar, Bengaluru, Karnataka 560040",
+    "gstin": "29ABCDE1234F1Z5",
+    "emergencySlaMinutes": 120,
+    "lowStockGlobalThreshold": 3,
+    "maintenanceMode": false,
+    "announcementBanner": "Bengaluru Express Dispatch: Same-day doorstep diagnostics active across all 5 zones."
   }
 }

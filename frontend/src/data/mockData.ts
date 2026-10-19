@@ -11,6 +11,10 @@ export interface ServiceItem {
   warranty: string;
   turnaround: string;
   highlights: string[];
+  published?: boolean;
+  slug?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export interface ProductItem {
@@ -28,6 +32,25 @@ export interface ProductItem {
   gstRate: number;
   icon: string;
   image?: string;
+  sku?: string;
+  stockQuantity?: number;
+  lowStockThreshold?: number;
+  published?: boolean;
+  description?: string;
+}
+
+export interface StockMovement {
+  id: string;
+  timestamp: string;
+  productId: string;
+  productName: string;
+  sku: string;
+  delta: number;
+  previousStock: number;
+  newStock: number;
+  reason: 'PROCUREMENT' | 'CUSTOMER_SALE' | 'BENCH_CONSUMED' | 'DAMAGED_RMA' | 'STOCKTAKE_ADJUSTMENT';
+  notes?: string;
+  adminUser: string;
 }
 
 export interface ReviewItem {
@@ -57,6 +80,119 @@ export interface BlogPost {
   keyTakeaways: string[];
   body?: string;
   updated?: string;
+  slug?: string;
+  status?: 'Draft' | 'Published' | 'Archived';
+  tags?: string[];
+  metaDescription?: string;
+}
+
+export interface LeadItem {
+  id: string;
+  createdAt: string;
+  name: string;
+  phone: string;
+  email?: string;
+  company?: string;
+  source: 'doorstep' | 'walkin' | 'web_rfp' | 'quote_request' | 'phone_inquiry' | 'direct';
+  serviceCategory?: string;
+  status: 'NEW' | 'CONTACTED' | 'IN_PROGRESS' | 'CONVERTED' | 'LOST';
+  priority: 'NORMAL' | 'HIGH' | 'URGENT';
+  followUpDate?: string;
+  assignedTo?: string;
+  notes: string;
+  estimatedValue?: number;
+}
+
+export interface QuotationLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+export interface Quotation {
+  id: string;
+  createdAt: string;
+  validUntil: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  company?: string;
+  items: QuotationLine[];
+  subtotal: number;
+  gstRate: number;
+  gstAmount: number;
+  totalAmount: number;
+  status: 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+  notes?: string;
+  convertedOrderId?: string;
+}
+
+export interface OrderItem {
+  product: ProductItem;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  createdAt: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  address: string;
+  items: OrderItem[];
+  subtotal: number;
+  gstAmount: number;
+  totalAmount: number;
+  paymentStatus: 'UNPAID' | 'PAID_CASH' | 'PAID_UPI' | 'PAID_NEFT' | 'REFUNDED';
+  fulfillmentStatus: 'PENDING_CONFIRMATION' | 'PROCESSING' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
+  status?: string;
+  notes?: string;
+}
+
+export interface CustomerProfile {
+  phone: string;
+  name: string;
+  email?: string;
+  address?: string;
+  totalBookings: number;
+  totalOrders: number;
+  totalSpend: number;
+  lastActive: string;
+  devices: string[];
+  history: {
+    type: 'BOOKING' | 'ORDER' | 'INQUIRY' | 'QUOTE';
+    id: string;
+    date: string;
+    title: string;
+    amount?: number;
+    status: string;
+  }[];
+}
+
+export interface AdminAuditLog {
+  id: string;
+  timestamp: string;
+  adminEmail: string;
+  action: 'LOGIN' | 'CREATE' | 'UPDATE' | 'DELETE' | 'STOCK_ADJUST' | 'STATUS_CHANGE' | 'SETTINGS_UPDATE';
+  entityType: 'SERVICE' | 'PRODUCT' | 'INVENTORY' | 'BOOKING' | 'LEAD' | 'QUOTE' | 'SALE' | 'BLOG' | 'SETTINGS';
+  entityId: string;
+  details: string;
+  ipAddress?: string;
+}
+
+export interface HubSettings {
+  businessName: string;
+  supportPhone: string;
+  supportEmail: string;
+  whatsappPhone: string;
+  headquartersAddress: string;
+  gstin: string;
+  emergencySlaMinutes: number;
+  lowStockGlobalThreshold: number;
+  maintenanceMode: boolean;
+  announcementBanner?: string;
 }
 
 export interface HubCoverage {
@@ -1151,7 +1287,10 @@ export type RepairStatus =
   | 'Awaiting OEM Parts'
   | 'Quality Testing & QC'
   | 'Ready for Delivery'
-  | 'Completed & Invoiced';
+  | 'Completed & Invoiced'
+  | 'Completed & Closed'
+  | 'Cancelled'
+  | 'Rejected';
 
 export interface RepairBooking {
   id: string; // Token ID e.g. "ITK-BLR-84920"

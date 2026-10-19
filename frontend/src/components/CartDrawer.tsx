@@ -118,27 +118,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         gstin || 'N/A'
       }`;
 
-      // Submit lead / quote request
-      const res = await submitLead({
-        kind: 'lead',
-        source: 'product',
-        name: customerName.trim(),
-        phone: cleanPhone,
-        email: customerEmail.trim(),
-        company: companyName.trim(),
-        message,
-        page: 'shop-cart',
-        website: '',
-      });
-
-      const generatedRef = res.ref || `ITK-ORD-${Math.floor(10000 + Math.random() * 90000)}`;
-
-      // Persist to backend REST database
-      api.submitOrder({
+      // Persist to backend REST database with stock decrement
+      const orderRes = await api.submitOrder({
         customerName: customerName.trim(),
         customerPhone: cleanPhone,
+        customerEmail: customerEmail.trim(),
         address: `${companyName ? `${companyName} (GSTIN: ${gstin || 'N/A'}), ` : ''}Bengaluru`,
         items: items.map((i) => ({
+          product: i.product,
           productId: i.product.id,
           name: i.product.name,
           price: i.product.price,
@@ -147,9 +134,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         subtotal,
         gstAmount,
         totalAmount: grandTotal,
-      }).catch((e) => console.debug('Backend order sync:', e));
+        notes: `Cart Order: ${items.map((i) => `${i.product.name} (x${i.quantity})`).join(', ')}. GSTIN: ${gstin || 'N/A'}`,
+      });
 
-      setOrderRef(generatedRef);
+      const confirmedRef = orderRes.orderId || `ITK-ORD-${Math.floor(10000 + Math.random() * 90000)}`;
+
+      // Non-blocking mirror to lead pipeline
+      submitLead({
+        kind: 'lead',
+        source: 'product',
+        name: customerName.trim(),
+        phone: cleanPhone,
+        email: customerEmail.trim(),
+        company: companyName.trim(),
+        message: `${message} [Order: ${confirmedRef}]`,
+        page: 'shop-cart',
+        website: '',
+      }).catch((e) => console.debug('Lead mirror note:', e));
+
+      setOrderRef(confirmedRef);
       setSubmitted(true);
     } catch (err: any) {
       setErrorMessage(getFriendlyErrorMessage(err?.message));
