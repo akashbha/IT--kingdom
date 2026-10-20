@@ -5,16 +5,12 @@ import { SPRING_PRESETS } from '../lib/motion';
 interface MobileBottomNavProps {
   currentScreen: string;
   onNavigate: (screen: string) => void;
-  cartCount: number;
-  onOpenCart: () => void;
   onOpenTrackToken: () => void;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   currentScreen,
   onNavigate,
-  cartCount,
-  onOpenCart,
   onOpenTrackToken,
 }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -24,7 +20,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     { id: 'services', label: 'Services', icon: 'build', onClick: () => onNavigate('services') },
     { id: 'shop', label: 'Shop', icon: 'storefront', onClick: () => onNavigate('shop') },
     { id: 'track', label: 'Track', icon: 'manage_search', onClick: onOpenTrackToken },
-    { id: 'cart', label: 'Cart', icon: 'shopping_cart', onClick: onOpenCart, badge: cartCount },
+    { id: 'contact', label: 'Contact', icon: 'support_agent', onClick: () => onNavigate('contact') },
   ];
 
   return (

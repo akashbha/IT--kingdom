@@ -17,7 +17,7 @@ import {
   trackWhatsAppClick,
   trackQuoteRequestSubmit,
 } from '../lib/analytics';
-import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import { SearchInput } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -32,16 +32,15 @@ import { Building2, Receipt, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucid
 interface ShopScreenProps {
   initialCategory?: string;
   products?: ProductItem[];
-  onAddToCart: (product: ProductItem) => void;
-  onOpenCart: () => void;
+  onOpenBooking?: () => void;
 }
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({
   initialCategory,
   products: initialProducts,
-  onAddToCart,
-  onOpenCart,
+  onOpenBooking,
 }) => {
+  const { settings } = useSettings();
   const [products, setProducts] = useState<ProductItem[]>(
     initialProducts && initialProducts.length > 0 ? initialProducts : PRODUCTS_DATA
   );
@@ -53,7 +52,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [showGstBreakdown, setShowGstBreakdown] = useState(true);
-  const [addedToast, setAddedToast] = useState<string | null>(null);
 
   // Product Enquiry Lead Modal State
   const [enquiryProduct, setEnquiryProduct] = useState<ProductItem | null>(null);
@@ -95,17 +93,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           setProducts(initialProducts);
           setIsLoading(false);
         }
-      }
-
-      try {
-        const backendData = await api.getProducts();
-        if (isMounted && Array.isArray(backendData) && backendData.length > 0) {
-          setProducts(backendData);
-          setIsLoading(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('Backend /api/products query failed, checking fallbacks:', err);
       }
 
       if (isSheetConnected()) {
@@ -164,13 +151,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       return 0;
     });
 
-  const handleAdd = (product: ProductItem) => {
-    trackProductInteraction('add_to_quote', product.name, product.price, product.category);
-    onAddToCart(product);
-    setAddedToast(product.name);
-    setTimeout(() => setAddedToast(null), 3000);
-  };
-
   const handleOpenEnquiry = (prod: ProductItem) => {
     trackProductInteraction('enquire', prod.name, prod.price, prod.category);
     setEnquiryProduct(prod);
@@ -225,23 +205,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           setEnqRef(res.ref || `INQ-${Math.floor(1000 + Math.random() * 9000)}`);
           setEnqSubmitted(true);
           return;
+        } else {
+          setEnqError(res.error || 'Failed to submit inquiry. Please reach us via WhatsApp or phone.');
+          return;
         }
       }
 
-      // Backend API fallback: submit directly to Express backend /api/contact
-      const backendRes = await api.submitContact({
-        name: enqName.trim(),
-        phone: cleanPhone,
-        inquiryType: `Product Inquiry: ${enquiryProduct.name}`,
-        message: `${fullMessage} | Email: ${enqEmail.trim() || 'N/A'} | Company: ${enqCompany.trim() || 'N/A'}`,
-      });
-
-      if (backendRes.success) {
-        setEnqRef(`ITK-INQ-${Math.floor(10000 + Math.random() * 90000)}`);
-        setEnqSubmitted(true);
-      } else {
-        setEnqError(backendRes.message || 'Failed to submit inquiry. Please call or WhatsApp us.');
-      }
+      setEnqError('Backend is currently offline. Please reach our hardware desk via WhatsApp or phone.');
     } catch (err: any) {
       setEnqError(getFriendlyErrorMessage(err?.message) || 'Failed to submit inquiry. Please call or WhatsApp us.');
     } finally {
@@ -310,32 +280,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             </label>
           </div>
         </div>
-
-        {/* Added Toast Notification */}
-        <AnimatePresence>
-          {addedToast && (
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-24 right-6 z-50 bg-[#0059bb] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between gap-4 border border-white/20 backdrop-blur-sm"
-            >
-              <div className="flex items-center gap-2 text-xs">
-                <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
-                <span>
-                  Added to Hardware Quote: <strong>{addedToast}</strong>
-                </span>
-              </div>
-              <button
-                onClick={onOpenCart}
-                className="bg-white text-[#0059bb] text-[11px] font-bold px-2.5 py-1 rounded cursor-pointer hover:bg-blue-50 transition-colors"
-              >
-                View Quote
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* STAGE 5 REQUIREMENT: CORPORATE PURCHASING PATHWAY BANNER */}
         <div className="bg-gradient-to-r from-[#213145] via-[#162744] to-[#0059bb] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-4">
@@ -455,7 +399,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 Reset All Filters
               </Button>
               <a
-                href={getWhatsAppFallbackUrl('Hi IT Kingdom, I would like to inquire about hardware availability and custom quotes.')}
+                href={getWhatsAppFallbackUrl(settings.whatsapp, 'Hi IT Kingdom, I would like to inquire about hardware availability and custom quotes.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-600 transition-colors"
@@ -471,7 +415,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               <ProductCard
                 key={p.id}
                 product={p}
-                onAddToCart={handleAdd}
                 onOpenEnquiry={handleOpenEnquiry}
                 showGstBreakdown={showGstBreakdown}
               />
@@ -511,9 +454,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     </p>
                     <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
                       <a
-                        href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20inquired%20about%20${encodeURIComponent(
-                          enquiryProduct.name
-                        )}%20with%20reference%20${enqRef}.`}
+                        href={getWhatsAppFallbackUrl(
+                          settings.whatsapp,
+                          `Hi IT Kingdom, I have inquired about ${enquiryProduct.name} with reference ${enqRef}.`
+                        )}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackWhatsAppClick('shop_enquiry_success', enqRef)}
@@ -561,13 +505,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                             </div>
                             <a
                               href={getWhatsAppFallbackUrl(
+                                settings.whatsapp,
                                 `Hi IT Kingdom, I have an inquiry for ${enquiryProduct.name}: ${enqError}`
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-[#25D366] font-bold hover:underline"
                             >
-                              <span>Ask on WhatsApp (919620969619) →</span>
+                              <span>Ask on WhatsApp ({settings.whatsapp || '9620969619'}) →</span>
                             </a>
                           </div>
                         </motion.div>
@@ -666,7 +611,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
         {/* Pre-footer Call to Action */}
         <ContactCTASection
-          onOpenBooking={() => onAddToCart(products[0])}
+          onOpenBooking={onOpenBooking || (() => window.location.assign('/contact'))}
           onNavigate={(screen) => window.location.assign(`/${screen}`)}
         />
       </div>

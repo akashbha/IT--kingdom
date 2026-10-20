@@ -10,7 +10,6 @@ import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
 import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
-import { CartDrawer, CartItem } from './components/CartDrawer';
 import { ArticleModal } from './components/ArticleModal';
 import { TrackTokenModal } from './components/TrackTokenModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -93,9 +92,6 @@ export default function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string>('');
   
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  
   const [activeArticle, setActiveArticle] = useState<BlogPost | null>(null);
 
   // Tracking Modal
@@ -123,43 +119,6 @@ export default function App() {
     setTrackedTokenId(tokenId || '');
     setIsTrackTokenOpen(true);
   };
-
-  // Cart operations
-  const handleAddToCart = (product: ProductItem) => {
-    setCartItems((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [...prev, { product, quantity: 1 }];
-    });
-  };
-
-  const handleUpdateQuantity = (productId: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.product.id === productId) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter((item): item is CartItem => item !== null)
-    );
-  };
-
-  const handleRemoveItem = (productId: string) => {
-    setCartItems((prev) => prev.filter((i) => i.product.id !== productId));
-  };
-
-  const handleClearCart = () => {
-    setCartItems([]);
-  };
-
-  const totalCartCount = cartItems.reduce((acc, i) => acc + i.quantity, 0);
 
   // If visiting the secret hash route #/admin, render the isolated AdminDashboard
   if (isAdminRoute) {
@@ -196,8 +155,6 @@ export default function App() {
         currentScreen={currentScreen}
         onNavigate={handleNavigate}
         onOpenBooking={() => handleOpenBooking()}
-        cartCount={totalCartCount}
-        onOpenCart={() => setIsCartOpen(true)}
         onOpenTrackToken={() => handleOpenTokenTracker()}
       />
 
@@ -240,8 +197,7 @@ export default function App() {
                 <ShopScreen
                   initialCategory={shopCategory}
                   products={products}
-                  onAddToCart={handleAddToCart}
-                  onOpenCart={() => setIsCartOpen(true)}
+                  onOpenBooking={handleOpenBooking}
                 />
               }
             />
@@ -330,15 +286,6 @@ export default function App() {
         initialTokenId={trackedTokenId}
       />
 
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
-      />
-
       <ArticleModal
         post={activeArticle}
         onClose={() => setActiveArticle(null)}
@@ -349,8 +296,6 @@ export default function App() {
       <MobileBottomNav
         currentScreen={currentScreen}
         onNavigate={handleNavigate}
-        cartCount={totalCartCount}
-        onOpenCart={() => setIsCartOpen(true)}
         onOpenTrackToken={() => handleOpenTokenTracker()}
       />
 

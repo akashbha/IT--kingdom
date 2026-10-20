@@ -173,7 +173,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
                 .
               </p>
               <p>
-                <strong>Essential Session Cookies:</strong> We utilize temporary session cookies for shopping cart memory, token lookup state, and user interface preferences. These cookies contain zero personally identifiable tracking information.
+                <strong>Essential Session Cookies:</strong> We utilize temporary session cookies for token lookup state and user interface preferences. These cookies contain zero personally identifiable tracking information.
               </p>
             </div>
           </section>

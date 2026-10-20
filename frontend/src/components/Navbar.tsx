@@ -14,8 +14,6 @@ interface NavbarProps {
   currentScreen: string;
   onNavigate: (screen: string) => void;
   onOpenBooking: () => void;
-  cartCount: number;
-  onOpenCart: () => void;
   onOpenTrackToken: () => void;
 }
 
@@ -23,8 +21,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentScreen,
   onNavigate,
   onOpenBooking,
-  cartCount,
-  onOpenCart,
   onOpenTrackToken,
 }) => {
   const { settings } = useSettings();
@@ -158,28 +154,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Action CTAs & Profile */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Cart / Hardware Quote trigger */}
-            <button
-              onClick={onOpenCart}
-              title="View Hardware Quote Cart"
-              className="relative p-2 rounded-lg text-[#414754] hover:text-[#0059bb] hover:bg-[#eff4ff] transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
-              <AnimatePresence>
-                {cartCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    transition={{ type: 'spring', damping: 15, stiffness: 400 }}
-                    className="absolute -top-1 -right-1 w-5 h-5 bg-[#cd4811] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-xs"
-                  >
-                    {cartCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-
             {/* Book a Repair Button */}
             <div className="hidden lg:block">
               <Button

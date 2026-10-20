@@ -3,11 +3,13 @@ import { ProductItem } from '../../data/mockData';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
-import { ShoppingCart, MessageSquare, Check, ShieldCheck, MapPin } from 'lucide-react';
+import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
+import { isShopConfigured, buildShopUrl, trackShopClick } from '../../config/shopLinks';
+import { getWhatsAppFallbackUrl } from '../../services/sheetService';
 
 export interface ProductCardProps {
   product: ProductItem;
-  onAddToCart: (product: ProductItem) => void;
   onOpenEnquiry: (product: ProductItem) => void;
   showGstBreakdown?: boolean;
   className?: string;
@@ -15,11 +17,11 @@ export interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  onAddToCart,
   onOpenEnquiry,
   showGstBreakdown = true,
   className,
 }) => {
+  const { settings } = useSettings();
   const price = Number(product.price) || 0;
   const mrp = Number(product.mrp) || 0;
   const discountPercent = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
@@ -28,6 +30,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const gstRate = product.gstRate || 18;
   const basePrice = Math.round(price / (1 + gstRate / 100));
   const gstAmount = price - basePrice;
+
+  const isRefurbishedSystem = /laptop|desktop|monitor|ultrabook|workstation|refurb/i.test(
+    `${product.category || ''} ${product.name || ''}`
+  );
+  const shopAvailable = isShopConfigured();
+  const externalShopUrl = buildShopUrl(
+    `/products?search=${encodeURIComponent(product.name)}`,
+    product.category || 'Hardware'
+  );
+  const whatsAppInquiryUrl = getWhatsAppFallbackUrl(
+    settings.whatsapp,
+    `Hello IT Kingdom, I am inquiring about: ${product.name} (Code: ${product.id || 'N/A'}, Price: ₹${price}).`
+  );
 
   return (
     <div
@@ -159,17 +174,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           leftIcon={<MessageSquare className="size-3.5" />}
           className="text-xs font-semibold py-2 px-2"
         >
-          Enquire
+          Request Quote
         </Button>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => onAddToCart(product)}
-          leftIcon={<ShoppingCart className="size-3.5" />}
-          className="text-xs font-semibold py-2 px-2 shadow-xs"
-        >
-          Add to Quote
-        </Button>
+        {isRefurbishedSystem && shopAvailable ? (
+          <a
+            href={externalShopUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackShopClick(product.category || 'Refurbished')}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#0059bb] hover:bg-[#004799] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
+          >
+            <span>View Store</span>
+            <ExternalLink className="size-3.5" />
+          </a>
+        ) : (
+          <a
+            href={whatsAppInquiryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#25D366] hover:bg-emerald-600 text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
+          >
+            <span>WhatsApp</span>
+            <Send className="size-3.5" />
+          </a>
+        )}
       </div>
     </div>
   );
