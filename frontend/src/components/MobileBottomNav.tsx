@@ -15,7 +15,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
-  const navItems = [
+  interface MobileNavItem {
+    id: string;
+    label: string;
+    icon: string;
+    onClick: () => void;
+    badge?: number;
+  }
+
+  const navItems: MobileNavItem[] = [
     { id: 'home', label: 'Home', icon: 'home', onClick: () => onNavigate('home') },
     { id: 'services', label: 'Services', icon: 'build', onClick: () => onNavigate('services') },
     { id: 'shop', label: 'Shop', icon: 'storefront', onClick: () => onNavigate('shop') },

@@ -206,7 +206,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       if (isSheetConnected()) {
         const res = await submitLead({
           kind: 'lead',
-          source: enquiryProduct ? 'product' : 'shop_page_quote',
+          source: enquiryProduct ? 'product' : 'quote',
           name: enqName.trim(),
           phone: cleanPhone,
           email: enqEmail.trim(),

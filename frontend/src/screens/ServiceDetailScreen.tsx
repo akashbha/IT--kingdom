@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchServices, fetchSettings, SiteSettings } from '../lib/content';
+import type { ServiceItem } from '../types';
 import { PublicServiceItem, FALLBACK_SERVICES } from '../data/fallbackServices';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
@@ -352,14 +353,14 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
     const normalizedSlug = slug.toLowerCase();
 
     Promise.all([
-      api.getServices().catch(() => [] as ServiceItem[]),
+      fetchServices().catch(() => []),
       fetchSettings().catch(() => null),
     ])
-      .then(([apiServices, siteSettings]) => {
+      .then(([sheetServices, siteSettings]) => {
         if (!isMounted) return;
         setSettings(siteSettings);
 
-        const allServices = apiServices && apiServices.length > 0 ? apiServices : SERVICES_DATA;
+        const allServices = sheetServices && sheetServices.length > 0 ? sheetServices : [];
 
         // Match against database services first (either by id or matching slug substring)
         const foundService = allServices.find(

@@ -50,6 +50,10 @@ export interface SiteSettings {
   latitude?: string;
   /** Optional: WGS84 longitude */
   longitude?: string;
+  /** Optional: Google Business Profile URL */
+  googleBusinessUrl?: string;
+  /** Optional: Google Reviews URL */
+  googleReviewsUrl?: string;
 }
 
 export interface PublicProductItem {

@@ -59,9 +59,10 @@ export function trackEvent(name: string, params: Record<string, any> = {}) {
 /**
  * Tracks phone call clicks across the app.
  */
-export function trackCallClick(location: TrackingLocation = 'general') {
+export function trackCallClick(location: TrackingLocation = 'general', phone?: string) {
   trackEvent('call_click', {
     location,
+    phone,
     page: typeof window !== 'undefined' ? window.location.pathname : '',
   });
 }
@@ -69,10 +70,15 @@ export function trackCallClick(location: TrackingLocation = 'general') {
 /**
  * Tracks WhatsApp chat clicks across the app.
  */
-export function trackWhatsAppClick(location: TrackingLocation = 'general', contextNote?: string) {
+export function trackWhatsAppClick(
+  location: TrackingLocation = 'general',
+  contextNote?: string,
+  extra?: any
+) {
   trackEvent('whatsapp_click', {
     location,
     context: contextNote,
+    extra,
     page: typeof window !== 'undefined' ? window.location.pathname : '',
   });
 }
@@ -104,15 +110,26 @@ export function trackBookingSubmit(params: Record<string, any> = {}) {
 }
 
 // Aliases for seamless component compatibility
-export const trackPhoneContactClick = trackCallClick;
+export function trackPhoneContactClick(arg1?: string, arg2?: TrackingLocation) {
+  const location = arg2 || (arg1 && !arg1.match(/^\+?[0-9\s-]+$/) ? (arg1 as TrackingLocation) : 'general');
+  const phone = arg2 ? arg1 : undefined;
+  trackCallClick(location, phone);
+}
 export const trackEmailContactClick = (location: TrackingLocation) => trackEvent('contact_click', { channel: 'email', location });
 export const trackServiceEnquirySubmit = (details: Record<string, any>) => trackBookingSubmit(details);
 export const trackCorporateLeadSubmit = (details: Record<string, any>) => trackLeadSubmit({ type: 'corporate_b2b', ...details });
 export const trackQuoteRequestSubmit = (details: Record<string, any>) => trackLeadSubmit({ type: 'quote_request', ...details });
-export const trackProductInteraction = (action: string, productTitle: string, meta?: any) => trackEvent('product_interaction', { action, product: productTitle, ...meta });
+export const trackProductInteraction = (action: string, productTitle: string, priceOrMeta?: any, category?: string) => trackEvent('product_interaction', { action, product: productTitle, price: typeof priceOrMeta === 'number' ? priceOrMeta : undefined, category, ...(typeof priceOrMeta === 'object' ? priceOrMeta : {}) });
 export const trackServiceInteraction = (action: string, serviceTitle: string) => trackEvent('service_interaction', { action, service: serviceTitle });
 export const trackServiceAreaCheck = (pincodeOrArea: string, found: boolean) => trackEvent('service_area_check', { query: pincodeOrArea, found });
-export const trackArticleConversionClick = (action: string, articleTitle: string) => trackEvent('article_click', { action, article: articleTitle });
+export const trackArticleConversionClick = (actionOrSlug: string, articleOrType: string, targetName?: string) =>
+  trackEvent('article_click', {
+    slug: actionOrSlug,
+    conversion_type: articleOrType,
+    target: targetName,
+    action: actionOrSlug,
+    article: articleOrType,
+  });
 
 /**
  * Injects Google Tag Manager container dynamically ONLY if VITE_GTM_ID is set.

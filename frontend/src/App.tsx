@@ -30,6 +30,7 @@ const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScre
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import { fetchPosts, fetchProducts } from './lib/content';
+import type { BlogPost } from './types';
 
 // Code-split admin bundle: loads only when navigating to /admin or #/admin
 const AdminDashboard = React.lazy(() => import('./screens/AdminDashboard'));

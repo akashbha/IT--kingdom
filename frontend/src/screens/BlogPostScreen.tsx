@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { fetchPost, fetchPosts, fetchSettings, PostDetail, PostItem, SiteSettings } from '../lib/content';
+import { fetchPost, fetchPosts, fetchSettings, fetchProducts, PostDetail, PostItem, SiteSettings } from '../lib/content';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Badge } from '../components/ui/badge';
@@ -208,20 +208,30 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
     };
   }, [post]);
 
+  const [liveProducts, setLiveProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchProducts()
+      .then((data) => {
+        if (data && Array.isArray(data)) setLiveProducts(data);
+      })
+      .catch(() => {});
+  }, []);
+
   // Recommend 2 relevant products based on article topic
   const recommendedProducts = useMemo(() => {
     const text = `${post?.title || ''} ${post?.category || ''}`.toLowerCase();
     if (text.includes('screen') || text.includes('laptop') || text.includes('macbook')) {
-      return PRODUCTS_DATA.filter((p) => p.category === 'Commercial Laptops').slice(0, 2);
+      return liveProducts.filter((p) => p.category === 'Commercial Laptops').slice(0, 2);
     }
     if (text.includes('wifi') || text.includes('network') || text.includes('cctv')) {
-      return PRODUCTS_DATA.filter((p) => p.category === 'Network Devices' || p.category === 'HD CCTV Cameras').slice(0, 2);
+      return liveProducts.filter((p) => p.category === 'Network Devices' || p.category === 'HD CCTV Cameras').slice(0, 2);
     }
     if (text.includes('ssd') || text.includes('drive') || text.includes('storage') || text.includes('data')) {
-      return PRODUCTS_DATA.filter((p) => p.category === 'Storage & SSD Drives').slice(0, 2);
+      return liveProducts.filter((p) => p.category === 'Storage & SSD Drives').slice(0, 2);
     }
-    return PRODUCTS_DATA.slice(0, 2);
-  }, [post]);
+    return liveProducts.slice(0, 2);
+  }, [post, liveProducts]);
 
   if (isLoading) {
     return (

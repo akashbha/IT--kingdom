@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchPosts } from '../lib/content';
+import { fetchPosts, PostItem } from '../lib/content';
 import { SEO } from '../components/SEO';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
@@ -23,6 +23,11 @@ import {
   Calendar,
   User,
 } from 'lucide-react';
+
+export interface ExtendedPostItem extends PostItem {
+  author?: string;
+  readTime?: string;
+}
 
 interface BlogScreenProps {
   onOpenBooking: () => void;
