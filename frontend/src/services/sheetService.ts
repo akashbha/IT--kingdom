@@ -3,16 +3,10 @@
  * Connects frontend directly to Google Apps Script backend using text/plain POST to avoid CORS preflight.
  */
 
-import { api } from './api';
-import {
-  trackServiceEnquirySubmit,
-  trackQuoteRequestSubmit,
-  trackCorporateLeadSubmit,
-} from '../lib/analytics';
-
 declare global {
   interface Window {
     dataLayer?: any[];
+    google?: any;
   }
 }
 
@@ -38,8 +32,7 @@ export function getSheetUrl(): string {
 }
 
 export function isSheetConnected(): boolean {
-  // Always true: supported by Google Sheets (when configured) or Express REST backend fallback
-  return true;
+  return Boolean(getSheetUrl());
 }
 
 /**
@@ -84,28 +77,27 @@ export function isValidIndianMobile(raw: string): boolean {
 }
 
 /**
- * Builds prefilled WhatsApp fallback URL for 919620969619.
+ * Builds prefilled WhatsApp fallback URL.
+ * Supports either (text: string) or (phone: string, text: string).
  */
-export function getWhatsAppFallbackUrl(text: string): string {
-  return `https://wa.me/${SUPPORT_WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
+export function getWhatsAppFallbackUrl(param1: string, param2?: string): string {
+  if (param2 !== undefined) {
+    const phone = param1 || SUPPORT_WHATSAPP_PHONE;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(param2)}`;
+  }
+  return `https://wa.me/${SUPPORT_WHATSAPP_PHONE}?text=${encodeURIComponent(param1)}`;
 }
+
+import { trackEvent } from '../lib/tracking';
 
 /**
  * Fire dataLayer events: lead_submit, booking_submit.
  */
 export function fireDataLayer(event: 'lead_submit' | 'booking_submit', data: Record<string, any> = {}) {
-  try {
-    if (typeof window !== 'undefined') {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event,
-        timestamp: new Date().toISOString(),
-        ...data,
-      });
-    }
-  } catch (e) {
-    console.warn('Failed to push to dataLayer', e);
-  }
+  trackEvent(event, {
+    timestamp: new Date().toISOString(),
+    ...data,
+  });
 }
 
 // ----------------------------------------------------
@@ -242,7 +234,7 @@ export interface BookingPayload {
 
 export interface LeadPayload {
   kind: 'lead';
-  source: 'lead-box' | 'business' | 'product';
+  source: 'lead-box' | 'business' | 'product' | 'quote';
   name: string;
   phone: string;
   email: string;
@@ -255,6 +247,7 @@ export interface LeadPayload {
 export interface SheetPostResult {
   ok: boolean;
   ref?: string;
+  token?: string;
   error?: string;
 }
 
@@ -282,6 +275,16 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
     }
 
     const data = (await res.json()) as SheetPostResult;
+    // Normalize: Google Apps Script returns { ok: true, token: "ITK-..." } for bookings
+    // and { ok: true, ref: "LEAD-..." } for leads. Ensure ref & token are uniformly populated.
+    if (data && data.ok) {
+      if (!data.ref && data.token) {
+        data.ref = data.token;
+      }
+      if (!data.token && data.ref) {
+        data.token = data.ref;
+      }
+    }
     return data;
   } catch (err: any) {
     console.error('Sheet POST connection error:', err);
@@ -290,108 +293,30 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
 }
 
 export async function submitBooking(payload: BookingPayload): Promise<SheetPostResult> {
-  const cleanPhone = sanitizeIndianPhone(payload.phone);
-  try {
-    // 1. Authoritative Backend REST API Persistence
-    const createdBooking = await api.createBooking({
-      customerName: payload.name.trim(),
-      customerPhone: cleanPhone,
-      customerEmail: payload.email?.trim() || '',
-      deviceCategory: payload.service || 'Laptop',
-      deviceModel: payload.devices || payload.service || 'General Unit',
-      issueType: payload.service || 'Hardware Repair',
-      issueDescription: payload.problem || 'Service booking via web portal',
-      serviceMode: payload.type === 'doorstep' ? 'pickup' : 'walkin',
-      hubLocation: payload.area || (payload.type === 'doorstep' ? 'Doorstep Dispatch' : 'Chandra Layout Super Hub (HQ)'),
-      address: payload.address || '',
-      pincode: payload.area || '560040',
-      timeSlot: `${payload.date} (${payload.slot})`,
-      status: 'Pending Dispatch',
-      statusStep: 1,
-      assignedTechnician: payload.type === 'doorstep' ? 'Mobile Dispatch Unit #4' : 'Cleanroom Bench Alpha',
-      technicianPhone: '095352 44594',
-      estimatedCost: 'To be estimated post-diagnosis',
-      diagnosticNotes: `Booked via web portal for ${payload.type === 'doorstep' ? 'Doorstep Pickup' : 'Lab Bench Drop'}. Slot: ${payload.slot}`,
-    });
-
-    const finalRef = createdBooking.id;
-
-    // 2. Secondary non-blocking mirror to Google Sheet if configured
-    const sheetUrl = getSheetUrl();
-    if (sheetUrl) {
-      postToSheet({ ...payload, phone: cleanPhone, ref: finalRef }).catch((e) => {
-        console.debug('Sheet secondary mirror sync note:', e);
-      });
-    }
-
-    trackServiceEnquirySubmit({
-      service: payload.service,
-      type: payload.type,
-      date: payload.date,
-      slot: payload.slot,
-      ref: finalRef,
-    });
-
+  const result = await postToSheet(payload);
+  if (result.ok) {
     fireDataLayer('booking_submit', {
-      ref: finalRef,
+      ref: result.ref,
       type: payload.type,
       service: payload.service,
       date: payload.date,
       slot: payload.slot,
     });
-
-    return { ok: true, ref: finalRef };
-  } catch (apiErr: any) {
-    console.error('Authoritative backend booking persistence failed:', apiErr);
-    return { ok: false, error: apiErr?.message || 'Server error creating booking' };
   }
+  return result;
 }
 
 export async function submitLead(payload: LeadPayload): Promise<SheetPostResult> {
-  const cleanPhone = sanitizeIndianPhone(payload.phone);
-  try {
-    const finalInquiryType = payload.company ? `B2B RFP: ${payload.company}` : `${payload.source.toUpperCase()} Inquiry`;
-    const messageDetail = `${payload.message}${payload.email ? ` [Email: ${payload.email}]` : ''}${payload.page ? ` [Page: ${payload.page}]` : ''}`;
-
-    const res = await api.submitContact({
-      name: payload.name.trim(),
-      phone: cleanPhone,
-      inquiryType: finalInquiryType,
-      message: messageDetail,
-    });
-
-    const finalRef = res?.inquiry?.id || `ITK-INQ-${Math.floor(10000 + Math.random() * 90000)}`;
-
-    const sheetUrl = getSheetUrl();
-    if (sheetUrl) {
-      postToSheet({ ...payload, phone: cleanPhone, ref: finalRef }).catch((e) => {
-        console.debug('Sheet secondary mirror lead sync note:', e);
-      });
-    }
-
-    if (payload.source === 'business') {
-      trackCorporateLeadSubmit({ ref: finalRef });
-    } else if (payload.source === 'product') {
-      trackQuoteRequestSubmit({
-        itemCount: 1,
-        totalAmount: 0,
-        source: 'product_modal',
-        ref: finalRef,
-      });
-    }
-
+  const result = await postToSheet(payload);
+  if (result.ok) {
     fireDataLayer('lead_submit', {
-      ref: finalRef,
+      ref: result.ref,
       source: payload.source,
       page: payload.page,
       company: payload.company,
     });
-
-    return { ok: true, ref: finalRef };
-  } catch (apiErr: any) {
-    console.error('Authoritative backend lead submission failed:', apiErr);
-    return { ok: false, error: apiErr?.message || 'Failed to submit inquiry' };
   }
+  return result;
 }
 
 // ----------------------------------------------------
@@ -415,53 +340,25 @@ export const STATUS_MAP: Record<number, string> = {
 };
 
 export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
-  const cleanPhone = sanitizeIndianPhone(phone);
-  const trimmedRef = ref.trim();
-
-  // 1. Authoritative Backend REST API Lookup
-  try {
-    const res = await api.getBookingById(trimmedRef, cleanPhone);
-    if (res && (res.booking || res.found || res.id)) {
-      const b = res.booking || res;
-      // Map statusStep (1..5) to TrackResult status (0..3)
-      let mappedStatus = 0;
-      if (b.statusStep === 2) {
-        mappedStatus = 1;
-      } else if (b.statusStep === 3 || b.statusStep === 4) {
-        mappedStatus = 2;
-      } else if (b.statusStep >= 5) {
-        mappedStatus = 3;
-      }
-
-      return {
-        found: true,
-        status: mappedStatus,
-        service: `${b.deviceCategory || 'Device'} - ${b.deviceModel || 'General Unit'} (${b.issueType || 'Diagnostics'})`,
-        updated: b.updatedAt || b.createdAt ? new Date(b.updatedAt || b.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recently updated',
-        note: b.diagnosticNotes || b.status || 'Under inspection in technical laboratory',
-        locked: false,
-      };
-    }
-  } catch (err: any) {
-    console.debug('Backend track repair error, checking fallback:', err?.message);
-  }
-
-  // 2. Secondary fallback to Google Sheets if configured
   const url = getSheetUrl();
-  if (url) {
-    const target = `${url}?action=track&ref=${encodeURIComponent(trimmedRef)}&phone=${encodeURIComponent(cleanPhone)}`;
-    try {
-      const res = await fetch(target, { method: 'GET' });
-      if (res.ok) {
-        const data = (await res.json()) as TrackResult;
-        return data;
-      }
-    } catch (err) {
-      console.error('Sheet GET track error:', err);
-    }
+  if (!url) {
+    return { found: false };
   }
 
-  return { found: false };
+  const cleanPhone = sanitizeIndianPhone(phone);
+  const target = `${url}?action=track&ref=${encodeURIComponent(ref.trim())}&phone=${encodeURIComponent(cleanPhone)}`;
+
+  try {
+    const res = await fetch(target, { method: 'GET' });
+    if (!res.ok) {
+      return { found: false };
+    }
+    const data = (await res.json()) as TrackResult;
+    return data;
+  } catch (err) {
+    console.error('Sheet GET track error:', err);
+    return { found: false };
+  }
 }
 
 export interface SheetProduct {
@@ -478,22 +375,6 @@ export interface ProductsResponse {
 }
 
 export async function fetchProducts(): Promise<SheetProduct[]> {
-  try {
-    const products = await api.getProducts();
-    if (Array.isArray(products) && products.length > 0) {
-      return products.map((p) => ({
-        name: p.name,
-        category: p.category,
-        price: p.price,
-        description: p.specs?.join(', ') || p.condition || '',
-        image: p.image,
-        code: p.id,
-      }));
-    }
-  } catch (e) {
-    console.warn('API getProducts failed, falling back to sheet:', e);
-  }
-
   const url = getSheetUrl();
   if (!url) {
     return [];
@@ -562,6 +443,9 @@ export interface AdminStatuses {
   lead?: string[];
   booking?: string[];
   job?: string[];
+  leads?: string[];
+  bookings?: string[];
+  jobs?: string[];
 }
 
 export interface AdminListResponse {
@@ -573,7 +457,16 @@ export interface AdminListResponse {
   error?: string;
 }
 
-export async function adminLogin(key: string): Promise<{ ok: boolean; error?: string }> {
+export interface AdminGoogleLoginResponse {
+  ok: boolean;
+  session?: string;
+  email?: string;
+  name?: string;
+  expiresIn?: number;
+  error?: 'not_allowed' | 'unauthorized' | 'locked' | 'google_off' | 'google_unreachable' | 'admin_off' | string;
+}
+
+export async function adminGoogleLogin(credential: string): Promise<AdminGoogleLoginResponse> {
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
@@ -585,8 +478,8 @@ export async function adminLogin(key: string): Promise<{ ok: boolean; error?: st
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         kind: 'admin',
-        action: 'login',
-        key,
+        action: 'googleLogin',
+        credential,
       }),
     });
 
@@ -594,14 +487,41 @@ export async function adminLogin(key: string): Promise<{ ok: boolean; error?: st
       return { ok: false, error: 'unauthorized' };
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as AdminGoogleLoginResponse;
     return data;
+  } catch (err: any) {
+    return { ok: false, error: 'google_unreachable' };
+  }
+}
+
+export async function adminLogout(session: string): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url || !session) {
+    return { ok: true };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'logout',
+        session,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'bad_request' };
+    }
+
+    return await res.json();
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
 
-export async function adminList(key: string): Promise<AdminListResponse> {
+export async function adminList(session: string): Promise<AdminListResponse> {
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
@@ -614,7 +534,7 @@ export async function adminList(key: string): Promise<AdminListResponse> {
       body: JSON.stringify({
         kind: 'admin',
         action: 'list',
-        key,
+        session,
       }),
     });
 
@@ -630,7 +550,7 @@ export async function adminList(key: string): Promise<AdminListResponse> {
 }
 
 export async function adminSetStatus(
-  key: string,
+  session: string,
   tab: 'Leads' | 'Bookings' | 'Jobs',
   row: number,
   phone: string,
@@ -649,7 +569,7 @@ export async function adminSetStatus(
       body: JSON.stringify({
         kind: 'admin',
         action: 'setStatus',
-        key,
+        session,
         tab,
         row,
         phone,
@@ -670,7 +590,7 @@ export async function adminSetStatus(
 }
 
 export async function adminCreateJob(
-  key: string,
+  session: string,
   row: number,
   phone: string
 ): Promise<{ ok: boolean; ref?: string; error?: string }> {
@@ -686,7 +606,7 @@ export async function adminCreateJob(
       body: JSON.stringify({
         kind: 'admin',
         action: 'createJob',
-        key,
+        session,
         row,
         phone,
       }),
@@ -704,7 +624,7 @@ export async function adminCreateJob(
 }
 
 export async function adminSaveJob(
-  key: string,
+  session: string,
   row: number,
   phone: string,
   status: string,
@@ -722,7 +642,7 @@ export async function adminSaveJob(
       body: JSON.stringify({
         kind: 'admin',
         action: 'saveJob',
-        key,
+        session,
         row,
         phone,
         status,
@@ -797,7 +717,7 @@ export interface AdminContentListResponse {
   error?: string;
 }
 
-export async function adminContentList(key: string): Promise<AdminContentListResponse> {
+export async function adminContentList(session: string): Promise<AdminContentListResponse> {
   const url = getSheetUrl();
   if (!url) return { ok: false, error: 'admin_off' };
 
@@ -805,7 +725,7 @@ export async function adminContentList(key: string): Promise<AdminContentListRes
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', key, action: 'contentList' }),
+      body: JSON.stringify({ kind: 'admin', session, action: 'contentList' }),
     });
 
     if (!res.ok) return { ok: false, error: 'bad_request' };
@@ -816,7 +736,7 @@ export async function adminContentList(key: string): Promise<AdminContentListRes
 }
 
 export async function adminGetPost(
-  key: string,
+  session: string,
   row: number
 ): Promise<{ ok: boolean; post?: AdminContentPost; error?: string }> {
   const url = getSheetUrl();
@@ -826,7 +746,7 @@ export async function adminGetPost(
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', key, action: 'getPost', row }),
+      body: JSON.stringify({ kind: 'admin', session, action: 'getPost', row }),
     });
 
     if (!res.ok) return { ok: false, error: 'bad_request' };
@@ -837,7 +757,7 @@ export async function adminGetPost(
 }
 
 export async function adminSavePost(
-  key: string,
+  session: string,
   post: {
     title: string;
     slug?: string;
@@ -857,7 +777,7 @@ export async function adminSavePost(
   try {
     const payload: any = {
       kind: 'admin',
-      key,
+      session,
       action: 'savePost',
       post,
     };
@@ -878,7 +798,7 @@ export async function adminSavePost(
 }
 
 export async function adminSaveService(
-  key: string,
+  session: string,
   service: {
     active: boolean;
     order: number;
@@ -897,7 +817,7 @@ export async function adminSaveService(
   try {
     const payload: any = {
       kind: 'admin',
-      key,
+      session,
       action: 'saveService',
       service,
     };
@@ -918,7 +838,7 @@ export async function adminSaveService(
 }
 
 export async function adminSaveProduct(
-  key: string,
+  session: string,
   product: {
     active: boolean;
     name: string;
@@ -937,7 +857,7 @@ export async function adminSaveProduct(
   try {
     const payload: any = {
       kind: 'admin',
-      key,
+      session,
       action: 'saveProduct',
       product,
     };
@@ -958,7 +878,7 @@ export async function adminSaveProduct(
 }
 
 export async function adminSaveSetting(
-  key: string,
+  session: string,
   name: string,
   value: string
 ): Promise<{ ok: boolean; value?: string; error?: string }> {
@@ -971,7 +891,7 @@ export async function adminSaveSetting(
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         kind: 'admin',
-        key,
+        session,
         action: 'saveSetting',
         name,
         value,
@@ -984,3 +904,4 @@ export async function adminSaveSetting(
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
+

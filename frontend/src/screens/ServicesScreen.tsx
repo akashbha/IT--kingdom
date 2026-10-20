@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchServices } from '../lib/content';
-import { PublicServiceItem, FALLBACK_SERVICES } from '../data/fallbackServices';
-import { SERVICES_DATA, ServiceItem } from '../data/mockData';
 import { SEO } from '../components/SEO';
 import { SearchInput } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -17,19 +15,41 @@ import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction } from '../lib/analytics';
 import { ShieldCheck, Clock, Award, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
 
-import { api } from '../services/api';
-
 interface ServicesScreenProps {
   onOpenBooking: (serviceName?: string) => void;
 }
 
 export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking }) => {
-  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+  const [services, setServices] = useState<any[]>([]);
 
   useEffect(() => {
-    api.getServices().then((data) => {
-      if (data && data.length > 0) setServices(data);
+    let isMounted = true;
+    fetchServices().then((items) => {
+      if (!isMounted) return;
+      if (items && items.length > 0) {
+        setServices(items.map((s) => ({
+          id: s.slug,
+          slug: s.slug,
+          title: s.name,
+          name: s.name,
+          category: s.slug.includes('cctv') ? 'cctv' : s.slug.includes('network') || s.slug.includes('wifi') ? 'network' : s.slug.includes('corporate') || s.slug.includes('amc') ? 'amc' : 'laptop',
+          icon: s.icon || 'build',
+          shortDesc: s.short || '',
+          fullDesc: s.long || s.short || '',
+          price: 'Free Diagnostic Assessment',
+          turnaround: 'Same Day / 24-48 Hours',
+          warranty: 'Up to 1-Year Hardware Warranty',
+          highlights: ['Chip-Level Diagnostics', 'Genuine Replacement Spares', 'Doorstep Pickup & Return'],
+          published: true,
+        })));
+      } else {
+        setServices([]);
+      }
+    }).catch((err) => {
+      console.warn('Failed to load services:', err);
+      if (isMounted) setServices([]);
     });
+    return () => { isMounted = false; };
   }, []);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');

@@ -18,7 +18,7 @@ export const TermsScreen: React.FC = () => {
         '@type': 'ListItem',
         position: 2,
         name: 'Terms and Conditions',
-        item: 'https://itkingdom.in/terms-and-conditions',
+        item: 'https://itkingdom.in/terms',
       },
     ],
   };
@@ -28,7 +28,7 @@ export const TermsScreen: React.FC = () => {
       <SEO
         title="Terms of Service & Repair Warranties | IT Kingdom Bengaluru"
         description="Review the official service agreement, repair warranty terms, GST billing guidelines, and customer data backup policies of IT Kingdom Bengaluru."
-        canonicalPath="/terms-and-conditions"
+        canonicalPath="/terms"
         schema={breadcrumbSchema}
       />
 

@@ -47,10 +47,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                 <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">call</span>
                 <a
                   className="hover:text-[#0059bb] transition-colors"
-                  href={`tel:${settings.phone || '09535244594'}`}
-                  onClick={() => trackPhoneContactClick(settings.phone || '095352 44594', 'footer')}
+                  href={`tel:${settings.phone || '9620969619'}`}
+                  onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'footer')}
                 >
-                  {settings.phone || '095352 44594'}
+                  {settings.phone || '9620969619'}
                 </a>
               </div>
               <div className="flex items-start gap-2 group">

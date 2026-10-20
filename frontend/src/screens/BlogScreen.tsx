@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPosts } from '../lib/content';
-import { api } from '../services/api';
-import { BLOG_POSTS, BlogPost } from '../data/mockData';
 import { SEO } from '../components/SEO';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
@@ -30,17 +28,6 @@ interface BlogScreenProps {
   onOpenBooking: () => void;
 }
 
-export interface ExtendedPostItem {
-  title: string;
-  slug: string;
-  category: string;
-  summary: string;
-  image: string;
-  date: string;
-  readTime?: string;
-  author?: string;
-}
-
 export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
   const [posts, setPosts] = useState<ExtendedPostItem[]>([]);
   const [selectedTag, setSelectedTag] = useState<string>('All');
@@ -51,43 +38,21 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
     let isMounted = true;
     setIsLoading(true);
 
-    const mapLocalPosts = (): ExtendedPostItem[] =>
-      BLOG_POSTS.map((p) => ({
-        title: p.title,
-        slug: p.id,
-        category: p.category,
-        summary: p.excerpt,
-        image: p.image,
-        date: p.date,
-        readTime: p.readTime,
-        author: p.author || 'IT Kingdom Technical Team',
-      }));
-
-    // First try backend API, then sheet service, then local mockData
-    api
-      .getBlogPosts()
-      .then((apiPosts) => {
+    fetchPosts()
+      .then((items) => {
         if (!isMounted) return;
-        if (apiPosts && apiPosts.length > 0) {
-          setPosts(
-            apiPosts.map((p) => ({
-              title: p.title,
-              slug: p.slug || p.id,
-              category: p.category,
-              summary: p.excerpt,
-              image: p.image,
-              date: p.date,
-              readTime: p.readTime,
-              author: p.author || 'IT Kingdom Technical Team',
-            }))
-          );
-        } else {
-          setPosts(mapLocalPosts());
-        }
+        setPosts(
+          (items || []).map((p: any) => ({
+            ...p,
+            author: p.author || 'IT Kingdom Technical Team',
+            readTime: p.readTime || '5 min read',
+          }))
+        );
       })
-      .catch(() => {
+      .catch((err) => {
+        console.warn('Failed to load posts:', err);
         if (!isMounted) return;
-        setPosts(mapLocalPosts());
+        setPosts([]);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);

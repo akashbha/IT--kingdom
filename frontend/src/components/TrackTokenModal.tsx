@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { RepairBooking } from '../data/mockData';
+import { useSettings } from '../context/SettingsContext';
 import {
   isSheetConnected,
   trackRepair,
@@ -22,7 +22,6 @@ interface TrackTokenModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTokenId?: string;
-  bookings?: RepairBooking[];
 }
 
 export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
@@ -30,6 +29,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   onClose,
   initialTokenId,
 }) => {
+  const { settings } = useSettings();
   const [refNumber, setRefNumber] = useState(initialTokenId || '');
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -146,11 +146,11 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <a
-                href="tel:09535244594"
+                href={`tel:${settings.phone || '9620969619'}`}
                 className="inline-flex items-center gap-1 text-[#0059bb] hover:underline font-bold"
               >
                 <Phone className="size-3.5" />
-                <span>Call 095352 44594</span>
+                <span>Call {settings.phone || '9620969619'}</span>
               </a>
               <span className="text-slate-300">|</span>
               <a
@@ -191,11 +191,11 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               </p>
               <div className="flex justify-center gap-3 pt-2">
                 <a
-                  href="tel:09535244594"
+                  href={`tel:${settings.phone || '9620969619'}`}
                   className="bg-[#0059bb] hover:bg-[#004493] text-white px-5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
                 >
                   <Phone className="size-4" />
-                  <span>Call 095352 44594</span>
+                  <span>Call {settings.phone || '9620969619'}</span>
                 </a>
                 <a
                   href={getWhatsAppFallbackUrl(

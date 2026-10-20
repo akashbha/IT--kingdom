@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import {
-  BLOG_POSTS,
-  BlogPost,
-  HUBS_DATA,
-  SERVICES_DATA,
-  ServiceItem,
-  REVIEWS_DATA,
-} from '../data/mockData';
-import { api } from '../services/api';
+import { BlogPost } from '../data/mockData';
+import { useSettings } from '../context/SettingsContext';
+import { fetchServices } from '../lib/content';
+import { getConfirmedAreas } from '../config/areas';
 import { SonarGrid } from '../components/ui/sonar-grid';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -45,14 +40,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenBooking,
   onReadArticle,
   onOpenTrackToken,
-  blogPosts = BLOG_POSTS,
+  blogPosts = [],
 }) => {
-  const [services, setServices] = useState<ServiceItem[]>(SERVICES_DATA);
+  const { settings } = useSettings();
+  const [services, setServices] = useState<any[]>([]);
 
   useEffect(() => {
-    api.getServices().then((data) => {
+    fetchServices().then((data) => {
       if (data && data.length > 0) {
-        setServices(data.filter((s) => s.published !== false));
+        setServices(data.map((s) => ({
+          id: s.slug,
+          slug: s.slug,
+          name: s.name,
+          title: s.name,
+          icon: s.icon,
+          description: s.short,
+          short: s.short,
+          price: 'Free Initial Assessment',
+        })));
       }
     }).catch((e) => console.debug('Home services load note:', e));
   }, []);
@@ -71,27 +76,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const query = pincodeQuery.trim().toLowerCase();
     if (!query) return;
 
-    const match = HUBS_DATA.find(
-      (h) => h.pincode.includes(query) || h.area.toLowerCase().includes(query)
+    const confirmedAreas = getConfirmedAreas();
+    const match = confirmedAreas.find(
+      (h) => (h.pincode && h.pincode.includes(query)) || h.name.toLowerCase().includes(query)
     );
 
-    trackServiceAreaCheck(query, Boolean(match), match?.dispatchHub);
+    trackServiceAreaCheck(query, Boolean(match));
 
     if (match) {
       setPincodeResult({
         found: true,
-        area: match.area,
-        eta: match.eta,
-        hub: match.dispatchHub,
-        message: `Active Coverage Verified! Nearest dispatch from ${match.dispatchHub}. Doorstep technician ETA: ${match.eta}. Free pickup active.`,
+        area: match.name,
+        eta: '30 - 45 Mins',
+        hub: 'Local Bengaluru Service Dispatch',
+        message: `Active Coverage Verified for ${match.name}! Doorstep technician pickup active across Bengaluru.`,
       });
     } else {
       setPincodeResult({
         found: true,
         area: query,
-        eta: '30 - 45 Mins',
-        hub: 'Central Bengaluru Dispatch Node',
-        message: `Serviced via Central Bengaluru Mobile Fleet! Doorstep pickup available across all Bengaluru BBMP wards within 45 mins.`,
+        eta: '30 - 60 Mins',
+        hub: 'Central Bengaluru Service Dispatch',
+        message: `Serviced across Bengaluru! Free doorstep diagnostic pickup available within 60 mins.`,
       });
     }
   };
@@ -106,73 +112,87 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
-  const homeSchema = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
-      '@id': 'https://itkingdom.in/#organization',
-      name: 'IT Kingdom Bengaluru',
-      alternateName: 'IT Kingdom Hardware & Laptop Lab',
-      url: 'https://itkingdom.in',
-      logo: 'https://itkingdom.in/icon.svg',
-      image: 'https://itkingdom.in/apple-touch-icon.png',
-      telephone: '+919535244594',
-      email: 'support@itkingdom.in',
-      priceRange: '₹₹',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '100 Feet Rd, Indiranagar',
-        addressLocality: 'Bengaluru',
-        addressRegion: 'Karnataka',
-        postalCode: '560038',
-        addressCountry: 'IN',
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
+  const confirmedAreaNames = getConfirmedAreas().map((a) => a.name);
+  const areaServed = confirmedAreaNames.length > 0 ? confirmedAreaNames : ['Bengaluru'];
+
+  const schemaAddress: Record<string, string> = {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bengaluru',
+    addressRegion: 'Karnataka',
+    addressCountry: 'IN',
+  };
+  if (settings.streetAddress) {
+    schemaAddress.streetAddress = settings.streetAddress;
+  } else if (settings.address) {
+    schemaAddress.streetAddress = settings.address;
+  }
+  if (settings.postalCode) {
+    schemaAddress.postalCode = settings.postalCode;
+  }
+
+  const localBusinessSchema: Record<string, any> = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${siteUrl}/#organization`,
+    name: 'IT Kingdom',
+    alternateName: 'IT Kingdom Hardware & Laptop Lab',
+    url: siteUrl,
+    logo: `${siteUrl}/icon.svg`,
+    image: `${siteUrl}/icon.svg`,
+    telephone: settings.phone || '9620969619',
+    email: settings.email || 'support@itkingdom.in',
+    priceRange: '₹₹',
+    address: schemaAddress,
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '10:00',
+        closes: '21:30',
       },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: 12.9716,
-        longitude: 77.5946,
-      },
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: [
-            'Monday',
-            'Tuesday',
-            'Wednesday',
-            'Thursday',
-            'Friday',
-            'Saturday',
-            'Sunday',
-          ],
-          opens: '10:00',
-          closes: '21:30',
-        },
-      ],
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        reviewCount: '135',
-        bestRating: '5',
-        worstRating: '1',
-      },
-      areaServed: [
-        { '@type': 'AdministrativeArea', name: 'Bengaluru Urban' },
-        { '@type': 'City', name: 'Bengaluru' },
-      ],
+    ],
+    areaServed: areaServed.map((name) => ({
+      '@type': 'AdministrativeArea',
+      name,
+    })),
+  };
+
+  if (settings.latitude && settings.longitude) {
+    localBusinessSchema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: Number(settings.latitude),
+      longitude: Number(settings.longitude),
+    };
+  }
+
+  const googleBizUrl = (settings as any).googleBusinessUrl || import.meta.env.VITE_GOOGLE_BUSINESS_URL;
+  if (googleBizUrl) {
+    localBusinessSchema.sameAs = [googleBizUrl];
+  }
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
+    url: `${siteUrl}/`,
+    name: 'IT Kingdom Bengaluru',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteUrl}/blog?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': 'https://itkingdom.in/#website',
-      url: 'https://itkingdom.in/',
-      name: 'IT Kingdom Bengaluru',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: 'https://itkingdom.in/blog?q={search_term_string}',
-        'query-input': 'required name=search_term_string',
-      },
-    },
-  ];
+  };
+
+  const homeSchema = [localBusinessSchema, websiteSchema];
 
   return (
     <div className="flex flex-col w-full">
@@ -462,7 +482,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* OEM Ecosystem Marquee */}
           <div className="mb-8 py-3.5 px-4 bg-white rounded-2xl border border-[#e5eeff] shadow-2xs overflow-hidden">
             <div className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider mb-2 text-center sm:text-left">
-              Authorized OEM Hardware &amp; Enterprise Component Spares
+              Quality OEM-Grade Spares &amp; Certified Hardware Diagnostics
             </div>
             <Marquee pauseOnHover={true} repeat={3} className="[--duration:34s]">
               {[
@@ -529,68 +549,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* 8: WARRANTY AND SERVICE RELIABILITY INFORMATION */}
       <WarrantyReliabilitySection />
 
-      {/* 9: EXISTING TESTIMONIALS AND GENUINE CUSTOMER FEEDBACK */}
-      <section className="w-full bg-[#eff4ff] py-14 border-t border-[#e5eeff]">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8 gap-6">
-            <div>
-              <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
-                CUSTOMER TRUST
-              </span>
-              <h2 className="font-headline font-bold text-2xl md:text-3xl text-[#0b1c30] tracking-tight">
-                Verified Feedback From Bengaluru Tech Leaders
-              </h2>
-            </div>
-
-            {/* Google Score Block */}
-            <div className="bg-white px-5 py-3 rounded-2xl shadow-xs border border-[#e5eeff] flex items-center gap-4 shrink-0">
-              <div className="text-3xl font-headline text-[#0b1c30] font-extrabold leading-none">4.9</div>
-              <div className="flex flex-col gap-0.5">
-                <div className="flex text-[#cd4811]">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} className="size-4 fill-[#cd4811] text-[#cd4811]" />
-                  ))}
-                </div>
-                <Badge variant="surface" size="sm" className="mt-0.5 font-bold text-[10px]">
-                  Based on 130+ Google Reviews
-                </Badge>
-              </div>
-            </div>
+      {/* 9: GOOGLE REVIEWS (EXTERNAL LINK IF CONFIGURED) */}
+      {(Boolean((settings as any).googleReviewsUrl) || Boolean(import.meta.env.VITE_GOOGLE_REVIEWS_URL)) && (
+        <section className="w-full bg-[#eff4ff] py-14 border-t border-[#e5eeff]">
+          <div className="max-w-7xl mx-auto px-4 lg:px-8 text-center space-y-4">
+            <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block">
+              AUTHENTIC FEEDBACK
+            </span>
+            <h2 className="font-headline font-bold text-2xl md:text-3xl text-[#0b1c30] tracking-tight">
+              Customer Reviews on Google
+            </h2>
+            <p className="text-sm text-[#414754] max-w-xl mx-auto">
+              Read authentic feedback directly from customers who have serviced their devices with IT Kingdom.
+            </p>
+            <a
+              href={(settings as any).googleReviewsUrl || import.meta.env.VITE_GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#0059bb] font-bold rounded-xl border border-[#d8e2ff] shadow-xs hover:shadow-md hover:bg-[#f8f9ff] transition-all text-sm mt-2"
+            >
+              <span className="material-symbols-outlined text-[20px] text-[#cd4811]">star</span>
+              <span>See our verified reviews on Google</span>
+              <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+            </a>
           </div>
-
-          <AnimatedGroup preset="blur-slide" stagger={0.06} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {REVIEWS_DATA.map((rev) => (
-              <div
-                key={rev.id}
-                className="bg-white p-6 rounded-2xl shadow-xs border border-[#e5eeff] hover:shadow-lg hover:border-[#0059bb]/30 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex text-[#cd4811] mb-3">
-                    {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="size-3.5 fill-[#cd4811] text-[#cd4811]" />
-                    ))}
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#0b1c30] italic mb-4 leading-relaxed font-normal">
-                    "{rev.quote}"
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 pt-3 border-t border-[#eff4ff]">
-                  <div className="w-9 h-9 rounded-full bg-[#d8e2ff] flex items-center justify-center font-bold text-[#001a41] text-xs shrink-0">
-                    {rev.avatar}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#0b1c30] truncate">{rev.author}</div>
-                    <div className="text-[11px] text-[#414754] truncate">
-                      {rev.role}, {rev.company}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </AnimatedGroup>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 10: BENGALURU SERVICE COVERAGE AND PICKUP INFORMATION */}
       <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">

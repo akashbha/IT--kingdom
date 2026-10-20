@@ -107,21 +107,29 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
     ],
   };
 
+  const schemaAddress: Record<string, string> = {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bengaluru',
+    addressRegion: 'Karnataka',
+    addressCountry: 'IN',
+  };
+  if (settings.streetAddress) {
+    schemaAddress.streetAddress = settings.streetAddress;
+  } else if (settings.address) {
+    schemaAddress.streetAddress = settings.address;
+  }
+  if (settings.postalCode) {
+    schemaAddress.postalCode = settings.postalCode;
+  }
+
   const contactLocalBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'IT Kingdom Bengaluru Diagnostic Hub',
-    telephone: '+919535244594',
-    email: 'support@itkingdom.in',
+    telephone: settings.phone || '9620969619',
+    email: settings.email || 'support@itkingdom.in',
     url: 'https://itkingdom.in/contact',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '100 Feet Rd, Indiranagar',
-      addressLocality: 'Bengaluru',
-      addressRegion: 'Karnataka',
-      postalCode: '560038',
-      addressCountry: 'IN',
-    },
+    address: schemaAddress,
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
@@ -185,11 +193,11 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
               </div>
               <div className="pt-2 border-t border-[#eff4ff]">
                 <a
-                  href={`tel:${(settings.phone || '09535244594').replace(/\s+/g, '')}`}
-                  onClick={() => trackPhoneContactClick(settings.phone || '095352 44594', 'contact_screen_top_card')}
+                  href={`tel:${(settings.phone || '9620969619').replace(/\s+/g, '')}`}
+                  onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'contact_screen_top_card')}
                   className="font-headline font-bold text-lg text-[#0059bb] hover:underline"
                 >
-                  {settings.phone || '095352 44594'}
+                  {settings.phone || '9620969619'}
                 </a>
                 <div className="text-[11px] text-[#717786] mt-0.5">{settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM'}</div>
               </div>
@@ -470,11 +478,11 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
               </p>
               <div className="pt-1">
                 <a
-                  href="tel:09535244594"
+                  href={`tel:${(settings.phone || '9620969619').replace(/\s+/g, '')}`}
                   className="bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
                 >
                   <Phone className="size-4" />
-                  <span>Call Master Tech (095352 44594)</span>
+                  <span>Call Master Tech ({settings.phone || '9620969619'})</span>
                 </a>
               </div>
             </div>

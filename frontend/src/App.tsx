@@ -30,15 +30,7 @@ const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
-import {
-  BlogPost,
-  ProductItem,
-  RepairBooking,
-  INITIAL_BOOKINGS,
-  BLOG_POSTS,
-  PRODUCTS_DATA,
-} from './data/mockData';
-import { api } from './services/api';
+import { fetchPosts, fetchProducts } from './lib/content';
 
 // Code-split admin bundle: loads only when navigating to /admin or #/admin
 const AdminDashboard = React.lazy(() => import('./screens/AdminDashboard'));
@@ -83,22 +75,18 @@ export default function App() {
   }, [location.pathname]);
   const [shopCategory, setShopCategory] = useState<string>('All');
   
-  // In-memory application states (no localStorage for business data)
-  const [bookings, setBookings] = useState<RepairBooking[]>(INITIAL_BOOKINGS);
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(BLOG_POSTS);
-  const [products, setProducts] = useState<ProductItem[]>(PRODUCTS_DATA);
+  // In-memory application states loaded from Google Sheets
+  const [blogPosts, setBlogPosts] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
 
-  // Initial fetch from backend API with local cache fallback
   useEffect(() => {
-    api.getBookings().then((data) => {
-      if (data && data.length > 0) setBookings(data);
-    });
-    api.getBlogPosts().then((data) => {
-      if (data && data.length > 0) setBlogPosts(data);
-    });
-    api.getProducts().then((data) => {
-      if (data && data.length > 0) setProducts(data);
-    });
+    fetchPosts().then((posts) => {
+      if (posts && posts.length > 0) setBlogPosts(posts);
+    }).catch((e) => console.debug('Posts fetch note:', e));
+
+    fetchProducts().then((prods) => {
+      if (prods && prods.length > 0) setProducts(prods);
+    }).catch((e) => console.debug('Products fetch note:', e));
   }, []);
 
   // Modals & Drawers
@@ -130,14 +118,9 @@ export default function App() {
     setIsBookingOpen(true);
   };
 
-  // Add new booking created by user or walk-in (already saved to database by booking flow)
-  const handleAddNewBooking = (newBooking: RepairBooking) => {
-    setBookings((prev) => [newBooking, ...prev]);
-  };
-
   // Open live token tracker for customer
   const handleOpenTokenTracker = (tokenId?: string) => {
-    setTrackedTokenId(tokenId || (bookings[0]?.id ?? ''));
+    setTrackedTokenId(tokenId || '');
     setIsTrackTokenOpen(true);
   };
 
@@ -338,7 +321,6 @@ export default function App() {
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
         preselectedService={preselectedService}
-        onBookingCreated={handleAddNewBooking}
         onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
       />
 
@@ -346,7 +328,6 @@ export default function App() {
         isOpen={isTrackTokenOpen}
         onClose={() => setIsTrackTokenOpen(false)}
         initialTokenId={trackedTokenId}
-        bookings={bookings}
       />
 
       <CartDrawer

@@ -197,7 +197,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       <DialogHeader
         theme="navy"
         title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
-        subtitle="ISO 9001:2015 Precision Lab · Bengaluru Doorstep Dispatch"
+        subtitle="Hardware Diagnostics Lab · Bengaluru Doorstep Dispatch"
         icon={<span className="material-symbols-outlined text-[22px]">build</span>}
         onClose={handleResetAndClose}
       />

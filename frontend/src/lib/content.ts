@@ -2,9 +2,25 @@
  * Unified Content Management API Client
  * Centralizes all public content fetches (?action=posts, ?action=post&slug=, ?action=services, ?action=settings, ?action=products)
  * Includes in-memory client-side cache (~2 minutes) and reliable fallbacks so the site is never blank.
+ *
+ * ─── SERVICE FALLBACK POLICY ────────────────────────────────────────────────
+ * Development (import.meta.env.DEV):
+ *   Falls back to FALLBACK_SERVICES when the Sheet returns zero rows.
+ *   Only confirmed: true entries are rendered (currently none, so UI shows CTA block).
+ * Production:
+ *   Uses ONLY the live Sheet. Zero rows → neutral "Tell us the problem" CTA block.
+ *   No fallback service is ever shown in production.
+ *
+ * ─── BLOG POST FALLBACK POLICY ──────────────────────────────────────────────
+ * Development (import.meta.env.DEV):
+ *   Falls back to mock BLOG_POSTS when the Sheet returns zero published posts.
+ * Production:
+ *   Uses ONLY live Sheet posts. Zero posts → /blog shows "First articles coming soon" state.
+ *   No mock post is ever published or included in sitemaps in production.
  */
 
 import { FALLBACK_SERVICES, PublicServiceItem } from '../data/fallbackServices';
+import { BLOG_POSTS } from '../data/mockData';
 
 export interface PostItem {
   title: string;
@@ -27,6 +43,14 @@ export interface SiteSettings {
   address: string;
   email: string;
   announcement: string;
+  /** Optional: postal code for schema */
+  postalCode?: string;
+  /** Optional: street address for schema */
+  streetAddress?: string;
+  /** Optional: WGS84 latitude */
+  latitude?: string;
+  /** Optional: WGS84 longitude */
+  longitude?: string;
 }
 
 export interface PublicProductItem {
@@ -39,13 +63,25 @@ export interface PublicProductItem {
 }
 
 export const FALLBACK_SETTINGS: SiteSettings = {
-  phone: '095352 44594',
+  phone: '9620969619',
   whatsapp: '919620969619',
   hours: 'Mon-Sun 10:00 AM - 9:30 PM',
-  address: 'Bengaluru (Chandra Layout, Indiranagar, Koramangala, Kengeri)',
-  email: 'support@itkingdom.in',
+  address: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
+  email: 'itkingdom.support.in@gmail.com',
   announcement: '',
+  // postalCode, streetAddress, latitude, longitude intentionally omitted until confirmed
 };
+
+// In development, mock posts can be shown as fallback.
+// In production, only live Sheet posts are used.
+const DEV_FALLBACK_POST_ITEMS: PostItem[] = BLOG_POSTS.map((p) => ({
+  title: p.title,
+  slug: p.id,
+  category: p.category,
+  summary: p.excerpt,
+  image: p.image,
+  date: p.date,
+}));
 
 // 2-minute client cache TTL (120,000ms)
 const CACHE_TTL_MS = 2 * 60 * 1000;
@@ -80,9 +116,15 @@ async function fetchFromSheet<T>(actionQuery: string, ttlMs = CACHE_TTL_MS, forc
 
   try {
     const separator = sheetUrl.includes('?') ? '&' : '?';
+    // 3.5-second timeout to prevent stalling prerender or user experience
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+
     const res = await fetch(`${sheetUrl}${separator}action=${actionQuery}`, {
       method: 'GET',
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     if (!res.ok) {
       return null;
@@ -92,51 +134,158 @@ async function fetchFromSheet<T>(actionQuery: string, ttlMs = CACHE_TTL_MS, forc
     memoryCache.set(cacheKey, { data, timestamp: now });
     return data;
   } catch (err) {
-    console.warn(`[Content API] Failed to fetch ?action=${actionQuery}:`, err);
+    console.warn(`[Content API] Failed to fetch ?action=${actionQuery}:`, (err as any)?.message || err);
     return null;
   }
 }
 
 /**
- * Fetch public blog posts (no body, newest first)
+ * Fetch public blog posts (no body, newest first).
+ *
+ * Production: returns ONLY live Sheet posts (Status=Published).
+ *   If the Sheet returns zero posts the caller receives an empty array
+ *   and /blog renders the "First articles coming soon" state.
+ * Development: merges live posts with bundled mock posts as fallback.
  */
 export async function fetchPosts(forceRefresh = false): Promise<PostItem[]> {
-  const data = await fetchFromSheet<{ posts: PostItem[] }>('posts', CACHE_TTL_MS, forceRefresh);
-  if (data && Array.isArray(data.posts)) {
-    return data.posts;
+  const data = await fetchFromSheet<{ posts: any[] }>('posts', CACHE_TTL_MS, forceRefresh);
+  const livePublished: PostItem[] = (data?.posts || [])
+    .filter((p: any) => (p.Status === 'Published' || p.status === 'Published') && (p.Slug || p.slug))
+    .map((p: any) => ({
+      title: p.Title || p.title || '',
+      slug: p.Slug || p.slug || '',
+      category: p.Category || p.category || 'General',
+      summary: p.Summary || p.summary || '',
+      image: p['Cover image URL'] || p.image || '',
+      date: p['Published date'] || p.date || '',
+    }));
+
+  // In production, never fall back to mock posts.
+  if (!import.meta.env.DEV) {
+    return livePublished;
   }
-  return [];
+
+  // In development, merge live posts with mock posts so the list is never empty.
+  const merged = [...livePublished];
+  for (const fb of DEV_FALLBACK_POST_ITEMS) {
+    if (!merged.some((m) => m.slug === fb.slug)) {
+      merged.push(fb);
+    }
+  }
+  return merged;
 }
 
 /**
- * Fetch a single blog post by slug with body
+ * Fetch a single blog post by slug with body.
+ *
+ * Production: Sheet only. If not found → 404 state.
+ * Development: falls back to local mock BLOG_POSTS.
  */
 export async function fetchPost(
   slug: string,
   forceRefresh = false
 ): Promise<{ found: boolean; post?: PostDetail }> {
   if (!slug) return { found: false };
-  const data = await fetchFromSheet<{ found: boolean; post?: PostDetail }>(
+
+  // Try live sheet first
+  const data = await fetchFromSheet<{ found: boolean; post?: any }>(
     `post&slug=${encodeURIComponent(slug)}`,
     CACHE_TTL_MS,
     forceRefresh
   );
   if (data && data.found && data.post) {
-    return { found: true, post: data.post };
+    const p = data.post;
+    return {
+      found: true,
+      post: {
+        title: p.Title || p.title || '',
+        slug: p.Slug || p.slug || slug,
+        category: p.Category || p.category || 'General',
+        summary: p.Summary || p.summary || '',
+        image: p['Cover image URL'] || p.image || '',
+        date: p['Published date'] || p.date || '',
+        body: p.Body || p.body || '',
+        updated: p.Updated || p.updated,
+      },
+    };
   }
+
+  // In production, do not fall back to mock posts.
+  if (!import.meta.env.DEV) {
+    return { found: false };
+  }
+
+  // In development, fall back to local mock blog post
+  const local = BLOG_POSTS.find((b) => b.id === slug);
+  if (local) {
+    const bodyContent = [
+      ...(local.content || []),
+      local.keyTakeaways && local.keyTakeaways.length > 0
+        ? `### Key Takeaways\n\n${local.keyTakeaways.map((t) => `- ${t}`).join('\n')}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    return {
+      found: true,
+      post: {
+        title: local.title,
+        slug: local.id,
+        category: local.category,
+        summary: local.excerpt,
+        image: local.image,
+        date: local.date,
+        body: bodyContent,
+      },
+    };
+  }
+
   return { found: false };
 }
 
 /**
- * Fetch published services (already ordered)
- * If backend request fails or returns zero services, returns local bundled fallback services.
+ * Fetch published services (already ordered).
+ *
+ * Production: uses ONLY live Sheet rows (Active=true).
+ *   Zero rows → returns empty array; UI renders neutral CTA block.
+ * Development: merges live rows with confirmed fallback entries.
+ *   (Currently all fallback entries have confirmed: false, so the CTA
+ *    block is shown in dev too unless the Sheet is connected.)
  */
 export async function fetchServices(forceRefresh = false): Promise<PublicServiceItem[]> {
-  const data = await fetchFromSheet<{ services: PublicServiceItem[] }>('services', CACHE_TTL_MS, forceRefresh);
-  if (data && Array.isArray(data.services) && data.services.length > 0) {
-    return data.services;
+  const data = await fetchFromSheet<{ services: any[] }>('services', CACHE_TTL_MS, forceRefresh);
+  const activeLive: PublicServiceItem[] = (data?.services || [])
+    .filter(
+      (s: any) =>
+        (s.Active === true || s.active === true || s.Active === 'TRUE' || s.active === 'TRUE') &&
+        (s.Slug || s.slug)
+    )
+    .map((s: any) => ({
+      name: s.Name || s.name || '',
+      slug: s.Slug || s.slug || '',
+      short: s['Short description'] || s.short || s.description || '',
+      long: s['Long description'] || s.long || '',
+      icon: s.Icon || s.icon || 'build',
+      order: s.Order !== undefined ? Number(s.Order) : undefined,
+      active: true,
+      confirmed: true, // rows from Sheet are confirmed by definition
+    }));
+
+  // In production, return only live Sheet rows (never fallback drafts).
+  if (!import.meta.env.DEV) {
+    return activeLive;
   }
-  return FALLBACK_SERVICES;
+
+  // In development, merge with confirmed fallback entries only.
+  const confirmedFallback = FALLBACK_SERVICES.filter((f) => f.confirmed);
+  const merged = [...activeLive];
+  for (const fb of confirmedFallback) {
+    if (!merged.some((m) => m.slug === fb.slug)) {
+      merged.push(fb);
+    }
+  }
+  return merged;
 }
 
 /**
@@ -153,6 +302,11 @@ export async function fetchSettings(forceRefresh = false): Promise<SiteSettings>
       address: data.settings.address || FALLBACK_SETTINGS.address,
       email: data.settings.email || FALLBACK_SETTINGS.email,
       announcement: data.settings.announcement || '',
+      // Optional schema fields — only set if provided by Sheet
+      ...(data.settings.postalCode ? { postalCode: data.settings.postalCode } : {}),
+      ...(data.settings.streetAddress ? { streetAddress: data.settings.streetAddress } : {}),
+      ...(data.settings.latitude ? { latitude: data.settings.latitude } : {}),
+      ...(data.settings.longitude ? { longitude: data.settings.longitude } : {}),
     };
   }
   return FALLBACK_SETTINGS;
@@ -162,9 +316,23 @@ export async function fetchSettings(forceRefresh = false): Promise<SiteSettings>
  * Fetch public products catalog
  */
 export async function fetchProducts(forceRefresh = false): Promise<PublicProductItem[]> {
-  const data = await fetchFromSheet<{ products: PublicProductItem[] }>('products', CACHE_TTL_MS, forceRefresh);
+  const data = await fetchFromSheet<{ products: any[] }>('products', CACHE_TTL_MS, forceRefresh);
   if (data && Array.isArray(data.products)) {
-    return data.products;
+    return data.products
+      .filter(
+        (p: any) =>
+          (p.Active === true || p.Active === 'TRUE' || p.active === true || p.active === 'TRUE') &&
+          Boolean(p.Name || p.name)
+      )
+      .map((p: any) => ({
+        name: p.Name || p.name || '',
+        category: p.Category || p.category || '',
+        price: p.Price || p.price || '',
+        description: p.Description || p.description || '',
+        image: p['Image URL'] || p.image || '',
+        code: p['Enquiry code'] || p.code || '',
+        active: true,
+      }));
   }
   return [];
 }

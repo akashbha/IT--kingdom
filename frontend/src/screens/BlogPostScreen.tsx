@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchPost, fetchPosts, fetchSettings, PostDetail, PostItem, SiteSettings } from '../lib/content';
-import { BLOG_POSTS, BlogPost, PRODUCTS_DATA } from '../data/mockData';
-import { api } from '../services/api';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Badge } from '../components/ui/badge';
@@ -53,67 +51,23 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
       return;
     }
 
-    const localPost = BLOG_POSTS.find((p) => p.id === slug);
-
-    Promise.all([fetchPost(slug), fetchPosts(), fetchSettings(), api.getBlogPosts()])
-      .then(([postRes, sheetPosts, siteSettings, apiBlogPosts]) => {
+    Promise.all([fetchPost(slug), fetchPosts(), fetchSettings()])
+      .then(([postRes, sheetPosts, siteSettings]) => {
         if (!isMounted) return;
 
         setSettings(siteSettings);
 
-        // Priority 1: Check remote sheet post with body
         if (postRes.found && postRes.post) {
           setPost(postRes.post);
-        }
-        // Priority 2: Check backend Express API post
-        else {
-          const apiMatch = apiBlogPosts?.find((p) => p.id === slug || p.slug === slug);
-          if (apiMatch) {
-            setPost({
-              title: apiMatch.title,
-              slug: apiMatch.slug || apiMatch.id,
-              category: apiMatch.category,
-              summary: apiMatch.excerpt,
-              image: apiMatch.image,
-              date: apiMatch.date,
-              body:
-                apiMatch.body ||
-                `## Key Insights\n\n${(apiMatch.content || []).join('\n\n')}\n\n### Practical Recommendations\n\n${(apiMatch.keyTakeaways || []).map((k) => `- ${k}`).join('\n')}`,
-            });
-          }
-          // Priority 3: Fall back to enriched local BLOG_POSTS
-          else if (localPost) {
-            setPost({
-              title: localPost.title,
-              slug: localPost.id,
-              category: localPost.category,
-              summary: localPost.excerpt,
-              image: localPost.image,
-              date: localPost.date,
-              body:
-                localPost.body ||
-                `## Key Insights\n\n${localPost.content.join('\n\n')}\n\n### Practical Recommendations\n\n${localPost.keyTakeaways.map((k) => `- ${k}`).join('\n')}`,
-            });
-          } else {
-            setIsNotFound(true);
-            return;
-          }
+        } else {
+          setIsNotFound(true);
+          return;
         }
 
-        // Determine related posts from all available posts
-        const pool = (apiBlogPosts && apiBlogPosts.length > 0 ? apiBlogPosts : BLOG_POSTS).map((p) => ({
-          title: p.title,
-          slug: p.id,
-          category: p.category,
-          summary: p.excerpt,
-          image: p.image,
-          date: p.date,
-        }));
-
-        const related = pool
+        const related = (sheetPosts || [])
           .filter((p) => p.slug !== slug)
           .sort((a, b) => {
-            const currentCat = postRes.post?.category || localPost?.category;
+            const currentCat = postRes.post?.category;
             const aMatch = a.category === currentCat ? 1 : 0;
             const bMatch = b.category === currentCat ? 1 : 0;
             return bMatch - aMatch;
@@ -124,34 +78,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
       })
       .catch((err) => {
         console.error('Failed to load blog post:', err);
-        if (isMounted) {
-          if (localPost) {
-            setPost({
-              title: localPost.title,
-              slug: localPost.id,
-              category: localPost.category,
-              summary: localPost.excerpt,
-              image: localPost.image,
-              date: localPost.date,
-              body:
-                localPost.body ||
-                `## Key Insights\n\n${localPost.content.join('\n\n')}\n\n### Practical Recommendations\n\n${localPost.keyTakeaways.map((k) => `- ${k}`).join('\n')}`,
-            });
-            const related = BLOG_POSTS.filter((p) => p.id !== slug)
-              .slice(0, 3)
-              .map((p) => ({
-                title: p.title,
-                slug: p.id,
-                category: p.category,
-                summary: p.excerpt,
-                image: p.image,
-                date: p.date,
-              }));
-            setRelatedPosts(related);
-          } else {
-            setIsNotFound(true);
-          }
-        }
+        if (isMounted) setIsNotFound(true);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);

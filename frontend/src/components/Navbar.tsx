@@ -92,11 +92,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <a
               className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
-              href={`tel:${settings.phone || '09535244594'}`}
-              onClick={() => trackPhoneContactClick(settings.phone || '095352 44594', 'navbar_top_bar')}
+              href={`tel:${settings.phone || '9620969619'}`}
+              onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'navbar_top_bar')}
             >
               <span className="material-symbols-outlined text-[16px]">call</span>
-              <span>{settings.phone || '095352 44594'}</span>
+              <span>{settings.phone || '9620969619'}</span>
             </a>
           </div>
         </div>
@@ -270,8 +270,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <div className="pt-2 border-t border-[#e5eeff] text-[11px] text-[#717786] flex justify-between items-center">
                   <span>Direct Desk:</span>
-                  <a href="tel:09535244594" className="text-[#0059bb] font-bold hover:underline">
-                    095352 44594
+                  <a href={`tel:${settings.phone || '9620969619'}`} className="text-[#0059bb] font-bold hover:underline">
+                    {settings.phone || '9620969619'}
                   </a>
                 </div>
               </Popover>
@@ -350,14 +350,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <div className="grid grid-cols-2 gap-2">
                   <a
-                    href="tel:09535244594"
+                    href={`tel:${settings.phone || '9620969619'}`}
                     className="flex items-center justify-center gap-1.5 bg-[#eff4ff] text-[#0059bb] py-2 rounded-lg font-bold text-xs"
                   >
                     <span className="material-symbols-outlined text-[16px]">call</span>
                     <span>Call Hub</span>
                   </a>
                   <a
-                    href="https://wa.me/919535244594?text=Hi%20IT%20Kingdom,%20I%20need%20repair%20diagnosis"
+                    href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=Hi%20IT%20Kingdom,%20I%20need%20repair%20diagnosis`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white py-2 rounded-lg font-bold text-xs"

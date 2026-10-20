@@ -15,8 +15,8 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
   onNavigate,
 }) => {
   const { settings } = useSettings();
-  const phone = settings.phone || '095352 44594';
-  const cleanPhone = (settings.phone || '09535244594').replace(/\s+/g, '');
+  const phone = settings.phone || '9620969619';
+  const cleanPhone = (settings.phone || '9620969619').replace(/\s+/g, '');
   const whatsapp = settings.whatsapp || '919620969619';
   const hours = settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM';
 

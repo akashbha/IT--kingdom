@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
+import { useSettings } from '../context/SettingsContext';
 import { ShieldCheck, Lock, Eye, FileText, CheckCircle2, AlertCircle, Mail, Phone, MapPin } from 'lucide-react';
 
 export const PrivacyPolicyScreen: React.FC = () => {
+  const { settings } = useSettings();
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -18,7 +20,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
         '@type': 'ListItem',
         position: 2,
         name: 'Privacy Policy',
-        item: 'https://itkingdom.in/privacy-policy',
+        item: 'https://itkingdom.in/privacy',
       },
     ],
   };
@@ -218,19 +220,19 @@ export const PrivacyPolicyScreen: React.FC = () => {
               <div className="font-bold text-[#0b1c30]">IT Kingdom Data Compliance &amp; Support Desk</div>
               <div className="flex items-center gap-2 text-[#414754]">
                 <Mail className="size-4 text-[#0059bb]" />
-                <a href="mailto:support@itkingdom.in" className="hover:text-[#0059bb]">
-                  support@itkingdom.in
+                <a href={`mailto:${settings.email || 'support@itkingdom.in'}`} className="hover:text-[#0059bb]">
+                  {settings.email || 'support@itkingdom.in'}
                 </a>
               </div>
               <div className="flex items-center gap-2 text-[#414754]">
                 <Phone className="size-4 text-[#0059bb]" />
-                <a href="tel:09535244594" className="hover:text-[#0059bb]">
-                  +91 95352 44594
+                <a href={`tel:${(settings.phone || '9620969619').replace(/\s+/g, '')}`} className="hover:text-[#0059bb]">
+                  +91 {settings.phone || '9620969619'}
                 </a>
               </div>
               <div className="flex items-center gap-2 text-[#414754]">
                 <MapPin className="size-4 text-[#0059bb]" />
-                <span>100 Feet Rd, Indiranagar &amp; Chandra Layout Hub, Bengaluru, Karnataka 560038</span>
+                <span>{settings.address || 'Bengaluru, Karnataka'}</span>
               </div>
             </div>
           </section>

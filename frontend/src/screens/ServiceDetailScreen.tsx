@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchServices, fetchSettings, SiteSettings } from '../lib/content';
 import { PublicServiceItem, FALLBACK_SERVICES } from '../data/fallbackServices';
-import { SERVICES_DATA, ServiceItem } from '../data/mockData';
-import { api } from '../services/api';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -460,8 +458,8 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
 
   const enrichment = SERVICE_ENRICHMENTS[matchedEnrichmentKey];
 
-  const phone = settings?.phone || '095352 44594';
-  const cleanPhone = (settings?.phone || '09535244594').replace(/\s+/g, '');
+  const phone = settings?.phone || '9620969619';
+  const cleanPhone = (settings?.phone || '9620969619').replace(/\s+/g, '');
 
   const serviceSchema = {
     '@context': 'https://schema.org',
