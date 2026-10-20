@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={onOpenBooking}
                 className="text-xs md:text-sm font-semibold shadow-md active:scale-95"
               >
-                Book a Repair / Free Diagnosis
+                Book a Repair / Diagnostic Visit
               </Button>
             </div>
 
@@ -361,7 +361,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full mt-1 bg-[#cd4811] hover:bg-[#a73400] text-white py-2.5 rounded-lg font-semibold text-xs shadow-sm cursor-pointer"
                 >
-                  Book a Repair / Free Diagnosis
+                  Book a Repair / Diagnostic Visit
                 </button>
               </div>
             </motion.div>

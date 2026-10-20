@@ -106,7 +106,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
             rightIcon={<Wrench className="size-4" />}
             className="whitespace-nowrap"
           >
-            Book Free Diagnosis
+            Book Diagnostic Visit
           </Button>
         </div>
       </div>

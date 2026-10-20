@@ -54,7 +54,7 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
                   leftIcon={<Calendar className="size-4" />}
                   className="font-bold text-sm shadow-md"
                 >
-                  Book a Repair / Free Diagnosis
+                  Book a Repair / Diagnostic Visit
                 </Button>
                 <Button
                   variant="secondary"

@@ -244,7 +244,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="bg-[#d3e4fe] text-[#0b1c30] px-3.5 py-1.5 shadow-2xs border-[#cbdbf5]"
               >
                 <span className="text-xs font-bold tracking-wide">
-                  ⚡ Bengaluru's Premier IT Repair &amp; Enterprise Hardware Specialist
+                  ⚡ Laptop Repair &amp; IT Hardware Support in Bengaluru
                 </span>
               </Badge>
 
@@ -273,7 +273,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   leftIcon={<Icon name="build" className="text-[20px]" />}
                   className="px-6 py-3.5 text-sm font-bold shadow-md"
                 >
-                  Book a Repair / Free Diagnosis
+                  Book a Repair / Diagnostic Visit
                 </Button>
                 <Button
                   variant="secondary"
