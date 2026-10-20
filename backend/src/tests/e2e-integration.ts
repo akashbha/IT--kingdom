@@ -73,7 +73,10 @@ async function runTests() {
 
     const goodLogin = await request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email: 'rachutinexit4545@gmail.com', password: 'Tinexit@1234' }),
+      body: JSON.stringify({
+        email: process.env.ADMIN_EMAIL || 'test-admin@local.test',
+        password: process.env.ADMIN_PASSWORD || 'TestPass@123456',
+      }),
     });
     assert(goodLogin.status === 200 && !!goodLogin.data?.token, 'POST /api/auth/login issues JWT token');
     const adminToken = goodLogin.data?.token;

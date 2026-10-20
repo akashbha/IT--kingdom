@@ -1184,15 +1184,15 @@ export const INITIAL_BOOKINGS: RepairBooking[] = [
 ];
 
 export const INITIAL_ADMIN = {
-  email: process.env.ADMIN_EMAIL || 'rachutinexit4545@gmail.com',
+  email: process.env.ADMIN_EMAIL || '',
   passwordHash: process.env.ADMIN_PASSWORD || '',
   lastUpdated: 'Initial Provisioning',
 };
 
 export const INITIAL_DRIVE_STATE = {
-  isConnected: true,
+  isConnected: false,
   lastSyncedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-  connectedEmail: 'rachutinexit4545@gmail.com',
+  connectedEmail: process.env.ADMIN_EMAIL || '',
   cloudStorageUsedKb: 248.6,
   files: [
     {

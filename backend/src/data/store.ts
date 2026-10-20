@@ -369,8 +369,8 @@ class DataStore {
   }
 
   public getAdminAuth(): AdminCredentials {
-    const configuredEmail = process.env.ADMIN_EMAIL || 'rachutinexit4545@gmail.com';
-    const configuredPassword = process.env.ADMIN_PASSWORD || 'Tinexit@1234';
+    const configuredEmail = process.env.ADMIN_EMAIL || '';
+    const configuredPassword = process.env.ADMIN_PASSWORD || '';
     if (!this.db.admin || !this.db.admin.email) {
       this.db.admin = {
         email: configuredEmail,
@@ -386,18 +386,21 @@ class DataStore {
     };
   }
 
-  public verifyAdminCredentials(email: string, password: string):boolean {
+  public verifyAdminCredentials(email: string, password: string): boolean {
     const admin = this.getAdminAuth();
-    const envPassword = process.env.ADMIN_PASSWORD || 'Tinexit@1234';
+    const envPassword = process.env.ADMIN_PASSWORD || '';
+    if (!admin.email || (!admin.passwordHash && !envPassword)) {
+      return false;
+    }
     const matchEmail = email.trim().toLowerCase() === admin.email.toLowerCase();
-    const matchPassword = password === admin.passwordHash || password === envPassword;
+    const matchPassword = (admin.passwordHash && password === admin.passwordHash) || (envPassword && password === envPassword);
     return Boolean(matchEmail && matchPassword);
   }
 
   public updateAdminPassword(newPassword: string, adminUser: string = 'Admin'): boolean {
     if (!this.db.admin) {
       this.db.admin = {
-        email: process.env.ADMIN_EMAIL || 'rachutinexit4545@gmail.com',
+        email: process.env.ADMIN_EMAIL || '',
         passwordHash: newPassword,
         lastUpdated: new Date().toISOString(),
       };
