@@ -232,7 +232,7 @@ export interface RepairBooking {
   deviceModel: string;
   issueType: string;
   issueDescription: string;
-  serviceMode: 'pickup' | 'walkin';
+  serviceMode: 'pickup' | 'walkin' | 'online';
   hubLocation: string;
   address?: string;
   pincode: string;

@@ -44,7 +44,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   const [deviceModel, setDeviceModel] = useState('');
   const [issueType, setIssueType] = useState(preselectedService || 'Screen Cracked / Flickering');
   const [issueDescription, setIssueDescription] = useState('');
-  const [serviceMode, setServiceMode] = useState<'pickup' | 'walkin'>('pickup');
+  const [serviceMode, setServiceMode] = useState<'pickup' | 'walkin' | 'online'>('pickup');
   const [hubChoice, setHubChoice] = useState('Indiranagar 100ft Rd Hub');
 
   const [fullName, setFullName] = useState('');
@@ -111,18 +111,41 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       const cleanPhone = sanitizeIndianPhone(phoneNumber);
       const cleanEmail = emailAddress.trim();
 
-      // Loose email validation (phone remains required contact)
-      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        setErrorMessage('Please enter a valid email address (e.g. name@company.com) or leave it empty.');
+      // Optional email field: validated as an email format only when filled
+      if (cleanEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(cleanEmail)) {
+        setErrorMessage('Please enter a valid email address (e.g. name@example.com) for your confirmation, or leave it empty.');
         return;
       }
 
-      const mappedType = serviceMode === 'pickup' ? 'doorstep' : 'centre';
+      // Booking type must be one of: doorstep, centre, online
+      const mappedType: 'doorstep' | 'centre' | 'online' =
+        serviceMode === 'pickup'
+          ? 'doorstep'
+          : serviceMode === 'online'
+            ? 'online'
+            : 'centre';
+
+      if (!['doorstep', 'centre', 'online'].includes(mappedType)) {
+        setErrorMessage('Invalid booking type. Must be doorstep, centre, or online.');
+        return;
+      }
+
+      // Booking date must be YYYY-MM-DD
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
+        setErrorMessage('Invalid date format. Expected YYYY-MM-DD.');
+        return;
+      }
+
       const fullProblem = `${deviceModel ? `${deviceModel} - ` : ''}${issueType}${
         issueDescription ? `: ${issueDescription}` : ''
       }`;
       const fullDevices = deviceModel ? `${deviceType} (${deviceModel})` : deviceType;
-      const finalAddress = serviceMode === 'pickup' ? address : hubChoice;
+      const finalAddress =
+        serviceMode === 'pickup'
+          ? address
+          : serviceMode === 'online'
+            ? 'Online / Remote Consultation'
+            : hubChoice;
       const finalArea = pincode || 'Bengaluru';
 
       setIsSubmitting(true);
@@ -135,7 +158,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
           slot: timeSlot,
           name: fullName.trim(),
           phone: cleanPhone,
-          email: cleanEmail || undefined,
+          email: cleanEmail,
           area: finalArea,
           address: finalAddress,
           devices: fullDevices,
@@ -152,7 +175,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
             createdAt: 'Just now',
             customerName: fullName.trim() || 'Walk-in Client',
             customerPhone: cleanPhone,
-            customerEmail: emailAddress,
+            customerEmail: cleanEmail,
             deviceCategory: deviceType,
             deviceModel: deviceModel || `${deviceType} Unit`,
             issueType: issueType,
@@ -319,54 +342,79 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-3">
                   How Would You Like Your Device Serviced?
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Mode 1: Doorstep Pickup */}
                   <div
                     onClick={() => setServiceMode('pickup')}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                    className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                       serviceMode === 'pickup'
                         ? 'border-[#0059bb] bg-[#eff4ff]'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className="w-10 h-10 rounded-lg bg-[#d8e2ff] text-[#0059bb] flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[24px]">two_wheeler</span>
+                      <div className="w-9 h-9 rounded-lg bg-[#d8e2ff] text-[#0059bb] flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[22px]">two_wheeler</span>
                       </div>
                       <Badge variant="success" size="sm">
-                        FREE Doorstep Pickup
+                        Doorstep
                       </Badge>
                     </div>
-                    <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
-                      Bengaluru Doorstep Express Pickup
+                    <h4 className="font-headline font-bold text-xs text-[#0b1c30]">
+                      Doorstep Pickup
                     </h4>
-                    <p className="text-xs text-[#414754] mt-1 leading-relaxed">
-                      Our technician collects your device with a digital receipt. Careful handling during transit.
+                    <p className="text-[11px] text-[#414754] mt-1 leading-relaxed">
+                      Technician collects device with digital receipt.
                     </p>
                   </div>
 
-                  {/* Mode 2: Walk-In */}
+                  {/* Mode 2: Service Centre */}
                   <div
                     onClick={() => setServiceMode('walkin')}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                    className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                       serviceMode === 'walkin'
                         ? 'border-[#0059bb] bg-[#eff4ff]'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className="w-10 h-10 rounded-lg bg-[#ffdbd0] text-[#a73400] flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[24px]">storefront</span>
+                      <div className="w-9 h-9 rounded-lg bg-[#ffdbd0] text-[#a73400] flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[22px]">storefront</span>
                       </div>
                       <Badge variant="surface" size="sm">
-                        Walk-In Desk
+                        Centre Desk
                       </Badge>
                     </div>
-                    <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
-                      Visit Service Desk Directly
+                    <h4 className="font-headline font-bold text-xs text-[#0b1c30]">
+                      Visit Service Centre
                     </h4>
-                    <p className="text-xs text-[#414754] mt-1 leading-relaxed">
-                      Bring your device directly to our Bengaluru service location for initial assessment.
+                    <p className="text-[11px] text-[#414754] mt-1 leading-relaxed">
+                      Bring your device directly to our service desk.
+                    </p>
+                  </div>
+
+                  {/* Mode 3: Online Diagnostics */}
+                  <div
+                    onClick={() => setServiceMode('online')}
+                    className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
+                      serviceMode === 'online'
+                        ? 'border-[#0059bb] bg-[#eff4ff]'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="w-9 h-9 rounded-lg bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[22px]">devices</span>
+                      </div>
+                      <Badge variant="primary" size="sm">
+                        Online
+                      </Badge>
+                    </div>
+                    <h4 className="font-headline font-bold text-xs text-[#0b1c30]">
+                      Remote / Online
+                    </h4>
+                    <p className="text-[11px] text-[#414754] mt-1 leading-relaxed">
+                      Remote diagnostics for OS & software issues.
                     </p>
                   </div>
                 </div>
@@ -511,11 +559,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Email (optional)
+                    Email, for your confirmation
                   </label>
                   <input
                     type="email"
-                    placeholder="name@company.com"
+                    placeholder="name@example.com (optional)"
                     value={emailAddress}
                     onChange={(e) => setEmailAddress(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -550,6 +598,13 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     onChange={(e) => setAddress(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
+                </div>
+              )}
+
+              {serviceMode === 'online' && (
+                <div className="p-3 bg-[#eff4ff] rounded-xl border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-blue-600">contact_support</span>
+                  <span>Our technician will contact you on WhatsApp / Phone to initiate the remote diagnostic session.</span>
                 </div>
               )}
 
@@ -672,7 +727,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 <div className="flex justify-between border-b border-[#dce9ff] pb-2">
                   <span className="text-slate-500">Service:</span>
                   <span className="font-bold text-[#0b1c30]">
-                    {serviceMode === 'pickup' ? `Doorstep Pickup at ${pincode}` : `Walk-In at ${hubChoice}`}
+                    {serviceMode === 'pickup'
+                      ? `Doorstep Pickup at ${pincode}`
+                      : serviceMode === 'online'
+                        ? 'Remote / Online Diagnostics'
+                        : `Walk-In at ${hubChoice}`}
                   </span>
                 </div>
                 <div className="flex justify-between">

@@ -226,12 +226,12 @@ export interface BookingPayload {
   slot: string;
   name: string;
   phone: string;
+  email: string; // "email" column in Sheet (empty string or valid email)
   area: string;
   address: string;
   devices: string;
   problem: string;
   website: '';
-  email?: string;
 }
 
 export interface LeadPayload {
