@@ -1,58 +1,139 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
-  Lock,
-  Mail,
-  Eye,
-  EyeOff,
-  ArrowRight,
   AlertCircle,
-  Cpu,
   ArrowLeft,
-  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BrandLogo } from '../common/BrandLogo';
 
 export interface DashboardLoginViewProps {
-  onLogin: (email: string, password: string, remember: boolean) => Promise<{ success: boolean; error?: string }>;
+  onGoogleLogin: (credential: string) => Promise<{ success: boolean; error?: string }>;
   onBackToSite?: () => void;
-  defaultEmail?: string;
+  initialError?: string | null;
 }
 
-export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
-  onLogin,
-  onBackToSite,
-  defaultEmail = 'rachutinexit4545@gmail.com',
-}) => {
-  const [email, setEmail] = useState(defaultEmail);
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+const ERROR_DESCRIPTIONS: Record<string, string> = {
+  not_allowed: 'Access denied. Your Google account is not on the authorized administrator list.',
+  unauthorized: 'Authentication failed. Google ID token was rejected by the server.',
+  admin_off: 'Admin access is currently disabled. Please configure GOOGLE_CLIENT_ID and ADMIN_EMAILS in the backend script properties.',
+  google_unreachable: 'Google token verification service is unreachable. Please check your internet connection.',
+  google_off: 'Google Sign-In is not enabled on this backend.',
+  locked: 'Too many sign-in attempts. Security lock in effect. Please try again later.',
+  session_expired: 'Your administrative session has expired. Please sign in again.',
+};
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      setError('Please provide both administrator email and password.');
+export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
+  onGoogleLogin,
+  onBackToSite,
+  initialError = null,
+}) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+  const [gsiInitialized, setGsiInitialized] = useState(false);
+  const googleBtnContainerRef = useRef<HTMLDivElement>(null);
+
+  // Sync initial error if provided
+  useEffect(() => {
+    if (initialError) {
+      setError(ERROR_DESCRIPTIONS[initialError] || initialError);
+    }
+  }, [initialError]);
+
+  // Initialize Google Identity Services
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      setError('Google Client ID is not configured (missing VITE_GOOGLE_CLIENT_ID in environment).');
       return;
     }
 
-    setIsLoading(true);
-    setError(null);
+    let isMounted = true;
 
-    try {
-      const res = await onLogin(email.trim(), password, rememberMe);
-      if (!res.success) {
-        setError(res.error || 'Authentication rejected. Please check your credentials.');
+    const setupGoogleButton = () => {
+      if (!window.google?.accounts?.id || !googleBtnContainerRef.current) return;
+
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (response: { credential?: string }) => {
+            if (!response?.credential) {
+              if (isMounted) setError('No credential returned from Google Identity Services.');
+              return;
+            }
+            if (isMounted) {
+              setIsLoading(true);
+              setError(null);
+            }
+            try {
+              // Direct pass-through without browser decoding
+              const res = await onGoogleLogin(response.credential);
+              if (!res.success && isMounted) {
+                const errKey = res.error || 'unauthorized';
+                setError(ERROR_DESCRIPTIONS[errKey] || errKey);
+              }
+            } catch (err: any) {
+              if (isMounted) {
+                const errKey = err?.message || 'google_unreachable';
+                setError(ERROR_DESCRIPTIONS[errKey] || errKey);
+              }
+            } finally {
+              if (isMounted) {
+                setIsLoading(false);
+              }
+            }
+          },
+        });
+
+        googleBtnContainerRef.current.innerHTML = '';
+        window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
+          theme: 'outline',
+          size: 'large',
+          type: 'standard',
+          text: 'signin_with',
+          shape: 'rectangular',
+          logo_alignment: 'left',
+          width: 320,
+        });
+
+        if (isMounted) {
+          setGsiInitialized(true);
+        }
+      } catch (err) {
+        console.error('GIS initialization error:', err);
+        if (isMounted) {
+          setError(ERROR_DESCRIPTIONS['google_unreachable']);
+        }
       }
-    } catch (err: any) {
-      setError(err?.message || 'Connection to authentication server failed. Please ensure the backend is running.');
-    } finally {
-      setIsLoading(false);
+    };
+
+    if (window.google?.accounts?.id) {
+      setupGoogleButton();
+    } else {
+      const existingScript = document.getElementById('google-gsi-client');
+      if (existingScript) {
+        existingScript.addEventListener('load', setupGoogleButton);
+      } else {
+        const script = document.createElement('script');
+        script.id = 'google-gsi-client';
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          if (isMounted) setupGoogleButton();
+        };
+        script.onerror = () => {
+          if (isMounted) setError(ERROR_DESCRIPTIONS['google_unreachable']);
+        };
+        document.body.appendChild(script);
+      }
     }
-  };
+
+    return () => {
+      isMounted = false;
+    };
+  }, [onGoogleLogin]);
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-[#071324] font-sans selection:bg-blue-500 selection:text-white">
@@ -62,7 +143,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         style={{ backgroundImage: `url('/assets/admin/login-backdrop.svg')` }}
       />
 
-      {/* Cyber Noise Mesh & Ambient Gradient */}
+      {/* Ambient Gradient Mesh */}
       <div className="absolute inset-0 z-0 bg-radial-gradient from-blue-900/10 via-transparent to-black/60 pointer-events-none" />
 
       {/* Top Bar for Quick Return */}
@@ -115,95 +196,49 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mb-5 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-600/40 text-rose-200 text-xs flex items-start gap-2.5"
+            className="mb-6 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-600/40 text-rose-200 text-xs flex items-start gap-2.5"
           >
             <AlertCircle className="size-4 text-rose-400 shrink-0 mt-0.5" />
             <div className="flex-1 leading-relaxed">{error}</div>
           </motion.div>
         )}
 
-        {/* Sign In Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Authorized Administrator Email
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                <Mail className="size-4" />
-              </div>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@itkingdom.in"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#071324] border border-[#1e3455] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
-              />
-            </div>
+        {/* Google Identity Services Sign-In Only */}
+        <div className="flex flex-col items-center justify-center space-y-4 my-4">
+          <div className="text-center">
+            <p className="text-xs text-slate-300 font-medium mb-1">
+              Sign in with your authorized Google Account
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Only approved staff emails configured in Google Apps Script can access this dashboard.
+            </p>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Security Password
-              </label>
-            </div>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                <Lock className="size-4" />
-              </div>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full pl-10 pr-10 py-2.5 bg-[#071324] border border-[#1e3455] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
-              >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-400 hover:text-slate-300">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="size-4 rounded border-[#1e3455] bg-[#071324] text-blue-600 focus:ring-0 cursor-pointer"
-              />
-              <span>Remember this workstation</span>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-[#004596] hover:from-blue-500 hover:to-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-900/40 hover:shadow-blue-800/60 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          {/* Google Button Container */}
+          <div className="relative min-h-[48px] flex items-center justify-center w-full pt-2">
             {isLoading ? (
-              <>
-                <div className="size-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Authenticating Session...</span>
-              </>
+              <div className="flex items-center justify-center gap-2.5 py-3 px-6 rounded-xl bg-[#071324] border border-[#1e3455] text-blue-400 text-xs font-semibold">
+                <Loader2 className="size-4 animate-spin text-blue-400" />
+                <span>Verifying credentials with Google Apps Script...</span>
+              </div>
             ) : (
-              <>
-                <span>Sign In to Control Hub</span>
-                <ArrowRight className="size-4" />
-              </>
+              <div
+                ref={googleBtnContainerRef}
+                className="flex items-center justify-center w-full min-h-[44px]"
+              />
             )}
-          </button>
-        </form>
+          </div>
+
+          {!gsiInitialized && !isLoading && !error && (
+            <div className="flex items-center gap-2 text-xs text-slate-500 mt-2">
+              <Loader2 className="size-3.5 animate-spin text-slate-400" />
+              <span>Connecting to Google Identity Services...</span>
+            </div>
+          )}
+        </div>
 
         {/* Security Footer Notice */}
-        <div className="mt-7 pt-5 border-t border-[#1b2d47]/80 text-center">
+        <div className="mt-8 pt-5 border-t border-[#1b2d47]/80 text-center">
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="size-3.5 text-blue-400" />
             <span>Authorized access only. All actions logged to immutable audit records.</span>
@@ -213,3 +248,5 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
     </div>
   );
 };
+
+export default DashboardLoginView;
