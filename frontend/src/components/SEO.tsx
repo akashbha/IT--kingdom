@@ -13,6 +13,7 @@ export interface SEOProps {
   noIndex?: boolean;
   keywords?: string[];
   googleVerification?: string;
+  manualPrerenderReady?: boolean;
 }
 
 const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
@@ -30,9 +31,11 @@ export const SEO: React.FC<SEOProps> = ({
   noIndex = false,
   keywords,
   googleVerification,
+  manualPrerenderReady = false,
 }) => {
   // Signal prerender engine that route component and SEO tags have mounted
   React.useEffect(() => {
+    if (manualPrerenderReady) return;
     const timer = setTimeout(() => {
       if (typeof window !== 'undefined') {
         (window as any).__PRERENDER_READY__ = true;
@@ -44,7 +47,7 @@ export const SEO: React.FC<SEOProps> = ({
         (window as any).__PRERENDER_READY__ = false;
       }
     };
-  }, [title, description, canonicalPath]);
+  }, [title, description, canonicalPath, manualPrerenderReady]);
   // Enforce title length <= 60 chars (accounting for HTML entity expansion like &amp;)
   const getRawEntityLength = (str: string) => str.replace(/&/g, '&amp;').length;
   let fullTitle = title.includes('IT Kingdom') ? title : `${title} | IT Kingdom`;

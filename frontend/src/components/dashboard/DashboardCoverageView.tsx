@@ -9,10 +9,10 @@ import {
   Truck,
   Shield,
 } from 'lucide-react';
-import { HUBS_DATA, HubCoverage } from '../../data/mockData';
+import type { HubCoverage } from '../../types';
 
 export const DashboardCoverageView: React.FC = () => {
-  const [hubs] = useState<HubCoverage[]>(HUBS_DATA);
+  const [hubs] = useState<HubCoverage[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [zoneFilter, setZoneFilter] = useState('All');
 

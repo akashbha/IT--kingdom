@@ -9,10 +9,10 @@ import {
   Calendar,
 } from 'lucide-react';
 import { api } from '../../services/api';
-import { ReviewItem, REVIEWS_DATA } from '../../data/mockData';
+import type { ReviewItem } from '../../types';
 
 export const DashboardTestimonialsView: React.FC = () => {
-  const [reviews, setReviews] = useState<ReviewItem[]>(REVIEWS_DATA);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {

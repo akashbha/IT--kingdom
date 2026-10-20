@@ -98,7 +98,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
     <Dialog isOpen={isOpen} onClose={onClose} maxWidth="3xl">
       <DialogHeader
         title="Live Repair Reference Status Tracker"
-        subtitle="Precision Lab Diagnostics Feed · Require Reference & Registered Phone"
+        subtitle="Repair Diagnostics Feed · Requires Reference & Registered Phone"
         onClose={onClose}
       />
 
@@ -340,7 +340,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
                 Enter Your Reference &amp; Phone to Track
               </h4>
               <p className="text-xs max-w-sm mx-auto">
-                Enter your reference number provided during booking along with the 10-digit phone number to track live status from our precision repair lab.
+                Enter your reference number provided during booking along with the 10-digit phone number to track live repair status.
               </p>
             </motion.div>
           )}

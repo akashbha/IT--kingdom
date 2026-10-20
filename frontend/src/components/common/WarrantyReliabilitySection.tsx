@@ -1,40 +1,40 @@
 import React from 'react';
 import { SectionHeading } from './SectionHeading';
 import { AnimatedGroup } from '../ui/animated-group';
-import { ShieldCheck, ShieldAlert, Cpu, Truck, Lock, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Cpu, Truck, Lock, CheckCircle2 } from 'lucide-react';
 
 export const WarrantyReliabilitySection: React.FC = () => {
   const pillars = [
     {
       icon: <ShieldCheck className="size-6 text-[#0059bb]" />,
-      badge: 'Up to 1-Year Guarantee',
-      title: 'Genuine OEM Parts & Written Warranty',
+      badge: 'Component Quality',
+      title: 'Tested Replacement Hardware',
       description:
-        'All display panels, batteries, keyboards, and logic board ICs are sourced directly from verified OEM distributors. Backed by up to 1-year replacement warranty with zero hidden repair copays.',
+        'Replacement display panels, batteries, keyboards, and internal components sourced from dependable distributors. Invoiced with itemized details.',
       accent: 'border-l-4 border-l-[#0059bb]',
     },
     {
       icon: <Cpu className="size-6 text-[#cd4811]" />,
-      badge: 'Class-10,000 Cleanroom',
-      title: 'Precision BGA & Micro-Soldering Lab',
+      badge: 'Circuit Diagnostics',
+      title: 'Board & Component Inspection',
       description:
-        'Our ESD-safe diagnostics lab in Bengaluru features infrared BGA rework stations, 45X optical stereo microscopes, and high-resolution thermal cameras to trace 0.05V short circuits on complex motherboards.',
+        'Diagnostic tools and bench inspection to trace power issues, display faults, and component damage on laptop motherboards.',
       accent: 'border-l-4 border-l-[#cd4811]',
     },
     {
       icon: <Lock className="size-6 text-[#0059bb]" />,
-      badge: 'Zero-Data-Loss Protocol',
-      title: 'Air-Gapped Privacy & Strict NDA',
+      badge: 'Data Privacy',
+      title: 'Confidentiality & Privacy',
       description:
-        'Your NVMe SSD and sensitive client documents remain air-gapped and untouched during screen, power rail, and thermal paste repairs. We follow corporate confidentiality protocols and never ask for OS passwords.',
+        'Customer storage drives remain confidential during screen, battery, and power repairs. We follow data privacy practices and do not request OS passwords unless necessary for software troubleshooting.',
       accent: 'border-l-4 border-l-[#0059bb]',
     },
     {
       icon: <Truck className="size-6 text-[#cd4811]" />,
-      badge: 'Free Doorstep Transit',
-      title: 'Insured Chain-of-Custody Pickup',
+      badge: 'Bengaluru Service',
+      title: 'Doorstep Pickup & Delivery',
       description:
-        'Mobile dispatch vans collect and return devices across West, South, East, and North Bengaluru. Devices travel in anti-static, shockproof transit cases with instant digital tracking receipts issued at pickup.',
+        'Technician pickup and delivery service across residential and commercial localities in Bengaluru, with digital job receipt upon handover.',
       accent: 'border-l-4 border-l-[#cd4811]',
     },
   ];
@@ -43,10 +43,10 @@ export const WarrantyReliabilitySection: React.FC = () => {
     <section className="w-full bg-white py-12 border-t border-[#e5eeff]">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
         <SectionHeading
-          badge="WARRANTY &amp; LAB STANDARDS"
+          badge="SERVICE STANDARDS"
           badgeVariant="orange"
-          title="Engineered for Reliability. Backed by Written Warranty."
-          subtitle="From precision micro-soldering down to the component level to insured doorstep transit, every repair is conducted with zero compromise."
+          title="Careful Diagnostics & Component Care"
+          subtitle="From laptop diagnostics to doorstep return, every service request is handled with attention to detail and clear communication."
           align="center"
         />
 

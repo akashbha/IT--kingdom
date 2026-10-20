@@ -1,5 +1,5 @@
 import React from 'react';
-import { BlogPost } from '../data/mockData';
+import type { BlogPost } from '../types';
 import { Dialog, DialogHeader } from './ui/dialog';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';

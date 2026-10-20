@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { RepairBooking } from '../data/mockData';
+import type { RepairBooking } from '../types';
 import { trackWhatsAppClick } from '../lib/analytics';
 import {
   isSheetConnected,
@@ -197,7 +197,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       <DialogHeader
         theme="navy"
         title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
-        subtitle="Hardware Diagnostics Lab · Bengaluru Doorstep Dispatch"
+        subtitle="Hardware Diagnostics · Bengaluru Doorstep Dispatch"
         icon={<span className="material-symbols-outlined text-[22px]">build</span>}
         onClose={handleResetAndClose}
       />
@@ -339,7 +339,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                       Bengaluru Doorstep Express Pickup
                     </h4>
                     <p className="text-xs text-[#414754] mt-1 leading-relaxed">
-                      Our certified mobile van tech collects your device with instant digital chain-of-custody receipt. Safe insured transit to lab.
+                      Our technician collects your device with a digital receipt. Careful handling during transit.
                     </p>
                   </div>
 
@@ -357,14 +357,14 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                         <span className="material-symbols-outlined text-[24px]">storefront</span>
                       </div>
                       <Badge variant="surface" size="sm">
-                        Walk-In Express Lab
+                        Walk-In Desk
                       </Badge>
                     </div>
                     <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
-                      Visit Hardware Hub Directly
+                      Visit Service Desk Directly
                     </h4>
                     <p className="text-xs text-[#414754] mt-1 leading-relaxed">
-                      Bring device directly to our high-precision BGA cleanroom rework facility for immediate bench inspection while you wait.
+                      Bring your device directly to our Bengaluru service location for initial assessment.
                     </p>
                   </div>
                 </div>
@@ -578,7 +578,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     Preferred Time Window *
                   </label>
                   <span className="text-[10px] text-slate-500">
-                    Same-day requires ≥ 1 hr notice (Kolkata Time)
+                    Booking requires ≥ 1 hr notice (Kolkata Time)
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">

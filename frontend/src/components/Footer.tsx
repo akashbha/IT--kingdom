@@ -109,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/corporate-b2b"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Enterprise AMC Contracts
+                  Enterprise IT Maintenance
                 </Link>
               </li>
               <li>
@@ -117,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/services/data-recovery"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Data Recovery &amp; Forensic Backup
+                  Data Recovery &amp; Storage Backup
                 </Link>
               </li>
               <li>
@@ -133,7 +133,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   onClick={onOpenBooking}
                   className="hover:text-[#0059bb] hover:translate-x-1 text-[#cd4811] font-semibold transition-all duration-150 text-left cursor-pointer inline-flex items-center gap-1"
                 >
-                  Free Diagnostic Pickup →
+                  Diagnostic Assessment Pickup →
                 </button>
               </li>
             </ul>
@@ -148,7 +148,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/shop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Workstations &amp; Gaming Rigs
+                  Workstations &amp; Computers
                 </Link>
               </li>
               <li>
@@ -156,7 +156,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/shop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Enterprise Laptops (Dell, Lenovo, HP)
+                  Commercial Laptops (Dell, Lenovo, HP)
                 </Link>
               </li>
               <li>
@@ -164,7 +164,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/shop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Certified Refurbished MacBooks
+                  Refurbished MacBooks &amp; Laptops
                 </Link>
               </li>
               <li>
@@ -180,7 +180,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/shop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Networking Routers &amp; Server Racks
+                  Networking Routers &amp; Equipment
                 </Link>
               </li>
               <li>
@@ -211,7 +211,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/terms"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Terms of Service &amp; SLA
+                  Terms of Service
                 </Link>
               </li>
               <li>
@@ -219,7 +219,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/terms"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Hardware Warranty Terms
+                  Service Guidelines
                 </Link>
               </li>
               <li>
@@ -227,7 +227,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/blog"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Diagnostic Guides &amp; Blog
+                  IT Guides &amp; Blog
                 </Link>
               </li>
               <li>
@@ -235,7 +235,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/contact"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  GST Invoicing &amp; Lab Hubs
+                  GST Invoicing &amp; Contact Desk
                 </Link>
               </li>
               <li>

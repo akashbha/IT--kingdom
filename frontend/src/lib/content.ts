@@ -20,7 +20,6 @@
  */
 
 import { FALLBACK_SERVICES, PublicServiceItem } from '../data/fallbackServices';
-import { BLOG_POSTS } from '../data/mockData';
 
 export interface PostItem {
   title: string;
@@ -72,16 +71,7 @@ export const FALLBACK_SETTINGS: SiteSettings = {
   // postalCode, streetAddress, latitude, longitude intentionally omitted until confirmed
 };
 
-// In development, mock posts can be shown as fallback.
-// In production, only live Sheet posts are used.
-const DEV_FALLBACK_POST_ITEMS: PostItem[] = BLOG_POSTS.map((p) => ({
-  title: p.title,
-  slug: p.id,
-  category: p.category,
-  summary: p.excerpt,
-  image: p.image,
-  date: p.date,
-}));
+
 
 // 2-minute client cache TTL (120,000ms)
 const CACHE_TTL_MS = 2 * 60 * 1000;
@@ -165,14 +155,26 @@ export async function fetchPosts(forceRefresh = false): Promise<PostItem[]> {
     return livePublished;
   }
 
-  // In development, merge live posts with mock posts so the list is never empty.
-  const merged = [...livePublished];
-  for (const fb of DEV_FALLBACK_POST_ITEMS) {
-    if (!merged.some((m) => m.slug === fb.slug)) {
-      merged.push(fb);
+  // In development, merge live posts with mock posts if available
+  try {
+    const devMock = await import('../data/mockData');
+    const merged = [...livePublished];
+    for (const fb of devMock.BLOG_POSTS) {
+      if (!merged.some((m) => m.slug === fb.id)) {
+        merged.push({
+          title: fb.title,
+          slug: fb.id,
+          category: fb.category,
+          summary: fb.excerpt,
+          image: fb.image,
+          date: fb.date,
+        });
+      }
     }
+    return merged;
+  } catch {
+    return livePublished;
   }
-  return merged;
 }
 
 /**
@@ -216,30 +218,33 @@ export async function fetchPost(
   }
 
   // In development, fall back to local mock blog post
-  const local = BLOG_POSTS.find((b) => b.id === slug);
-  if (local) {
-    const bodyContent = [
-      ...(local.content || []),
-      local.keyTakeaways && local.keyTakeaways.length > 0
-        ? `### Key Takeaways\n\n${local.keyTakeaways.map((t) => `- ${t}`).join('\n')}`
-        : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+  try {
+    const devMock = await import('../data/mockData');
+    const local = devMock.BLOG_POSTS.find((b: any) => b.id === slug);
+    if (local) {
+      const bodyContent = [
+        ...(local.content || []),
+        local.keyTakeaways && local.keyTakeaways.length > 0
+          ? `### Key Takeaways\n\n${local.keyTakeaways.map((t: string) => `- ${t}`).join('\n')}`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
 
-    return {
-      found: true,
-      post: {
-        title: local.title,
-        slug: local.id,
-        category: local.category,
-        summary: local.excerpt,
-        image: local.image,
-        date: local.date,
-        body: bodyContent,
-      },
-    };
-  }
+      return {
+        found: true,
+        post: {
+          title: local.title,
+          slug: local.id,
+          category: local.category,
+          summary: local.excerpt,
+          image: local.image,
+          date: local.date,
+          body: bodyContent,
+        },
+      };
+    }
+  } catch {}
 
   return { found: false };
 }

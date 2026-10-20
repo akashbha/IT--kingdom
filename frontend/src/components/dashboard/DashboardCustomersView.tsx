@@ -16,7 +16,7 @@ import {
   X,
   History,
 } from 'lucide-react';
-import { CustomerProfile } from '../../data/mockData';
+import type { CustomerProfile } from '../../types';
 
 export interface DashboardCustomersViewProps {
   customers: CustomerProfile[];

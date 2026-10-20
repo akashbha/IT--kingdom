@@ -386,7 +386,26 @@ export async function fetchProducts(): Promise<SheetProduct[]> {
       return [];
     }
     const data = (await res.json()) as ProductsResponse;
-    return Array.isArray(data?.products) ? data.products : [];
+    const list = Array.isArray(data?.products) ? data.products : [];
+    return list
+      .filter((p: any) => {
+        const isActive =
+          p.active === true ||
+          p.Active === true ||
+          String(p.active || p.Active || '').toLowerCase() === 'true' ||
+          String(p.active || p.Active || '').toLowerCase() === 'yes';
+        const name = String(p.name || p.Name || '').trim();
+        return isActive && name.length > 0;
+      })
+      .map((p: any) => ({
+        active: true,
+        name: String(p.name || p.Name || '').trim(),
+        category: String(p.category || p.Category || 'Hardware').trim(),
+        price: String(p.price || p.Price || '0').trim(),
+        description: String(p.description || p.Description || '').trim(),
+        image: String(p.image || p['Image URL'] || p.Image || '').trim(),
+        code: String(p.code || p['Enquiry code'] || p.Code || '').trim(),
+      }));
   } catch (err) {
     console.error('Sheet GET products error:', err);
     return [];

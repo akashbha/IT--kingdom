@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ProductItem, PRODUCTS_DATA } from '../data/mockData';
+import type { ProductItem } from '../types';
 import { SEO } from '../components/SEO';
 import {
   fetchProducts,
@@ -42,10 +42,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 }) => {
   const { settings } = useSettings();
   const [products, setProducts] = useState<ProductItem[]>(
-    initialProducts && initialProducts.length > 0 ? initialProducts : PRODUCTS_DATA
+    initialProducts && initialProducts.length > 0 ? initialProducts : []
   );
   const [isLoading, setIsLoading] = useState(
-    !(initialProducts && initialProducts.length > 0) && PRODUCTS_DATA.length === 0
+    !(initialProducts && initialProducts.length > 0)
   );
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'All');
   const [selectedCondition, setSelectedCondition] = useState<string>('All');
@@ -78,9 +78,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       price: Number(sp.price) || 0,
       mrp: Number(sp.price) || 0,
       condition: 'Brand New',
-      warranty: 'Standard Warranty Included',
+      warranty: '',
       inStock: true,
-      hubLocation: 'Indiranagar Hub',
+      hubLocation: 'Bengaluru Central',
       specs: sp.description ? [sp.description] : [],
       gstRate: 18,
       icon: 'inventory_2',
@@ -88,29 +88,45 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     });
 
     const loadProducts = async () => {
-      if (initialProducts && initialProducts.length > 0) {
+      try {
+        if (initialProducts && initialProducts.length > 0) {
+          if (isMounted) {
+            setProducts(initialProducts);
+            setIsLoading(false);
+          }
+          return;
+        }
+
+        if (isSheetConnected()) {
+          try {
+            const sheetData = await fetchProducts();
+            if (isMounted && Array.isArray(sheetData) && sheetData.length > 0) {
+              setProducts(sheetData.map(mapSheetToProduct));
+              setIsLoading(false);
+              return;
+            }
+          } catch (err) {
+            console.warn('Sheet backend query failed:', err);
+          }
+        }
+
         if (isMounted) {
-          setProducts(initialProducts);
+          if (import.meta.env.DEV) {
+            try {
+              const devMock = await import('../data/mockData');
+              if (isMounted) setProducts(devMock.PRODUCTS_DATA);
+            } catch {
+              if (isMounted) setProducts([]);
+            }
+          } else {
+            setProducts([]);
+          }
           setIsLoading(false);
         }
-      }
-
-      if (isSheetConnected()) {
-        try {
-          const sheetData = await fetchProducts();
-          if (isMounted && Array.isArray(sheetData) && sheetData.length > 0) {
-            setProducts(sheetData.map(mapSheetToProduct));
-            setIsLoading(false);
-            return;
-          }
-        } catch (err) {
-          console.warn('Sheet backend query failed:', err);
+      } finally {
+        if (typeof window !== 'undefined') {
+          (window as any).__PRERENDER_READY__ = true;
         }
-      }
-
-      if (isMounted) {
-        setProducts(PRODUCTS_DATA);
-        setIsLoading(false);
       }
     };
 
@@ -130,7 +146,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       const matchesCond =
         selectedCondition === 'All' ||
         (selectedCondition === 'Brand New' && p.condition === 'Brand New') ||
-        (selectedCondition === 'Certified Refurbished' && p.condition.includes('Refurbished'));
+        (selectedCondition === 'Refurbished' && p.condition.includes('Refurbished'));
 
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
@@ -241,17 +257,18 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title="Enterprise & Commercial Hardware Store | IT Kingdom Bengaluru"
-        description="Browse certified laptops, workstations, network switches, and commercial IT accessories with official 18% GST input credit tax invoices."
+        title="IT Hardware & Computers in Bengaluru | IT Kingdom"
+        description="Browse laptops, desktop computers, network switches, and computer accessories in Bengaluru with official GST invoices and doorstep delivery."
         canonicalPath="/shop"
         schema={shopBreadcrumbSchema}
+        manualPrerenderReady={true}
       />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-3xl">
             <span className="text-[#0059bb] text-[10px] font-bold tracking-widest uppercase block mb-1">
-              OFFICIAL BENGALURU IT HARDWARE REPOSITORY
+              BENGALURU IT HARDWARE CATALOG
             </span>
             <TextEffect
               as="h1"
@@ -259,10 +276,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               per="word"
               className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
             >
-              Enterprise &amp; Commercial Hardware Store
+              IT Hardware &amp; Computers in Bengaluru
             </TextEffect>
             <p className="text-sm md:text-base text-[#414754] mt-2 font-normal leading-relaxed">
-              Genuine commercial hardware catalog with official GST tax invoices for seamless 18% input tax credit and doorstep warranty.
+              Commercial hardware catalog with official GST tax invoices for seamless 18% input tax credit and doorstep delivery.
             </p>
           </div>
 
@@ -346,7 +363,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               >
                 <option value="All">All Conditions</option>
                 <option value="Brand New">Brand New</option>
-                <option value="Certified Refurbished">Certified Refurbished</option>
+                <option value="Refurbished">Refurbished</option>
               </select>
             </div>
 

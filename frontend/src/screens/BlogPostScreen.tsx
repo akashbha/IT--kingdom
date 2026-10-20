@@ -89,10 +89,8 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
     };
   }, [slug]);
 
-  // Find local enriched post metadata if available
-  const localEnrichment = useMemo(() => {
-    return BLOG_POSTS.find((p) => p.id === slug);
-  }, [slug]);
+  // Local enriched metadata if available
+  const localEnrichment = null;
 
   // Extract Table of Contents from body markdown
   const tableOfContents = useMemo(() => {
@@ -125,7 +123,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         name: 'Battery & Power Replacement',
         slug: 'battery-replacement',
         cta: 'Experiencing rapid battery drainage or trackpad lifting?',
-        desc: 'Swift Grade-A OEM battery swaps with 1-year comprehensive replacement warranty in Bengaluru.',
+        desc: 'Battery replacements with itemized billing and diagnostic testing in Bengaluru.',
         link: '/services/battery-replacement',
         btnText: 'Book Battery Swap',
       };
@@ -135,7 +133,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         name: 'Laptop Screen Repair',
         slug: 'laptop-screen',
         cta: 'Have a flickering, cracked, or dim laptop display?',
-        desc: 'Same-day OEM panel replacement with TrueTone color profiling and hinge torque calibration.',
+        desc: 'Display panel replacements with proper color calibration and hinge inspection.',
         link: '/services/laptop-screen',
         btnText: 'Book Screen Repair',
       };
@@ -145,17 +143,17 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         name: 'Thermal Servicing & Fan Cleaning',
         slug: 'thermal-servicing',
         cta: 'Laptop overheating or throttling under workload?',
-        desc: 'Cleanroom ultrasonic dust removal, copper heatsink repasting with premium thermal pads, and fan servicing.',
+        desc: 'Internal dust removal, copper heatsink repasting with thermal pads, and fan servicing.',
         link: '/services/thermal-servicing',
         btnText: 'Book Thermal Service',
       };
     }
     if (text.includes('ssd') || text.includes('ram') || text.includes('upgrade')) {
       return {
-        name: 'Genuine NVMe SSD & RAM Spares',
+        name: 'Storage & RAM Components',
         slug: 'shop',
         cta: 'Need faster storage or memory expansion for your machine?',
-        desc: 'Browse certified Crucial & Samsung NVMe SSDs and high-speed RAM kits with free migration support.',
+        desc: 'High-speed NVMe SSDs and RAM expansion modules with installation assistance.',
         link: '/shop',
         btnText: 'Browse Hardware Upgrades',
       };
@@ -182,12 +180,12 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
     }
     if (text.includes('amc') || text.includes('downtime') || text.includes('maintenance')) {
       return {
-        name: 'Corporate AMC Consultation',
+        name: 'Corporate IT Maintenance Consultation',
         slug: 'corporate-b2b',
         cta: 'Looking to eliminate unexpected IT hardware downtime?',
-        desc: 'Preventative quarterly maintenance, 2-hour doorstep SLAs, and standby laptop loaners across Bengaluru.',
+        desc: 'Preventative quarterly servicing, on-site technician visits, and standby machines in Bengaluru.',
         link: '/corporate-b2b',
-        btnText: 'Request AMC Proposal',
+        btnText: 'Request Support Proposal',
       };
     }
     if (text.includes('backup') || text.includes('recovery')) {
@@ -262,8 +260,8 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
     );
   }
 
-  const authorName = localEnrichment?.author || 'IT Kingdom Technical Team';
-  const authorRole = localEnrichment?.authorRole || 'Hardware Diagnostics & Lab Staff';
+  const authorName = (post as any)?.author || 'IT Kingdom Technical Team';
+  const authorRole = (post as any)?.authorRole || 'Hardware Support Staff';
 
   // Article and Breadcrumb Schema Markup
   const articleSchema = {
@@ -381,7 +379,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
             </p>
           )}
 
-          {/* Genuine Author Attribution */}
+          {/* Author Attribution */}
           <div className="flex items-center gap-3 pt-3 border-t border-[#e5eeff]">
             <div className="w-10 h-10 rounded-full bg-[#d8e2ff] text-[#001a41] flex items-center justify-center font-bold text-xs shrink-0">
               ITK
@@ -479,7 +477,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         <section aria-label="Recommended Service Connection" className="bg-gradient-to-r from-[#213145] via-[#162744] to-[#0a2540] text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
             <Badge variant="orange" size="sm" className="font-bold">
-              BENGALURU LAB SERVICE CONNECTION
+              BENGALURU IT SERVICE CONNECTION
             </Badge>
             <h3 className="font-headline font-bold text-lg sm:text-xl text-white">
               {contextualService.cta}
@@ -517,7 +515,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[#0059bb] text-[10px] font-bold uppercase tracking-wider block">
-                  GENUINE OEM HARDWARE &amp; SPARES
+                  HARDWARE COMPONENTS &amp; SPARES
                 </span>
                 <h3 className="font-headline font-bold text-base sm:text-lg text-[#0b1c30]">
                   Hardware Mentioned &amp; Compatible Upgrades

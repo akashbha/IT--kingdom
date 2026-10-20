@@ -19,7 +19,7 @@ import {
   AlertTriangle,
   RotateCcw,
 } from 'lucide-react';
-import { Order, OrderItem, ProductItem } from '../../data/mockData';
+import type { Order, OrderItem, ProductItem } from '../../types';
 
 export interface DashboardSalesViewProps {
   orders: Order[];

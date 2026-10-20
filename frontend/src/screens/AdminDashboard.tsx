@@ -6,7 +6,7 @@ import {
   setStoredAdminToken,
   clearStoredAdminToken,
 } from '../services/api';
-import {
+import type {
   RepairBooking,
   ProductItem,
   BlogPost,
@@ -18,11 +18,7 @@ import {
   CustomerProfile,
   AdminAuditLog,
   HubSettings,
-  INITIAL_BOOKINGS,
-  PRODUCTS_DATA,
-  SERVICES_DATA,
-  BLOG_POSTS,
-} from '../data/mockData';
+} from '../types';
 import {
   AdminBooking,
   AdminLead,

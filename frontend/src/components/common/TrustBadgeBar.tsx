@@ -2,7 +2,7 @@ import React from 'react';
 import { NumberTicker } from '../ui/number-ticker';
 import { AnimatedGroup } from '../ui/animated-group';
 import { cn } from '../../lib/utils';
-import { Star, Clock, ShieldCheck, Building2 } from 'lucide-react';
+import { Clock, ShieldCheck, Building2, Receipt } from 'lucide-react';
 
 export interface TrustBadgeBarProps {
   className?: string;
@@ -11,35 +11,27 @@ export interface TrustBadgeBarProps {
 export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
   const items = [
     {
-      icon: <Star className="size-5 text-[#cd4811] fill-[#cd4811]" />,
-      title: (
-        <div className="font-headline font-bold text-lg text-[#0b1c30]">
-          <NumberTicker value={4.9} decimalPlaces={1} delay={0.2} /> / 5.0
-        </div>
-      ),
-      subtitle: '130+ Verified Google Reviews',
+      icon: <Building2 className="size-5 text-[#0059bb]" />,
+      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Bengaluru IT Support</div>,
+      subtitle: 'Doorstep pickup & on-site visits',
+      bg: 'bg-[#dce9ff]',
+    },
+    {
+      icon: <Clock className="size-5 text-[#cd4811]" />,
+      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Prompt Turnaround</div>,
+      subtitle: 'Regular diagnostic status updates',
       bg: 'bg-[#ffdbd0]/30',
     },
     {
-      icon: <Clock className="size-5 text-[#0059bb]" />,
-      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Same-Day Turnaround</div>,
-      subtitle: 'Free Doorstep Pickup & Return',
-      bg: 'bg-[#dce9ff]',
-    },
-    {
       icon: <ShieldCheck className="size-5 text-[#0059bb]" />,
-      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">100% Genuine OEM</div>,
-      subtitle: 'Up to 1-Year Hardware Warranty',
+      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Tested Components</div>,
+      subtitle: 'Itemized hardware replacement',
       bg: 'bg-[#dce9ff]',
     },
     {
-      icon: <Building2 className="size-5 text-[#cd4811]" />,
-      title: (
-        <div className="font-headline font-bold text-lg text-[#0b1c30]">
-          <NumberTicker value={500} delay={0.4} />+ Corporate Clients
-        </div>
-      ),
-      subtitle: 'GST-Compliant B2B Procurement',
+      icon: <Receipt className="size-5 text-[#cd4811]" />,
+      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">GST Invoicing</div>,
+      subtitle: 'B2B input tax credit invoices',
       bg: 'bg-[#ffdbd0]/30',
     },
   ];

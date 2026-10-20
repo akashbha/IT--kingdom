@@ -63,12 +63,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[16px] text-[#ffdbd0]">location_on</span>
               <span className="truncate max-w-[200px] sm:max-w-none">
-                {settings.address || 'Bengaluru (Chandra Layout, Indiranagar, Koramangala)'}
+                {settings.address || 'Bengaluru, Karnataka'}
               </span>
             </div>
             <div className="hidden md:flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[16px] text-[#d8e2ff]">schedule</span>
-              <span>{settings.hours || 'Same-Day On-Site Support • 10:00 AM - 9:30 PM'}</span>
+              <span>{settings.hours || 'On-Site IT Support • 10:00 AM - 9:30 PM'}</span>
             </div>
           </div>
 
@@ -227,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]">receipt_long</span>
-                    <span>GST Invoices &amp; AMC Slips</span>
+                    <span>GST Invoices &amp; Service Slips</span>
                   </button>
 
                   <button

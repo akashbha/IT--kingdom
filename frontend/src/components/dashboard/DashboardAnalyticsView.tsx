@@ -13,14 +13,14 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
-import {
+import type {
   RepairBooking,
   ProductItem,
   Order,
   Quotation,
   LeadItem,
   CustomerProfile,
-} from '../../data/mockData';
+} from '../../types';
 
 export interface DashboardAnalyticsViewProps {
   bookings: RepairBooking[];

@@ -15,7 +15,7 @@ import {
   X,
   FileSpreadsheet,
 } from 'lucide-react';
-import { ProductItem, StockMovement } from '../../data/mockData';
+import type { ProductItem, StockMovement } from '../../types';
 
 export interface DashboardInventoryViewProps {
   products: ProductItem[];

@@ -204,7 +204,7 @@ export default function App() {
 
             <Route
               path="/corporate-b2b"
-              element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate AMC Consultation')} />}
+              element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate Support Consultation')} />}
             />
 
             <Route

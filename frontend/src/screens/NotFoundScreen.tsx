@@ -7,8 +7,8 @@ export const NotFoundScreen: React.FC = () => {
   return (
     <div className="min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6">
       <SEO
-        title="Page Not Found (404) | IT Kingdom"
-        description="The page you are looking for could not be found. Browse IT Kingdom laptop repairs, MacBook servicing, networking, and IT hardware support across Bengaluru."
+        title="Page Not Found (404) | IT Kingdom Bengaluru"
+        description="The requested page could not be found. Return to IT Kingdom home page to book a laptop repair or explore our IT support services in Bengaluru."
         noIndex={true}
       />
       <div className="max-w-xl w-full bg-white border border-[#e5eeff] rounded-2xl p-8 sm:p-10 shadow-lg text-center space-y-6">
@@ -16,7 +16,7 @@ export const NotFoundScreen: React.FC = () => {
           HTTP 404 Error
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0b1c30] tracking-tight">
-          Page Not Found (404)
+          Page Not Found
         </h1>
         <p className="text-sm text-[#414754] leading-relaxed">
           The page you requested does not exist, has been moved, or is temporarily unavailable. 

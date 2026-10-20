@@ -1,5 +1,5 @@
 import React from 'react';
-import { ProductItem } from '../../data/mockData';
+import type { ProductItem } from '../../types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';

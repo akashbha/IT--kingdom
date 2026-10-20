@@ -17,7 +17,7 @@ import {
   Sliders,
   Boxes,
 } from 'lucide-react';
-import { AdminAuditLog } from '../../data/mockData';
+import type { AdminAuditLog } from '../../types';
 
 export interface DashboardAuditLogsViewProps {
   logs: AdminAuditLog[];

@@ -18,7 +18,7 @@ import {
   X,
   FileCheck,
 } from 'lucide-react';
-import { Quotation, QuotationLine } from '../../data/mockData';
+import type { Quotation, QuotationLine } from '../../types';
 
 export interface DashboardQuotesViewProps {
   quotes: Quotation[];

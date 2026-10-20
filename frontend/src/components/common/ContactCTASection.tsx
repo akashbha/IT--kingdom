@@ -32,7 +32,7 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
             {/* Left text lockup */}
             <div className="lg:col-span-7 space-y-4">
               <Badge variant="orange" size="sm" className="font-bold">
-                BENGALURU RAPID DISPATCH &amp; LAB BENCH
+                BENGALURU IT SERVICE &amp; DISPATCH
               </Badge>
 
               <h2 className="font-headline font-extrabold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
@@ -40,7 +40,7 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
               </h2>
 
               <p className="text-sm sm:text-base text-[#c1c6d7] leading-relaxed max-w-xl">
-                Schedule a zero-obligation diagnostic pickup across Bengaluru, request volume corporate hardware procurement, or speak directly with our senior micro-soldering engineers.
+                Schedule a diagnostic pickup across Bengaluru, request corporate hardware procurement, or speak directly with our technical support team.
               </p>
 
               {/* Action Buttons */}
@@ -113,17 +113,17 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
                   </div>
                 </div>
                 <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
-                  <span>Fast Quote &amp; Turnaround SLA →</span>
+                  <span>Fast Quote &amp; Service Inquiry →</span>
                 </div>
               </a>
 
-              {/* Lab Location */}
+              {/* Service Desk Location */}
               <div className="sm:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-[#c1c6d7]">
                 <MapPin className="size-5 text-[#ffdbd0] shrink-0" />
                 <div>
-                  <span className="font-bold text-white">Chandra Layout HQ &amp; Indiranagar Labs:</span>
+                  <span className="font-bold text-white">Bengaluru Service &amp; Dispatch:</span>
                   <span className="block text-[11px] text-[#adc7ff]">
-                    Same-day doorstep technician dispatch active across all Bengaluru zones.
+                    Doorstep technician visits available across residential and commercial localities.
                   </span>
                 </div>
               </div>

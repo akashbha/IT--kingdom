@@ -36,10 +36,10 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           icon: s.icon || 'build',
           shortDesc: s.short || '',
           fullDesc: s.long || s.short || '',
-          price: 'Free Diagnostic Assessment',
-          turnaround: 'Same Day / 24-48 Hours',
-          warranty: 'Up to 1-Year Hardware Warranty',
-          highlights: ['Chip-Level Diagnostics', 'Genuine Replacement Spares', 'Doorstep Pickup & Return'],
+          price: 'Diagnostic Assessment',
+          turnaround: '24-48 Hours',
+          warranty: '',
+          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Doorstep Pickup & Return'],
           published: true,
         })));
       } else {
@@ -63,7 +63,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     { id: 'laptop', label: 'Laptop & MacBook Repairs' },
     { id: 'cctv', label: 'CCTV & Security' },
     { id: 'network', label: 'Enterprise Wi-Fi & NAS' },
-    { id: 'amc', label: 'Corporate Fleet AMC' },
+    { id: 'amc', label: 'Corporate IT Maintenance' },
   ];
 
   const filteredServices = services.filter((svc) => {
@@ -83,22 +83,22 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
 
   const getEstimatedPrice = () => {
     if (estDevice === 'Commercial CCTV' || estIssue.includes('CCTV'))
-      return { price: 'Free Site Survey', time: '1 - 3 Days Turnkey', warranty: '2-Year On-Site Manufacturer Warranty' };
-    if (estDevice === 'Corporate Fleet' || estIssue.includes('AMC'))
-      return { price: 'From ₹499/Seat/Mo', time: '2-Hour Emergency SLA', warranty: 'Full SLA Protection + Free Loaners' };
+      return { price: 'Free Site Survey', time: '1 - 3 Days Turnkey', note: 'Site inspection & estimate' };
+    if (estDevice === 'Corporate Fleet' || estIssue.includes('Fleet') || estIssue.includes('AMC'))
+      return { price: 'From ₹499/Seat/Mo', time: 'Dedicated Support', note: 'Monthly fleet support' };
     if (estIssue.includes('Network') || estIssue.includes('Wi-Fi') || estIssue.includes('Cabling'))
-      return { price: 'Custom Blueprint', time: 'Turnkey Cabling', warranty: '5-Year Structural Warranty' };
+      return { price: 'Custom Quote', time: 'Turnkey Cabling', note: 'Office infrastructure setup' };
     if (estIssue.includes('Liquid Damage'))
-      return { price: '₹2,200 - ₹8,500', time: '24 - 48 Hours', warranty: '3 Months Lab Warranty' };
+      return { price: '₹2,200 - ₹8,500', time: '24 - 48 Hours', note: 'Board diagnostics' };
     if (estIssue.includes('Screen'))
-      return { price: '₹1,850 - ₹9,500', time: '2 - 4 Hours (Same Day)', warranty: '6 Months Replacement' };
+      return { price: '₹1,850 - ₹9,500', time: '2 - 4 Hours', note: 'Display replacement' };
     if (estIssue.includes('Battery'))
-      return { price: '₹1,450 - ₹4,800', time: '45 - 90 Minutes', warranty: '1-Year Full Warranty' };
+      return { price: '₹1,450 - ₹4,800', time: '45 - 90 Minutes', note: 'Battery replacement' };
     if (estIssue.includes('Thermal'))
-      return { price: '₹850 - ₹1,400', time: '1 Hour Express', warranty: '100% Peak Temp Drop' };
+      return { price: '₹850 - ₹1,400', time: '1 - 2 Hours', note: 'Internal dust cleaning' };
     if (estIssue.includes('Data Recovery'))
-      return { price: '₹2,500 - ₹6,500', time: '24 - 72 Hours', warranty: 'No Data, No Fee' };
-    return { price: 'Custom Quote', time: 'Same Day', warranty: 'Standard Warranty' };
+      return { price: '₹2,500 - ₹6,500', time: '24 - 72 Hours', note: 'Storage recovery' };
+    return { price: 'Custom Quote', time: 'Standard Schedule', note: 'Diagnostic inspection' };
   };
 
   const estimate = getEstimatedPrice();
@@ -106,38 +106,38 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
   const faqItems = [
     {
       id: 'faq-1',
-      title: 'What is your turnaround SLA for chip-level logic board & BGA rework?',
+      title: 'What is the turnaround time for logic board inspection and repairs?',
       badge: '24-48 Hours',
       content:
-        'Standard chip-level repairs (such as power rail shorts, backlight IC replacements, and ultrasonic chemical washes for liquid spills) are completed within 24 to 48 hours. Express same-day bench service is available for priority corporate machines and walk-in clients at our Indiranagar and Chandra Layout hubs.',
+        'Standard board repairs (such as power shorts, display IC issues, and cleaning for liquid ingress) are typically completed within 24 to 48 hours depending on parts availability. Priority inspection is available upon request for business clients.',
     },
     {
       id: 'faq-2',
-      title: 'Do you provide genuine OEM replacement panels, batteries, and keyboards?',
-      badge: '100% OEM',
+      title: 'Where are replacement panels, batteries, and keyboards sourced from?',
+      badge: 'Tested Spares',
       content:
-        'Yes. All laptop screens (Retina, OLED, 144Hz+ gaming displays), batteries, keyboards, and internal DC charging ports are sourced directly from verified OEM distributors. Hardware replacements are backed by a written 6-month to 1-year replacement warranty with zero repair copays.',
+        'All laptop screens, batteries, keyboards, and internal DC charging ports are sourced from reputable component suppliers. Replaced parts are invoiced with clear component details.',
     },
     {
       id: 'faq-3',
       title: 'How does doorstep device pickup and delivery work across Bengaluru?',
       badge: 'Free Pickup',
       content:
-        'Our dedicated mobile van fleet covers West, South, East, and North Bengaluru corridors (including Indiranagar, Koramangala, Whitefield, Chandra Layout, Nagarbhavi, and Kengeri). The technician issues an instant digital chain-of-custody tracking receipt on pickup. Devices travel in anti-static, shock-insured transit cases directly to our cleanroom rework lab.',
+        'Our service team coordinates pickup and return across Bengaluru localities. The technician issues a digital receipt upon pickup, and devices are handled with care during transit.',
     },
     {
       id: 'faq-4',
-      title: 'What is the Zero-Data-Loss protocol during hardware repairs?',
-      badge: 'Air-Gapped',
+      title: 'What is the data confidentiality protocol during hardware repairs?',
+      badge: 'Confidentiality',
       content:
-        'Your internal NVMe SSD, soldered storage, and personal operating system are completely air-gapped and untouched during screen, chassis, thermal paste, and motherboard power repairs. We follow strict corporate Non-Disclosure agreements and never ask for operating system passwords unless user-consented software diagnosis is specifically requested.',
+        'Your internal storage drives and personal operating system remain private during screen, chassis, thermal paste, and motherboard power repairs. We follow privacy standards and do not request operating system passwords unless user-consented software troubleshooting is specifically requested.',
     },
     {
       id: 'faq-5',
       title: 'Are commercial CCTV and Wi-Fi cabling projects eligible for GST tax invoices?',
       badge: 'GST Invoicing',
       content:
-        'Yes. All hardware procurement, structured Cat6/fiber trunking, 4K IP camera arrays, and Annual Maintenance Contracts (AMC) come with compliant B2B tax invoices displaying your company GSTIN for full 18% input tax credit eligibility.',
+        'Yes. All hardware procurement, structured Cat6 cabling, IP camera arrays, and corporate maintenance services come with compliant B2B tax invoices displaying your company GSTIN for full 18% input tax credit eligibility.',
     },
   ];
 
@@ -176,8 +176,8 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title="Certified IT Services & Lab Repairs | IT Kingdom Bengaluru"
-        description="Chip-level micro-soldering, MacBook logic board rework, CCTV security deployment, enterprise Cat6 cabling, and corporate AMC with guaranteed 2-hour SLA."
+        title="Laptop Repair & IT Services | IT Kingdom Bengaluru"
+        description="Explore our repair services in Bengaluru, including laptop diagnostics, screen and battery fixes, networking setup, CCTV installation, and support."
         canonicalPath="/services"
         schema={[breadcrumbSchema, faqSchema]}
       />
@@ -187,7 +187,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         <BlurFade delay={0.05}>
           <div className="max-w-3xl">
             <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
-              LAB-GRADE BENCH DIAGNOSTICS &amp; INFRASTRUCTURE
+              DIAGNOSTICS &amp; IT INFRASTRUCTURE
             </span>
             <TextEffect
               as="h1"
@@ -195,10 +195,10 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
               per="word"
               className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
             >
-              Certified IT Services &amp; Hardware Repairs
+              Laptop Repairs &amp; IT Services in Bengaluru
             </TextEffect>
             <p className="text-sm md:text-base text-[#414754] mt-2.5 leading-relaxed font-normal">
-              From ultrasonic chemical washes for liquid-damaged MacBooks to enterprise Cat6 trunking and 4K CCTV surveillance, our technicians operate with clinical precision and zero data risk.
+              From component diagnostics for liquid-damaged laptops to structured network cabling and CCTV surveillance, our technicians provide careful diagnostics and clear estimates.
             </p>
           </div>
         </BlurFade>
@@ -212,7 +212,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                   SMART BENCH CALCULATOR
                 </span>
                 <h2 className="font-headline font-bold text-xl md:text-2xl mt-1 text-white">
-                  Instant Repair Estimate &amp; Turnaround SLA
+                  Repair Estimates &amp; Turnaround Guide
                 </h2>
               </div>
               <div className="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm self-start md:self-auto text-emerald-300">
@@ -235,7 +235,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                   <option value="Windows Laptop">Dell XPS / ThinkPad / HP EliteBook</option>
                   <option value="Gaming Rig">ASUS ROG / Acer Predator / Lenovo Legion</option>
                   <option value="Commercial CCTV">Hikvision / CP PLUS IP Surveillance Array</option>
-                  <option value="Corporate Fleet">Corporate IT AMC (Multi-Seat SLA)</option>
+                  <option value="Corporate Fleet">Corporate IT Maintenance (Multi-Seat)</option>
                 </select>
               </div>
 
@@ -255,7 +255,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                   <option value="Data Recovery">Corrupted SSD / Clicking HDD File Recovery</option>
                   <option value="Commercial CCTV Installation">Commercial 4K IP CCTV &amp; NVR Setup</option>
                   <option value="Enterprise Network Cabling">Cat6 Structured Cabling &amp; UniFi Wi-Fi</option>
-                  <option value="Corporate Fleet AMC">Corporate Fleet Maintenance &amp; 2-Hr SLA</option>
+                  <option value="Corporate Fleet Maintenance">Corporate Fleet Maintenance &amp; Support</option>
                 </select>
               </div>
 
@@ -270,7 +270,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                   <div className="text-[11px] text-[#adc7ff] mt-1 flex items-center gap-2">
                     <span>⏱ {estimate.time}</span>
                     <span>•</span>
-                    <span>🛡 {estimate.warranty}</span>
+                    <span>{estimate.note}</span>
                   </div>
                 </div>
                 <Button
@@ -401,7 +401,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
             badge="TRANSPARENT WORKFLOW"
             badgeVariant="orange"
             title="Frequently Asked Questions About IT Kingdom Services"
-            subtitle="Clear policies on turnarounds, OEM parts sourcing, data privacy, and corporate invoicing."
+            subtitle="Clear policies on turnarounds, replacement parts, data privacy, and corporate invoicing."
             align="left"
           />
 

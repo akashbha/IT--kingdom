@@ -125,7 +125,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
   const contactLocalBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: 'IT Kingdom Bengaluru Diagnostic Hub',
+    name: 'IT Kingdom Bengaluru',
     telephone: settings.phone || '9620969619',
     email: settings.email || 'support@itkingdom.in',
     url: 'https://itkingdom.in/contact',
@@ -151,8 +151,8 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title="Contact Bengaluru Hardware Diagnostic Hubs | IT Kingdom"
-        description="Connect with senior IT Kingdom technicians for motherboard repair, CCTV security blueprinting, and doorstep technician dispatch in Bengaluru."
+        title="Contact Us for Laptop Repair | IT Kingdom Bengaluru"
+        description="Get in touch with IT Kingdom in Bengaluru for laptop diagnostics, computer repair quotes, office IT support, or CCTV installation inquiries."
         canonicalPath="/contact"
         schema={[contactBreadcrumbSchema, contactLocalBusinessSchema]}
       />
@@ -169,10 +169,10 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             per="word"
             className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight"
           >
-            Contact IT Kingdom Bengaluru
+            Contact IT Kingdom in Bengaluru
           </TextEffect>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            Reach our service desk via direct phone, WhatsApp, or visit our high-precision repair laboratories in Bengaluru.
+            Reach our service desk via direct phone, WhatsApp, or doorstep service request across Bengaluru.
           </p>
         </div>
 
@@ -410,10 +410,10 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                     onChange={(e) => setInquiryType(e.target.value)}
                     className="flex h-10 w-full rounded-lg border border-[#c1c6d7] bg-white px-3 py-2 text-sm text-[#0b1c30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-1 focus-visible:border-transparent focus-visible:shadow-[0_0_0_3px_rgba(0,89,187,0.14)] transition-all duration-200 ease-out cursor-pointer"
                   >
-                    <option value="Laptop / Device Repair">Laptop / Device Repair &amp; Chip-Level Diagnostics</option>
+                    <option value="Laptop / Device Repair">Laptop / Device Repair &amp; Component Diagnostics</option>
                     <option value="Hardware Purchase / Quotation">Hardware Purchase / Commercial Quotation</option>
                     <option value="CCTV Installation Inquiry">Commercial CCTV Surveillance Site Survey</option>
-                    <option value="Enterprise AMC Contract">Corporate AMC Contract Inquiry</option>
+                    <option value="Office IT Maintenance Contract">Office IT Maintenance Contract Inquiry</option>
                     <option value="Other">Other Query</option>
                   </select>
                 </div>
@@ -463,18 +463,18 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 </div>
                 <div className="flex justify-between">
                   <span className="font-semibold">Doorstep Dispatch:</span>
-                  <span className="text-emerald-700 font-bold">Same-Day Across Bengaluru</span>
+                  <span className="text-emerald-700 font-bold">Scheduled Across Bengaluru</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-[#213145] text-white p-6 rounded-2xl shadow-sm space-y-3">
               <Badge variant="orange" size="sm" hasPing>
-                EMERGENCY CHIP-LEVEL REWORK
+                URGENT COMPONENT REPAIR
               </Badge>
-              <h3 className="font-headline font-bold text-base">Direct Laboratory Access</h3>
+              <h3 className="font-headline font-bold text-base">Direct Technical Support</h3>
               <p className="text-xs text-[#d8e2ff] leading-relaxed">
-                Have a water-damaged device or critical server down? Call our master technician directly for prioritized cleanroom intake.
+                Have a water-damaged device or critical server down? Call our technician directly for prioritized diagnostic intake.
               </p>
               <div className="pt-1">
                 <a

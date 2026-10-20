@@ -62,7 +62,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
     try {
       const scopeSummary = `Office: ${officeLocation || 'Bengaluru'}. Scope: ${
-        requirements || 'Corporate AMC / Procurement RFP'
+        requirements || 'Office IT Maintenance / Procurement Inquiry'
       }. Fleet: ${laptopsCount} Laptops/Workstations, ${serversCount} Servers, ${cctvCount} CCTV channels. Est Monthly: ₹${monthlyCost.toLocaleString(
         'en-IN'
       )}.`;
@@ -95,15 +95,15 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title="Corporate IT AMC & Hardware SLAs in Bengaluru | IT Kingdom"
-        description="Eliminate workforce downtime with guaranteed 2-hour on-site technician dispatch, instant hot-swap laptop loaners, scheduled preventive thermal cleanings, and 100% GST tax invoices."
+        title="Office IT Support & Maintenance | IT Kingdom Bengaluru"
+        description="Office IT support, workstation maintenance, CCTV security setup, and structured network cabling for businesses and startups across Bengaluru."
         canonicalPath="/corporate-b2b"
       />
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-12">
         {/* Header */}
         <div className="max-w-3xl">
           <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
-            ENTERPRISE IT INFRASTRUCTURE &amp; FLEET MANAGEMENT
+            BUSINESS IT INFRASTRUCTURE &amp; FLEET MANAGEMENT
           </span>
           <TextEffect
             as="h1"
@@ -111,10 +111,10 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
             per="word"
             className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight"
           >
-            Corporate IT AMC &amp; Hardware SLAs in Bengaluru
+            Office IT Support &amp; Maintenance in Bengaluru
           </TextEffect>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            Eliminate workforce downtime with guaranteed 2-hour on-site technician dispatch, instant hot-swap laptop loaners, scheduled preventive thermal cleanings, and 100% GST tax invoices.
+            Support workforce uptime with responsive on-site technician visits, standby laptop loaners, scheduled preventive thermal cleanings, and 100% GST tax invoices.
           </p>
         </div>
 
@@ -126,15 +126,15 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
                 For Fast-Growing Teams
               </div>
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Startup Fleet AMC</h3>
+              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Startup IT Support</h3>
               <div className="text-2xl font-headline font-extrabold text-[#0059bb] mb-4">
                 ₹499 <span className="text-xs text-[#414754] font-normal">/ Seat / Month</span>
               </div>
               <p className="text-xs text-[#414754] mb-4 leading-relaxed">
-                Ideal for 10-25 laptops. Covers routine OS troubleshooting, hardware upgrades, and rapid on-site dispatch.
+                Ideal for 10-25 laptops. Covers routine OS troubleshooting, hardware upgrades, and on-site support.
               </p>
               <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>4-Hour On-Site SLA</strong></li>
+                <li className="flex items-center gap-2">✓ <strong>Responsive On-Site Visits</strong></li>
                 <li className="flex items-center gap-2">✓ 1 Standby Backup Laptop Loaner</li>
                 <li className="flex items-center gap-2">✓ Bi-Annual Thermal Overhaul &amp; Dusting</li>
                 <li className="flex items-center gap-2">✓ Unlimited Remote Desk Support</li>
@@ -158,7 +158,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
                 For Established Operations
               </div>
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Growth SME Suite</h3>
+              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Growth Business Suite</h3>
               <div className="text-2xl font-headline font-extrabold text-[#0059bb] mb-4">
                 ₹699 <span className="text-xs text-[#414754] font-normal">/ Seat / Month</span>
               </div>
@@ -166,11 +166,11 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 Ideal for 25-75 users. Complete coverage for MacBooks, Windows fleets, firewalls, and office CCTV.
               </p>
               <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>2-Hour Guaranteed Response SLA</strong></li>
-                <li className="flex items-center gap-2">✓ Up to 3 Free Standby Loaner Laptops</li>
+                <li className="flex items-center gap-2">✓ <strong>Priority Technician Response</strong></li>
+                <li className="flex items-center gap-2">✓ Up to 3 Standby Loaner Laptops</li>
                 <li className="flex items-center gap-2">✓ Quarterly Preventive Servicing</li>
                 <li className="flex items-center gap-2">✓ CCTV &amp; Ubiquiti Wi-Fi Mesh Audits</li>
-                <li className="flex items-center gap-2">✓ Priority Logic Board BGA Repair Lab Access</li>
+                <li className="flex items-center gap-2">✓ Priority Logic Board Repair Diagnostics</li>
               </ul>
             </div>
             <button
@@ -195,7 +195,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 For 75+ seats with dedicated on-premise technician options, server rack maintenance, and data sovereignty.
               </p>
               <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>1-Hour Critical Emergency SLA</strong></li>
+                <li className="flex items-center gap-2">✓ <strong>Rapid Incident Response</strong></li>
                 <li className="flex items-center gap-2">✓ Dedicated Resident Engineer Available</li>
                 <li className="flex items-center gap-2">✓ Server, SAN, NAS &amp; Cloud Snapshot Backup</li>
                 <li className="flex items-center gap-2">✓ Unlimited Loaner Machines On-Site</li>
@@ -217,7 +217,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               CUSTOM QUOTE ESTIMATOR
             </span>
             <h2 className="font-headline font-bold text-2xl text-white">
-              Interactive Corporate AMC Budget Calculator
+              Interactive Corporate IT Budget Calculator
             </h2>
             <p className="text-xs text-[#c1c6d7] mt-1">
               Adjust your hardware inventory count below to view projected monthly investment and standby loaner quota.
@@ -302,8 +302,8 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
               <div className="space-y-1.5 text-xs text-[#414754] border-t border-b border-slate-200 py-3">
                 <div className="flex justify-between">
-                  <span>Guaranteed On-Site SLA:</span>
-                  <strong className="text-emerald-700">2 Hours Across Bengaluru</strong>
+                  <span>On-Site Technician Visits:</span>
+                  <strong className="text-emerald-700">Prompt Bengaluru Dispatch</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Complimentary Standby Loaners:</span>
@@ -330,7 +330,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           <div className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm max-w-3xl mx-auto">
           <div className="text-center mb-6">
             <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
-              Submit Corporate Procurement or AMC RFP
+              Submit Corporate IT Support or Procurement RFP
             </h3>
             <p className="text-xs text-[#414754] mt-1">
               Speak directly with an enterprise accounts engineer within 30 minutes.
@@ -356,7 +356,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               </p>
               <div className="pt-2">
                 <a
-                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20AMC%20RFP%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.%20Estimated%20fleet:%20${laptopsCount}%20laptops.`}
+                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20IT%20RFP%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.%20Estimated%20fleet:%20${laptopsCount}%20laptops.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}

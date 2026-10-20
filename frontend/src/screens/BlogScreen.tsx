@@ -56,6 +56,9 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
+        if (typeof window !== 'undefined') {
+          (window as any).__PRERENDER_READY__ = true;
+        }
       });
 
     return () => {
@@ -136,7 +139,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
         name: 'Can a liquid-damaged MacBook logic board be fixed without whole-board replacement?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. In approximately 85% of cases, ultrasonic chemical cleaning and replacing shorted ceramic capacitors or charging IC power rails restores the logic board completely without costly board replacements.',
+          text: 'Many laptop service inquiries involve motherboard-level faults rather than complete unit failure. Component-level diagnostics, ultrasonic cleaning, and replacing damaged power rail capacitors or chips can often resolve the fault without replacing the entire board.',
         },
       },
       {
@@ -149,10 +152,10 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
       },
       {
         '@type': 'Question',
-        name: 'What is the turnaround time for OEM screen and battery replacements?',
+        name: 'What is the turnaround time for screen and battery replacements?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Standard OEM laptop batteries and FHD/OLED displays are replaced in 45 minutes to 3 hours on the same day at our Indiranagar and Chandra Layout Hubs.',
+          text: 'Standard laptop screen and battery replacements depend on part availability for your specific laptop model. Our technical team diagnoses the machine and provides an accurate timeline upon inspection.',
         },
       },
       {
@@ -160,7 +163,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
         name: 'Do you provide official GST tax invoices for hardware repairs and purchases?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. 100% of our repair jobs, refurbished products, and AMC contracts include official GST invoices with HSN/SAC codes for complete 18% input tax credit reimbursement.',
+          text: 'Yes. All product sales and commercial IT services include official GST invoices with HSN/SAC codes for complete 18% input tax credit reimbursement.',
         },
       },
     ],
@@ -169,10 +172,11 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title="Technical Troubleshooting & Hardware Guides | IT Kingdom Bengaluru"
-        description="Comprehensive hardware diagnostic guides, laptop overheating troubleshooting, battery safety manuals, CCTV blueprints, and network tutorials published by IT Kingdom Bengaluru."
+        title="IT Guides & Tech Troubleshooting | IT Kingdom Bengaluru"
+        description="Practical guides, computer troubleshooting advice, and hardware maintenance tips for laptop owners and office IT teams in Bengaluru."
         canonicalPath="/blog"
         schema={[breadcrumbSchema, collectionSchema, faqSchema]}
+        manualPrerenderReady={true}
       />
 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-10">
@@ -197,7 +201,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
             per="word"
             className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
           >
-            Technical Troubleshooting &amp; Hardware Guides
+            IT Guides &amp; Hardware Troubleshooting
           </TextEffect>
           <p className="text-sm md:text-base text-[#414754] leading-relaxed font-normal pt-1">
             Practical diagnostics, component-level failure analysis, enterprise networking blueprints, and safe hardware maintenance guides authored by the IT Kingdom Technical Team in Bengaluru.
@@ -254,7 +258,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 <div className="pt-4 border-t border-[#f0f4fa] flex items-center justify-between">
                   <div className="text-xs text-[#717786]">
                     <span className="block font-medium text-[#0b1c30]">{featuredPost.author}</span>
-                    <span className="text-[11px]">Hardware Lab Staff</span>
+                    <span className="text-[11px]">Technical Staff</span>
                   </div>
                   <Link
                     to={`/blog/${featuredPost.slug}`}
@@ -329,10 +333,12 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
               <BookOpen className="size-6" />
             </div>
             <p className="text-sm font-semibold text-[#0b1c30]">
-              No diagnostic guides found matching "{search}".
+              {search ? `No diagnostic guides found matching "${search}".` : 'Articles Coming Soon'}
             </p>
             <p className="text-xs text-[#717786]">
-              Try searching with different keywords like "battery", "overheating", "SSD", or "cabling".
+              {search
+                ? 'Try searching with different keywords like "battery", "overheating", "SSD", or "cabling".'
+                : 'Our technical team is preparing comprehensive laptop troubleshooting guides and hardware maintenance articles. Check back soon.'}
             </p>
             <Button
               variant="outline"
@@ -380,7 +386,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
             badge="ENGINEERING BENCH QA"
             badgeVariant="orange"
             title="Frequently Asked Hardware Diagnostic Questions"
-            subtitle="Verified answers from our Bengaluru cleanroom engineers."
+            subtitle="Verified answers from our Bengaluru technical team."
             align="left"
           />
 
@@ -390,7 +396,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 Can a liquid-damaged MacBook logic board be fixed without replacement?
               </div>
               <p className="text-xs text-[#414754] leading-relaxed font-normal">
-                Yes! Authorized centers usually demand ₹45,000+ for whole board replacements. In 85% of cases, ultrasonic chemical cleaning and replacing shorted ceramic capacitors or charging IC power rails restores the board completely for a fraction of the cost.
+                Many laptop service inquiries involve motherboard-level faults rather than complete unit failure. Component-level diagnostics, cleaning, and replacing damaged power rail capacitors or chips can often resolve the fault without replacing the entire board.
               </p>
             </div>
 
@@ -408,7 +414,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 What is the turnaround time for screen and battery replacements?
               </div>
               <p className="text-xs text-[#414754] leading-relaxed font-normal">
-                Most OEM laptop batteries and standard FHD/OLED displays are replaced in 45 minutes to 3 hours on the same day at our Indiranagar and Chandra Layout Hubs.
+                Standard laptop screen and battery replacements depend on part availability for your specific laptop model. Our technical team diagnoses the machine and provides an accurate timeline upon inspection.
               </p>
             </div>
 
@@ -417,7 +423,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 Do you provide GST tax invoices for IT hardware purchases?
               </div>
               <p className="text-xs text-[#414754] leading-relaxed font-normal">
-                Yes, 100% of our new and refurbished products and AMC contracts include official GST invoices with HSN/SAC codes for complete 18% input tax credit reimbursement.
+                Yes, all product sales and commercial IT services include official GST invoices with HSN/SAC codes for complete 18% input tax credit reimbursement.
               </p>
             </div>
           </div>

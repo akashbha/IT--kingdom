@@ -1,4 +1,4 @@
-import {
+import type {
   RepairBooking,
   ProductItem,
   BlogPost,
@@ -12,13 +12,7 @@ import {
   CustomerProfile,
   AdminAuditLog,
   HubSettings,
-  INITIAL_BOOKINGS,
-  PRODUCTS_DATA,
-  BLOG_POSTS,
-  SERVICES_DATA,
-  HUB_COVERAGE,
-  REVIEWS_DATA,
-} from '../data/mockData';
+} from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'itk_admin_token';
@@ -301,7 +295,7 @@ export const api = {
     if (remote && Array.isArray(remote)) {
       return remote;
     }
-    return INITIAL_BOOKINGS;
+    return [];
   },
 
   async getBookingById(id: string, phone?: string): Promise<any | null> {
@@ -342,7 +336,7 @@ export const api = {
     if (remote && Array.isArray(remote)) {
       return remote;
     }
-    return PRODUCTS_DATA;
+    return [];
   },
 
   async getProductById(id: string): Promise<ProductItem | null> {
@@ -378,7 +372,7 @@ export const api = {
     if (remote && Array.isArray(remote)) {
       return remote;
     }
-    return BLOG_POSTS;
+    return [];
   },
 
   async getBlogPostBySlug(idOrSlug: string): Promise<BlogPost | null> {
@@ -411,7 +405,7 @@ export const api = {
   // ==========================================
   async getServices(): Promise<ServiceItem[]> {
     const remote = await fetchJson<ServiceItem[]>('/services');
-    return remote && Array.isArray(remote) ? remote : SERVICES_DATA;
+    return remote && Array.isArray(remote) ? remote : [];
   },
 
   async getServiceById(id: string): Promise<ServiceItem | null> {
@@ -485,12 +479,12 @@ export const api = {
   // ==========================================
   async getCoverage(): Promise<HubCoverage[]> {
     const remote = await fetchJson<HubCoverage[]>('/coverage');
-    return remote && Array.isArray(remote) ? remote : HUB_COVERAGE;
+    return remote && Array.isArray(remote) ? remote : [];
   },
 
   async getReviews(): Promise<ReviewItem[]> {
     const remote = await fetchJson<ReviewItem[]>('/reviews');
-    return remote && Array.isArray(remote) ? remote : REVIEWS_DATA;
+    return remote && Array.isArray(remote) ? remote : [];
   },
 
   // ==========================================

@@ -44,25 +44,25 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Corporate offices maintaining fleets of Apple MacBooks, Lenovo ThinkPads, and Dell Latitudes.',
     ],
     coverage: [
-      'Original OEM Retina, 4K UHD, FHD IPS, and 120Hz-240Hz gaming display replacements.',
+      'High-resolution Retina, 4K UHD, FHD IPS, and high-refresh display replacements.',
       'Zero-dead-pixel inspection and digitizer touch layer assessment.',
       'Hinge re-torque, chassis torque realignment, and dust-free bezel resealing.',
       'TrueTone and ICC system color profile calibration post-installation.',
     ],
     benefits: [
-      '6-Month Written Replacement Warranty with zero deductibles.',
-      'Rapid Same-Day turnaround (2 to 4 hours) for popular MacBook and ThinkPad models.',
-      'Zero-data-loss guarantee; storage drives remain untouched during screen overhaul.',
+      'Component replacement support with itemized billing.',
+      'Prompt turnaround (2 to 4 hours) for popular laptop models.',
+      'Data confidentiality; storage drives remain untouched during screen service.',
     ],
     limitations: [
       'Panel replacement availability is subject to physical panel inventory for older or niche imports.',
       'Severe chassis frame deformation may require structural aluminum bezel straightening before panel seating.',
-      'Physical crack damage occurring after delivery is not covered under warranty.',
+      'Physical crack damage occurring after delivery is not covered.',
     ],
     process: [
-      { step: '01', title: 'Free Pickup / Lab Drop', desc: 'Doorstep pickup across Bengaluru with instant digital receipt.' },
+      { step: '01', title: 'Doorstep Pickup / Desk Drop', desc: 'Doorstep pickup across Bengaluru with instant digital receipt.' },
       { step: '02', title: 'Display Bench Inspection', desc: 'Verification of ribbon cable continuity vs LCD substrate failure.' },
-      { step: '03', title: 'OEM Fitting & Calibration', desc: 'Precision installation and TrueTone / color profile alignment.' },
+      { step: '03', title: 'Display Fitting & Calibration', desc: 'Precision installation and TrueTone / color profile alignment.' },
       { step: '04', title: 'QC & Insured Delivery', desc: 'Zero-dead-pixel test run and doorstep return.' },
     ],
   },
@@ -73,32 +73,32 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Remote workforce whose battery cycle count has exceeded 600 cycles or degraded under 70% capacity.',
     ],
     coverage: [
-      'High-density Grade-A OEM battery pack replacement for Apple, Dell, HP, and Lenovo.',
+      'High-density battery pack replacements for Apple, Dell, HP, and Lenovo.',
       'Power Management IC (PMIC) and USB Type-C Power Delivery charging circuit tests.',
       'SMBus battery gas-gauge communication and thermal sensor recalibration.',
-      'Eco-friendly and hazardous disposal certification for swollen or degraded lithium cells.',
+      'Eco-friendly and responsible disposal for swollen or degraded lithium cells.',
     ],
     benefits: [
-      '1-Year Comprehensive Replacement Warranty against swelling or rapid capacity loss.',
+      'Component replacement support against swelling or rapid capacity loss.',
       'Express 45 to 90 minute swap turnaround at our diagnostic hubs.',
       'Zero risk of aluminum chassis warping caused by continuing to charge swollen cells.',
     ],
     limitations: [
       'Does not fix underlying motherboard logic board charging circuit shorts without board-level repair.',
       'Users must perform initial full discharge-recharge calibration cycles as advised by technicians.',
-      'Third-party counterfeit chargers that output unregulated voltages will void warranty.',
+      'Third-party chargers that output unregulated voltages will void coverage.',
     ],
     process: [
       { step: '01', title: 'Battery Health Telemetry', desc: 'Cycle count analysis, internal resistance, and cell bank tests.' },
       { step: '02', title: 'Safe Cell Extraction', desc: 'Class-10,000 ESD cleanroom extraction without bending aluminum frame.' },
-      { step: '03', title: 'OEM Battery Seating', desc: 'Factory adhesive strips and PMIC gas-gauge pairing.' },
+      { step: '03', title: 'Battery Seating', desc: 'Factory adhesive strips and PMIC gas-gauge pairing.' },
       { step: '04', title: 'Burn-in & Handover', desc: '100% full-load charge/discharge validation.' },
     ],
   },
   'motherboard-repair': {
     whoItsFor: [
       'Users facing liquid coffee/water spills, complete power failure, or boot-looping laptops.',
-      'Customers quoted exorbitant ₹40k+ board replacement fees by authorized centers.',
+      'Customers quoted exorbitant ₹40k+ board replacement fees by dealership centers.',
       'Engineering teams with critical dead machines needing fast chip-level recovery.',
     ],
     coverage: [
@@ -108,14 +108,14 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Replacement of blown MOSFETs, PWM controllers, EC/IO chips, and charging ICs.',
     ],
     benefits: [
-      '3-Month Lab Warranty on all reworked board circuits.',
+      'Diagnostic support on all reworked board circuits.',
       'Saves 60% to 75% compared to purchasing an entire brand new motherboard.',
       'Zero-data compromise; internal soldered NAND / NVMe drives are preserved.',
     ],
     limitations: [
       'Heavily corroded multi-layer PCBs with broken internal inner copper traces may be non-viable.',
       'Ultrasonic wash and schematic tracing requires 24 to 48 hours for clinical stability.',
-      'A non-refundable diagnostic lab bench fee of ₹350 applies only if a board is declared completely non-viable due to burnt processor silicon.',
+      'A diagnostic inspection fee of ₹350 applies only if a board is declared non-viable due to burnt processor silicon.',
     ],
     process: [
       { step: '01', title: 'Thermal Short Isolation', desc: 'FLIR thermal camera inspection under regulated laboratory bench power.' },
@@ -138,7 +138,7 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
     ],
     benefits: [
       'Free On-Site Engineering Survey & Blueprint across Bengaluru BBMP limits.',
-      '2-Year On-Site Manufacturer Warranty on all active cameras and NVR units.',
+      'Manufacturer support on all active cameras and NVR units.',
       'Full 18% GST Input Tax Invoicing for business expensing.',
     ],
     limitations: [
@@ -150,7 +150,7 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       { step: '01', title: 'Free Site Blueprinting', desc: 'Field technician maps camera angles, blind spots, and light conditions.' },
       { step: '02', title: 'Structured Cat6 Cabling', desc: 'Neat concealed trunking and PoE gigabit switch termination.' },
       { step: '03', title: 'NVR & AI Configuration', desc: 'Human-detection tripwires, remote smartphone app sync, and passwords.' },
-      { step: '04', title: 'Handover & AMC Support', desc: 'Staff training, GST invoice delivery, and warranty registration.' },
+      { step: '04', title: 'Handover & Ongoing Support', desc: 'Staff training, GST invoice delivery, and documentation handover.' },
     ],
   },
   'network-cabling': {
@@ -163,10 +163,10 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Cat6 / Cat6A gigabit structured trunking and server rack patch panel termination.',
       'Ubiquiti UniFi & Cisco Catalyst enterprise access point deployment.',
       'VLAN segmentation for isolated corporate, guest, and VoIP communications.',
-      'Fluke-certified cable continuity, cross-talk, and bandwidth attenuation tests.',
+      'Cable continuity, cross-talk, and bandwidth attenuation tests.',
     ],
     benefits: [
-      '5-Year Structural Cabling Warranty on all certified passive infrastructure.',
+      'Long-term structural cabling support on all passive infrastructure.',
       'Zero dead-zone wireless coverage with seamless 802.11k/v/r roaming handoffs.',
       'Neat, labeled cable management for effortless future team expansions.',
     ],
@@ -179,36 +179,36 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       { step: '01', title: 'Heatmap & Load Survey', desc: 'Wi-Fi density and client capacity analysis for office layouts.' },
       { step: '02', title: 'Structured Run Installation', desc: 'Pure bare copper Cat6 trunking through conduits and cable trays.' },
       { step: '03', title: 'Rack Dressing & Patching', desc: 'Numbered patch panels, cable combs, and managed switch configuration.' },
-      { step: '04', title: 'Throughput Certification', desc: 'Fluke continuity certification and speed test sign-off.' },
+      { step: '04', title: 'Throughput Verification', desc: 'Cable continuity verification and speed test sign-off.' },
     ],
   },
-  'corporate-amc': {
+  'corporate-fleet': {
     whoItsFor: [
       'Fast-growing tech companies (15 to 200+ employees) wanting zero workforce downtime.',
-      'Fintech, healthtech, and consulting firms needing strict 2-hour SLA response.',
+      'Growing businesses and consulting firms needing responsive IT support.',
       'Operations managers looking to consolidate hardware repair, spares, and IT support under one contract.',
     ],
     coverage: [
-      'Dedicated on-site hardware technician dispatch with guaranteed 2-hour emergency SLA.',
+      'Dedicated on-site technician dispatch with prompt response times.',
       'Free hot-swap standby loaner laptops (MacBook Pro & ThinkPad) during extensive repairs.',
       'Scheduled quarterly preventive maintenance: thermal paste repasting, dusting, and OS patch audits.',
-      '100% tax-deductible monthly/annual GST invoicing with priority cleanroom lab queue.',
+      '100% tax-deductible monthly/annual GST invoicing with priority diagnostics queue.',
     ],
     benefits: [
-      'Guaranteed 2-Hour Response SLA across all Bengaluru tech corridors.',
+      'Prompt technician response across Bengaluru tech corridors.',
       'Eliminates lost engineering hours and keeps client delivery deadlines secure.',
       'Single point-of-contact (POC) Hardware Account Manager.',
     ],
     limitations: [
-      'Physical accidental liquid destruction requiring complete board replacement is billed at discounted AMC parts cost.',
-      'Minimum fleet size of 10 workstations required for dedicated SLA contracts.',
+      'Physical accidental liquid destruction requiring complete board replacement is billed at discounted maintenance parts cost.',
+      'Minimum fleet size of 10 workstations recommended for support agreements.',
       'Coverage terms apply during operating hours (Mon-Sat 9:30 AM - 8:30 PM), with emergency on-call support for critical servers.',
     ],
     process: [
       { step: '01', title: 'Fleet Health Audit', desc: 'Initial on-site assessment of all laptop models, SSD health, and batteries.' },
-      { step: '02', title: 'SLA Contract Alignment', desc: 'Selection of Startup (₹499) or Growth (₹699) per-seat coverage tiers.' },
+      { step: '02', title: 'Service Tier Alignment', desc: 'Selection of Startup (₹499) or Growth (₹699) per-seat coverage tiers.' },
       { step: '03', title: 'Standby Loaner Placement', desc: 'Configured backup laptops delivered on-site for immediate hot-swap.' },
-      { step: '04', title: 'Ongoing SLA Execution', desc: 'Quarterly thermal repasting, ticket dispatch, and monthly health reports.' },
+      { step: '04', title: 'Ongoing Support Execution', desc: 'Quarterly thermal repasting, ticket dispatch, and monthly health reports.' },
     ],
   },
   'data-recovery': {
@@ -224,7 +224,7 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Strict Non-Disclosure Agreements (NDA) with cryptographic bitstream preservation.',
     ],
     benefits: [
-      'No Data, No Recovery Fee Guarantee: Pay only when verified recoverable files are retrieved.',
+      'No Data, No Recovery Fee: Pay only when verified recoverable files are retrieved.',
       'Clinical confidentiality; sensitive accounting and IP data is never uploaded to public clouds.',
       'Direct delivery of salvaged data on secure encrypted target storage.',
     ],
@@ -244,17 +244,17 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
     whoItsFor: [
       'Users with sticky keys, non-responsive spacebars, missing keycaps, or spilled liquids.',
       'MacBook owners experiencing erratic Force Touch haptic vibration or trackpad stiffening.',
-      'Heavy typists, writers, and coders demanding original OEM tactile feedback.',
+      'Heavy typists, writers, and coders demanding original tactile feedback.',
     ],
     coverage: [
-      'OEM backlit keyboard replacements for MacBook Pro, MacBook Air, ThinkPad, and Dell.',
+      'Backlit keyboard replacements for MacBook Pro, MacBook Air, ThinkPad, and Dell.',
       'Precision rivet-mounting and chassis screw alignment matching factory tolerances.',
       'Multi-touch glass trackpad replacement, ribbon cable swaps, and haptic feedback calibration.',
       'Ultrasonic cleaning of spillage residues and chassis debris.',
     ],
     benefits: [
-      '6-Month Written Warranty on all replaced key switches and trackpad assemblies.',
-      'Fast 2 to 4 hour turnaround at our Bengaluru diagnostic lab hubs.',
+      'Service coverage on replaced key switches and trackpad assemblies.',
+      'Fast 2 to 4 hour turnaround at our Bengaluru service locations.',
       'Maintains perfect keyboard backlight uniformity and key travel.',
     ],
     limitations: [
@@ -385,14 +385,14 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
               title: fallback.name,
               category: 'laptop',
               icon: fallback.icon,
-              badge: 'Certified Service',
+              badge: 'IT Service',
               shortDesc: fallback.short,
               fullDesc: fallback.long,
               startingPrice: 1200,
               priceDisplay: 'From ₹1,200',
-              warranty: 'Standard Warranty',
-              turnaround: 'Same-Day Service',
-              highlights: ['Certified Lab Diagnosis', 'OEM Replacement Parts', 'Zero Data Loss Protocol'],
+              warranty: '',
+              turnaround: 'Scheduled Service',
+              highlights: ['Diagnostics Inspection', 'Replacement Hardware', 'Data Confidentiality'],
             });
             setOtherServices(allServices.slice(0, 3));
           } else {
@@ -427,7 +427,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
       <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#f8f9ff] py-20 px-4 text-center">
         <SEO
           title="Service Not Found | IT Kingdom Bengaluru"
-          description="The requested hardware service or lab capability does not exist or has been moved."
+          description="The requested service does not exist or has been moved."
           noIndex={true}
         />
         <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
@@ -437,7 +437,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
           Service Not Found
         </h1>
         <p className="text-sm text-[#414754] max-w-md mb-6 leading-relaxed">
-          The requested hardware repair specialty or lab diagnostic procedure could not be found.
+          The requested service could not be found.
         </p>
         <Link
           to="/services"
@@ -510,7 +510,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
-        title={`${service.title} | Bengaluru Lab & Doorstep Service`}
+        title={`${service.title} | IT Kingdom Bengaluru`}
         description={service.shortDesc}
         canonicalPath={`/services/${service.slug}`}
         schema={[serviceSchema, breadcrumbSchema]}
@@ -542,7 +542,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <Badge variant="orange" size="sm" className="font-bold text-[10px]">
-                    {service.badge || 'OEM Certified'}
+                    {service.badge || 'IT Service'}
                   </Badge>
                   {service.turnaround && (
                     <Badge variant="navy" size="sm" className="text-[10px]">
@@ -603,7 +603,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0b1c30] text-xs sm:text-sm font-semibold rounded-xl border border-[#dce9ff] transition-colors"
             >
               <Phone className="size-4 text-[#0059bb]" />
-              <span>Call Lab ({phone})</span>
+              <span>Call Desk ({phone})</span>
             </a>
           </div>
         </div>

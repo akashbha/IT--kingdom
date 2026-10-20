@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { BlogPost } from '../data/mockData';
+import type { BlogPost } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { fetchServices } from '../lib/content';
 import { getConfirmedAreas } from '../config/areas';
@@ -136,7 +136,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     '@type': 'LocalBusiness',
     '@id': `${siteUrl}/#organization`,
     name: 'IT Kingdom',
-    alternateName: 'IT Kingdom Hardware & Laptop Lab',
+    alternateName: 'IT Kingdom IT Services',
     url: siteUrl,
     logo: `${siteUrl}/icon.svg`,
     image: `${siteUrl}/icon.svg`,
@@ -197,8 +197,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   return (
     <div className="flex flex-col w-full">
       <SEO
-        title="IT Kingdom | Certified IT Hardware & Lab Repairs Bengaluru"
-        description="Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center. Same-day repair dispatch across all hubs."
+        title="Laptop Repair & IT Services in Bengaluru | IT Kingdom"
+        description="Laptop repair, CCTV installation, networking, and IT hardware support for homes and businesses across Bengaluru. On-site service and diagnostics."
         canonicalPath="/"
         schema={homeSchema}
       />
@@ -250,11 +250,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 staggerDuration={0.025}
                 className="font-headline font-extrabold text-3xl sm:text-5xl text-[#0b1c30] tracking-tight leading-[1.12]"
               >
-                Laptop Repairs, CCTV & Enterprise Hardware — Handled by Bengaluru's Trusted IT Partner
+                Laptop Repairs, CCTV & IT Hardware in Bengaluru
               </TextEffect>
 
               <p className="text-sm sm:text-base text-[#414754] max-w-2xl leading-relaxed">
-                Expert chip-level laptop repair, CCTV installation, high-speed networking, and genuine IT hardware sales — engineered for homes, fast-growing offices, and enterprises across Bengaluru.
+                Laptop repair, CCTV security setup, office networking, and computer hardware sales for homes, offices, and growing businesses in Bengaluru.
               </p>
 
               {/* Primary Service and Booking CTAs */}
@@ -288,7 +288,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onClick={() => onNavigate('corporate-b2b')}
                   className="text-xs font-bold text-[#0059bb] hover:text-[#004493] px-2 h-auto py-1"
                 >
-                  Request Corporate AMC Consultation
+                  Request Corporate Support Consultation
                 </Button>
               </div>
 
@@ -300,7 +300,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <div className="flex flex-wrap gap-2">
                   {[
                     { label: 'Screen Cracked / Flickering', price: 'From ₹1,850', icon: 'laptop_chromebook' },
-                    { label: 'Liquid Damage / Dead Board', price: 'Lab BGA Rework', icon: 'memory' },
+                    { label: 'Liquid Damage / Dead Board', price: 'Board Diagnostics', icon: 'memory' },
                     { label: 'Battery Swollen / Fast Drain', price: '45-min Swap', icon: 'battery_charging_full' },
                     { label: 'Thermal Throttling / Fan Noise', price: 'Kryonaut Repaste', icon: 'mode_fan' },
                   ].map((issue) => (
@@ -361,7 +361,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <div className="relative w-full h-64 rounded-xl overflow-hidden bg-slate-100">
                     <img
                       className="w-full h-full object-cover transform-gpu"
-                      alt="High-precision cleanroom electronics lab in Bengaluru showing a certified hardware technician working on a disassembled Apple MacBook logic board under an optical microscope."
+                      alt="Electronics diagnostics in Bengaluru showing a technician working on a disassembled laptop board."
                       src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXRkowc8HMAJuHtDVDh9JdsAdGDiHSG9iAAytkxHm3aLB3g3P4fXC6BPU13p_q-XJYPzFHlmBfHmRQb625R3OstPJJD5t0-KOT2htIVoxLTUP-51rxWPVjyQOwH0Ov9GiqF3Vvtx_jOsoz-tr8jdQMRBgbzLhlv83tmYHg3CWM21qfjKtIWfzAbuJFRAh0YRErv2Xw5LSS9mhsVo-V5tCkLfvC-ge_KI1i1F0zQSoEnpi9_MUznk74uA"
                     />
                     <div
@@ -412,8 +412,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <SectionHeading
             badge="CORE SPECIALIZATIONS"
             badgeVariant="orange"
-            title="Fast, Certified IT Services &amp; Repairs"
-            subtitle="Transparent pricing, certified technicians, and zero-data-loss protocol for personal and corporate devices across Bengaluru."
+            title="IT Services & Computer Repairs in Bengaluru"
+            subtitle="Transparent estimates, component diagnostics, and data confidentiality for personal and business devices across Bengaluru."
             align="between"
             action={
               <Link
@@ -444,10 +444,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <SectionHeading
-            badge="GENUINE IT HARDWARE CATALOG"
+            badge="IT HARDWARE CATALOG"
             badgeVariant="primary"
             title="Enterprise &amp; Commercial Hardware Catalog"
-            subtitle="New and certified refurbished hardware backed by 1-year warranty and official GST tax invoices for seamless input credit."
+            subtitle="New and tested refurbished hardware with official GST tax invoices for 18% input credit across Bengaluru."
             align="between"
             action={
               <Link
@@ -475,14 +475,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[#0059bb] text-[22px]">verified</span>
-              <span className="text-xs sm:text-sm font-bold">Up to 1-Year Comprehensive Hardware Warranty</span>
+              <span className="text-xs sm:text-sm font-bold">Hardware Support &amp; Clear Invoicing</span>
             </div>
           </div>
 
           {/* OEM Ecosystem Marquee */}
           <div className="mb-8 py-3.5 px-4 bg-white rounded-2xl border border-[#e5eeff] shadow-2xs overflow-hidden">
             <div className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider mb-2 text-center sm:text-left">
-              Quality OEM-Grade Spares &amp; Certified Hardware Diagnostics
+              Component Spares &amp; Hardware Diagnostics
             </div>
             <Marquee pauseOnHover={true} repeat={3} className="[--duration:34s]">
               {[
@@ -584,13 +584,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div className="lg:col-span-6 space-y-4">
                 <span className="inline-flex items-center gap-1.5 bg-[#dce9ff]/20 text-[#ffdbd0] text-[10px] font-bold px-3 py-1 rounded-full">
                   <span className="material-symbols-outlined text-[14px]">local_shipping</span>
-                  <span>Same-Day Doorstep Technician Dispatch</span>
+                  <span>Doorstep Technician Dispatch</span>
                 </span>
                 <h2 className="font-headline font-bold text-2xl md:text-3xl tracking-tight text-white">
-                  Active Coverage Hubs in Bengaluru
+                  Service Coverage Across Bengaluru
                 </h2>
                 <p className="text-xs sm:text-sm text-[#c1c6d7] leading-relaxed">
-                  We operate dedicated mobile service vans covering major tech corridors and residential hubs across Bengaluru for prompt diagnosis and insured device pickup.
+                  Our technicians cover residential and commercial localities across Bengaluru for diagnostics and device pickup.
                 </p>
 
                 {/* Localities Badges Grid */}
