@@ -159,7 +159,7 @@ export const DashboardInventoryView: React.FC<DashboardInventoryViewProps> = ({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Monitor real-time warehouse allocations, manage bench stock, and log audited movements.
+            Monitor warehouse allocations and manage bench stock.
           </p>
         </div>
 
@@ -527,7 +527,7 @@ export const DashboardInventoryView: React.FC<DashboardInventoryViewProps> = ({
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#0b1c30]">Manual Stock Adjustment</h3>
-                <p className="text-xs text-slate-500">Update inventory counts with audit logging</p>
+                <p className="text-xs text-slate-500">Update inventory counts</p>
               </div>
             </div>
 

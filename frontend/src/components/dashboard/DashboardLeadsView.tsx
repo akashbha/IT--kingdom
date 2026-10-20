@@ -377,7 +377,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                     Create Service Inquiry / Corporate Lead
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Direct manual inquiry intake recorded in database and audit ledger.
+                    Direct manual inquiry intake.
                   </p>
                 </div>
               </div>
@@ -560,7 +560,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Are you sure you want to delete this customer inquiry? It will be permanently removed from the CRM database and audit logs will record this action.
+              Are you sure you want to delete this customer inquiry? It will be permanently removed.
             </p>
 
             <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">

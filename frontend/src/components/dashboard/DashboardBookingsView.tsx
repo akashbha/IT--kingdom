@@ -817,7 +817,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Are you sure you want to cancel or delete this repair booking? The ticket will be removed from active dispatch schedules and archived in the immutable audit log.
+              Are you sure you want to cancel or delete this repair booking? The ticket will be removed from active dispatch schedules.
             </p>
 
             <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">

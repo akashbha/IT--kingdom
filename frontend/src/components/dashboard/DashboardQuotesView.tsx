@@ -256,7 +256,7 @@ export const DashboardQuotesView: React.FC<DashboardQuotesViewProps> = ({
   };
 
   const handleDelete = async (quoteId: string) => {
-    if (!window.confirm(`Delete quotation ${quoteId}? This action will be audited.`)) return;
+    if (!window.confirm(`Delete quotation ${quoteId}?`)) return;
     try {
       const res = await onDeleteQuote(quoteId);
       if (!res.success) {

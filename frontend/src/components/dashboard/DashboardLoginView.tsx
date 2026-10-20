@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  ShieldCheck,
   AlertCircle,
   ArrowLeft,
   Loader2,
@@ -215,22 +214,9 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
             <BrandLogo variant="dark" size="login" animated={true} />
           </div>
 
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#ea580c] bg-orange-950/40 border border-orange-700/40 px-2.5 py-0.5 rounded-full">
-              Executive Portal
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/40 border border-emerald-700/40 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              TLS Encrypted
-            </span>
-          </div>
-
           <h1 className="text-xl font-bold text-white tracking-tight">
-            Control Hub Administration
+            Admin sign-in
           </h1>
-          <p className="text-xs text-slate-400 mt-1 font-medium">
-            Bengaluru IT Hardware &amp; Chip-Level Diagnostics
-          </p>
         </div>
 
         {/* Error Feedback Banner */}
@@ -249,10 +235,10 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         <div className="flex flex-col items-center justify-center space-y-4 my-4">
           <div className="text-center">
             <p className="text-xs text-slate-300 font-medium mb-1">
-              Sign in with your authorized Google Account
+              Sign in with your Google account
             </p>
-            <p className="text-[11px] text-slate-500">
-              Only approved staff emails configured in Google Apps Script can access this dashboard.
+            <p className="text-[11px] text-slate-400">
+              Only email addresses approved by the owner can open this dashboard
             </p>
           </div>
 
@@ -278,14 +264,6 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
               <span>Connecting to Google Identity Services...</span>
             </div>
           )}
-        </div>
-
-        {/* Security Footer Notice */}
-        <div className="mt-8 pt-5 border-t border-[#1b2d47]/80 text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-            <ShieldCheck className="size-3.5 text-blue-400" />
-            <span>Authorized access only. All actions logged to immutable audit records.</span>
-          </div>
         </div>
       </motion.div>
     </div>
