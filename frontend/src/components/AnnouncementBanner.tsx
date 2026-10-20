@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSettings } from '../context/SettingsContext';
+import { Icon } from './ui/Icon';
 
 const DISMISSED_STORAGE_KEY = 'itk_dismissed_announcement_text';
 
@@ -37,7 +38,7 @@ export const AnnouncementBanner: React.FC = () => {
   return (
     <aside aria-label="Announcement" className="w-full bg-gradient-to-r from-amber-600 via-orange-600 to-amber-600 text-white text-xs font-semibold py-2 px-4 shadow-md flex items-center justify-between gap-3 relative z-50">
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center flex-1 pr-2">
-        <span className="material-symbols-outlined text-[17px] text-amber-200 shrink-0">campaign</span>
+        <Icon name="campaign" className="text-[17px] text-amber-200 shrink-0" />
         <span className="leading-snug">{settings.announcement}</span>
       </div>
       <button
@@ -47,7 +48,7 @@ export const AnnouncementBanner: React.FC = () => {
         title="Dismiss announcement"
         aria-label="Dismiss announcement"
       >
-        <span className="material-symbols-outlined text-[16px]">close</span>
+        <Icon name="close" className="text-[16px]" />
       </button>
     </aside>
   );

@@ -23,6 +23,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { Icon } from '../components/ui/Icon';
 
 interface ServiceDetailScreenProps {
   onOpenBooking: (serviceName?: string) => void;
@@ -444,7 +445,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
           to="/services"
           className="inline-flex items-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition-colors"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <Icon name="arrow_back" className="text-[18px]" />
           <span>View All IT Kingdom Services</span>
         </Link>
       </div>
@@ -536,9 +537,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-[#eff4ff]">
             <div className="flex items-start gap-4">
               <div className="w-16 h-16 rounded-2xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center shrink-0 shadow-2xs">
-                <span className="material-symbols-outlined text-[32px]">
-                  {service.icon || 'build'}
-                </span>
+                <Icon name={service.icon || 'build'} className="text-[32px]" />
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
@@ -761,7 +760,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
                 >
                   <div>
                     <div className="w-10 h-10 rounded-xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center mb-3">
-                      <span className="material-symbols-outlined text-[20px]">{s.icon || 'build'}</span>
+                      <Icon name={s.icon || 'build'} className="text-[20px]" />
                     </div>
                     <Link to={`/services/${s.id}`} className="block">
                       <h4 className="font-headline font-bold text-sm text-[#0b1c30] hover:text-[#0059bb] transition-colors">

@@ -18,6 +18,7 @@ import {
   Share2,
   BookOpen,
   ArrowRight,
+  ArrowLeft,
   CheckCircle2,
   List,
   Wrench,
@@ -263,7 +264,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
           to="/blog"
           className="inline-flex items-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition-colors"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <ArrowLeft className="size-4" aria-hidden="true" />
           <span>Back to All Diagnostic Guides</span>
         </Link>
       </div>

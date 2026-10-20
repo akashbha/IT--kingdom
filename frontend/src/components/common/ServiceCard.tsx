@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { Icon } from '../ui/Icon';
 import type { ServiceItem } from '../../types';
 import { MagicCard } from '../ui/magic-card';
 import { cn } from '../../lib/utils';
@@ -35,9 +36,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         {/* Card Header: Icon & Badges */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="w-12 h-12 rounded-xl bg-[#dce9ff] flex items-center justify-center text-[#0059bb] group-hover:bg-[#0059bb] group-hover:text-white group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300 ease-out shadow-2xs">
-            <span className="material-symbols-outlined text-[24px]">
-              {service.icon || 'build'}
-            </span>
+            <Icon name={service.icon || 'build'} className="text-[24px]" />
           </div>
           <div className="flex flex-wrap items-center gap-1.5 justify-end">
             {service.badge && (
@@ -70,9 +69,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           <ul className="space-y-1.5 mb-4 pt-2 border-t border-[#f0f4fa] text-xs text-[#314865]">
             {service.highlights.slice(0, 3).map((item, idx) => (
               <li key={idx} className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[15px] text-emerald-600 shrink-0">
-                  check_circle
-                </span>
+                <Icon name="check_circle" className="text-[15px] text-emerald-600 shrink-0" />
                 <span className="truncate">{item}</span>
               </li>
             ))}
@@ -107,9 +104,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           className="inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] hover:text-[#004493] transition-colors group/link py-1 px-2 rounded hover:bg-[#eff4ff]"
         >
           <span>Details</span>
-          <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover/link:translate-x-1">
-            arrow_forward
-          </span>
+          <Icon name="arrow_forward" className="text-[16px] transition-transform duration-200 group-hover/link:translate-x-1" />
         </Link>
       </div>
     </MagicCard>

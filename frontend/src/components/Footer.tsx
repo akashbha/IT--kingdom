@@ -8,6 +8,7 @@ import {
   trackWhatsAppClick,
 } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
+import { Icon } from './ui/Icon';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -45,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <div className="space-y-2.5 text-xs text-[#414754]">
               {settings.phone && (
                 <div className="flex items-start gap-2 group">
-                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">call</span>
+                  <Icon name="call" className="text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform" />
                   <a
                     className="hover:text-[#0059bb] transition-colors"
                     href={`tel:${settings.phone}`}
@@ -57,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               )}
               {settings.whatsapp && (
                 <div className="flex items-start gap-2 group">
-                  <span className="material-symbols-outlined text-[18px] text-emerald-600 shrink-0 group-hover:scale-110 transition-transform">chat</span>
+                  <Icon name="chat" className="text-[18px] text-emerald-600 shrink-0 group-hover:scale-110 transition-transform" />
                   <a
                     className="hover:text-emerald-700 transition-colors"
                     href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
@@ -73,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               )}
               {settings.email && (
                 <div className="flex items-start gap-2 group">
-                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">mail</span>
+                  <Icon name="mail" className="text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform" />
                   <a
                     className="hover:text-[#0059bb] transition-colors"
                     href={`mailto:${settings.email}`}
@@ -85,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               )}
               {settings.address && (
                 <div className="flex items-start gap-2 group">
-                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">location_on</span>
+                  <Icon name="location_on" className="text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform" />
                   <span>{settings.address}</span>
                 </div>
               )}

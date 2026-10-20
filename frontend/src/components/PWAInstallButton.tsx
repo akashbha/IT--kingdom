@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { Icon } from './ui/Icon';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
@@ -24,7 +25,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         }`}
         title="Install IT Kingdom as native app on your Laptop or Mobile"
       >
-        <span className="material-symbols-outlined text-[16px]">download_for_offline</span>
+        <Icon name="download_for_offline" className="text-[16px]" />
         <span>Install App</span>
       </button>
     );
@@ -41,7 +42,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
           }`}
           title="Install on iPhone / iPad"
         >
-          <span className="material-symbols-outlined text-[16px] text-[#0059bb]">install_mobile</span>
+          <Icon name="install_mobile" className="text-[16px] text-[#0059bb]" />
           <span>Install iOS</span>
         </button>
 
@@ -62,18 +63,18 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                   onClick={() => setShowIOSGuide(false)}
                   className="text-slate-400 hover:text-slate-700"
                 >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
+                  <Icon name="close" className="text-[18px]" />
                 </button>
               </div>
 
               <div className="space-y-3 text-xs text-[#414754]">
                 <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
                   <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">1</span>
-                  <p>Tap the <strong>Share</strong> button <span className="material-symbols-outlined text-[14px] align-middle">ios_share</span> in your Safari bottom bar.</p>
+                  <p>Tap the <strong>Share</strong> button <Icon name="ios_share" className="text-[14px] align-middle inline-block" /> in your Safari bottom bar.</p>
                 </div>
                 <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
                   <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">2</span>
-                  <p>Scroll down in the action sheet and select <strong>&quot;Add to Home Screen&quot;</strong> <span className="material-symbols-outlined text-[14px] align-middle">add_box</span>.</p>
+                  <p>Scroll down in the action sheet and select <strong>&quot;Add to Home Screen&quot;</strong> <Icon name="add_box" className="text-[14px] align-middle inline-block" />.</p>
                 </div>
                 <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
                   <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">3</span>
@@ -107,7 +108,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
       }`}
       title="Install IT Kingdom App"
     >
-      <span className="material-symbols-outlined text-[16px]">devices</span>
+      <Icon name="devices" className="text-[16px]" />
       <span className="hidden sm:inline">Get App</span>
       <span className="sm:hidden">App</span>
     </button>

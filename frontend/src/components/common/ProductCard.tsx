@@ -2,6 +2,7 @@ import React from 'react';
 import type { ProductItem } from '../../types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { Icon } from '../ui/Icon';
 import { cn } from '../../lib/utils';
 import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
@@ -77,9 +78,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             />
           ) : (
             <div className="flex flex-col items-center justify-center text-[#0059bb]">
-              <span className="material-symbols-outlined text-[48px] opacity-80 group-hover:scale-105 transition-transform duration-300 ease-out">
-                {product.icon || 'inventory_2'}
-              </span>
+              <Icon
+                name={product.icon || 'inventory_2'}
+                className="text-[48px] opacity-80 group-hover:scale-105 transition-transform duration-300 ease-out"
+              />
               <span className="text-[10px] text-[#717786] font-semibold mt-1">
                 {product.category}
               </span>
@@ -124,9 +126,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <ul className="space-y-1 mb-4 text-[11px] text-[#414754]">
             {product.specs.slice(0, 3).map((spec, i) => (
               <li key={i} className="flex items-start gap-1.5 line-clamp-1">
-                <span className="material-symbols-outlined text-[14px] text-[#0059bb] shrink-0 mt-0.5">
-                  done
-                </span>
+                <Icon name="done" className="text-[14px] text-[#0059bb] shrink-0 mt-0.5" />
                 <span className="truncate">{spec}</span>
               </li>
             ))}

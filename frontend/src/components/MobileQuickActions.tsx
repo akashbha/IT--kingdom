@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useSettings } from '../context/SettingsContext';
 import { SPRING_PRESETS } from '../lib/motion';
+import { Icon } from './ui/Icon';
 
 interface MobileQuickActionsProps {
   onOpenBooking: () => void;
@@ -81,7 +82,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
                 >
                   <span>WhatsApp Chat</span>
-                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  <Icon name="chat" className="text-[18px]" />
                 </motion.a>
               )}
 
@@ -99,7 +100,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
                 >
                   <span>Call {displayPhone}</span>
-                  <span className="material-symbols-outlined text-[18px]">call</span>
+                  <Icon name="call" className="text-[18px]" />
                 </motion.a>
               )}
 
@@ -119,7 +120,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                 className="flex items-center gap-2 bg-[#cd4811] hover:bg-[#a73400] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors cursor-pointer"
               >
                 <span>Book Diagnostic</span>
-                <span className="material-symbols-outlined text-[18px]">build</span>
+                <Icon name="build" className="text-[18px]" />
               </motion.button>
             </motion.div>
           )}
@@ -136,9 +137,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
           }`}
           title="Quick Contact & Support"
         >
-          <span className="material-symbols-outlined text-[26px]">
-            {isOpen ? 'close' : 'forum'}
-          </span>
+          <Icon name={isOpen ? 'close' : 'forum'} className="text-[26px]" />
         </motion.button>
       </div>
     </>

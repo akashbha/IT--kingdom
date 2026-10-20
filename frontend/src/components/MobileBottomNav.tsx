@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SPRING_PRESETS } from '../lib/motion';
+import { Icon } from './ui/Icon';
 
 interface MobileBottomNavProps {
   currentScreen: string;
@@ -46,9 +47,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               }`}
             >
               <div className="relative">
-                <span className={`material-symbols-outlined text-[22px] ${isActive ? 'font-black' : ''}`}>
-                  {item.icon}
-                </span>
+                <Icon name={item.icon} className={`text-[22px] ${isActive ? 'font-black' : ''}`} />
 
                 {/* Active indicator dot */}
                 {isActive && (

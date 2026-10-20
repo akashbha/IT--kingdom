@@ -23,6 +23,7 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogHeader } from '../components/ui/dialog';
 import { TextEffect } from '../components/ui/text-effect';
+import { Icon } from '../components/ui/Icon';
 import { ProductCard } from '../components/common/ProductCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { AnimatedGroup } from '../components/ui/animated-group';
@@ -577,7 +578,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               <DialogHeader
                 theme="navy"
                 title={`Product Inquiry: ${enquiryProduct.name}`}
-                icon={<span className="material-symbols-outlined text-[20px]">shopping_bag</span>}
+                icon={<Icon name="shopping_bag" className="text-[20px]" />}
                 onClose={handleCloseEnquiry}
               />
 
@@ -607,7 +608,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => trackWhatsAppClick('shop_enquiry_success', enqRef)}
                         className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
                       >
-                        <span className="material-symbols-outlined text-[16px]">chat</span>
+                        <Icon name="chat" className="text-[16px]" />
                         <span>Chat on WhatsApp</span>
                       </a>
                       <Button
@@ -644,7 +645,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         >
                           <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1">
                             <div className="font-bold flex items-center gap-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
+                              <Icon name="error" className="text-[16px] text-rose-600" />
                               <span>{enqError}</span>
                             </div>
                             {settings.whatsapp && (

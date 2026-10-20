@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../ui/badge';
+import { Icon } from '../ui/Icon';
 import { cn } from '../../lib/utils';
 import { Clock, User, ArrowRight } from 'lucide-react';
 
@@ -41,7 +42,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[#0059bb]">
-              <span className="material-symbols-outlined text-4xl">article</span>
+              <Icon name="article" className="text-4xl" />
             </div>
           )}
           {post.category && (

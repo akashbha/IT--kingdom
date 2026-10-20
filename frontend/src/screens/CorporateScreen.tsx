@@ -8,6 +8,7 @@ import { InView } from '../components/ui/in-view';
 import { motion, AnimatePresence } from 'motion/react';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { useSettings } from '../context/SettingsContext';
+import { Icon } from '../components/ui/Icon';
 
 import {
   isSheetConnected,
@@ -346,7 +347,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               transition={{ type: 'spring', damping: 22, stiffness: 260 }}
               className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2 text-emerald-900 shadow-2xs"
             >
-              <span className="material-symbols-outlined text-[32px] text-emerald-600">check_circle</span>
+              <Icon name="check_circle" className="text-[32px] text-emerald-600" />
               <div className="font-bold text-sm">RFP Proposal Inquiry Received!</div>
               {leadRef && (
                 <div className="text-xs font-mono font-bold text-emerald-800 bg-white/70 py-1 px-3 rounded-md inline-block border border-emerald-200">
@@ -365,7 +366,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                     onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}
                     className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    <Icon name="chat" className="text-[16px]" />
                     <span>Connect with Team on WhatsApp</span>
                   </a>
                 </div>
@@ -396,7 +397,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   >
                     <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
                       <div className="flex items-center gap-2 font-bold">
-                        <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
+                        <Icon name="error" className="text-[16px] text-rose-600" />
                         <span>{errorMessage}</span>
                       </div>
                       {settings.whatsapp && (
@@ -409,7 +410,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
                           >
-                            <span className="material-symbols-outlined text-[14px]">chat</span>
+                            <Icon name="chat" className="text-[14px]" />
                             <span>Reach Accounts Desk on WhatsApp ({settings.whatsapp}) →</span>
                           </a>
                         </div>
@@ -509,13 +510,13 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 >
                   {isSubmitting ? (
                     <>
-                      <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                      <Icon name="progress_activity" className="text-[16px] animate-spin" />
                       <span>Submitting RFP...</span>
                     </>
                   ) : (
                     <>
                       <span>Submit Corporate RFP Request</span>
-                      <span className="material-symbols-outlined text-[16px]">send</span>
+                      <Icon name="send" className="text-[16px]" />
                     </>
                   )}
                 </button>

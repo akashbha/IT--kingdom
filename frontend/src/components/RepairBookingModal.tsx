@@ -20,6 +20,7 @@ import { Input } from './ui/input';
 import { TransitionPanel } from './ui/transition-panel';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSettings } from '../context/SettingsContext';
+import { Icon } from './ui/Icon';
 
 interface RepairBookingModalProps {
   isOpen: boolean;
@@ -223,7 +224,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         theme="navy"
         title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
         subtitle="Hardware Diagnostics · Bengaluru Doorstep Dispatch"
-        icon={<span className="material-symbols-outlined text-[22px]">build</span>}
+        icon={<Icon name="build" className="text-[22px]" />}
         onClose={handleResetAndClose}
       />
 
@@ -354,7 +355,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#d8e2ff] text-[#0059bb] flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[22px]">two_wheeler</span>
+                        <Icon name="two_wheeler" className="text-[22px]" />
                       </div>
                       <Badge variant="success" size="sm">
                         Doorstep
@@ -379,7 +380,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#ffdbd0] text-[#a73400] flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[22px]">storefront</span>
+                        <Icon name="storefront" className="text-[22px]" />
                       </div>
                       <Badge variant="surface" size="sm">
                         Centre Desk
@@ -404,7 +405,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[22px]">devices</span>
+                        <Icon name="devices" className="text-[22px]" />
                       </div>
                       <Badge variant="primary" size="sm">
                         Online
@@ -450,7 +451,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
               {/* Zero-Data Loss Notice */}
               <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-                <span className="material-symbols-outlined text-[18px] text-amber-700 shrink-0">lock</span>
+                <Icon name="lock" className="text-[18px] text-amber-700 shrink-0" />
                 <div>
                   <span className="font-bold">Zero-Data Loss Protocol Guaranteed:</span> Your internal SSD / storage is untouched during screen, power, and motherboard diagnostics.
                 </div>
@@ -503,7 +504,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
                       <div className="flex items-center gap-2 font-bold">
-                        <span className="material-symbols-outlined text-[18px] text-rose-600">error</span>
+                        <Icon name="error" className="text-[18px] text-rose-600" />
                         <span>{errorMessage}</span>
                       </div>
                       {settings.whatsapp && (
@@ -517,7 +518,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
                           >
-                            <span className="material-symbols-outlined text-[16px]">chat</span>
+                            <Icon name="chat" className="text-[16px]" />
                             <span>Chat directly on WhatsApp ({settings.whatsapp}) →</span>
                           </a>
                         </div>
@@ -603,7 +604,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
               {serviceMode === 'online' && (
                 <div className="p-3 bg-[#eff4ff] rounded-xl border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-blue-600">contact_support</span>
+                  <Icon name="contact_support" className="text-[18px] text-blue-600" />
                   <span>Our technician will contact you on WhatsApp / Phone to initiate the remote diagnostic session.</span>
                 </div>
               )}
@@ -692,7 +693,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
           {step === 4 && (
             <div className="text-center py-4 space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-                <span className="material-symbols-outlined text-[36px]">verified</span>
+                <Icon name="verified" className="text-[36px]" />
               </div>
               <div>
                 <Badge
@@ -752,7 +753,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[18px]">manage_search</span>
+                    <Icon name="manage_search" className="text-[18px]" />
                     <span>Track Reference Number</span>
                   </button>
                 )}
@@ -765,7 +766,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     onClick={() => trackWhatsAppClick('booking_modal_success', bookingRef)}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-600 transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <Icon name="chat" className="text-[18px]" />
                     <span>WhatsApp Desk</span>
                   </a>
                 )}

@@ -15,6 +15,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { AdminContentService } from '../../services/sheetService';
+import { Icon } from '../ui/Icon';
 
 interface DashboardServicesViewProps {
   services: AdminContentService[];
@@ -164,9 +165,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="size-10 rounded-xl bg-blue-50 border border-blue-100 text-[#0059bb] flex items-center justify-center font-bold">
-                  <span className="material-symbols-outlined text-[20px]">
-                    {s.icon || 'build'}
-                  </span>
+                  <Icon name={s.icon || 'build'} className="text-[20px]" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] text-slate-400 font-semibold">Order #{s.order || 1}</span>

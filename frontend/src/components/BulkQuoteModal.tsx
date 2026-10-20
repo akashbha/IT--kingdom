@@ -200,9 +200,7 @@ export const BulkQuoteModal: React.FC<BulkQuoteModalProps> = ({
               {errorMessage && (
                 <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 space-y-2">
                   <div className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-rose-600 shrink-0 mt-0.5">
-                      error
-                    </span>
+                    <Icon name="error" className="text-[16px] text-rose-600 shrink-0 mt-0.5" />
                     <span>{errorMessage}</span>
                   </div>
                   {settings.whatsapp && (

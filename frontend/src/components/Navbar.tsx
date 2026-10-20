@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { Popover } from './ui/popover';
 import { trackPhoneContactClick } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
+import { Icon } from './ui/Icon';
 
 
 interface NavbarProps {
@@ -62,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-4 sm:gap-6">
             {settings.address && (
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#ffdbd0]">location_on</span>
+                <Icon name="location_on" className="text-[16px] text-[#ffdbd0]" />
                 <span className="truncate max-w-[200px] sm:max-w-none">
                   {settings.address}
                 </span>
@@ -70,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
             {settings.hours && (
               <div className="hidden md:flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#d8e2ff]">schedule</span>
+                <Icon name="schedule" className="text-[16px] text-[#d8e2ff]" />
                 <span>{settings.hours}</span>
               </div>
             )}
@@ -86,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-1 text-[#ffdbd0] hover:text-white transition-colors text-xs font-semibold cursor-pointer"
               title="Track your repair status using Token ID"
             >
-              <span className="material-symbols-outlined text-[15px]">manage_search</span>
+              <Icon name="manage_search" className="text-[15px]" />
               <span className="hidden sm:inline">Track Token</span>
             </button>
 
@@ -96,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 href={`tel:${settings.phone}`}
                 onClick={() => trackPhoneContactClick(settings.phone, 'navbar_top_bar')}
               >
-                <span className="material-symbols-outlined text-[16px]">call</span>
+                <Icon name="call" className="text-[16px]" />
                 <span>{settings.phone}</span>
               </a>
             )}
@@ -179,7 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 title="Customer &amp; Owner Portal Menu"
                 className="w-9 h-9 rounded-full bg-[#0059bb] hover:bg-[#004493] flex items-center justify-center text-white shrink-0 shadow-sm transition-colors cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2"
               >
-                <span className="material-symbols-outlined text-[18px]">person</span>
+                <Icon name="person" className="text-[18px]" />
                 <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
               </button>
 
@@ -210,7 +211,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[18px]">manage_search</span>
+                    <Icon name="manage_search" className="text-[18px]" />
                     <span>Track Any Token / Ticket</span>
                   </button>
 
@@ -221,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[18px]">build</span>
+                    <Icon name="build" className="text-[18px]" />
                     <span>Book Diagnostic Repair</span>
                   </button>
 
@@ -232,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                    <Icon name="receipt_long" className="text-[18px]" />
                     <span>GST Invoices &amp; Service Slips</span>
                   </button>
 
@@ -243,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[18px]">two_wheeler</span>
+                    <Icon name="two_wheeler" className="text-[18px]" />
                     <span>Bengaluru Van Dispatch</span>
                   </button>
                 </div>
@@ -265,9 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="lg:hidden p-2 rounded-lg text-[#0b1c30] hover:bg-[#eff4ff]"
               aria-label="Toggle Navigation Menu"
             >
-              <span className="material-symbols-outlined text-[24px]">
-                {mobileMenuOpen ? 'close' : 'menu'}
-              </span>
+              <Icon name={mobileMenuOpen ? 'close' : 'menu'} className="text-[24px]" />
             </button>
           </div>
         </div>
@@ -301,7 +300,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="w-full flex items-center gap-2 bg-[#eff4ff] text-[#0059bb] px-3 py-2 rounded-lg text-xs font-bold"
               >
-                <span className="material-symbols-outlined text-[18px]">manage_search</span>
+                <Icon name="manage_search" className="text-[18px]" />
                 <span>Track Repair Token Status</span>
               </button>
 
@@ -337,7 +336,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         href={`tel:${settings.phone}`}
                         className="flex items-center justify-center gap-1.5 bg-[#eff4ff] text-[#0059bb] py-2 rounded-lg font-bold text-xs"
                       >
-                        <span className="material-symbols-outlined text-[16px]">call</span>
+                        <Icon name="call" className="text-[16px]" />
                         <span>Call Hub</span>
                       </a>
                     )}
@@ -348,7 +347,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         rel="noopener noreferrer"
                         className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white py-2 rounded-lg font-bold text-xs"
                       >
-                        <span className="material-symbols-outlined text-[16px]">chat</span>
+                        <Icon name="chat" className="text-[16px]" />
                         <span>WhatsApp</span>
                       </a>
                     )}

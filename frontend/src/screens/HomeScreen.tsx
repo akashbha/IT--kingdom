@@ -26,6 +26,7 @@ import { ArticleCard } from '../components/common/ArticleCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction, trackServiceAreaCheck } from '../lib/analytics';
 import { ArrowRight, Star, MapPin, CheckCircle2, Search } from 'lucide-react';
+import { Icon } from '../components/ui/Icon';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -268,7 +269,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   variant="orange"
                   size="lg"
                   onClick={() => onOpenBooking()}
-                  leftIcon={<span className="material-symbols-outlined text-[20px]">build</span>}
+                  leftIcon={<Icon name="build" className="text-[20px]" />}
                   className="px-6 py-3.5 text-sm font-bold shadow-md"
                 >
                   Book a Repair / Free Diagnosis
@@ -277,7 +278,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   variant="secondary"
                   size="lg"
                   onClick={() => onNavigate('shop')}
-                  leftIcon={<span className="material-symbols-outlined text-[20px]">inventory_2</span>}
+                  leftIcon={<Icon name="inventory_2" className="text-[20px]" />}
                   className="px-6 py-3.5 text-sm font-semibold shadow-xs"
                 >
                   Explore Hardware Shop
@@ -318,9 +319,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       }}
                       className="inline-flex items-center gap-1.5 bg-white hover:bg-[#eff4ff] text-[#0b1c30] hover:text-[#0059bb] px-2.5 py-1.5 rounded-lg border border-[#dce9ff] text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer group"
                     >
-                      <span className="material-symbols-outlined text-[16px] text-[#0059bb] group-hover:scale-110 transition-transform">
-                        {issue.icon}
-                      </span>
+                      <Icon
+                        name={issue.icon}
+                        className="text-[16px] text-[#0059bb] group-hover:scale-110 transition-transform"
+                      />
                       <span>{issue.label}</span>
                       <span className="text-[10px] text-[#a73400] font-bold bg-[#fff0eb] px-1.5 py-0.5 rounded">
                         {issue.price}
@@ -373,7 +375,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       style={{ transform: 'translateZ(24px)' }}
                       className="absolute bottom-2 left-2 bg-[#213145]/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 shadow-md"
                     >
-                      <span className="material-symbols-outlined text-[14px] text-[#ffdbd0]">verified</span>
+                      <Icon name="verified" className="text-[14px] text-[#ffdbd0]" />
                       <span>Class-10,000 Precision BGA Rework Station</span>
                     </div>
                   </div>
@@ -384,7 +386,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     className="bg-[#eff4ff] p-3 rounded-xl flex items-center justify-between border border-[#dce9ff] shadow-2xs"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="material-symbols-outlined text-[#0059bb] text-[22px]">two_wheeler</span>
+                      <Icon name="two_wheeler" className="text-[#0059bb] text-[22px]" />
                       <div>
                         <div className="text-xs font-bold text-[#0b1c30]">Bengaluru Rapid Pickups</div>
                         <div className="text-[11px] text-[#414754]">Technicians deployed across West, South &amp; East zones</div>
@@ -427,7 +429,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="inline-flex items-center gap-1 text-sm font-bold text-[#0059bb] hover:text-[#004493] transition-colors cursor-pointer"
               >
                 <span>View All 10 Diagnostic &amp; Infrastructure Services</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
               </Link>
             }
           />
@@ -461,7 +463,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="inline-flex items-center gap-1 text-sm font-bold text-[#0059bb] hover:text-[#004493] transition-colors cursor-pointer"
               >
                 <span>Visit Complete IT Kingdom Hardware Store</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
               </Link>
             }
           />
@@ -469,17 +471,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* Trust Invoicing Ribbon */}
           <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-xl mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#0059bb] text-[22px]">receipt_long</span>
+              <Icon name="receipt_long" className="text-[#0059bb] text-[22px]" />
               <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoicing Available</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#a73400] text-[22px]">local_offer</span>
+              <Icon name="local_offer" className="text-[#a73400] text-[22px]" />
               <span className="text-xs sm:text-sm font-bold">Bulk Corporate Volume Discounts</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#0059bb] text-[22px]">verified</span>
+              <Icon name="verified" className="text-[#0059bb] text-[22px]" />
               <span className="text-xs sm:text-sm font-bold">Hardware Support &amp; Clear Invoicing</span>
             </div>
           </div>
@@ -506,7 +508,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={brand.name}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] text-xs font-semibold text-[#0b1c30] whitespace-nowrap shadow-2xs hover:border-[#0059bb]/40 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-[#0059bb]">{brand.icon}</span>
+                  <Icon name={brand.icon} className="text-[16px] text-[#0059bb]" />
                   <span>{brand.name}</span>
                 </div>
               ))}
@@ -533,7 +535,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="bg-white p-4 rounded-xl shadow-xs border border-[#e5eeff] hover:shadow-md hover:-translate-y-1 hover:border-[#0059bb]/40 transition-all duration-200 flex flex-col items-center text-center group cursor-pointer"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#dce9ff] flex items-center justify-center text-[#0059bb] group-hover:bg-[#0059bb] group-hover:text-white transition-colors mb-2.5">
-                  <span className="material-symbols-outlined text-[24px]">{cat.icon}</span>
+                  <Icon name={cat.icon} className="text-[24px]" />
                 </div>
                 <h4 className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30] mb-1 leading-snug">
                   {cat.title}
@@ -573,9 +575,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#0059bb] font-bold rounded-xl border border-[#d8e2ff] shadow-xs hover:shadow-md hover:bg-[#f8f9ff] transition-all text-sm mt-2"
             >
-              <span className="material-symbols-outlined text-[20px] text-[#cd4811]">star</span>
+              <Icon name="star" className="text-[20px] text-[#cd4811]" />
               <span>See our verified reviews on Google</span>
-              <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+              <Icon name="open_in_new" className="text-[18px]" />
             </a>
           </div>
         </section>
@@ -588,7 +590,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6 space-y-4">
                 <span className="inline-flex items-center gap-1.5 bg-[#dce9ff]/20 text-[#ffdbd0] text-[10px] font-bold px-3 py-1 rounded-full">
-                  <span className="material-symbols-outlined text-[14px]">local_shipping</span>
+                  <Icon name="local_shipping" className="text-[14px]" />
                   <span>Doorstep Technician Dispatch</span>
                 </span>
                 <h2 className="font-headline font-bold text-2xl md:text-3xl tracking-tight text-white">
@@ -685,7 +687,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         onClick={onOpenTrackToken}
                         className="text-[#0059bb] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[16px]">manage_search</span>
+                        <Icon name="manage_search" className="text-[16px]" />
                         <span>Already have a repair token? Track your status</span>
                       </button>
                     )}
@@ -713,7 +715,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="inline-flex items-center gap-1 text-sm font-bold text-[#0059bb] hover:text-[#004493] transition-colors cursor-pointer"
               >
                 <span>Read All Technical Articles</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
               </Link>
             }
           />
