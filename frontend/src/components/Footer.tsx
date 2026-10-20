@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               </Link>
             </div>
             <p className="text-sm text-[#414754] leading-relaxed">
-              Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center.
+              Laptop repair, hardware diagnostics, and IT support services across Bengaluru.
             </p>
             <div className="space-y-2.5 text-xs text-[#414754]">
               {settings.phone && (

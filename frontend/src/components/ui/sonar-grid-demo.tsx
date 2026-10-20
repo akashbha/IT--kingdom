@@ -15,7 +15,7 @@ const defaultSettings = {
   color: '#0059bb',
   eyebrow: 'Live Bengaluru Fleet Telemetry',
   headline: 'Signals, not noise.',
-  subline: 'Every ping reflects real-time dispatch routes and lab diagnostic statuses across Bengaluru. Tap anywhere to ping.',
+  subline: 'Every ping reflects real-time dispatch routes and diagnostic statuses across Bengaluru. Tap anywhere to ping.',
 };
 
 export interface SonarGridDemoProps extends Partial<typeof defaultSettings> {

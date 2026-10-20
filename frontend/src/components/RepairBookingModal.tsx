@@ -222,7 +222,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       {/* Origin UI Dialog Header */}
       <DialogHeader
         theme="navy"
-        title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Free Diagnosis'}
+        title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Diagnostic Visit'}
         subtitle="Hardware Diagnostics · Bengaluru Doorstep Dispatch"
         icon={<Icon name="build" className="text-[22px]" />}
         onClose={handleResetAndClose}
@@ -306,7 +306,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   <option value="Overheating / Fan Noise">Severe Overheating / Thermal Paste Replacement / Fan Noise</option>
                   <option value="OS Boot Loop / Blue Screen">OS Boot Loop / Corrupt SSD / Data Recovery Needed</option>
                   <option value="Port & Charging Issues">USB-C / MagSafe / DC Charging Jack Not Detecting</option>
-                  <option value="Other Diagnostics">Other Hardware / Chip-Level Fault</option>
+                  <option value="Other Diagnostics">Other Hardware Fault</option>
                 </select>
               </div>
 
@@ -453,7 +453,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
                 <Icon name="lock" className="text-[18px] text-amber-700 shrink-0" />
                 <div>
-                  <span className="font-bold">Zero-Data Loss Protocol Guaranteed:</span> Your internal SSD / storage is untouched during screen, power, and motherboard diagnostics.
+                  <span className="font-bold">Zero-Data Loss Protocol:</span> Your internal SSD / storage is untouched during screen, power, and motherboard diagnostics.
                 </div>
               </div>
 
@@ -684,7 +684,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   isLoading={isSubmitting}
                   className="px-7 py-2.5 shadow-md"
                 >
-                  Confirm Free Diagnosis
+                  Confirm Booking
                 </Button>
               </div>
             </form>

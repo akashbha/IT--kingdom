@@ -54,7 +54,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
             Laptop Repair &amp; Service Areas in Bengaluru
           </h1>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            IT Kingdom provides professional laptop repair, hardware diagnostics, and IT support across Bengaluru. Tell us your location and issue, and we will advise on the best repair and pickup options.
+            IT Kingdom provides professional laptop repair, hardware diagnostics, and IT support across Bengaluru. Tell us your location and issue, and we will advise on appropriate repair and pickup options.
           </p>
         </div>
 

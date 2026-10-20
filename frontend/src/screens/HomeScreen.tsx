@@ -22,6 +22,7 @@ import { ServiceCard } from '../components/common/ServiceCard';
 import { TrustBadgeBar } from '../components/common/TrustBadgeBar';
 import { CorporateHighlight } from '../components/common/CorporateHighlight';
 import { WarrantyReliabilitySection } from '../components/common/WarrantyReliabilitySection';
+import { isClaimConfirmed } from '../config/claims';
 import { ArticleCard } from '../components/common/ArticleCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction, trackServiceAreaCheck } from '../lib/analytics';
@@ -554,7 +555,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
 
       {/* 8: WARRANTY AND SERVICE RELIABILITY INFORMATION */}
-      <WarrantyReliabilitySection />
+      {isClaimConfirmed('warranty-reliability-section') && <WarrantyReliabilitySection />}
 
       {/* 9: GOOGLE REVIEWS (EXTERNAL LINK IF CONFIGURED) */}
       {(Boolean((settings as any).googleReviewsUrl) || Boolean(import.meta.env.VITE_GOOGLE_REVIEWS_URL)) && (

@@ -193,19 +193,19 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
       return {
         name: 'Data Recovery & Backup Systems',
         slug: 'data-recovery',
-        cta: 'Need cleanroom data recovery or automated NAS backup?',
-        desc: 'Class-100 cleanroom head swaps, NAND chip recovery, and automated Synology backup deployment.',
+        cta: 'Need data recovery or storage backup consultation?',
+        desc: 'Drive inspection, storage extraction, and backup configuration for systems across Bengaluru.',
         link: '/services/data-recovery',
-        btnText: 'Consult Data Engineers',
+        btnText: 'Consult Diagnostics Team',
       };
     }
     return {
-      name: 'Motherboard Chip-Level Repair',
+      name: 'Motherboard & Board-Level Repair',
       slug: 'motherboard-repair',
-      cta: 'Need free bench diagnostics for your laptop or workstation?',
-      desc: 'Infrared BGA rework, short circuit tracing, and micro-soldering with zero data compromise.',
+      cta: 'Need hardware bench diagnostics for your laptop or workstation?',
+      desc: 'Component inspection, circuit tracing, and board repair with diagnostic handover.',
       link: '/services/motherboard-repair',
-      btnText: 'Book Free Diagnostics',
+      btnText: 'Book Diagnostic Visit',
     };
   }, [post]);
 

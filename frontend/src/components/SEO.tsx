@@ -66,7 +66,7 @@ export const SEO: React.FC<SEOProps> = ({
   // Enforce description length 70-160 chars
   let finalDescription = description.trim();
   if (finalDescription.length < 70) {
-    finalDescription = `${finalDescription} Professional chip-level laptop repair, CCTV and IT hardware support across Bengaluru.`;
+    finalDescription = `${finalDescription} Professional laptop repair, CCTV and IT hardware support across Bengaluru.`;
   }
   if (finalDescription.length > 160) {
     finalDescription = `${finalDescription.slice(0, 157)}...`;

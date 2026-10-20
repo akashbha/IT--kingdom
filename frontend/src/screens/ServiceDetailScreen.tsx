@@ -101,7 +101,7 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
     whoItsFor: [
       'Users facing liquid coffee/water spills, complete power failure, or boot-looping laptops.',
       'Customers quoted exorbitant ₹40k+ board replacement fees by dealership centers.',
-      'Engineering teams with critical dead machines needing fast chip-level recovery.',
+      'Engineering teams with critical dead machines needing board-level recovery.',
     ],
     coverage: [
       'Infrared BGA rework and micro-soldering down to 0201 surface mount components.',
@@ -130,16 +130,16 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
     whoItsFor: [
       'Warehouses, logistics facilities, and industrial compounds across Bengaluru industrial hubs.',
       'Corporate office spaces requiring entry-point surveillance, access control, and NDA compliance.',
-      'Gated residences, retail shops, and commercial showrooms needing 24/7 mobile monitoring.',
+      'Gated residences, retail shops, and commercial showrooms needing mobile monitoring.',
     ],
     coverage: [
       '4K IP PoE dome and bullet camera architecture (Hikvision, CP PLUS, Dahua).',
-      'Network Video Recorder (NVR) sizing with Western Digital Purple 24/7 continuous storage.',
-      'AI intrusion tripwires, human-vehicle classification, and automatic mobile push alerts.',
+      'Network Video Recorder (NVR) sizing with Western Digital Purple continuous storage.',
+      'IP camera installation, continuous video recording, and mobile viewing configuration.',
       'PoE switch layout, centralized uninterruptible power supply (UPS), and structured Cat6 trunking.',
     ],
     benefits: [
-      'Free On-Site Engineering Survey & Blueprint across Bengaluru BBMP limits.',
+      'On-Site Survey & Layout Planning across Bengaluru locations.',
       'Manufacturer support on all active cameras and NVR units.',
       'Full 18% GST Input Tax Invoicing for business expensing.',
     ],
@@ -149,9 +149,9 @@ const SERVICE_ENRICHMENTS: Record<string, ServiceEnrichment> = {
       'Retention days depend on hard drive size and chosen recording frame-rate.',
     ],
     process: [
-      { step: '01', title: 'Free Site Blueprinting', desc: 'Field technician maps camera angles, blind spots, and light conditions.' },
+      { step: '01', title: 'Site Layout Planning', desc: 'Field technician maps camera angles, coverage zones, and lighting conditions.' },
       { step: '02', title: 'Structured Cat6 Cabling', desc: 'Neat concealed trunking and PoE gigabit switch termination.' },
-      { step: '03', title: 'NVR & AI Configuration', desc: 'Human-detection tripwires, remote smartphone app sync, and passwords.' },
+      { step: '03', title: 'NVR & Network Configuration', desc: 'Storage setup, mobile viewing access, and security credentials.' },
       { step: '04', title: 'Handover & Ongoing Support', desc: 'Staff training, GST invoice delivery, and documentation handover.' },
     ],
   },

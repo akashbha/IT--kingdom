@@ -16,6 +16,18 @@ export interface ClaimItem {
 }
 
 export const CLAIMS: Record<string, ClaimItem> = {
+  'warranty-reliability-section': {
+    id: 'warranty-reliability-section',
+    text: 'Warranty & Reliability Section',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'cctv-ai-features': {
+    id: 'cctv-ai-features',
+    text: 'Human-detection tripwires, remote smartphone app sync, and AI alerts',
+    kind: 'capability',
+    confirmed: false,
+  },
   // Specific unconfirmed phrases from audit
   'precision-micro-soldering': {
     id: 'precision-micro-soldering',

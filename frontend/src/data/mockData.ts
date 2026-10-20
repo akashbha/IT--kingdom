@@ -253,13 +253,13 @@ export const SERVICES_DATA: ServiceItem[] = [
     category: 'cctv',
     icon: 'videocam',
     badge: 'Turnkey Deploy',
-    shortDesc: '4K IP camera arrays, NVR configuration, AI person-detection alerts, and encrypted remote live-streaming for homes & warehouses.',
-    fullDesc: 'End-to-end commercial surveillance design with Hikvision, CP PLUS, and Dahua enterprise equipment. Includes weatherproof bullet cameras, 360° pan-tilt-zoom domes, dedicated Western Digital Purple NVR storage, and encrypted mobile remote monitoring.',
+    shortDesc: '4K IP camera arrays, NVR configuration, motion detection alerts, and remote live-streaming for homes & warehouses.',
+    fullDesc: 'End-to-end commercial surveillance design with Hikvision, CP PLUS, and Dahua enterprise equipment. Includes weatherproof bullet cameras, 360° pan-tilt-zoom domes, dedicated Western Digital Purple NVR storage, and mobile remote monitoring.',
     startingPrice: 0,
-    priceDisplay: 'Site Survey: Free',
+    priceDisplay: 'Site Survey Available',
     warranty: '2-Year On-Site Manufacturer Warranty',
     turnaround: '1 - 3 Days Installation',
-    highlights: ['Ultra HD 4K Night Vision & Smart IR', 'AI Tripwire & Intrusion Warning Alerts', 'PoE Structured Switch Architecture', 'Centralized NVR / Cloud Remote Streaming']
+    highlights: ['Ultra HD 4K Night Vision & Smart IR', 'Intrusion & Motion Warning Alerts', 'PoE Structured Switch Architecture', 'Centralized NVR / Cloud Remote Streaming']
   },
   {
     id: 'network-cabling',
@@ -404,7 +404,7 @@ export const PRODUCTS_DATA: ProductItem[] = [
     warranty: '2-Year Manufacturer Warranty',
     inStock: true,
     hubLocation: 'Central Dispatch Node',
-    specs: ['8-Channel PoE 4K NVR', '4x 4MP Outdoor/Indoor Audio Domes', 'H.265+ Compression', 'Human & Vehicle Classification', 'Mobile App Remote View'],
+    specs: ['8-Channel PoE 4K NVR', '4x 4MP Outdoor/Indoor Audio Domes', 'H.265+ Compression', 'Wide Angle Infrared Domes', 'Mobile App Remote View'],
     gstRate: 18,
     icon: 'videocam'
   },
@@ -833,7 +833,7 @@ If your battery condition indicates "Service Recommended" or displays physical e
       'When safeguarding commercial office space or warehousing in Bengaluru, business leaders routinely ask whether to deploy legacy Analog HD (Coaxial RG59) or contemporary IP PoE (Cat6) setups.',
       'Analog HD uses separate power and video lines. For a 16-camera office, this means 32 bulky cables terminating into an analog DVR, creating messy cable trays and signal degradation over runs exceeding 60 meters.',
       'IP PoE (Power-over-Ethernet) runs a single standard Cat6 ethernet wire to each camera, conveying both 4K digital video streams and clean DC power from a central managed PoE switch.',
-      'Resolution advantage: Modern IP cameras feature on-board AI edge computing: human vehicle shape recognition, facial classification, and tripwire alerts that notify security guards on Android / iOS apps immediately.'
+      'Resolution advantage: Modern IP cameras deliver crisp digital video streams and network alerts to monitor security across Android and iOS apps.'
     ],
     keyTakeaways: [
       'IP PoE systems reduce cable labor by 60% and allow clean future upgrades.',
@@ -853,7 +853,7 @@ Two primary technologies dominate modern commercial security: **Analog High Defi
 | **Cabling Requirement** | Dual cables: Coaxial for video + 2-core 12V DC copper | Single standard 4-pair Cat6 cable carries power and data |
 | **Maximum Run Distance** | 60 - 80m before video degradation and signal loss | 100m per standard run (extendable via PoE repeater switches) |
 | **Resolution Ceiling** | Usually capped at 2MP - 5MP with analog compression artifacts | 4K UHD (8MP - 12MP) crisp uncompressed digital streams |
-| **Edge AI Intelligence** | Centralized DVR motion detection (prone to rain/bug false alarms) | On-camera neural chipsets (Human / Vehicle classification, Tripwire) |
+| **Processing Architecture** | Centralized analog DVR recording | Digital IP camera architecture with direct network stream processing |
 | **Future Expansion** | Requires pulling new home-run cables back to central DVR | Add a local PoE switch and link via a single Cat6 or fiber trunk |
 
 ### Storage Sizing & SMR vs CMR Hard Drive Traps
