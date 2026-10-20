@@ -8,6 +8,13 @@ import {
 import { motion } from 'motion/react';
 import { BrandLogo } from '../common/BrandLogo';
 
+declare global {
+  interface Window {
+    __itk_gsi_initialized?: boolean;
+    __itk_gsi_callback?: (response: { credential?: string }) => void;
+  }
+}
+
 export interface DashboardLoginViewProps {
   onGoogleLogin: (credential: string) => Promise<{ success: boolean; error?: string }>;
   onBackToSite?: () => void;
@@ -33,6 +40,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
   const [error, setError] = useState<string | null>(initialError);
   const [gsiInitialized, setGsiInitialized] = useState(false);
   const googleBtnContainerRef = useRef<HTMLDivElement>(null);
+  const buttonRenderedRef = useRef(false);
 
   // Sync initial error if provided
   useEffect(() => {
@@ -40,6 +48,23 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
       setError(ERROR_DESCRIPTIONS[initialError] || initialError);
     }
   }, [initialError]);
+
+  // Clear error when user focuses/clicks on the Google sign-in button iframe
+  useEffect(() => {
+    const handleWindowBlur = () => {
+      if (
+        googleBtnContainerRef.current &&
+        (document.activeElement === googleBtnContainerRef.current ||
+          googleBtnContainerRef.current.contains(document.activeElement))
+      ) {
+        setError(null);
+      }
+    };
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, []);
 
   // Initialize Google Identity Services
   useEffect(() => {
@@ -51,51 +76,68 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
     let isMounted = true;
 
+    // Direct callback handler that always accesses latest props and clears error immediately
+    window.__itk_gsi_callback = async (response: { credential?: string }) => {
+      if (isMounted) {
+        setError(null);
+      }
+      if (!response?.credential) {
+        if (isMounted) setError('No credential returned from Google Identity Services.');
+        return;
+      }
+      if (isMounted) {
+        setIsLoading(true);
+      }
+      try {
+        // Direct pass-through without browser decoding
+        const res = await onGoogleLogin(response.credential);
+        if (!res.success && isMounted) {
+          const errKey = res.error || 'unauthorized';
+          setError(ERROR_DESCRIPTIONS[errKey] || errKey);
+        }
+      } catch (err: any) {
+        if (isMounted) {
+          const errKey = err?.message || 'google_unreachable';
+          setError(ERROR_DESCRIPTIONS[errKey] || errKey);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     const setupGoogleButton = () => {
       if (!window.google?.accounts?.id || !googleBtnContainerRef.current) return;
 
       try {
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: async (response: { credential?: string }) => {
-            if (!response?.credential) {
-              if (isMounted) setError('No credential returned from Google Identity Services.');
-              return;
-            }
-            if (isMounted) {
-              setIsLoading(true);
-              setError(null);
-            }
-            try {
-              // Direct pass-through without browser decoding
-              const res = await onGoogleLogin(response.credential);
-              if (!res.success && isMounted) {
-                const errKey = res.error || 'unauthorized';
-                setError(ERROR_DESCRIPTIONS[errKey] || errKey);
+        // Guard initialize() so React double-effects or re-renders never call it more than once
+        if (!window.__itk_gsi_initialized) {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (res: { credential?: string }) => {
+              if (window.__itk_gsi_callback) {
+                window.__itk_gsi_callback(res);
               }
-            } catch (err: any) {
-              if (isMounted) {
-                const errKey = err?.message || 'google_unreachable';
-                setError(ERROR_DESCRIPTIONS[errKey] || errKey);
-              }
-            } finally {
-              if (isMounted) {
-                setIsLoading(false);
-              }
-            }
-          },
-        });
+            },
+          });
+          window.__itk_gsi_initialized = true;
+        }
 
-        googleBtnContainerRef.current.innerHTML = '';
-        window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-          theme: 'filled_black',
-          size: 'large',
-          type: 'standard',
-          text: 'signin_with',
-          shape: 'pill',
-          logo_alignment: 'left',
-          width: 280,
-        });
+        // Render the button only once
+        if (!buttonRenderedRef.current || googleBtnContainerRef.current.children.length === 0) {
+          googleBtnContainerRef.current.innerHTML = '';
+          window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
+            theme: 'filled_black',
+            size: 'large',
+            type: 'standard',
+            text: 'signin_with',
+            shape: 'pill',
+            logo_alignment: 'left',
+            width: 280,
+          });
+          buttonRenderedRef.current = true;
+        }
 
         if (isMounted) {
           setGsiInitialized(true);
@@ -216,17 +258,18 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
           {/* Google Button Container */}
           <div className="relative min-h-[48px] flex items-center justify-center w-full pt-2">
-            {isLoading ? (
+            {isLoading && (
               <div className="flex items-center justify-center gap-2.5 py-2.5 px-6 rounded-full bg-[#131314] border border-[#303134] text-white text-xs font-semibold shadow-md">
                 <Loader2 className="size-4 animate-spin text-blue-400" />
                 <span>Verifying credentials with Google Apps Script...</span>
               </div>
-            ) : (
-              <div
-                ref={googleBtnContainerRef}
-                className="flex items-center justify-center w-full min-h-[44px]"
-              />
             )}
+            <div
+              ref={googleBtnContainerRef}
+              onMouseDownCapture={() => setError(null)}
+              onClickCapture={() => setError(null)}
+              className={`flex items-center justify-center w-full min-h-[44px] ${isLoading ? 'hidden' : ''}`}
+            />
           </div>
 
           {!gsiInitialized && !isLoading && !error && (
