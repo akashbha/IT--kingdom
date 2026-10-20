@@ -172,7 +172,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [workspaceMenuOpen]);
 
-  // Navigation definition tailored for IT Kingdom operations
+  // Navigation definition tailored for IT Kingdom operations (Connected to Google Sheets)
   const navGroups: NavGroup[] = [
     {
       id: 'operations',
@@ -207,12 +207,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           description: 'Commercial RFPs & line item quotes',
         },
         {
-          id: 'sales',
-          title: 'Sales & Orders',
-          icon: CreditCard,
-          description: 'Genuine order ledger & tax invoices',
-        },
-        {
           id: 'jobs',
           title: 'Bench Diagnostics',
           icon: Cpu,
@@ -224,7 +218,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     },
     {
       id: 'catalog',
-      label: 'Catalog & Inventory',
+      label: 'Catalog & Content',
       items: [
         {
           id: 'products',
@@ -232,12 +226,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           icon: Package,
           badge: counts.products,
           description: 'Laptops, parts, RAM & workstations',
-        },
-        {
-          id: 'inventory',
-          title: 'Inventory & Stock',
-          icon: Boxes,
-          description: 'Live counts, thresholds & movements',
         },
         {
           id: 'services',
@@ -253,62 +241,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           badge: counts.posts,
           description: 'Troubleshooting articles & tutorials',
         },
-        {
-          id: 'testimonials',
-          title: 'Testimonials',
-          icon: MessageSquareQuote,
-          badge: counts.reviews,
-          description: 'Customer reviews & verified feedback',
-        },
-      ],
-    },
-    {
-      id: 'network',
-      label: 'Clients & Network',
-      items: [
-        {
-          id: 'customers',
-          title: 'Customer Directory',
-          icon: Users,
-          description: 'Verified clients & service history',
-        },
-        {
-          id: 'coverage',
-          title: 'Hub Coverage & Dispatch',
-          icon: MapPin,
-          description: '14 Bengaluru nodes, pincodes & vans',
-        },
-        {
-          id: 'warranty',
-          title: 'Warranty & Maintenance',
-          icon: ShieldCheck,
-          description: 'SLA policies, 1-year terms & terms',
-        },
       ],
     },
     {
       id: 'system',
-      label: 'System & Intelligence',
+      label: 'Configuration',
       items: [
-        {
-          id: 'analytics',
-          title: 'Performance Analytics',
-          icon: BarChart3,
-          description: 'Real database telemetry & conversions',
-        },
-        {
-          id: 'audit-logs',
-          title: 'Audit History',
-          icon: ShieldAlert,
-          description: 'Immutable admin activity trail',
-        },
-        {
-          id: 'notifications',
-          title: 'Notifications',
-          icon: Bell,
-          badgeVariant: 'orange',
-          description: 'Real-time booking and dispatch alerts',
-        },
         {
           id: 'settings',
           title: 'Hub Settings',

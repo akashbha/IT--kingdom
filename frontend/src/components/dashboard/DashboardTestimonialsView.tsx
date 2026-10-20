@@ -8,18 +8,11 @@ import {
   CheckCircle2,
   Calendar,
 } from 'lucide-react';
-import { api } from '../../services/api';
 import type { ReviewItem } from '../../types';
 
 export const DashboardTestimonialsView: React.FC = () => {
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviews] = useState<ReviewItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    api.getReviews().then((data) => {
-      if (data && data.length > 0) setReviews(data);
-    });
-  }, []);
 
   const filteredReviews = reviews.filter((r) => {
     const q = searchQuery.toLowerCase().trim();

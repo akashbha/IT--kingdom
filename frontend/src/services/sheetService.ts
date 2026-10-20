@@ -364,9 +364,10 @@ export async function trackRepair(ref: string, phone: string): Promise<TrackResu
 }
 
 export interface SheetProduct {
+  active?: boolean;
   name: string;
   category: string;
-  price: number;
+  price: number | string;
   description: string;
   image?: string;
   code?: string;
@@ -614,7 +615,7 @@ export async function adminCreateJob(
   session: string,
   row: number,
   phone: string
-): Promise<{ ok: boolean; ref?: string; error?: string }> {
+): Promise<{ ok: boolean; ref?: string; existed?: boolean; error?: string }> {
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
