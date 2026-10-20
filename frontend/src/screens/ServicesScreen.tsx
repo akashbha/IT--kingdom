@@ -15,6 +15,7 @@ import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction } from '../lib/analytics';
 import { ShieldCheck, Clock, Award, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Icon } from '../components/ui/Icon';
+import { Icon3D } from '../components/icons3d';
 
 interface ServicesScreenProps {
   onOpenBooking: (serviceName?: string) => void;
@@ -327,8 +328,8 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         {/* Dedicated Commercial CCTV & Networking Pathway for Office Managers */}
         <div className="bg-[#213145] text-white p-5 sm:p-6 rounded-2xl border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-5 shadow-sm">
           <div className="flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-              <Icon name="videocam" className="text-[24px]" />
+            <div className="w-13 h-13 rounded-2xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 mt-0.5 border border-white/15 shadow-inner">
+              <Icon3D name="cctv" size={38} glow animate="hover" alt="Commercial CCTV" />
             </div>
             <div>
               <div className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
@@ -367,7 +368,9 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         <div>
           {filteredServices.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center border border-[#e5eeff]">
-              <Icon name="build" className="text-4xl text-[#717786] mb-2" />
+              <div className="flex justify-center mb-3">
+                <Icon3D name="tools" size={60} glow animate="gentleFloat" alt="No services found" />
+              </div>
               <h3 className="font-headline font-bold text-base text-[#0b1c30]">No matching services found</h3>
               <p className="text-xs text-[#414754] mt-1">Try adjusting your search query or view all categories.</p>
               <Button

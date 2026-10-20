@@ -28,6 +28,7 @@ import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction, trackServiceAreaCheck } from '../lib/analytics';
 import { ArrowRight, Star, MapPin, CheckCircle2, Search } from 'lucide-react';
 import { Icon } from '../components/ui/Icon';
+import { Icon3D } from '../components/icons3d';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -471,18 +472,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {/* Trust Invoicing Ribbon */}
           <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-xl mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
-            <div className="flex items-center gap-2">
-              <Icon name="receipt_long" className="text-[#0059bb] text-[22px]" />
+            <div className="flex items-center gap-2.5">
+              <Icon3D name="receipt" size={24} interactive={false} alt="GST Invoicing" />
               <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoicing Available</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
-            <div className="flex items-center gap-2">
-              <Icon name="local_offer" className="text-[#a73400] text-[22px]" />
+            <div className="flex items-center gap-2.5">
+              <Icon3D name="amc" size={24} interactive={false} alt="Corporate Discounts" />
               <span className="text-xs sm:text-sm font-bold">Bulk Corporate Volume Discounts</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
-            <div className="flex items-center gap-2">
-              <Icon name="verified" className="text-[#0059bb] text-[22px]" />
+            <div className="flex items-center gap-2.5">
+              <Icon3D name="warranty" size={24} interactive={false} alt="Hardware Support" />
               <span className="text-xs sm:text-sm font-bold">Hardware Support &amp; Clear Invoicing</span>
             </div>
           </div>
@@ -509,7 +510,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={brand.name}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] text-xs font-semibold text-[#0b1c30] whitespace-nowrap shadow-2xs hover:border-[#0059bb]/40 transition-colors"
                 >
-                  <Icon name={brand.icon} className="text-[16px] text-[#0059bb]" />
+                  <Icon3D name={brand.icon} size={18} interactive={false} alt={brand.name} />
                   <span>{brand.name}</span>
                 </div>
               ))}
@@ -535,8 +536,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onClick={() => onNavigate('shop', cat.title)}
                 className="bg-white p-4 rounded-xl shadow-xs border border-[#e5eeff] hover:shadow-md hover:-translate-y-1 hover:border-[#0059bb]/40 transition-all duration-200 flex flex-col items-center text-center group cursor-pointer"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#dce9ff] flex items-center justify-center text-[#0059bb] group-hover:bg-[#0059bb] group-hover:text-white transition-colors mb-2.5">
-                  <Icon name={cat.icon} className="text-[24px]" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f8faff] to-[#eff4ff] border border-[#e2e8f0] flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 group-hover:border-[#0059bb]/40 transition-all duration-300">
+                  <Icon3D name={cat.icon} size={40} glow={true} alt={cat.title} interactive={true} />
                 </div>
                 <h4 className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30] mb-1 leading-snug">
                   {cat.title}

@@ -2,7 +2,7 @@ import React from 'react';
 import { NumberTicker } from '../ui/number-ticker';
 import { AnimatedGroup } from '../ui/animated-group';
 import { cn } from '../../lib/utils';
-import { Clock, ShieldCheck, Building2, Receipt } from 'lucide-react';
+import { Icon3D } from '../icons3d';
 
 export interface TrustBadgeBarProps {
   className?: string;
@@ -11,28 +11,28 @@ export interface TrustBadgeBarProps {
 export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
   const items = [
     {
-      icon: <Building2 className="size-5 text-[#0059bb]" />,
+      icon: <Icon3D name="building" size={32} glow glowColor="#0059bb" alt="Bengaluru IT Support" />,
       title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Bengaluru IT Support</div>,
       subtitle: 'Doorstep pickup & on-site visits',
-      bg: 'bg-[#dce9ff]',
+      bg: 'bg-gradient-to-br from-[#eff6ff] to-[#dbeafe] border border-[#bfdbfe]',
     },
     {
-      icon: <Clock className="size-5 text-[#cd4811]" />,
+      icon: <Icon3D name="clock" size={32} glow glowColor="#cd4811" alt="Prompt Turnaround" />,
       title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Prompt Turnaround</div>,
       subtitle: 'Regular diagnostic status updates',
-      bg: 'bg-[#ffdbd0]/30',
+      bg: 'bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa]',
     },
     {
-      icon: <ShieldCheck className="size-5 text-[#0059bb]" />,
+      icon: <Icon3D name="warranty" size={32} glow glowColor="#0059bb" alt="Tested Components" />,
       title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Tested Components</div>,
       subtitle: 'Itemized hardware replacement',
-      bg: 'bg-[#dce9ff]',
+      bg: 'bg-gradient-to-br from-[#eff6ff] to-[#dbeafe] border border-[#bfdbfe]',
     },
     {
-      icon: <Receipt className="size-5 text-[#cd4811]" />,
+      icon: <Icon3D name="receipt" size={32} glow glowColor="#cd4811" alt="Clear Billing" />,
       title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Clear Billing</div>,
       subtitle: 'Itemized commercial invoices',
-      bg: 'bg-[#ffdbd0]/30',
+      bg: 'bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa]',
     },
   ];
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/Icon';
+import { Icon3D } from '../icons3d';
 import type { ServiceItem } from '../../types';
 import { MagicCard } from '../ui/magic-card';
 import { cn } from '../../lib/utils';
@@ -35,8 +36,14 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
       <div>
         {/* Card Header: Icon & Badges */}
         <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-[#dce9ff] flex items-center justify-center text-[#0059bb] group-hover:bg-[#0059bb] group-hover:text-white group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300 ease-out shadow-2xs">
-            <Icon name={service.icon || 'build'} className="text-[24px]" />
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] flex items-center justify-center p-1.5 shadow-2xs border border-[#d8e2ff] group-hover:scale-105 group-hover:border-[#0059bb]/40 transition-all duration-300 ease-out">
+            <Icon3D
+              name={service.icon || 'build'}
+              size={40}
+              glow={true}
+              alt={service.title}
+              interactive={true}
+            />
           </div>
           <div className="flex flex-wrap items-center gap-1.5 justify-end">
             {service.badge && (
