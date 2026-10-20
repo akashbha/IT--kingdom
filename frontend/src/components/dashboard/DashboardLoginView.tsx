@@ -88,13 +88,13 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
         googleBtnContainerRef.current.innerHTML = '';
         window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-          theme: 'outline',
+          theme: 'filled_black',
           size: 'large',
           type: 'standard',
           text: 'signin_with',
-          shape: 'rectangular',
+          shape: 'pill',
           logo_alignment: 'left',
-          width: 320,
+          width: 280,
         });
 
         if (isMounted) {
@@ -217,7 +217,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           {/* Google Button Container */}
           <div className="relative min-h-[48px] flex items-center justify-center w-full pt-2">
             {isLoading ? (
-              <div className="flex items-center justify-center gap-2.5 py-3 px-6 rounded-xl bg-[#071324] border border-[#1e3455] text-blue-400 text-xs font-semibold">
+              <div className="flex items-center justify-center gap-2.5 py-2.5 px-6 rounded-full bg-[#131314] border border-[#303134] text-white text-xs font-semibold shadow-md">
                 <Loader2 className="size-4 animate-spin text-blue-400" />
                 <span>Verifying credentials with Google Apps Script...</span>
               </div>
