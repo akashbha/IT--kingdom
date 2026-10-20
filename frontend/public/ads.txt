@@ -1,4 +1,0 @@
-# IT Kingdom AdSense Authorized Digital Sellers (ads.txt)
-# Replace pub-0000000000000000 with your approved Google AdSense publisher ID
-# Reference: https://support.google.com/adsense/answer/7532444
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

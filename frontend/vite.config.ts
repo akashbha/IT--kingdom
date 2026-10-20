@@ -1,11 +1,29 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
 import { fileURLToPath } from 'url';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const siteUrl = (env.VITE_SITE_URL || process.env.VITE_SITE_URL || '').trim();
+
+  // Build must fail if VITE_SITE_URL is missing, contains example/localhost or trailing slash
+  if (command === 'build') {
+    if (!siteUrl) {
+      throw new Error('Production build failed: VITE_SITE_URL is missing from environment.');
+    }
+    if (!siteUrl.startsWith('https://')) {
+      throw new Error(`Production build failed: VITE_SITE_URL must start with "https://". Current: "${siteUrl}"`);
+    }
+    if (siteUrl.endsWith('/')) {
+      throw new Error(`Production build failed: VITE_SITE_URL must not have a trailing slash. Current: "${siteUrl}"`);
+    }
+    if (siteUrl.includes('example') || siteUrl.includes('localhost')) {
+      throw new Error(`Production build failed: VITE_SITE_URL cannot contain "example" or "localhost". Current: "${siteUrl}"`);
+    }
+  }
+
   return {
     plugins: [
       react(),
@@ -58,16 +76,43 @@ export default defineConfig(() => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    build: {
+      target: 'esnext',
+      chunkSizeWarningLimit: 400,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react-router/') ||
+              id.includes('node_modules/react-router-dom/') ||
+              id.includes('node_modules/react-helmet-async/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/motion/') || id.includes('node_modules/framer-motion/')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('node_modules/lucide-react/')) {
+              return 'vendor-icons';
+            }
+            if (
+              id.includes('node_modules/react-markdown/') ||
+              id.includes('node_modules/remark-gfm/') ||
+              id.includes('node_modules/vfile') ||
+              id.includes('node_modules/unified') ||
+              id.includes('node_modules/micromark')
+            ) {
+              return 'vendor-markdown';
+            }
+          },
+        },
+      },
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',
-      proxy: {
-        '/api': {
-          target: 'http://localhost:5000',
-          changeOrigin: true,
-          secure: false,
-        },
-      },
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

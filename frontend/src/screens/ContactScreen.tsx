@@ -387,7 +387,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                   </label>
                   <Input
                     type="email"
-                    placeholder="suhas@example.com"
+                    placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />

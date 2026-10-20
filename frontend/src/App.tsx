@@ -3,21 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { HomeScreen } from './screens/HomeScreen';
-import { ServicesScreen } from './screens/ServicesScreen';
-import { ServiceDetailScreen } from './screens/ServiceDetailScreen';
-import { ShopScreen } from './screens/ShopScreen';
-import { CorporateScreen } from './screens/CorporateScreen';
-import { CoverageScreen } from './screens/CoverageScreen';
-import { BlogScreen } from './screens/BlogScreen';
-import { BlogPostScreen } from './screens/BlogPostScreen';
-import { ContactScreen } from './screens/ContactScreen';
-import { PrivacyPolicyScreen } from './screens/PrivacyPolicyScreen';
-import { TermsScreen } from './screens/TermsScreen';
 import { CookieConsent } from './components/CookieConsent';
 import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
@@ -27,6 +16,20 @@ import { TrackTokenModal } from './components/TrackTokenModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
 import { ScrollProgress } from './components/ui/scroll-progress';
+
+// Code-split route screens for performance
+const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => ({ default: m.HomeScreen })));
+const ServicesScreen = React.lazy(() => import('./screens/ServicesScreen').then((m) => ({ default: m.ServicesScreen })));
+const ServiceDetailScreen = React.lazy(() => import('./screens/ServiceDetailScreen').then((m) => ({ default: m.ServiceDetailScreen })));
+const ShopScreen = React.lazy(() => import('./screens/ShopScreen').then((m) => ({ default: m.ShopScreen })));
+const CorporateScreen = React.lazy(() => import('./screens/CorporateScreen').then((m) => ({ default: m.CorporateScreen })));
+const CoverageScreen = React.lazy(() => import('./screens/CoverageScreen').then((m) => ({ default: m.CoverageScreen })));
+const BlogScreen = React.lazy(() => import('./screens/BlogScreen').then((m) => ({ default: m.BlogScreen })));
+const BlogPostScreen = React.lazy(() => import('./screens/BlogPostScreen').then((m) => ({ default: m.BlogPostScreen })));
+const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m) => ({ default: m.ContactScreen })));
+const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
+const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
+const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import {
   BlogPost,
   ProductItem,
@@ -217,103 +220,111 @@ export default function App() {
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
       <main className="flex-1 pt-[7.5rem] pb-20 md:pb-0">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomeScreen
-                onNavigate={handleNavigate}
-                onOpenBooking={handleOpenBooking}
-                onReadArticle={(post) => setActiveArticle(post)}
-                onOpenTrackToken={() => handleOpenTokenTracker()}
-                blogPosts={blogPosts}
-              />
-            }
-          />
-
-          <Route
-            path="/services"
-            element={<ServicesScreen onOpenBooking={handleOpenBooking} />}
-          />
-
-          <Route
-            path="/services/:slug"
-            element={<ServiceDetailScreen onOpenBooking={handleOpenBooking} />}
-          />
-
-          <Route
-            path="/shop"
-            element={
-              <ShopScreen
-                initialCategory={shopCategory}
-                products={products}
-                onAddToCart={handleAddToCart}
-                onOpenCart={() => setIsCartOpen(true)}
-              />
-            }
-          />
-
-          <Route
-            path="/corporate-b2b"
-            element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate AMC Consultation')} />}
-          />
-
-          <Route
-            path="/service-areas"
-            element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
-          />
-
-          <Route
-            path="/blog"
-            element={<BlogScreen onOpenBooking={() => handleOpenBooking()} />}
-          />
-
-          <Route
-            path="/blog/:slug"
-            element={<BlogPostScreen onOpenBooking={handleOpenBooking} />}
-          />
-
-          <Route
-            path="/contact"
-            element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
-          />
-
-          <Route
-            path="/privacy-policy"
-            element={<PrivacyPolicyScreen />}
-          />
-
-          <Route
-            path="/terms-and-conditions"
-            element={<TermsScreen />}
-          />
-
-          <Route
-            path="/sonar-demo"
-            element={
-              <div className="w-full">
-                <SonarGridDemo
-                  onPrimaryClick={() => handleOpenBooking('Doorstep Technician Dispatch')}
-                  onSecondaryClick={() => handleNavigate('service-areas')}
+        <Suspense
+          fallback={
+            <div className="min-h-[50vh] flex items-center justify-center py-16">
+              <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin" />
+            </div>
+          }
+        >
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomeScreen
+                  onNavigate={handleNavigate}
+                  onOpenBooking={handleOpenBooking}
+                  onReadArticle={(post) => setActiveArticle(post)}
+                  onOpenTrackToken={() => handleOpenTokenTracker()}
+                  blogPosts={blogPosts}
                 />
-              </div>
-            }
-          />
+              }
+            />
 
-          {/* Fallback route */}
-          <Route
-            path="*"
-            element={
-              <HomeScreen
-                onNavigate={handleNavigate}
-                onOpenBooking={handleOpenBooking}
-                onReadArticle={(post) => setActiveArticle(post)}
-                onOpenTrackToken={() => handleOpenTokenTracker()}
-                blogPosts={blogPosts}
-              />
-            }
-          />
-        </Routes>
+            <Route
+              path="/services"
+              element={<ServicesScreen onOpenBooking={handleOpenBooking} />}
+            />
+
+            <Route
+              path="/services/:slug"
+              element={<ServiceDetailScreen onOpenBooking={handleOpenBooking} />}
+            />
+
+            <Route
+              path="/shop"
+              element={
+                <ShopScreen
+                  initialCategory={shopCategory}
+                  products={products}
+                  onAddToCart={handleAddToCart}
+                  onOpenCart={() => setIsCartOpen(true)}
+                />
+              }
+            />
+
+            <Route
+              path="/corporate-b2b"
+              element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate AMC Consultation')} />}
+            />
+
+            <Route
+              path="/service-areas"
+              element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+            />
+
+            <Route
+              path="/blog"
+              element={<BlogScreen onOpenBooking={() => handleOpenBooking()} />}
+            />
+
+            <Route
+              path="/blog/:slug"
+              element={<BlogPostScreen onOpenBooking={handleOpenBooking} />}
+            />
+
+            <Route
+              path="/contact"
+              element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
+            />
+
+            {/* Canonical Privacy & Terms with redirects from legacy paths */}
+            <Route
+              path="/privacy"
+              element={<PrivacyPolicyScreen />}
+            />
+            <Route
+              path="/terms"
+              element={<TermsScreen />}
+            />
+            <Route
+              path="/privacy-policy"
+              element={<Navigate to="/privacy" replace />}
+            />
+            <Route
+              path="/terms-and-conditions"
+              element={<Navigate to="/terms" replace />}
+            />
+
+            <Route
+              path="/sonar-demo"
+              element={
+                <div className="w-full">
+                  <SonarGridDemo
+                    onPrimaryClick={() => handleOpenBooking('Doorstep Technician Dispatch')}
+                    onSecondaryClick={() => handleNavigate('service-areas')}
+                  />
+                </div>
+              }
+            />
+
+            {/* Catch-all route for true 404 */}
+            <Route
+              path="*"
+              element={<NotFoundScreen />}
+            />
+          </Routes>
+        </Suspense>
       </main>
 
       {/* Global Footer */}

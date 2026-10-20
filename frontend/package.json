@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "prebuild": "node scripts/check-secrets.mjs",
+    "build": "vite build && node scripts/check-secrets.mjs",
+    "build:seo": "vite build && node scripts/check-secrets.mjs && node scripts/prerender.mjs",
+    "verify:dist": "node scripts/verify-dist.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "export:services": "node scripts/export-services-seed.mjs",
     "clean": "node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true});\""
   },
   "dependencies": {
@@ -30,5 +34,7 @@
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "playwright": "^1.64.1"
+  }
 }

@@ -200,7 +200,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <ul className="space-y-2 text-sm text-[#414754]">
               <li>
                 <Link
-                  to="/privacy-policy"
+                  to="/privacy"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Privacy Policy &amp; DPDP Act
@@ -208,7 +208,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               </li>
               <li>
                 <Link
-                  to="/terms-and-conditions"
+                  to="/terms"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Terms of Service &amp; SLA
@@ -216,7 +216,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               </li>
               <li>
                 <Link
-                  to="/terms-and-conditions"
+                  to="/terms"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Hardware Warranty Terms
@@ -255,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
         <div className="pt-6 border-t border-[#e5eeff] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#414754]">
           <p>© 2026 IT Kingdom. All rights reserved. Registered under Karnataka Shops &amp; Commercial Establishment Act.</p>
           <div className="flex items-center gap-4">
-            <span className="hover:text-[#0059bb] transition-colors">ISO 9001:2015 Certified Repair Facility</span>
+            <span className="hover:text-[#0059bb] transition-colors">Professional Repair Facility</span>
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]"></span>
             <span>Bengaluru, India</span>
           </div>
