@@ -66,7 +66,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const [enqError, setEnqError] = useState('');
   const [enqRef, setEnqRef] = useState('');
 
-  // Fetch products from backend Express API (/api/products), with fallback to Sheet / local mockData
+  // Fetch products from Google Sheet backend (?action=products), with fallback to local mockData
   useEffect(() => {
     let isMounted = true;
 

@@ -331,6 +331,9 @@ async function main() {
           cleanHtml = cleanHtml.replace('<head>', `<head>\n    <meta name="description" content="${escapedDesc}">`);
         }
 
+        // Replace ephemeral preview server origin with relative root
+        cleanHtml = cleanHtml.replace(new RegExp(`http://(127\\.0\\.0\\.1|localhost):${freePort}/`, 'g'), '/');
+
         // Save HTML
         let outPath;
         if (route === '/') {
