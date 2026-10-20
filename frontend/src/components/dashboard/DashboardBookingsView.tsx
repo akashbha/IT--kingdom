@@ -195,7 +195,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
 
           {/* Status Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0">
-            {['All', 'New', 'Confirmed', 'Done', 'Cancelled'].map((st) => (
+            {['All', ...statuses].map((st) => (
               <button
                 key={st}
                 type="button"

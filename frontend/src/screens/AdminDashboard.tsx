@@ -31,7 +31,7 @@ import { DashboardSearchDialog } from '../components/dashboard/DashboardSearchDi
 import { DashboardOverview } from '../components/dashboard/DashboardOverview';
 import { DashboardBookingsView } from '../components/dashboard/DashboardBookingsView';
 import { DashboardLeadsView } from '../components/dashboard/DashboardLeadsView';
-import { DashboardJobsView } from '../components/dashboard/DashboardJobsView';
+import { DashboardJobsView, JobEditDraft } from '../components/dashboard/DashboardJobsView';
 import { DashboardProductsView } from '../components/dashboard/DashboardProductsView';
 import { DashboardServicesView } from '../components/dashboard/DashboardServicesView';
 import { DashboardBlogView } from '../components/dashboard/DashboardBlogView';
@@ -266,7 +266,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   const [successBanner, setSuccessBanner] = useState('');
   const [errorBanner, setErrorBanner] = useState('');
   const [notifyPreferences, setNotifyPreferences] = useState<Record<number, boolean>>({});
-  const [jobEdits, setJobEdits] = useState<Record<number, { status: string; note: string }>>({});
+  const [jobEdits, setJobEdits] = useState<Record<number, JobEditDraft>>({});
   const [settingStatusMsg, setSettingStatusMsg] = useState<
     Record<string, { type: 'success' | 'error'; msg: string }>
   >({});
@@ -485,6 +485,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setNotifyPreferences((prev) => ({ ...prev, [row]: val }));
   };
 
+  const getEmailNotificationFeedback = (emailed?: boolean, reason?: string): string => {
+    if (emailed) {
+      return ' Email sent to the customer.';
+    }
+    if (reason === 'no_email') {
+      return ' No email on file: add one above and save again.';
+    }
+    if (reason === 'send_failed') {
+      return ' Email could not be sent (daily limit?). The update was saved.';
+    }
+    if (reason === 'status_has_no_email' || reason === 'not_requested') {
+      return '';
+    }
+    return '';
+  };
+
   const handleBookingStatusChange = async (booking: AdminBooking, newStatus: string) => {
     const currentSession = sessionToken || getStoredSession();
     if (!currentSession) {
@@ -517,15 +533,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           );
           return;
         }
+        if (res.error === 'bad_email') {
+          setErrorBanner('Customer email address format is invalid.');
+          return;
+        }
         setErrorBanner(`Failed to update booking status: ${res.error || 'Server error'}`);
         return;
       }
 
-      const emailNote = res.emailed
-        ? ' Customer has been sent an email confirmation.'
-        : shouldNotify
-        ? ' (Customer email address was blank; no email dispatched).'
-        : '';
+      const emailNote = getEmailNotificationFeedback(res.emailed, res.reason);
       setSuccessBanner(`Booking #${booking.ref} status updated to "${newStatus}".${emailNote}`);
       loadDashboardData(true);
     } catch (err: any) {
@@ -622,8 +638,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // 4. Job Save (Status & Customer Note)
-  const handleSaveJob = async (job: AdminJob, status: string, note: string) => {
+  // 4. Job Save (Status, Customer Note & Customer Email)
+  const handleSaveJob = async (
+    job: AdminJob,
+    status: string,
+    note: string,
+    email: string,
+    notify: boolean
+  ) => {
     const currentSession = sessionToken || getStoredSession();
     if (!currentSession) {
       handleSessionExpired();
@@ -634,7 +656,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setErrorBanner('');
 
     try {
-      const res = await adminSaveJob(currentSession, job.row, job.phone, status, note);
+      const res = await adminSaveJob(
+        currentSession,
+        job.row,
+        job.phone,
+        status,
+        note,
+        email,
+        notify
+      );
       if (!res.ok) {
         if (res.error === 'session_expired') {
           handleSessionExpired();
@@ -646,11 +676,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           );
           return;
         }
+        if (res.error === 'bad_email') {
+          setErrorBanner('Customer email address format is invalid. Please check the email entered.');
+          return;
+        }
         setErrorBanner(`Failed to save job: ${res.error || 'Server error'}`);
         return;
       }
 
-      setSuccessBanner(`Diagnostics status and note updated for job #${job.ref}.`);
+      const emailNote = getEmailNotificationFeedback(res.emailed, res.reason);
+      setSuccessBanner(`Diagnostics status and note updated for job #${job.ref}.${emailNote}`);
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error updating job: ${err?.message || 'Network error'}`);

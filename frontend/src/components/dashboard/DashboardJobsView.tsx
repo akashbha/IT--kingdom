@@ -16,12 +16,25 @@ import {
 } from 'lucide-react';
 import { AdminJob } from '../../services/sheetService';
 
+export interface JobEditDraft {
+  status: string;
+  note: string;
+  email?: string;
+  notify?: boolean;
+}
+
 interface DashboardJobsViewProps {
   jobs: AdminJob[];
   statuses: string[];
-  jobEdits: Record<number, { status: string; note: string }>;
-  setJobEdits: React.Dispatch<React.SetStateAction<Record<number, { status: string; note: string }>>>;
-  onSaveJob: (job: AdminJob, status: string, note: string) => Promise<void>;
+  jobEdits: Record<number, JobEditDraft>;
+  setJobEdits: React.Dispatch<React.SetStateAction<Record<number, JobEditDraft>>>;
+  onSaveJob: (
+    job: AdminJob,
+    status: string,
+    note: string,
+    email: string,
+    notify: boolean
+  ) => Promise<void>;
   actionInProgress: Record<string, boolean>;
 }
 
@@ -36,7 +49,13 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
+  const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
   const itemsPerPage = 6;
+
+  const isStatusEmailable = (st: string) => {
+    const lower = (st || '').toLowerCase();
+    return lower.includes('diagnos') || lower.includes('repair') || lower.includes('handover');
+  };
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((j) => {
@@ -50,6 +69,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
         (j.ref || '').toLowerCase().includes(q) ||
         (j.name || '').toLowerCase().includes(q) ||
         (j.phone || '').includes(q) ||
+        (j.email || '').toLowerCase().includes(q) ||
         (j.service || '').toLowerCase().includes(q) ||
         (j.note || '').toLowerCase().includes(q);
 
@@ -127,8 +147,9 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
             )}
           </div>
 
+          {/* Status Tabs dynamically populated from backend statuses */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 shrink-0">
-            {['All', 'Received', 'Diagnosed', 'Repair', 'Handover'].map((st) => (
+            {['All', ...statuses].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -161,9 +182,11 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
       ) : (
         <div className="space-y-4">
           {paginatedJobs.map((job) => {
-            const currentDraft = jobEdits[job.row] || {
+            const currentDraft: JobEditDraft = jobEdits[job.row] || {
               status: job.status || 'Received',
               note: job.note || '',
+              email: job.email || '',
+              notify: isStatusEmailable(job.status || 'Received'),
             };
             const currentStep = getStepIndex(currentDraft.status);
             const isSaving = actionInProgress[`job-save-${job.row}`];
@@ -175,12 +198,19 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
               >
                 {/* Top Info Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-sm font-extrabold text-amber-800 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200">
                       {job.ref || `JOB-${job.row}`}
                     </span>
                     <span className="text-xs text-[#0b1c30] font-bold">{job.name}</span>
                     <span className="text-xs font-mono text-slate-500">· {job.phone}</span>
+                    {job.email ? (
+                      <span className="text-xs font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        {job.email}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400 italic">· No email on file</span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -194,7 +224,6 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                   <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2.5">
                     Repair Progress Pipeline
                   </div>
-
                   <div className="grid grid-cols-4 gap-2">
                     {STEPS.map((st, idx) => {
                       const isComplete = idx <= currentStep;
@@ -223,7 +252,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                 </div>
 
                 {/* Inline Editing Controls */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                   <div>
                     <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                       Status Stage
@@ -235,7 +264,11 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                         const newStatus = e.target.value;
                         setJobEdits((prev) => ({
                           ...prev,
-                          [job.row]: { ...currentDraft, status: newStatus },
+                          [job.row]: {
+                            ...currentDraft,
+                            status: newStatus,
+                            notify: isStatusEmailable(newStatus),
+                          },
                         }));
                       }}
                       className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 cursor-pointer"
@@ -246,6 +279,27 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
+                      Customer Email
+                    </label>
+                    <input
+                      type="email"
+                      value={currentDraft.email ?? ''}
+                      disabled={isSaving}
+                      onChange={(e) => {
+                        const newEmail = e.target.value;
+                        setRowErrors((prev) => ({ ...prev, [job.row]: '' }));
+                        setJobEdits((prev) => ({
+                          ...prev,
+                          [job.row]: { ...currentDraft, email: newEmail },
+                        }));
+                      }}
+                      placeholder="e.g. name@example.com"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 placeholder:text-slate-400"
+                    />
                   </div>
 
                   <div className="md:col-span-2">
@@ -269,11 +323,36 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                   </div>
                 </div>
 
+                {rowErrors[job.row] && (
+                  <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5">
+                    {rowErrors[job.row]}
+                  </div>
+                )}
+
                 {/* Bottom Actions */}
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                    <span>Device Service:</span>
-                    <span className="text-slate-800 font-medium">{job.service || 'Precision Repair'}</span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                      <span>Device Service:</span>
+                      <span className="text-slate-800 font-medium">{job.service || 'Precision Repair'}</span>
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-slate-700 bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={currentDraft.notify ?? isStatusEmailable(currentDraft.status)}
+                        disabled={isSaving}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setJobEdits((prev) => ({
+                            ...prev,
+                            [job.row]: { ...currentDraft, notify: checked },
+                          }));
+                        }}
+                        className="rounded border-slate-300 text-amber-600 focus:ring-amber-500 size-4 cursor-pointer"
+                      />
+                      <span>Email the customer about this update</span>
+                    </label>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -292,7 +371,25 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                     <button
                       type="button"
                       disabled={isSaving}
-                      onClick={() => onSaveJob(job, currentDraft.status, currentDraft.note)}
+                      onClick={() => {
+                        const typedEmail = (currentDraft.email ?? '').trim();
+                        if (typedEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(typedEmail)) {
+                          setRowErrors((prev) => ({
+                            ...prev,
+                            [job.row]: 'Please enter a valid email address (e.g. name@example.com) or leave it blank.',
+                          }));
+                          return;
+                        }
+                        setRowErrors((prev) => ({ ...prev, [job.row]: '' }));
+                        const shouldNotify = currentDraft.notify ?? isStatusEmailable(currentDraft.status);
+                        onSaveJob(
+                          job,
+                          currentDraft.status,
+                          currentDraft.note,
+                          typedEmail,
+                          shouldNotify
+                        );
+                      }}
                       className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <Save className="size-3.5" />

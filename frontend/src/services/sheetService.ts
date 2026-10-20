@@ -459,6 +459,7 @@ export interface AdminJob {
   status: string;
   updated: string;
   note: string;
+  email?: string;
 }
 
 export interface AdminStatuses {
@@ -571,6 +572,13 @@ export async function adminList(session: string): Promise<AdminListResponse> {
   }
 }
 
+export interface AdminSetStatusResult {
+  ok: boolean;
+  emailed?: boolean;
+  reason?: 'no_email' | 'send_failed' | 'status_has_no_email' | 'not_requested' | string;
+  error?: string;
+}
+
 export async function adminSetStatus(
   session: string,
   tab: 'Leads' | 'Bookings' | 'Jobs',
@@ -578,7 +586,7 @@ export async function adminSetStatus(
   phone: string,
   status: string,
   notify: boolean
-): Promise<{ ok: boolean; emailed?: boolean; error?: string }> {
+): Promise<AdminSetStatusResult> {
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
@@ -604,7 +612,7 @@ export async function adminSetStatus(
       return { ok: false, error: 'bad_request' };
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as AdminSetStatusResult;
     return data;
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
@@ -645,13 +653,22 @@ export async function adminCreateJob(
   }
 }
 
+export interface AdminSaveJobResult {
+  ok: boolean;
+  emailed?: boolean;
+  reason?: 'no_email' | 'send_failed' | 'status_has_no_email' | 'not_requested' | string;
+  error?: 'bad_email' | 'bad_request' | 'stale' | 'session_expired' | 'admin_off' | string;
+}
+
 export async function adminSaveJob(
   session: string,
   row: number,
   phone: string,
   status: string,
-  note: string
-): Promise<{ ok: boolean; error?: string }> {
+  note: string,
+  email?: string,
+  notify?: boolean
+): Promise<AdminSaveJobResult> {
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
@@ -669,6 +686,8 @@ export async function adminSaveJob(
         phone,
         status,
         note,
+        email: email !== undefined ? email.trim() : '',
+        notify: !!notify,
       }),
     });
 
@@ -676,7 +695,7 @@ export async function adminSaveJob(
       return { ok: false, error: 'bad_request' };
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as AdminSaveJobResult;
     return data;
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
