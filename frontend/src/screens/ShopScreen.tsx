@@ -114,16 +114,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         }
 
         if (isMounted) {
-          if (import.meta.env.DEV) {
-            try {
-              const devMock = await import('../data/mockData');
-              if (isMounted) setProducts(devMock.PRODUCTS_DATA);
-            } catch {
-              if (isMounted) setProducts([]);
-            }
-          } else {
-            setProducts([]);
-          }
+          setProducts([]);
           setIsLoading(false);
         }
       } finally {
