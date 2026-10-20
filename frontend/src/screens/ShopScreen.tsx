@@ -28,7 +28,8 @@ import { ProductCard } from '../components/common/ProductCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { motion, AnimatePresence } from 'motion/react';
-import { Building2, Receipt, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Building2, Receipt, ArrowRight, ShieldCheck, CheckCircle2, ShoppingBag, MessageCircle, AlertCircle, ExternalLink } from 'lucide-react';
+import { Icon3D } from '../components/icons3d';
 import { buildShopUrl, trackShopClick } from '../config/shopLinks';
 
 interface ShopScreenProps {
@@ -183,6 +184,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     setEnqError('');
   };
 
+  const handleQuickEnquiry = (topic: string) => {
+    setEnqMessage(`Inquiry regarding ${topic}: Please provide availability, configuration options, and pricing.`);
+    const el = document.getElementById('hardware-quote-form');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handleSubmitEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnqError('');
@@ -271,11 +280,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             <p className="text-xs text-[#414754]">Loading live hardware repository...</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="space-y-8 max-w-3xl">
+          <div className="space-y-10">
             {/* Header Lockup */}
-            <div className="space-y-3">
+            <div className="max-w-3xl space-y-3">
               <span className="text-[#0059bb] text-[10px] font-bold tracking-widest uppercase block">
-                BENGALURU IT HARDWARE
+                BENGALURU IT HARDWARE &amp; SYSTEMS
               </span>
               <TextEffect
                 as="h1"
@@ -286,162 +295,334 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 IT Hardware &amp; Computers in Bengaluru
               </TextEffect>
               <p className="text-sm md:text-base text-[#414754] font-normal leading-relaxed">
-                Looking for tested laptops, desktop computers, or commercial IT hardware? Our sales store is available at{' '}
+                Source commercial hardware through our three dedicated pathways: certified refurbished laptops on RefurbLaptops.in, genuine-grade component upgrades &amp; accessories, and custom desktop workstations assembled to your exact specifications across Bengaluru.
+              </p>
+            </div>
+
+            {/* Trust / Billing Ribbon */}
+            <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
+              <div className="flex items-center gap-2.5">
+                <Icon3D name="receipt" size={24} interactive={false} alt="GST Invoicing" />
+                <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoices (18% ITC)</span>
+              </div>
+              <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
+              <div className="flex items-center gap-2.5">
+                <Icon3D name="truck" size={24} interactive={false} alt="Doorstep Delivery" />
+                <span className="text-xs sm:text-sm font-bold">Bengaluru Doorstep Pickup &amp; Delivery</span>
+              </div>
+              <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
+              <div className="flex items-center gap-2.5">
+                <Icon3D name="warranty" size={24} interactive={false} alt="Hardware Support" />
+                <span className="text-xs sm:text-sm font-bold">Tested Components &amp; Clear Invoicing</span>
+              </div>
+            </div>
+
+            {/* THREE SECTIONS CARDS GRID */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* SECTION 1: LAPTOPS (RefurbLaptops.in) */}
+              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 sm:p-7 border border-[#c4dcff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="laptop" size={42} glow alt="Refurbished Laptops" />
+                    </div>
+                    <Badge variant="navy" size="sm" className="font-bold text-[10px]">
+                      ONLINE STORE
+                    </Badge>
+                  </div>
+                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                    Laptops
+                  </h2>
+                  <p className="text-xs text-[#414754] leading-relaxed mb-4">
+                    Explore thoroughly tested business and commercial laptops on our dedicated platform{' '}
+                    <strong className="text-[#0059bb]">RefurbLaptops.in</strong>. Ideal for corporate fleets, programming, CAD, and student use.
+                  </p>
+
+                  <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>ThinkPad, Latitude, EliteBook, MacBook Pro</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>Multi-point diagnostic inspection &amp; fresh OS</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>Direct online inventory with delivery across Bengaluru</span>
+                    </div>
+                  </div>
+                </div>
+
                 <a
                   href={buildShopUrl('/', 'shop_page') || 'https://www.refurblaptops.in'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackShopClick('shop_page')}
-                  className="text-[#0059bb] font-bold underline hover:text-[#004797] inline-flex items-center gap-1"
+                  onClick={() => trackShopClick('shop_laptops')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
                 >
-                  <span>RefurbLaptops.in</span>
-                  <ArrowRight className="size-3.5 inline" />
+                  <span>Visit RefurbLaptops.in</span>
+                  <ArrowRight className="size-4" />
                 </a>
-                . You can explore systems directly online, or request a custom hardware quotation using the enquiry form below.
-              </p>
-            </div>
-
-            {/* Action Buttons: Store link and WhatsApp */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href={buildShopUrl('/', 'shop_page') || 'https://www.refurblaptops.in'}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackShopClick('shop_page')}
-                className="inline-flex items-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <span>Visit RefurbLaptops.in Sales Store</span>
-                <ArrowRight className="size-4" />
-              </a>
-
-              {settings.whatsapp && (
-                <a
-                  href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                    'Hi IT Kingdom, I would like to inquire about hardware availability and quotations.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#25D366] text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
-                >
-                  <span>WhatsApp Hardware Desk</span>
-                </a>
-              )}
-            </div>
-
-            {/* Embedded Direct Hardware Quotation Form */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e5eeff] shadow-xs space-y-5">
-              <div>
-                <span className="text-[#cd4811] text-[10px] font-bold tracking-widest uppercase block mb-1">
-                  DIRECT COMMERCIAL INQUIRY
-                </span>
-                <h3 className="font-headline font-bold text-lg text-[#0b1c30]">
-                  Request a Hardware Quote or Device Availability
-                </h3>
-                <p className="text-xs text-[#717786] mt-0.5">
-                  Tell us what systems or IT components you are looking for, and our team will get back to you with pricing and availability.
-                </p>
               </div>
 
-              {enqSubmitted ? (
-                <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="size-5" />
+              {/* SECTION 2: ACCESSORIES (SSD, RAM, Pen Drive, Adapters) */}
+              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 sm:p-7 border border-[#e5eeff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="ssd" size={42} glow alt="Accessories & Storage" />
+                    </div>
+                    <Badge variant="surface" size="sm" className="bg-blue-50 text-[#0059bb] border-none font-bold text-[10px]">
+                      COMPONENTS
+                    </Badge>
                   </div>
-                  <h4 className="font-headline font-bold text-sm text-emerald-950">Inquiry Received</h4>
-                  <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
-                    Thank you! Your reference code is <strong className="font-mono">{enqRef}</strong>. Our commercial team will review your requirements and reach out.
+                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                    Accessories &amp; Spares
+                  </h2>
+                  <p className="text-xs text-[#414754] leading-relaxed mb-4">
+                    High-speed storage, memory upgrades, and essential peripherals to accelerate, repair, or complement your laptops and workstations.
+                  </p>
+
+                  <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                      <span><strong>Solid-State Drives:</strong> NVMe M.2 &amp; 2.5" SATA (256GB - 2TB)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                      <span><strong>RAM Modules:</strong> Crucial/Kingston DDR4 &amp; DDR5 speeds</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                      <span><strong>Flash Storage:</strong> High-speed USB 3.2 Pen Drives &amp; HDDs</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                      <span><strong>Peripherals:</strong> GaN Type-C Chargers, Adapters &amp; Docks</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleQuickEnquiry('Accessories (SSD, RAM, Pen Drive, Adapter)')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#eff4ff] hover:bg-[#0059bb] text-[#0059bb] hover:text-white px-5 py-3 rounded-xl text-xs font-bold transition-all border border-[#bfdbfe] group-hover:border-[#0059bb]"
+                >
+                  <span>Request Accessories Quote</span>
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+
+              {/* SECTION 3: ASSEMBLE (Custom PC) */}
+              <div className="bg-gradient-to-b from-[#fffbf5] to-white rounded-3xl p-6 sm:p-7 border border-[#fed7aa] shadow-xs hover:shadow-lg hover:border-[#cd4811]/50 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="desktop" size={42} glow glowColor="#cd4811" alt="Custom PC Assembly" />
+                    </div>
+                    <Badge variant="surface" size="sm" className="bg-orange-50 text-[#cd4811] border-none font-bold text-[10px]">
+                      CUSTOM RIGS
+                    </Badge>
+                  </div>
+                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#cd4811] transition-colors mb-2">
+                    Assemble (Custom PC)
+                  </h2>
+                  <p className="text-xs text-[#414754] leading-relaxed mb-4">
+                    Tailor-made workstation towers and desktop PCs designed for your workload, architecture modeling, video rendering, or office multitasking.
+                  </p>
+
+                  <div className="space-y-2 mb-6 pt-3 border-t border-[#fef3c7] text-xs text-[#314865]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>CAD, 3D Rendering, Editing &amp; Coding Workstations</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Balanced CPU, GPU, Motherboard &amp; Tier-1 PSU matching</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Thermal stress testing &amp; clean interior cable dressing</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Itemized commercial invoice with 18% GST tax credit</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleQuickEnquiry('Assemble Custom PC (Workstation / Desktop Specs)')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
+                >
+                  <span>Configure Custom PC</span>
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* QUOTATION & ENQUIRY SECTION */}
+            <div id="hardware-quote-form" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+              {/* Left Column: Direct Consultation and WhatsApp Desk */}
+              <div className="lg:col-span-5 space-y-5">
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#e5eeff] shadow-xs space-y-4">
+                  <span className="text-[#0059bb] text-[10px] font-bold tracking-widest uppercase block">
+                    CONSULT AN ENGINEER
+                  </span>
+                  <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
+                    Need Immediate Stock or Custom Specs?
+                  </h3>
+                  <p className="text-xs text-[#414754] leading-relaxed">
+                    Our Bengaluru hardware specialists can assist you with compatibility checks for SSDs, RAM timings, custom PC component combinations, or refurbished fleet availability.
+                  </p>
+
+                  <div className="space-y-3 pt-2">
+                    {settings.whatsapp && (
+                      <a
+                        href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                          'Hi IT Kingdom, I would like to inquire about hardware availability, custom PC assembly, or laptop procurement.'
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackWhatsAppClick('shop_quick_desk', 'direct')}
+                        className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-5 py-3 rounded-xl text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                      >
+                        <MessageCircle className="size-4" />
+                        <span>Chat with Hardware Desk on WhatsApp</span>
+                      </a>
+                    )}
+
+                    <a
+                      href={buildShopUrl('/', 'shop_page') || 'https://www.refurblaptops.in'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackShopClick('shop_sidebar')}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#f8faff] hover:bg-[#eff4ff] text-[#0059bb] border border-[#bfdbfe] px-5 py-3 rounded-xl text-xs font-bold transition-colors"
+                    >
+                      <ExternalLink className="size-4" />
+                      <span>Browse RefurbLaptops.in Online Inventory</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Embedded Direct Hardware Quotation Form */}
+              <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#e5eeff] shadow-xs space-y-5">
+                <div>
+                  <span className="text-[#cd4811] text-[10px] font-bold tracking-widest uppercase block mb-1">
+                    DIRECT COMMERCIAL INQUIRY
+                  </span>
+                  <h3 className="font-headline font-bold text-lg text-[#0b1c30]">
+                    Request a Hardware Quote or Device Availability
+                  </h3>
+                  <p className="text-xs text-[#717786] mt-0.5">
+                    Tell us what systems, accessories, or custom PC builds you need. Our team responds with itemized pricing.
                   </p>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmitEnquiry} className="space-y-3.5">
-                  <input
-                    type="text"
-                    name="website"
-                    value={enqWebsite}
-                    onChange={(e) => setEnqWebsite(e.target.value)}
-                    style={{ display: 'none' }}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
 
-                  {enqError && (
-                    <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
-                      {enqError}
+                {enqSubmitted ? (
+                  <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
+                    <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="size-5" />
                     </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Your Name *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Your full name"
-                        value={enqName}
-                        onChange={(e) => setEnqName(e.target.value)}
-                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Mobile Number *</label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="10-digit phone number"
-                        value={enqPhone}
-                        onChange={(e) => setEnqPhone(e.target.value)}
-                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                      />
-                    </div>
+                    <h4 className="font-headline font-bold text-sm text-emerald-950">Inquiry Received</h4>
+                    <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
+                      Thank you! Your reference code is <strong className="font-mono">{enqRef}</strong>. Our commercial team will review your requirements and reach out promptly.
+                    </p>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Email Address</label>
-                      <input
-                        type="email"
-                        placeholder="name@company.com"
-                        value={enqEmail}
-                        onChange={(e) => setEnqEmail(e.target.value)}
-                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Company / Organization</label>
-                      <input
-                        type="text"
-                        placeholder="Company name (optional)"
-                        value={enqCompany}
-                        onChange={(e) => setEnqCompany(e.target.value)}
-                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Hardware Requirements / Message</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Specify laptop models, desktop specifications, monitors, quantity, or questions..."
-                      value={enqMessage}
-                      onChange={(e) => setEnqMessage(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                ) : (
+                  <form onSubmit={handleSubmitEnquiry} className="space-y-3.5">
+                    <input
+                      type="text"
+                      name="website"
+                      value={enqWebsite}
+                      onChange={(e) => setEnqWebsite(e.target.value)}
+                      style={{ display: 'none' }}
+                      tabIndex={-1}
+                      autoComplete="off"
                     />
-                  </div>
 
-                  <div className="pt-1">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="sm"
-                      isLoading={isSubmittingEnq}
-                      className="w-full sm:w-auto"
-                    >
-                      Submit Quote Request
-                    </Button>
-                  </div>
-                </form>
-              )}
+                    {enqError && (
+                      <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+                        {enqError}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Your Name *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Your full name"
+                          value={enqName}
+                          onChange={(e) => setEnqName(e.target.value)}
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Mobile Number *</label>
+                        <input
+                          type="tel"
+                          required
+                          placeholder="10-digit phone number"
+                          value={enqPhone}
+                          onChange={(e) => setEnqPhone(e.target.value)}
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Email Address</label>
+                        <input
+                          type="email"
+                          placeholder="name@company.com"
+                          value={enqEmail}
+                          onChange={(e) => setEnqEmail(e.target.value)}
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Company / Organization</label>
+                        <input
+                          type="text"
+                          placeholder="Company name (optional)"
+                          value={enqCompany}
+                          onChange={(e) => setEnqCompany(e.target.value)}
+                          className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#0b1c30] uppercase mb-1">Hardware Requirements / Message</label>
+                      <textarea
+                        rows={3}
+                        placeholder="Specify laptop models, SSD/RAM specs, custom PC budget & use-case, or accessories needed..."
+                        value={enqMessage}
+                        onChange={(e) => setEnqMessage(e.target.value)}
+                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      />
+                    </div>
+
+                    <div className="pt-1">
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        isLoading={isSubmittingEnq}
+                        className="w-full sm:w-auto font-bold"
+                      >
+                        Submit Quote Request
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         ) : (
@@ -578,7 +759,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               <DialogHeader
                 theme="navy"
                 title={`Product Inquiry: ${enquiryProduct.name}`}
-                icon={<Icon name="shopping_bag" className="text-[20px]" />}
+                icon={<ShoppingBag className="size-5" />}
                 onClose={handleCloseEnquiry}
               />
 
@@ -608,7 +789,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => trackWhatsAppClick('shop_enquiry_success', enqRef)}
                         className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
                       >
-                        <Icon name="chat" className="text-[16px]" />
+                        <MessageCircle className="size-4" />
                         <span>Chat on WhatsApp</span>
                       </a>
                       <Button
@@ -645,7 +826,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         >
                           <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1">
                             <div className="font-bold flex items-center gap-1.5">
-                              <Icon name="error" className="text-[16px] text-rose-600" />
+                              <AlertCircle className="size-4 text-rose-600 shrink-0" />
                               <span>{enqError}</span>
                             </div>
                             {settings.whatsapp && (
