@@ -7,6 +7,7 @@ import { AnimatedGroup } from '../components/ui/animated-group';
 import { InView } from '../components/ui/in-view';
 import { motion, AnimatePresence } from 'motion/react';
 import { ContactCTASection } from '../components/common/ContactCTASection';
+import { useSettings } from '../context/SettingsContext';
 
 import {
   isSheetConnected,
@@ -24,6 +25,7 @@ interface CorporateScreenProps {
 }
 
 export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking }) => {
+  const { settings } = useSettings();
   const [laptopsCount, setLaptopsCount] = useState<number>(30);
   const [serversCount, setServersCount] = useState<number>(2);
   const [cctvCount, setCctvCount] = useState<number>(12);
@@ -352,20 +354,22 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 </div>
               )}
               <p className="text-xs text-[#414754]">
-                Our Bengaluru Enterprise Accounts Director will connect with {contactPerson} at {contactPhone} shortly with customized quotation and GST schedule.
+                Our Bengaluru team will connect with {contactPerson} at {contactPhone} shortly with the requested commercial proposal.
               </p>
-              <div className="pt-2">
-                <a
-                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20IT%20RFP%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.%20Estimated%20fleet:%20${laptopsCount}%20laptops.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}
-                  className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[16px]">chat</span>
-                  <span>Connect with Enterprise Team on WhatsApp</span>
-                </a>
-              </div>
+              {settings.whatsapp && (
+                <div className="pt-2">
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20IT%20RFP%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.%20Estimated%20fleet:%20${laptopsCount}%20laptops.`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}
+                    className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    <span>Connect with Team on WhatsApp</span>
+                  </a>
+                </div>
+              )}
             </motion.div>
           ) : (
             <form onSubmit={handleRfpSubmit} className="space-y-4">
@@ -395,19 +399,21 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                         <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
                         <span>{errorMessage}</span>
                       </div>
-                      <div>
-                        <a
-                          href={getWhatsAppFallbackUrl(
-                            `Hi IT Kingdom, I had an issue submitting B2B RFP for ${companyName} (${contactPerson}): ${errorMessage}`
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                        >
-                          <span className="material-symbols-outlined text-[14px]">chat</span>
-                          <span>Reach B2B Accounts Desk on WhatsApp (919620969619) →</span>
-                        </a>
-                      </div>
+                      {settings.whatsapp && (
+                        <div>
+                          <a
+                            href={getWhatsAppFallbackUrl(
+                              `Hi IT Kingdom, I had an issue submitting B2B RFP for ${companyName} (${contactPerson}): ${errorMessage}`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">chat</span>
+                            <span>Reach Accounts Desk on WhatsApp ({settings.whatsapp}) →</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}

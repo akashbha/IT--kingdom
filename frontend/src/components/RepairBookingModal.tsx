@@ -19,6 +19,7 @@ import { Badge } from './ui/badge';
 import { Input } from './ui/input';
 import { TransitionPanel } from './ui/transition-panel';
 import { motion, AnimatePresence } from 'motion/react';
+import { useSettings } from '../context/SettingsContext';
 
 interface RepairBookingModalProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   onBookingCreated,
   onTrackToken,
 }) => {
+  const { settings } = useSettings();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Form State
@@ -456,19 +458,22 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                         <span className="material-symbols-outlined text-[18px] text-rose-600">error</span>
                         <span>{errorMessage}</span>
                       </div>
-                      <div className="pt-1">
-                        <a
-                          href={getWhatsAppFallbackUrl(
-                            `Hi IT Kingdom, I encountered an issue booking for ${deviceType} (${fullName}): ${errorMessage}`
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">chat</span>
-                          <span>Chat directly on WhatsApp (919620969619) →</span>
-                        </a>
-                      </div>
+                      {settings.whatsapp && (
+                        <div className="pt-1">
+                          <a
+                            href={getWhatsAppFallbackUrl(
+                              settings.whatsapp,
+                              `Hi IT Kingdom, I encountered an issue booking for ${deviceType} (${fullName}): ${errorMessage}`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">chat</span>
+                            <span>Chat directly on WhatsApp ({settings.whatsapp}) →</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -693,16 +698,18 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   </button>
                 )}
 
-                <a
-                  href={`https://wa.me/919620969619?text=Hi%20IT%20Kingdom,%20I%20have%20booked%20service%20with%20reference%20number%20${bookingRef}%20for%20my%20${deviceType}.%20Please%20confirm%20my%20slot.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('booking_modal_success', bookingRef)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-600 transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[18px]">chat</span>
-                  <span>WhatsApp Desk</span>
-                </a>
+                {settings.whatsapp && (
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20have%20booked%20service%20with%20reference%20number%20${bookingRef}%20for%20my%20${deviceType}.%20Please%20confirm%20my%20slot.`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('booking_modal_success', bookingRef)}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-600 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <span>WhatsApp Desk</span>
+                  </a>
+                )}
 
                 <Button
                   type="button"

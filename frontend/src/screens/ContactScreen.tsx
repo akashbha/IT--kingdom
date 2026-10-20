@@ -122,12 +122,10 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
     schemaAddress.postalCode = settings.postalCode;
   }
 
-  const contactLocalBusinessSchema = {
+  const contactLocalBusinessSchema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'IT Kingdom Bengaluru',
-    telephone: settings.phone || '9620969619',
-    email: settings.email || 'support@itkingdom.in',
     url: 'https://itkingdom.in/contact',
     address: schemaAddress,
     openingHoursSpecification: [
@@ -147,6 +145,13 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
       },
     ],
   };
+
+  if (settings.phone) {
+    contactLocalBusinessSchema.telephone = settings.phone;
+  }
+  if (settings.email) {
+    contactLocalBusinessSchema.email = settings.email;
+  }
 
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
@@ -172,92 +177,95 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             Contact IT Kingdom in Bengaluru
           </TextEffect>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            Reach our service desk via direct phone, WhatsApp, or doorstep service request across Bengaluru.
+            Reach our service desk via direct phone, WhatsApp, or service request across Bengaluru.
           </p>
         </div>
 
-        {/* 3 Contact Cards */}
+        {/* Contact Cards */}
         <AnimatedGroup preset="blur-slide" stagger={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Spotlight
-            fill="#0059bb"
-            size={180}
-            className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
-          >
-            <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center group-hover:bg-[#0059bb] group-hover:text-white transition-colors mb-3">
-                  <Phone className="size-6" />
-                </div>
-                <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Direct Phone Line</h3>
-                <p className="text-xs text-[#414754] mt-1">Speak with a senior hardware technician immediately.</p>
-              </div>
-              <div className="pt-2 border-t border-[#eff4ff]">
-                <a
-                  href={`tel:${(settings.phone || '9620969619').replace(/\s+/g, '')}`}
-                  onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'contact_screen_top_card')}
-                  className="font-headline font-bold text-lg text-[#0059bb] hover:underline"
-                >
-                  {settings.phone || '9620969619'}
-                </a>
-                <div className="text-[11px] text-[#717786] mt-0.5">{settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM'}</div>
-              </div>
-            </div>
-          </Spotlight>
-
-          <Spotlight
-            fill="#0059bb"
-            size={180}
-            className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
-          >
-            <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-3">
-                  <MessageCircle className="size-6" />
-                </div>
-                <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">WhatsApp Support</h3>
-                <p className="text-xs text-[#414754] mt-1">Share device photos, error codes, and get instant quotes.</p>
-              </div>
-              <div className="pt-2 border-t border-[#eff4ff]">
-                <a
-                  href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=${encodeURIComponent(
-                    'Hi IT Kingdom, I need assistance with a repair / enquiry.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('contact_screen_top_card')}
-                  className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
-                >
-                  <MessageCircle className="size-4" />
-                  <span>Chat: {settings.whatsapp || '919620969619'}</span>
-                </a>
-                <div className="text-[11px] text-[#717786] mt-0.5">Fast Response Under 10 Mins</div>
-              </div>
-            </div>
-          </Spotlight>
-
-          <Spotlight
-            fill="#0059bb"
-            size={180}
-            className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
-          >
-            <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-[#ffdbd0] text-[#a73400] flex items-center justify-center group-hover:bg-[#cd4811] group-hover:text-white transition-colors mb-3">
-                  <Building2 className="size-6" />
-                </div>
-                <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Walk-In Cleanroom Labs</h3>
-                <p className="text-xs text-[#414754] mt-1">Two centralized Bengaluru hubs with customer waiting lounges.</p>
-              </div>
-              <div className="space-y-1 text-xs pt-2 border-t border-[#eff4ff]">
+          {settings.phone && (
+            <Spotlight
+              fill="#0059bb"
+              size={180}
+              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+            >
+              <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
                 <div>
-                  <strong className="text-[#0b1c30]">Indiranagar Hub:</strong> Near CMH Metro Station
+                  <div className="w-12 h-12 rounded-xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center group-hover:bg-[#0059bb] group-hover:text-white transition-colors mb-3">
+                    <Phone className="size-6" />
+                  </div>
+                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Direct Phone Line</h3>
+                  <p className="text-xs text-[#414754] mt-1">Speak with our technical team directly.</p>
                 </div>
-                <div>
-                  <strong className="text-[#0b1c30]">Chandra Layout Hub:</strong> Near Metro &amp; Ring Rd
+                <div className="pt-2 border-t border-[#eff4ff]">
+                  <a
+                    href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                    onClick={() => trackPhoneContactClick(settings.phone, 'contact_screen_top_card')}
+                    className="font-headline font-bold text-lg text-[#0059bb] hover:underline"
+                  >
+                    {settings.phone}
+                  </a>
+                  {settings.hours && (
+                    <div className="text-[11px] text-[#717786] mt-0.5">{settings.hours}</div>
+                  )}
                 </div>
               </div>
-            </div>
-          </Spotlight>
+            </Spotlight>
+          )}
+
+          {settings.whatsapp && (
+            <Spotlight
+              fill="#0059bb"
+              size={180}
+              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+            >
+              <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-3">
+                    <MessageCircle className="size-6" />
+                  </div>
+                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">WhatsApp Support</h3>
+                  <p className="text-xs text-[#414754] mt-1">Share device photos, error codes, and get quick answers.</p>
+                </div>
+                <div className="pt-2 border-t border-[#eff4ff]">
+                  <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                      'Hi IT Kingdom, I need assistance with a repair / enquiry.'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('contact_screen_top_card')}
+                    className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                  >
+                    <MessageCircle className="size-4" />
+                    <span>Chat: {settings.whatsapp}</span>
+                  </a>
+                  <div className="text-[11px] text-[#717786] mt-0.5">Fast Response Under 10 Mins</div>
+                </div>
+              </div>
+            </Spotlight>
+          )}
+
+          {settings.address && (
+            <Spotlight
+              fill="#0059bb"
+              size={180}
+              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+            >
+              <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-[#ffdbd0] text-[#a73400] flex items-center justify-center group-hover:bg-[#cd4811] group-hover:text-white transition-colors mb-3">
+                    <Building2 className="size-6" />
+                  </div>
+                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Service Location</h3>
+                  <p className="text-xs text-[#414754] mt-1">Serving clients across Bengaluru.</p>
+                </div>
+                <div className="space-y-1 text-xs pt-2 border-t border-[#eff4ff]">
+                  <p className="text-[#0b1c30] font-medium">{settings.address}</p>
+                </div>
+              </div>
+            </Spotlight>
+          )}
         </AnimatedGroup>
 
         {/* Form and Hubs Grid */}
@@ -270,7 +278,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 ONLINE SERVICE DESK
               </Badge>
               <h2 className="font-headline font-bold text-xl text-[#0b1c30]">
-                Send an Inquiry or Request Doorstep Callback
+                Send an Inquiry or Request Callback
               </h2>
               <p className="text-xs text-[#414754] mt-1">
                 Our team responds to all digital tickets within 15 to 30 minutes during operating hours.
@@ -295,24 +303,26 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                   Your message has been dispatched to our tech desk. An engineer will call {phone} shortly.
                 </p>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
-                  <a
-                    href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=${encodeURIComponent(
-                      `Hi IT Kingdom, I have submitted an inquiry with reference ${leadRef} regarding ${inquiryType}.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick('contact_form_success', leadRef)}
-                    className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-xs"
-                  >
-                    <MessageCircle className="size-4" />
-                    <span>Connect on WhatsApp Now</span>
-                  </a>
+                  {settings.whatsapp && (
+                    <a
+                      href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                        `Hi IT Kingdom, I have submitted an inquiry with reference ${leadRef} regarding ${inquiryType}.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackWhatsAppClick('contact_form_success', leadRef)}
+                      className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-xs"
+                    >
+                      <MessageCircle className="size-4" />
+                      <span>Connect on WhatsApp Now</span>
+                    </a>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={onOpenBooking}
                   >
-                    Schedule Doorstep Slot Directly
+                    Schedule Service Slot Directly
                   </Button>
                 </div>
               </motion.div>
@@ -344,19 +354,21 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                           <AlertCircle className="size-4 text-rose-600 shrink-0" />
                           <span>{errorMessage}</span>
                         </div>
-                        <div>
-                          <a
-                            href={getWhatsAppFallbackUrl(
-                              `Hi IT Kingdom, I had an error submitting inquiry (${name}, ${phone}): ${errorMessage}`
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                          >
-                            <MessageCircle className="size-3.5" />
-                            <span>Send to WhatsApp (919620969619) instead →</span>
-                          </a>
-                        </div>
+                        {settings.whatsapp && (
+                          <div>
+                            <a
+                              href={getWhatsAppFallbackUrl(
+                                `Hi IT Kingdom, I had an error submitting inquiry (${name}, ${phone}): ${errorMessage}`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                            >
+                              <MessageCircle className="size-3.5" />
+                              <span>Send to WhatsApp ({settings.whatsapp}) instead →</span>
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </motion.div>
                   )}
@@ -450,42 +462,38 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
 
           {/* Locations & Operating Hours */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-4">
-              <h3 className="font-headline font-bold text-base text-[#0b1c30]">Operating Schedule</h3>
-              <div className="space-y-2 text-xs text-[#414754]">
-                <div className="flex justify-between pb-1.5 border-b border-slate-100">
-                  <span className="font-semibold">Monday - Saturday:</span>
-                  <span className="font-mono text-[#0059bb]">10:00 AM - 8:30 PM</span>
-                </div>
-                <div className="flex justify-between pb-1.5 border-b border-slate-100">
-                  <span className="font-semibold">Sunday Support:</span>
-                  <span className="font-mono text-[#0059bb]">11:00 AM - 5:00 PM (Emergency)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold">Doorstep Dispatch:</span>
-                  <span className="text-emerald-700 font-bold">Scheduled Across Bengaluru</span>
+            {settings.hours && (
+              <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-4">
+                <h3 className="font-headline font-bold text-base text-[#0b1c30]">Operating Schedule</h3>
+                <div className="space-y-2 text-xs text-[#414754]">
+                  <div className="flex justify-between pb-1.5 border-b border-slate-100">
+                    <span className="font-semibold">Business Hours:</span>
+                    <span className="font-mono text-[#0059bb]">{settings.hours}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            <div className="bg-[#213145] text-white p-6 rounded-2xl shadow-sm space-y-3">
-              <Badge variant="orange" size="sm" hasPing>
-                URGENT COMPONENT REPAIR
-              </Badge>
-              <h3 className="font-headline font-bold text-base">Direct Technical Support</h3>
-              <p className="text-xs text-[#d8e2ff] leading-relaxed">
-                Have a water-damaged device or critical server down? Call our technician directly for prioritized diagnostic intake.
-              </p>
-              <div className="pt-1">
-                <a
-                  href={`tel:${(settings.phone || '9620969619').replace(/\s+/g, '')}`}
-                  className="bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
-                >
-                  <Phone className="size-4" />
-                  <span>Call Master Tech ({settings.phone || '9620969619'})</span>
-                </a>
+            {settings.phone && (
+              <div className="bg-[#213145] text-white p-6 rounded-2xl shadow-sm space-y-3">
+                <Badge variant="orange" size="sm" hasPing>
+                  HARDWARE &amp; IT SUPPORT
+                </Badge>
+                <h3 className="font-headline font-bold text-base">Direct Technical Support</h3>
+                <p className="text-xs text-[#d8e2ff] leading-relaxed">
+                  Have an urgent requirement or hardware question? Call our team directly for prioritized intake.
+                </p>
+                <div className="pt-1">
+                  <a
+                    href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                    className="bg-[#cd4811] hover:bg-[#a73400] text-white px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+                  >
+                    <Phone className="size-4" />
+                    <span>Call Desk ({settings.phone})</span>
+                  </a>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </InView>

@@ -17,8 +17,8 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
-  const cleanWhatsApp = settings.whatsapp || '919620969619';
-  const displayPhone = settings.phone || '9620969619';
+  const cleanWhatsApp = (settings.whatsapp || '').replace(/\D/g, '');
+  const displayPhone = settings.phone || '';
 
   return (
     <>
@@ -64,40 +64,44 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
               className="flex flex-col items-end gap-2"
             >
               {/* WhatsApp */}
-              <motion.a
-                variants={{
-                  hidden: { opacity: 0, scale: 0.8, x: 10 },
-                  visible: { opacity: 1, scale: 1, x: 0 },
-                  exit: { opacity: 0, scale: 0.8, x: 10 },
-                }}
-                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
-                href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
-                  'Hi IT Kingdom, I need express laptop/mobile repair or hardware quote'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
-              >
-                <span>WhatsApp Chat</span>
-                <span className="material-symbols-outlined text-[18px]">chat</span>
-              </motion.a>
+              {cleanWhatsApp && (
+                <motion.a
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.8, x: 10 },
+                    visible: { opacity: 1, scale: 1, x: 0 },
+                    exit: { opacity: 0, scale: 0.8, x: 10 },
+                  }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
+                    'Hi IT Kingdom, I need express laptop/mobile repair or hardware quote'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+                >
+                  <span>WhatsApp Chat</span>
+                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                </motion.a>
+              )}
 
               {/* Direct Phone Call */}
-              <motion.a
-                variants={{
-                  hidden: { opacity: 0, scale: 0.8, x: 10 },
-                  visible: { opacity: 1, scale: 1, x: 0 },
-                  exit: { opacity: 0, scale: 0.8, x: 10 },
-                }}
-                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
-                href={`tel:${displayPhone.replace(/\s+/g, '')}`}
-                className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
-              >
-                <span>Call {displayPhone}</span>
-                <span className="material-symbols-outlined text-[18px]">call</span>
-              </motion.a>
+              {displayPhone && (
+                <motion.a
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.8, x: 10 },
+                    visible: { opacity: 1, scale: 1, x: 0 },
+                    exit: { opacity: 0, scale: 0.8, x: 10 },
+                  }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  href={`tel:${displayPhone.replace(/\s+/g, '')}`}
+                  className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+                >
+                  <span>Call {displayPhone}</span>
+                  <span className="material-symbols-outlined text-[18px]">call</span>
+                </motion.a>
+              )}
 
               {/* Book Repair Shortcut */}
               <motion.button

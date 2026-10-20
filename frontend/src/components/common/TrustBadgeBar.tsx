@@ -30,8 +30,8 @@ export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
     },
     {
       icon: <Receipt className="size-5 text-[#cd4811]" />,
-      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">GST Invoicing</div>,
-      subtitle: 'B2B input tax credit invoices',
+      title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Clear Billing</div>,
+      subtitle: 'Itemized commercial invoices',
       bg: 'bg-[#ffdbd0]/30',
     },
   ];

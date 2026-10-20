@@ -140,7 +140,7 @@ export const BulkQuoteModal: React.FC<BulkQuoteModalProps> = ({
             </div>
             <div>
               <h3 className="font-headline font-bold text-base text-white">Request a Bulk Quote</h3>
-              <p className="text-xs text-slate-300">Custom volume pricing & procurement for businesses</p>
+              <p className="text-xs text-slate-300">Hardware quotation & procurement for businesses</p>
             </div>
           </div>
           <button

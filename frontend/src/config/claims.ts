@@ -259,6 +259,42 @@ export const CLAIMS: Record<string, ClaimItem> = {
     kind: 'capability',
     confirmed: false,
   },
+  'claim-gst-itc': {
+    id: 'claim-gst-itc',
+    text: 'GST tax invoicing with 18% input tax credit reimbursement breakdown',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'claim-doorstep-delivery': {
+    id: 'claim-doorstep-delivery',
+    text: 'Doorstep hardware delivery across Bengaluru',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'claim-dedicated-account-managers': {
+    id: 'claim-dedicated-account-managers',
+    text: 'Dedicated corporate account managers',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'claim-custom-volume-pricing': {
+    id: 'claim-custom-volume-pricing',
+    text: 'Custom B2B volume pricing',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'claim-scheduled-delivery': {
+    id: 'claim-scheduled-delivery',
+    text: 'Scheduled multi-device delivery',
+    kind: 'claim',
+    confirmed: false,
+  },
+  'claim-specific-repairs-list': {
+    id: 'claim-specific-repairs-list',
+    text: 'List of specific repair services (screen, battery, motherboard)',
+    kind: 'claim',
+    confirmed: false,
+  },
 };
 
 /**

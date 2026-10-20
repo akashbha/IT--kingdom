@@ -458,10 +458,10 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
 
   const enrichment = SERVICE_ENRICHMENTS[matchedEnrichmentKey];
 
-  const phone = settings?.phone || '9620969619';
-  const cleanPhone = (settings?.phone || '9620969619').replace(/\s+/g, '');
+  const phone = settings?.phone || '';
+  const cleanPhone = phone ? phone.replace(/\s+/g, '') : '';
 
-  const serviceSchema = {
+  const serviceSchema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'Service',
     name: service.title,
@@ -470,7 +470,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
     provider: {
       '@type': 'LocalBusiness',
       name: 'IT Kingdom',
-      telephone: phone,
+      ...(phone ? { telephone: phone } : {}),
       priceRange: '₹₹',
       image: 'https://itkingdom.in/icon.svg',
       address: {

@@ -11,7 +11,7 @@ declare global {
 }
 
 export const NOT_CONNECTED_MSG = 'Submissions are not connected yet';
-export const SUPPORT_WHATSAPP_PHONE = '919620969619';
+export const SUPPORT_WHATSAPP_PHONE = import.meta.env.DEV ? '919620969619' : '';
 
 export const SHEET_ERROR_MESSAGES: Record<string, string> = {
   bad_phone: 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.',
@@ -83,8 +83,10 @@ export function isValidIndianMobile(raw: string): boolean {
 export function getWhatsAppFallbackUrl(param1: string, param2?: string): string {
   if (param2 !== undefined) {
     const phone = param1 || SUPPORT_WHATSAPP_PHONE;
+    if (!phone) return '#';
     return `https://wa.me/${phone}?text=${encodeURIComponent(param2)}`;
   }
+  if (!SUPPORT_WHATSAPP_PHONE) return '#';
   return `https://wa.me/${SUPPORT_WHATSAPP_PHONE}?text=${encodeURIComponent(param1)}`;
 }
 

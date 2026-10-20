@@ -159,7 +159,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           {showGstBreakdown && (
             <div className="text-[10px] text-[#49607e] mt-0.5">
-              Includes {gstRate}% GST (Base: ₹{basePrice.toLocaleString('en-IN')} + GST: ₹{gstAmount.toLocaleString('en-IN')}) · Tax Invoice Eligible
+              Includes applicable taxes · Itemized invoice available
             </div>
           )}
         </div>
@@ -187,7 +187,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span>View Store</span>
             <ExternalLink className="size-3.5" />
           </a>
-        ) : (
+        ) : settings.whatsapp ? (
           <a
             href={whatsAppInquiryUrl}
             target="_blank"
@@ -197,6 +197,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span>WhatsApp</span>
             <Send className="size-3.5" />
           </a>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onOpenEnquiry(product)}
+            className="text-xs font-semibold py-2 px-2"
+          >
+            Enquire
+          </Button>
         )}
       </div>
     </div>

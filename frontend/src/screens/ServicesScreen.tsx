@@ -39,7 +39,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           price: 'Diagnostic Assessment',
           turnaround: '24-48 Hours',
           warranty: '',
-          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Doorstep Pickup & Return'],
+          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Device Pickup & Return'],
           published: true,
         })));
       } else {
@@ -120,10 +120,10 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     },
     {
       id: 'faq-3',
-      title: 'How does doorstep device pickup and delivery work across Bengaluru?',
-      badge: 'Free Pickup',
+      title: 'How does device service and pickup coordination work across Bengaluru?',
+      badge: 'Service Logistics',
       content:
-        'Our service team coordinates pickup and return across Bengaluru localities. The technician issues a digital receipt upon pickup, and devices are handled with care during transit.',
+        'Our service team coordinates device collection and return across Bengaluru localities. The technician issues a digital receipt upon intake, and devices are handled with care during transit.',
     },
     {
       id: 'faq-4',
@@ -134,10 +134,10 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     },
     {
       id: 'faq-5',
-      title: 'Are commercial CCTV and Wi-Fi cabling projects eligible for GST tax invoices?',
-      badge: 'GST Invoicing',
+      title: 'Do you provide official commercial invoices for business projects?',
+      badge: 'Official Invoicing',
       content:
-        'Yes. All hardware procurement, structured Cat6 cabling, IP camera arrays, and corporate maintenance services come with compliant B2B tax invoices displaying your company GSTIN for full 18% input tax credit eligibility.',
+        'Yes. All hardware procurement, structured Cat6 cabling, IP camera arrays, and corporate maintenance services include itemized commercial tax invoices for your company records.',
     },
   ];
 
@@ -177,7 +177,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
         title="Laptop Repair & IT Services | IT Kingdom Bengaluru"
-        description="Explore our repair services in Bengaluru, including laptop diagnostics, screen and battery fixes, networking setup, CCTV installation, and support."
+        description="Explore computer and IT services by IT Kingdom in Bengaluru, including diagnostics, hardware maintenance, network setup, and commercial CCTV support."
         canonicalPath="/services"
         schema={[breadcrumbSchema, faqSchema]}
       />

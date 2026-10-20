@@ -65,8 +65,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
                     <Receipt className="size-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-white">100% GST Tax Invoicing</h4>
-                    <p className="text-[11px] text-[#c1c6d7]">Full 18% input credit eligibility on all repairs &amp; hardware orders.</p>
+                    <h4 className="text-xs font-bold text-white">Commercial Invoicing</h4>
+                    <p className="text-[11px] text-[#c1c6d7]">Itemized tax invoices for office hardware and maintenance support.</p>
                   </div>
                 </div>
 

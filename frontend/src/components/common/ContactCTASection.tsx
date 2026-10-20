@@ -15,10 +15,12 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
   onNavigate,
 }) => {
   const { settings } = useSettings();
-  const phone = settings.phone || '9620969619';
-  const cleanPhone = (settings.phone || '9620969619').replace(/\s+/g, '');
-  const whatsapp = settings.whatsapp || '919620969619';
-  const hours = settings.hours || 'Mon - Sun · 10:00 AM - 9:30 PM';
+  const phone = settings.phone || '';
+  const cleanPhone = phone ? phone.replace(/\s+/g, '') : '';
+  const whatsapp = settings.whatsapp ? settings.whatsapp.replace(/\D/g, '') : '';
+  const hours = settings.hours || '';
+
+  const hasContactCards = Boolean(phone || whatsapp);
 
   return (
     <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">
@@ -30,7 +32,7 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left text lockup */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className={hasContactCards ? 'lg:col-span-7 space-y-4' : 'lg:col-span-12 space-y-4 text-center'}>
               <Badge variant="orange" size="sm" className="font-bold">
                 BENGALURU IT SERVICE &amp; DISPATCH
               </Badge>
@@ -67,67 +69,75 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
             </div>
 
             {/* Right Contact Quick Cards */}
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Phone card */}
-              <a
-                href={`tel:${cleanPhone}`}
-                onClick={() => trackPhoneContactClick(phone, 'contact_cta_section')}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#0059bb]/30 text-[#adc7ff] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <Phone className="size-5" />
-                  </div>
-                  <div className="text-[10px] font-bold text-[#ffdbd0] uppercase tracking-wider">
-                    Direct Phone Line
-                  </div>
-                  <div className="font-headline font-bold text-base text-white mt-0.5 truncate">
-                    {phone}
-                  </div>
-                </div>
-                <div className="text-[11px] text-[#c1c6d7] mt-2 flex items-center gap-1">
-                  <Clock className="size-3 text-[#ffdbd0]" />
-                  <span>{hours}</span>
-                </div>
-              </a>
+            {hasContactCards && (
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* Phone card */}
+                {phone && (
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    onClick={() => trackPhoneContactClick(phone, 'contact_cta_section')}
+                    className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-[#0059bb]/30 text-[#adc7ff] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                        <Phone className="size-5" />
+                      </div>
+                      <div className="text-[10px] font-bold text-[#ffdbd0] uppercase tracking-wider">
+                        Direct Phone Line
+                      </div>
+                      <div className="font-headline font-bold text-base text-white mt-0.5 truncate">
+                        {phone}
+                      </div>
+                    </div>
+                    {hours && (
+                      <div className="text-[11px] text-[#c1c6d7] mt-2 flex items-center gap-1">
+                        <Clock className="size-3 text-[#ffdbd0]" />
+                        <span>{hours}</span>
+                      </div>
+                    )}
+                  </a>
+                )}
 
-              {/* WhatsApp card */}
-              <a
-                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
-                  'Hi IT Kingdom, I need express laptop repair / hardware quotation assistance.'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick('contact_cta_section')}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <MessageCircle className="size-5" />
-                  </div>
-                  <div className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
-                    Instant WhatsApp
-                  </div>
-                  <div className="font-headline font-bold text-base text-white mt-0.5">
-                    Chat with Engineer
-                  </div>
-                </div>
-                <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
-                  <span>Fast Quote &amp; Service Inquiry →</span>
-                </div>
-              </a>
+                {/* WhatsApp card */}
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
+                      'Hi IT Kingdom, I need express laptop repair / hardware quotation assistance.'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('contact_cta_section')}
+                    className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-2xl p-4 transition-all duration-200 flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                        <MessageCircle className="size-5" />
+                      </div>
+                      <div className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                        Instant WhatsApp
+                      </div>
+                      <div className="font-headline font-bold text-base text-white mt-0.5">
+                        Chat with Engineer
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
+                      <span>Fast Quote &amp; Service Inquiry →</span>
+                    </div>
+                  </a>
+                )}
 
-              {/* Service Desk Location */}
-              <div className="sm:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-[#c1c6d7]">
-                <MapPin className="size-5 text-[#ffdbd0] shrink-0" />
-                <div>
-                  <span className="font-bold text-white">Bengaluru Service &amp; Dispatch:</span>
-                  <span className="block text-[11px] text-[#adc7ff]">
-                    Doorstep technician visits available across residential and commercial localities.
-                  </span>
+                {/* Service Desk Location */}
+                <div className="sm:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-[#c1c6d7]">
+                  <MapPin className="size-5 text-[#ffdbd0] shrink-0" />
+                  <div>
+                    <span className="font-bold text-white">Bengaluru Service &amp; Dispatch:</span>
+                    <span className="block text-[11px] text-[#adc7ff]">
+                      Technician visits and on-site support available across residential and commercial localities.
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

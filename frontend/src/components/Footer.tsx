@@ -43,44 +43,52 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               Bengaluru's premier enterprise IT hardware supplier and high-precision laptop chip-level diagnostic center.
             </p>
             <div className="space-y-2.5 text-xs text-[#414754]">
-              <div className="flex items-start gap-2 group">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">call</span>
-                <a
-                  className="hover:text-[#0059bb] transition-colors"
-                  href={`tel:${settings.phone || '9620969619'}`}
-                  onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'footer')}
-                >
-                  {settings.phone || '9620969619'}
-                </a>
-              </div>
-              <div className="flex items-start gap-2 group">
-                <span className="material-symbols-outlined text-[18px] text-emerald-600 shrink-0 group-hover:scale-110 transition-transform">chat</span>
-                <a
-                  className="hover:text-emerald-700 transition-colors"
-                  href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=${encodeURIComponent(
-                    'Hi IT Kingdom, I have a repair/quotation query.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('footer_contact_list')}
-                >
-                  WhatsApp: +{settings.whatsapp || '91 96209 69619'}
-                </a>
-              </div>
-              <div className="flex items-start gap-2 group">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">mail</span>
-                <a
-                  className="hover:text-[#0059bb] transition-colors"
-                  href={`mailto:${settings.email || 'support@itkingdom.in'}`}
-                  onClick={() => trackEmailContactClick('footer')}
-                >
-                  {settings.email || 'support@itkingdom.in'}
-                </a>
-              </div>
-              <div className="flex items-start gap-2 group">
-                <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">location_on</span>
-                <span>{settings.address || '100 Feet Rd, Indiranagar, Bengaluru, Karnataka 560038'}</span>
-              </div>
+              {settings.phone && (
+                <div className="flex items-start gap-2 group">
+                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">call</span>
+                  <a
+                    className="hover:text-[#0059bb] transition-colors"
+                    href={`tel:${settings.phone}`}
+                    onClick={() => trackPhoneContactClick(settings.phone, 'footer')}
+                  >
+                    {settings.phone}
+                  </a>
+                </div>
+              )}
+              {settings.whatsapp && (
+                <div className="flex items-start gap-2 group">
+                  <span className="material-symbols-outlined text-[18px] text-emerald-600 shrink-0 group-hover:scale-110 transition-transform">chat</span>
+                  <a
+                    className="hover:text-emerald-700 transition-colors"
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                      'Hi IT Kingdom, I have a repair/quotation query.'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick('footer_contact_list')}
+                  >
+                    WhatsApp: {settings.whatsapp}
+                  </a>
+                </div>
+              )}
+              {settings.email && (
+                <div className="flex items-start gap-2 group">
+                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">mail</span>
+                  <a
+                    className="hover:text-[#0059bb] transition-colors"
+                    href={`mailto:${settings.email}`}
+                    onClick={() => trackEmailContactClick('footer')}
+                  >
+                    {settings.email}
+                  </a>
+                </div>
+              )}
+              {settings.address && (
+                <div className="flex items-start gap-2 group">
+                  <span className="material-symbols-outlined text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform">location_on</span>
+                  <span>{settings.address}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -93,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/services/motherboard-repair"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  MacBook Logic Board Repair
+                  Computer Diagnostic &amp; Board Care
                 </Link>
               </li>
               <li>
@@ -101,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/services/laptop-screen"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Laptop Screen &amp; Battery Swap
+                  Hardware Maintenance &amp; Component Care
                 </Link>
               </li>
               <li>

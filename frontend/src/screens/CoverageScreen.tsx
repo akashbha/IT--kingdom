@@ -11,7 +11,7 @@ interface CoverageScreenProps {
 export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking }) => {
   const confirmedAreas = getConfirmedAreas();
   const { settings } = useSettings();
-  const activeWhatsApp = (settings.whatsapp || '919620969619').replace(/\D/g, '');
+  const activeWhatsApp = (settings.whatsapp || '').replace(/\D/g, '');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -40,7 +40,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
         title="Laptop Service Areas in Bengaluru | IT Kingdom"
-        description="Check IT Kingdom service coverage across Bengaluru localities. Request a doorstep technician visit or schedule equipment pickup in your area."
+        description="Check IT Kingdom service coverage across Bengaluru localities. Request a technician visit or schedule equipment pickup in your area."
         canonicalPath="/service-areas"
         schema={breadcrumbSchema}
       />
@@ -63,7 +63,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#e5eeff] pb-6">
             <div>
               <h2 className="font-headline font-bold text-xl text-[#0b1c30]">
-                Doorstep Pickup &amp; Service Availability
+                Device Pickup &amp; Service Availability
               </h2>
               <p className="text-sm text-[#414754] mt-1">
                 Tell us your pincode or area in Bengaluru, and our team will guide you on turnaround and dispatch.
@@ -76,14 +76,16 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
               >
                 Book a Repair
               </button>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5"
-              >
-                WhatsApp Us
-              </a>
+              {activeWhatsApp && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5"
+                >
+                  WhatsApp Us
+                </a>
+              )}
             </div>
           </div>
 
@@ -159,7 +161,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
             </div>
             <h3 className="font-headline font-bold text-base text-[#0b1c30]">Pickup or Walk-In</h3>
             <p className="text-xs text-[#414754] leading-relaxed">
-              Choose between doorstep device pickup across Bengaluru or visiting our service facility. We generate a secure tracking reference for every unit received.
+              Choose between device pickup across Bengaluru or visiting our service facility. We generate a secure tracking reference for every unit received.
             </p>
           </div>
 

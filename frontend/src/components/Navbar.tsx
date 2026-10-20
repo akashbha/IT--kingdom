@@ -60,16 +60,20 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="w-full bg-[#213145] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#314865]/40">
         <div className="max-w-7xl mx-auto h-10 flex items-center justify-between text-xs font-normal">
           <div className="flex items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-[#ffdbd0]">location_on</span>
-              <span className="truncate max-w-[200px] sm:max-w-none">
-                {settings.address || 'Bengaluru, Karnataka'}
-              </span>
-            </div>
-            <div className="hidden md:flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-[#d8e2ff]">schedule</span>
-              <span>{settings.hours || 'On-Site IT Support • 10:00 AM - 9:30 PM'}</span>
-            </div>
+            {settings.address && (
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#ffdbd0]">location_on</span>
+                <span className="truncate max-w-[200px] sm:max-w-none">
+                  {settings.address}
+                </span>
+              </div>
+            )}
+            {settings.hours && (
+              <div className="hidden md:flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#d8e2ff]">schedule</span>
+                <span>{settings.hours}</span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -86,14 +90,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="hidden sm:inline">Track Token</span>
             </button>
 
-            <a
-              className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
-              href={`tel:${settings.phone || '9620969619'}`}
-              onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'navbar_top_bar')}
-            >
-              <span className="material-symbols-outlined text-[16px]">call</span>
-              <span>{settings.phone || '9620969619'}</span>
-            </a>
+            {settings.phone && (
+              <a
+                className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
+                href={`tel:${settings.phone}`}
+                onClick={() => trackPhoneContactClick(settings.phone, 'navbar_top_bar')}
+              >
+                <span className="material-symbols-outlined text-[16px]">call</span>
+                <span>{settings.phone}</span>
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -242,12 +248,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-[#e5eeff] text-[11px] text-[#717786] flex justify-between items-center">
-                  <span>Direct Desk:</span>
-                  <a href={`tel:${settings.phone || '9620969619'}`} className="text-[#0059bb] font-bold hover:underline">
-                    {settings.phone || '9620969619'}
-                  </a>
-                </div>
+                {settings.phone && (
+                  <div className="pt-2 border-t border-[#e5eeff] text-[11px] text-[#717786] flex justify-between items-center">
+                    <span>Direct Desk:</span>
+                    <a href={`tel:${settings.phone}`} className="text-[#0059bb] font-bold hover:underline">
+                      {settings.phone}
+                    </a>
+                  </div>
+                )}
               </Popover>
             </div>
 
@@ -322,24 +330,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
                 <PWAInstallButton />
 
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={`tel:${settings.phone || '9620969619'}`}
-                    className="flex items-center justify-center gap-1.5 bg-[#eff4ff] text-[#0059bb] py-2 rounded-lg font-bold text-xs"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">call</span>
-                    <span>Call Hub</span>
-                  </a>
-                  <a
-                    href={`https://wa.me/${settings.whatsapp || '919620969619'}?text=Hi%20IT%20Kingdom,%20I%20need%20repair%20diagnosis`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white py-2 rounded-lg font-bold text-xs"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">chat</span>
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
+                {(settings.phone || settings.whatsapp) && (
+                  <div className={`grid ${settings.phone && settings.whatsapp ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                    {settings.phone && (
+                      <a
+                        href={`tel:${settings.phone}`}
+                        className="flex items-center justify-center gap-1.5 bg-[#eff4ff] text-[#0059bb] py-2 rounded-lg font-bold text-xs"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">call</span>
+                        <span>Call Hub</span>
+                      </a>
+                    )}
+                    {settings.whatsapp && (
+                      <a
+                        href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20need%20repair%20diagnosis`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white py-2 rounded-lg font-bold text-xs"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">chat</span>
+                        <span>WhatsApp</span>
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 <button
                   onClick={() => {

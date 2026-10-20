@@ -140,8 +140,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     url: siteUrl,
     logo: `${siteUrl}/icon.svg`,
     image: `${siteUrl}/icon.svg`,
-    telephone: settings.phone || '9620969619',
-    email: settings.email || 'support@itkingdom.in',
     priceRange: '₹₹',
     address: schemaAddress,
     openingHoursSpecification: [
@@ -165,6 +163,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       name,
     })),
   };
+
+  if (settings.phone) {
+    localBusinessSchema.telephone = settings.phone;
+  }
+  if (settings.email) {
+    localBusinessSchema.email = settings.email;
+  }
 
   if (settings.latitude && settings.longitude) {
     localBusinessSchema.geo = {

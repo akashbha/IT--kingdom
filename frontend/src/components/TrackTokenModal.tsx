@@ -145,25 +145,30 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               <span>{errorMessage}</span>
             </div>
             <div className="flex items-center gap-2">
-              <a
-                href={`tel:${settings.phone || '9620969619'}`}
-                className="inline-flex items-center gap-1 text-[#0059bb] hover:underline font-bold"
-              >
-                <Phone className="size-3.5" />
-                <span>Call {settings.phone || '9620969619'}</span>
-              </a>
-              <span className="text-slate-300">|</span>
-              <a
-                href={getWhatsAppFallbackUrl(
-                  `Hi IT Kingdom, I am having trouble tracking reference number ${refNumber} (Phone: ${phone})`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#25D366] hover:underline font-bold"
-              >
-                <MessageCircle className="size-3.5" />
-                <span>WhatsApp</span>
-              </a>
+              {settings.phone && (
+                <a
+                  href={`tel:${settings.phone}`}
+                  className="inline-flex items-center gap-1 text-[#0059bb] hover:underline font-bold"
+                >
+                  <Phone className="size-3.5" />
+                  <span>Call {settings.phone}</span>
+                </a>
+              )}
+              {settings.phone && settings.whatsapp && <span className="text-slate-300">|</span>}
+              {settings.whatsapp && (
+                <a
+                  href={getWhatsAppFallbackUrl(
+                    settings.whatsapp,
+                    `Hi IT Kingdom, I am having trouble tracking reference number ${refNumber} (Phone: ${phone})`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#25D366] hover:underline font-bold"
+                >
+                  <MessageCircle className="size-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
             </div>
           </div>
         )}
@@ -190,24 +195,29 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
                 Security threshold reached for this lookup. Please call our central Bengaluru helpdesk or speak directly with an engineer on WhatsApp.
               </p>
               <div className="flex justify-center gap-3 pt-2">
-                <a
-                  href={`tel:${settings.phone || '9620969619'}`}
-                  className="bg-[#0059bb] hover:bg-[#004493] text-white px-5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
-                >
-                  <Phone className="size-4" />
-                  <span>Call {settings.phone || '9620969619'}</span>
-                </a>
-                <a
-                  href={getWhatsAppFallbackUrl(
-                    `Hi IT Kingdom, my lookup is locked for reference number ${refNumber}. Please help.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
-                >
-                  <MessageCircle className="size-4" />
-                  <span>WhatsApp Support</span>
-                </a>
+                {settings.phone && (
+                  <a
+                    href={`tel:${settings.phone}`}
+                    className="bg-[#0059bb] hover:bg-[#004493] text-white px-5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
+                  >
+                    <Phone className="size-4" />
+                    <span>Call {settings.phone}</span>
+                  </a>
+                )}
+                {settings.whatsapp && (
+                  <a
+                    href={getWhatsAppFallbackUrl(
+                      settings.whatsapp,
+                      `Hi IT Kingdom, my lookup is locked for reference number ${refNumber}. Please help.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-colors shadow-xs"
+                  >
+                    <MessageCircle className="size-4" />
+                    <span>WhatsApp Support</span>
+                  </a>
+                )}
               </div>
             </motion.div>
           ) : trackResult?.found ? (

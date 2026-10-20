@@ -61,15 +61,25 @@ export interface PublicProductItem {
   code: string;
 }
 
-export const FALLBACK_SETTINGS: SiteSettings = {
+export const DEV_FALLBACK_SETTINGS: SiteSettings = {
   phone: '9620969619',
   whatsapp: '919620969619',
   hours: 'Mon-Sun 10:00 AM - 9:30 PM',
   address: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
   email: 'itkingdom.support.in@gmail.com',
   announcement: '',
-  // postalCode, streetAddress, latitude, longitude intentionally omitted until confirmed
 };
+
+export const EMPTY_SETTINGS: SiteSettings = {
+  phone: '',
+  whatsapp: '',
+  hours: '',
+  address: '',
+  email: '',
+  announcement: '',
+};
+
+export const FALLBACK_SETTINGS: SiteSettings = import.meta.env.DEV ? DEV_FALLBACK_SETTINGS : EMPTY_SETTINGS;
 
 
 
@@ -298,23 +308,38 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
  * Falls back to local defaults if empty or request fails.
  */
 export async function fetchSettings(forceRefresh = false): Promise<SiteSettings> {
-  const data = await fetchFromSheet<{ settings: Partial<SiteSettings> }>('settings', CACHE_TTL_MS, forceRefresh);
+  const data = await fetchFromSheet<any>('settings', CACHE_TTL_MS, forceRefresh);
+  const parsed: Record<string, string> = {};
   if (data && data.settings) {
-    return {
-      phone: data.settings.phone || FALLBACK_SETTINGS.phone,
-      whatsapp: data.settings.whatsapp || FALLBACK_SETTINGS.whatsapp,
-      hours: data.settings.hours || FALLBACK_SETTINGS.hours,
-      address: data.settings.address || FALLBACK_SETTINGS.address,
-      email: data.settings.email || FALLBACK_SETTINGS.email,
-      announcement: data.settings.announcement || '',
-      // Optional schema fields — only set if provided by Sheet
-      ...(data.settings.postalCode ? { postalCode: data.settings.postalCode } : {}),
-      ...(data.settings.streetAddress ? { streetAddress: data.settings.streetAddress } : {}),
-      ...(data.settings.latitude ? { latitude: data.settings.latitude } : {}),
-      ...(data.settings.longitude ? { longitude: data.settings.longitude } : {}),
-    };
+    if (Array.isArray(data.settings)) {
+      for (const item of data.settings) {
+        const k = item.Key || item.key || item.name;
+        const v = item.Value !== undefined ? item.Value : item.value;
+        if (k) parsed[String(k).trim()] = String(v ?? '').trim();
+      }
+    } else if (typeof data.settings === 'object') {
+      for (const [k, v] of Object.entries(data.settings)) {
+        parsed[k] = String(v ?? '').trim();
+      }
+    }
   }
-  return FALLBACK_SETTINGS;
+
+  const devFallback = import.meta.env.DEV ? DEV_FALLBACK_SETTINGS : EMPTY_SETTINGS;
+
+  return {
+    phone: parsed.phone || devFallback.phone || '',
+    whatsapp: parsed.whatsapp || devFallback.whatsapp || '',
+    hours: parsed.hours || devFallback.hours || '',
+    address: parsed.address || devFallback.address || '',
+    email: parsed.email || devFallback.email || '',
+    announcement: parsed.announcement || devFallback.announcement || '',
+    streetAddress: parsed.streetAddress || '',
+    postalCode: parsed.postalCode || '',
+    latitude: parsed.latitude || '',
+    longitude: parsed.longitude || '',
+    googleBusinessUrl: parsed.googleBusinessUrl || '',
+    googleReviewsUrl: parsed.googleReviewsUrl || '',
+  };
 }
 
 /**
