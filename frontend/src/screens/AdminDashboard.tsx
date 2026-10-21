@@ -12,6 +12,7 @@ import {
   adminSavePost,
   adminSaveService,
   adminSaveProduct,
+  adminDeleteProduct,
   adminSaveSetting,
   AdminBooking,
   AdminLead,
@@ -359,7 +360,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
       return { success: false, error: res.error || 'unauthorized' };
     } catch (err: any) {
-      return { success: false, error: err?.message || 'google_unreachable' };
+      return { success: false, error: err?.message || 'backend_unreachable' };
     }
   };
 
@@ -660,6 +661,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       setErrorBanner(`Error saving product: ${err?.message || 'Network error'}`);
     } finally {
       setActionInProgress((prev) => ({ ...prev, 'save-product': false }));
+    }
+  };
+
+    const handleDeleteProduct = async (product: AdminContentProduct) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+
+    setActionInProgress((prev) => ({ ...prev, 'delete-product': true }));
+    setErrorBanner('');
+
+    try {
+      const res = await adminDeleteProduct(currentSession, product.row, product.name);
+      if (!res.ok) {
+        if (res.error === 'session_expired') {
+          handleSessionExpired();
+          return;
+        }
+        if (res.error === 'stale') {
+          setErrorBanner('Product was modified on the Sheet. Please reload the dashboard.');
+          return;
+        }
+        setErrorBanner(`Failed to delete product: ${res.error || 'Server error'}`);
+        return;
+      }
+
+      setSuccessBanner(`Hardware product "${product.name}" removed from inventory!`);
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error deleting product: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-product': false }));
     }
   };
 

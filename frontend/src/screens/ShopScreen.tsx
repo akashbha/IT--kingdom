@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import type { ProductItem } from '../types';
 import { SEO } from '../components/SEO';
+import { resolveProductIcon, mapSheetToProduct } from '../lib/productUtils';
 import {
   fetchProducts,
   SheetProduct,
@@ -73,22 +74,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   useEffect(() => {
     let isMounted = true;
 
-    const mapSheetToProduct = (sp: SheetProduct, idx: number): ProductItem => ({
-      id: sp.code || `sp-${idx}`,
-      name: sp.name,
-      category: sp.category || 'Hardware',
-      brand: sp.category || 'IT Kingdom',
-      price: Number(sp.price) || 0,
-      mrp: Number(sp.price) || 0,
-      condition: 'Brand New',
-      warranty: '',
-      inStock: true,
-      hubLocation: 'Bengaluru Central',
-      specs: sp.description ? [sp.description] : [],
-      gstRate: 18,
-      icon: 'inventory_2',
-      image: sp.image,
-    });
+    
 
     const loadProducts = async () => {
       try {
@@ -104,7 +90,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           try {
             const sheetData = await fetchProducts();
             if (isMounted && Array.isArray(sheetData) && sheetData.length > 0) {
-              setProducts(sheetData.map(mapSheetToProduct));
+              setProducts(sheetData.map((sp, idx) => mapSheetToProduct(sp, idx)));
               setIsLoading(false);
               return;
             }
@@ -293,12 +279,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
             {/* Trust / Billing Ribbon */}
             <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
               <div className="flex items-center gap-2.5">
-                <Icon3D name="support" size={24} interactive={false} alt="GST Invoicing" />
+                <Icon3D name="invoice" size={24} interactive={false} alt="GST Invoicing" />
                 <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoices (18% ITC)</span>
               </div>
               <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
               <div className="flex items-center gap-2.5">
-                <Icon3D name="desktop" size={24} interactive={false} alt="Bengaluru Dispatch" />
+                <Icon3D name="delivery" size={24} interactive={false} alt="Bengaluru Dispatch" />
                 <span className="text-xs sm:text-sm font-bold">Bengaluru Service &amp; Delivery</span>
               </div>
               <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
@@ -411,7 +397,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                      <Icon3D name="desktop" size={42} glow glowColor="#cd4811" alt="Custom PC Assembly" />
+                      <Icon3D name="gpu" size={42} glow glowColor="#cd4811" alt="Custom PC Assembly" />
                     </div>
                     <Badge variant="surface" size="sm" className="bg-orange-50 text-[#cd4811] border-none font-bold text-[10px]">
                       CUSTOM RIGS

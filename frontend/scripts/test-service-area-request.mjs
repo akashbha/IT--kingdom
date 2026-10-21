@@ -111,7 +111,9 @@ import('../src/config/areas.js').catch(async () => {
   // If importing TypeScript directly fails in node, verify file content directly
   const fs = await import('fs');
   const path = await import('path');
-  const areasFile = fs.readFileSync(path.resolve('src/config/areas.ts'), 'utf8');
+  const { fileURLToPath } = await import('url');
+  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+  const areasFile = fs.readFileSync(path.resolve(scriptDir, '../src/config/areas.ts'), 'utf8');
 
   assert.ok(areasFile.includes("'Kengeri'"), 'Kengeri must be present');
   assert.ok(areasFile.includes("'Nagarabhavi'"), 'Nagarabhavi must be present');

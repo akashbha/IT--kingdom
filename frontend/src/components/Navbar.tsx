@@ -208,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User Profile Icon */}
             <div className="relative">
               <button
-                onClick={() => {
+onClick={() => {
                   setShowProfileModal((prev) => !prev);
                   setMobileMenuOpen(false);
                 }}
@@ -217,9 +217,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={showProfileModal}
                 aria-controls="customer-portal-menu"
-                className="w-9 h-9 rounded-full bg-[#075CC8] hover:bg-[#0549A5] active:scale-95 flex items-center justify-center text-white shrink-0 shadow-sm transition-all duration-180 cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2"
+                className="w-9 h-9 rounded-full bg-[#075CC8] hover:bg-[#0549A5] active:scale-95 flex items-center justify-center text-white shrink-0 shadow-sm transition-all duration-180 cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 p-1.5"
               >
-                <Icon name="person" className="text-[18px]" />
+                <BrandLogo variant="dark" iconOnly size="icon" className="size-5" />
                 <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" aria-hidden="true" />
               </button>
 

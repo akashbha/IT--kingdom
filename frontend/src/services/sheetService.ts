@@ -555,17 +555,35 @@ export interface AdminGoogleLoginResponse {
   email?: string;
   name?: string;
   expiresIn?: number;
-  error?: 'not_allowed' | 'unauthorized' | 'locked' | 'google_off' | 'google_unreachable' | 'admin_off' | string;
+  error?:
+    | 'not_allowed'
+    | 'unauthorized'
+    | 'locked'
+    | 'google_off'
+    | 'google_unreachable'
+    | 'admin_off'
+    | 'audience_mismatch'
+    | 'token_expired'
+    | 'email_unverified'
+    | 'invalid_issuer'
+    | 'backend_url_missing'
+    | 'backend_unreachable'
+    | 'backend_http_error'
+    | 'malformed_response'
+    | string;
+  details?: string;
 }
 
 export async function adminGoogleLogin(credential: string): Promise<AdminGoogleLoginResponse> {
   const url = getSheetUrl();
-  if (!url) {
-    return { ok: false, error: 'admin_off' };
+  if (!url || url.includes('EXAMPLE') || url.includes('your-google-apps-script-url')) {
+    console.error('Admin login error: VITE_SHEET_URL is not configured or using example placeholder:', url);
+    return { ok: false, error: 'backend_url_missing' };
   }
 
+  let res: Response;
   try {
-    const res = await fetch(url, {
+    res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
@@ -574,15 +592,24 @@ export async function adminGoogleLogin(credential: string): Promise<AdminGoogleL
         credential,
       }),
     });
+  } catch (err: any) {
+    console.error('Backend Apps Script connection failure:', err);
+    return { ok: false, error: 'backend_unreachable', details: err?.message || 'Network request failed' };
+  }
 
-    if (!res.ok) {
-      return { ok: false, error: 'unauthorized' };
-    }
+  if (!res.ok) {
+    console.error(`Backend Apps Script returned HTTP status ${res.status}`);
+    return { ok: false, error: 'backend_http_error', details: `HTTP ${res.status}` };
+  }
 
-    const data = (await res.json()) as AdminGoogleLoginResponse;
+  let rawText = '';
+  try {
+    rawText = await res.text();
+    const data = JSON.parse(rawText) as AdminGoogleLoginResponse;
     return data;
   } catch (err: any) {
-    return { ok: false, error: 'google_unreachable' };
+    console.error('Failed to parse backend response as JSON:', rawText ? rawText.slice(0, 300) : err);
+    return { ok: false, error: 'malformed_response', details: 'Invalid JSON returned by backend' };
   }
 }
 
@@ -972,6 +999,36 @@ export async function adminSaveProduct(
       product,
     };
     if (typeof row === 'number') payload.row = row;
+    if (expect !== undefined) payload.expect = expect;
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminDeleteProduct(
+  session: string,
+  row: number,
+  expect?: string
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+
+  try {
+    const payload: any = {
+      kind: 'admin',
+      session,
+      action: 'deleteProduct',
+      row,
+    };
     if (expect !== undefined) payload.expect = expect;
 
     const res = await fetch(url, {

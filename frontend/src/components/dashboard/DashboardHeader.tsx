@@ -85,9 +85,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <Menu className="size-5" />
           </button>
 
-          {/* Mobile Admin Header Branding */}
-          <div className="lg:hidden shrink-0 flex items-center">
-            <BrandLogo variant="light" iconOnly size="icon" className="size-7" />
+          {/* Dashboard Left Side Branding Logo */}
+          <div className="shrink-0 flex items-center">
+            <BrandLogo variant="light" iconOnly size="icon" className="size-8" />
           </div>
 
           <div className="min-w-0">

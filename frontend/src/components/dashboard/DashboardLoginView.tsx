@@ -21,13 +21,25 @@ export interface DashboardLoginViewProps {
 }
 
 const ERROR_DESCRIPTIONS: Record<string, string> = {
-  not_allowed: 'Access denied. Your Google account is not on the authorized administrator list.',
+  not_allowed: 'Access denied. Your Google account is not on the authorized administrator list (itkingdom.support.in@gmail.com).',
   unauthorized: 'Authentication failed. Google ID token was rejected by the server.',
-  admin_off: 'Admin access is currently disabled. Please configure GOOGLE_CLIENT_ID and ADMIN_EMAILS in the backend script properties.',
-  google_unreachable: 'Google token verification service is unreachable. Please check your internet connection.',
-  google_off: 'Google Sign-In is not enabled on this backend.',
-  locked: 'Too many sign-in attempts. Security lock in effect. Please try again later.',
+  audience_mismatch: 'Configuration error: Google Client ID in backend Script Properties does not match frontend Client ID.',
+  token_expired: 'Your Google sign-in token has expired. Please sign in again.',
+  email_unverified: 'Your Google account email address is not verified by Google.',
+  invalid_issuer: 'Invalid token issuer. Authentication rejected for security.',
+  admin_off: 'Admin access is currently disabled. Please configure GOOGLE_CLIENT_ID and ADMIN_EMAILS in Apps Script Script Properties.',
+  google_off: 'Google Sign-In is not enabled on this backend. Please configure GOOGLE_CLIENT_ID and ADMIN_EMAILS in Apps Script.',
+  backend_url_missing: 'Backend Web App URL is not configured. Please set a valid VITE_SHEET_URL in your environment.',
+  backend_unreachable: 'Unable to reach the Google Apps Script backend. Please check your internet connection or verify the Web App deployment.',
+  backend_http_error: 'The backend Web App returned an HTTP error. Please ensure the Google Apps Script Web App is deployed to "Anyone".',
+  malformed_response: 'Invalid response from Google Apps Script. Please verify the deployed Web App script.',
+  google_unreachable: 'Google token verification service (oauth2.googleapis.com) was unreachable from Google Apps Script. Please verify external request permissions.',
+  locked: 'Too many sign-in attempts. Security lock in effect. Please wait an hour before trying again.',
   session_expired: 'Your administrative session has expired. Please sign in again.',
+  oauth_client_not_found: 'Google OAuth Client ID was not found (Error 401: invalid_client). Please check Google Cloud Console credentials.',
+  origin_mismatch: 'Origin mismatch (Error 400: origin_mismatch). Please add this URL to Authorized JavaScript Origins in Google Cloud Console.',
+  gsi_load_error: 'Google Sign-In library failed to load. Please check your connection or disable ad-blockers for this page.',
+  bad_request: 'Invalid login request format.',
 };
 
 export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
@@ -67,9 +79,10 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
   // Initialize Google Identity Services
   useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId) {
-      setError('Google Client ID is not configured (missing VITE_GOOGLE_CLIENT_ID in environment).');
+    const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    const clientId = rawClientId ? String(rawClientId).trim().replace(/^[\"\']|[\"\']$/g, '') : '';
+    if (!clientId || clientId === 'your-google-client-id') {
+      setError('Google Client ID is not configured (missing valid VITE_GOOGLE_CLIENT_ID in environment).');
       return;
     }
 
@@ -96,7 +109,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         }
       } catch (err: any) {
         if (isMounted) {
-          const errKey = err?.message || 'google_unreachable';
+          const errKey = err?.message || 'backend_unreachable';
           setError(ERROR_DESCRIPTIONS[errKey] || errKey);
         }
       } finally {
@@ -117,6 +130,21 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
             callback: (res: { credential?: string }) => {
               if (window.__itk_gsi_callback) {
                 window.__itk_gsi_callback(res);
+              }
+            },
+            error_callback: (err: any) => {
+              console.error('Google Identity Services error_callback:', err);
+              if (isMounted) {
+                const type = String(err?.type || err?.error || '').toLowerCase();
+                if (type.includes('invalid_client')) {
+                  setError(ERROR_DESCRIPTIONS['oauth_client_not_found']);
+                } else if (type.includes('origin_mismatch')) {
+                  setError(ERROR_DESCRIPTIONS['origin_mismatch']);
+                } else if (type && ERROR_DESCRIPTIONS[type]) {
+                  setError(ERROR_DESCRIPTIONS[type]);
+                } else {
+                  setError(`Google Sign-In error: ${err?.type || err?.error || 'Authentication error'}`);
+                }
               }
             },
           });
@@ -144,7 +172,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
       } catch (err) {
         console.error('GIS initialization error:', err);
         if (isMounted) {
-          setError(ERROR_DESCRIPTIONS['google_unreachable']);
+          setError(ERROR_DESCRIPTIONS['oauth_client_not_found'] || 'Google Sign-In initialization failed.');
         }
       }
     };
@@ -165,7 +193,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           if (isMounted) setupGoogleButton();
         };
         script.onerror = () => {
-          if (isMounted) setError(ERROR_DESCRIPTIONS['google_unreachable']);
+          if (isMounted) setError(ERROR_DESCRIPTIONS['gsi_load_error']);
         };
         document.body.appendChild(script);
       }

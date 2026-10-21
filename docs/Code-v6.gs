@@ -19,7 +19,8 @@
  *  3. Open Project Settings (gear icon) > Script properties > Add property:
  *       NOTIFY_EMAIL      the email that should receive a message for every new lead or booking
  *       GOOGLE_CLIENT_ID  the OAuth Web client ID from Google Cloud (ends in .apps.googleusercontent.com).
- *       ADMIN_EMAILS      comma-separated Google accounts allowed to use the admin, e.g. owner@gmail.com,staff@gmail.com
+ *                         e.g. 978944394927-abs9pni1f95bc4ak5tjskdteeaursk37.apps.googleusercontent.com
+ *       ADMIN_EMAILS      comma-separated Google accounts allowed to use the admin, e.g. itkingdom.support.in@gmail.com
  *       ADMIN_KEY         OPTIONAL emergency password (12+ characters, long and random). DELETE this property once
  *                         Google sign-in works, and the password route is switched off completely.
  *       BUSINESS_PHONE    optional. Shown in customer emails (default 9620969619).
@@ -115,6 +116,94 @@ function seedSettings_() {
   });
 }
 
+/* ---------- Demo Products Catalogue & Seed/Cleanup Procedures ---------- */
+var DEMO_PRODUCTS = [
+  ['Laptop SSD Upgrade (256GB / 512GB NVMe M.2)', 'Solid-State Drives (SSDs)', '2499', 'High-speed NVMe M.2 SSD upgrade with OS cloning, clean mounting, and thermal testing for laptops. [DEMO]', '', 'DEMO-SSD-2499'],
+  ['8GB DDR4 Laptop RAM (3200MHz SODIMM)', 'RAM (Memory)', '1499', 'High-performance 3200MHz DDR4 SODIMM RAM module for responsive multitasking and system speed. [DEMO]', '', 'DEMO-RAM-8GB'],
+  ['16GB DDR4 Laptop RAM (3200MHz SODIMM)', 'RAM (Memory)', '2799', '16GB DDR4 3200MHz high-density laptop RAM upgrade for intensive workloads and development. [DEMO]', '', 'DEMO-RAM-16GB'],
+  ['Laptop Cooling Pad (Dual Silent Fans & Ergonomic Stand)', 'Laptop Batteries & Cooling Fans', '899', 'USB-powered dual fan cooling pad with multi-angle height adjustment and anti-slip laptop stopper. [DEMO]', '', 'DEMO-COOL-PAD'],
+  ['Wireless Keyboard and Mouse Combo (2.4GHz USB Nano)', 'Keyboards & Mice', '799', 'Slim ergonomic wireless keyboard and silent optical mouse combo with single 2.4GHz USB receiver. [DEMO]', '', 'DEMO-KB-MSE-COMBO'],
+  ['Multiport USB-C Hub (4K HDMI, USB 3.0, PD Passthrough)', 'Cables, Hubs & Converters', '1299', 'Aluminum USB Type-C multiport adapter featuring 4K HDMI video output, high-speed USB 3.0, and Power Delivery. [DEMO]', '', 'DEMO-USBC-HUB'],
+  ['OEM-Grade Laptop Charger (65W Barrel Pin / Type-C)', 'Laptop Chargers & Power Adapters', '999', 'Surge-protected 65W power adapter with heavy-duty AC cord and stable voltage regulation for laptops. [DEMO]', '', 'DEMO-CHG-65W'],
+  ['Portable External SSD (500GB High-Speed USB 3.2)', 'Solid-State Drives (SSDs)', '3499', 'Shock-resistant portable external SSD with up to 1050MB/s transfer speeds and Type-C connectivity. [DEMO]', '', 'DEMO-EXT-SSD-500'],
+  ['Laptop Cleaning and Maintenance Kit (Screen Cleaner & Antistatic Brush)', 'Accessories', '399', 'Specialized non-streaking screen cleaner solution, microfibre cloth, and antistatic keyboard detailing brush. [DEMO]', '', 'DEMO-CLEAN-KIT'],
+  ['Laptop Battery Replacement (OEM Grade Battery & Diagnostics)', 'Laptop Batteries & Cooling Fans', 'Enquiry-based', 'Model-specific OEM grade replacement battery with internal battery health calibration and safe disposal. [DEMO]', '', 'DEMO-BAT-REPLACE']
+];
+
+/**
+ * Seeds demo products into the Products tab safely and idempotently.
+ * Checks existing rows by Enquiry code and Name before inserting so that
+ * repeated runs never create duplicates and existing live products are preserved.
+ */
+function seedDemoProducts() {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName('Products');
+  if (!sh) {
+    sh = ss.insertSheet('Products');
+    var heads = TABS.Products;
+    sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, 500, 1).insertCheckboxes();
+    textCols_('Products', 2, 7, 500);
+  }
+
+  var existing = sh.getDataRange().getValues();
+  var haveCode = {};
+  var haveName = {};
+  for (var i = 1; i < existing.length; i++) {
+    var c = String(existing[i][6] || '').trim().toUpperCase();
+    var n = String(existing[i][1] || '').trim().toLowerCase();
+    if (c) haveCode[c] = true;
+    if (n) haveName[n] = true;
+  }
+
+  var added = 0;
+  DEMO_PRODUCTS.forEach(function (item) {
+    var name = item[0];
+    var code = item[5];
+    if (haveCode[code.toUpperCase()] || haveName[name.toLowerCase()]) {
+      return; // Skip existing product, prevents duplicates
+    }
+    var row = sh.getLastRow() + 1;
+    sh.getRange(row, 1).insertCheckboxes().setValue(true);
+    sh.getRange(row, 2, 1, 6).setValues([[item[0], item[1], item[2], item[3], item[4], item[5]]]);
+    haveCode[code.toUpperCase()] = true;
+    haveName[name.toLowerCase()] = true;
+    added++;
+  });
+
+  clearCache_();
+  Logger.log('seedDemoProducts: Added ' + added + ' demo products. Total products: ' + (sh.getLastRow() - 1));
+  return { ok: true, added: added, total: sh.getLastRow() - 1 };
+}
+
+/**
+ * Safely removes demo products from the Products tab.
+ * Identifies demo rows by Enquiry code prefix 'DEMO-' or description '[DEMO]'.
+ * Preserves all non-demo products. Deletes rows from bottom to top to preserve indexing.
+ */
+function removeDemoProducts() {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName('Products');
+  if (!sh) return { ok: true, removed: 0 };
+
+  var rows = sh.getDataRange().getValues();
+  var removed = 0;
+  for (var i = rows.length - 1; i >= 1; i--) {
+    var code = String(rows[i][6] || '').trim().toUpperCase();
+    var desc = String(rows[i][4] || '').trim();
+    if (code.indexOf('DEMO-') === 0 || desc.indexOf('[DEMO]') >= 0) {
+      sh.deleteRow(i + 1);
+      removed++;
+    }
+  }
+
+  clearCache_();
+  Logger.log('removeDemoProducts: Removed ' + removed + ' demo products. Remaining products: ' + (sh.getLastRow() - 1));
+  return { ok: true, removed: removed, remaining: sh.getLastRow() - 1 };
+}
+
+
 function list_(tab, col, values) {
   var rule = SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(false).build();
   SpreadsheetApp.getActive().getSheetByName(tab).getRange(2, col, 2000, 1).setDataValidation(rule);
@@ -196,7 +285,7 @@ function admin_(d) {
   var a = String(d.action || '');
   var pw = props.getProperty('ADMIN_KEY') || '';
   var passwordOn = pw.length >= 12;
-  var googleOn = !!(props.getProperty('GOOGLE_CLIENT_ID') && adminEmails_().length);
+  var googleOn = !!(String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim() && adminEmails_().length);
   if (!passwordOn && !googleOn) return out({ ok: false, error: 'admin_off' });
 
   if (a === 'googleLogin') return googleLogin_(d, props, cache);
@@ -239,6 +328,9 @@ function admin_(d) {
     if (a === 'savePost') return adminSavePost_(d);
     if (a === 'saveService') return adminSaveService_(d);
     if (a === 'saveProduct') return adminSaveProduct_(d);
+    if (a === 'deleteProduct') return adminDeleteProduct_(d);
+    if (a === 'seedDemoProducts') return out(seedDemoProducts());
+    if (a === 'removeDemoProducts') return out(removeDemoProducts());
     if (a === 'saveSetting') return adminSaveSetting_(d);
   } finally { lock.releaseLock(); }
   return out({ ok: false, error: 'bad_request' });
@@ -251,35 +343,113 @@ function adminEmails_() {
 
 // d: {credential: the Google ID token from the "Sign in with Google" button}
 function googleLogin_(d, props, cache) {
-  var cid = props.getProperty('GOOGLE_CLIENT_ID');
+  var cid = String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim();
   var allowed = adminEmails_();
-  if (!cid || !allowed.length) return out({ ok: false, error: 'google_off' });
+  if (!cid || !allowed.length) {
+    console.warn('googleLogin: GOOGLE_CLIENT_ID or ADMIN_EMAILS not configured in Script Properties');
+    return out({ ok: false, error: 'google_off' });
+  }
+
   var tries = Number(cache.get('adm_gtries') || 0);
-  if (tries >= MAX_GOOGLE_TRIES) return out({ ok: false, error: 'locked' });
+  if (tries >= MAX_GOOGLE_TRIES) {
+    console.warn('googleLogin: Rate limit exceeded (' + tries + ' attempts)');
+    return out({ ok: false, error: 'locked' });
+  }
   cache.put('adm_gtries', String(tries + 1), 3600);
 
-  var cred = String(d.credential || '');
-  if (cred.length < 100 || cred.length > 4096 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(cred)) return out({ ok: false, error: 'unauthorized' });
+  var cred = String(d.credential || '').trim();
+  if (cred.length < 100 || cred.length > 4096 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(cred)) {
+    console.warn('googleLogin: Malformed ID token format or length');
+    return out({ ok: false, error: 'unauthorized' });
+  }
 
   var info;
   try {
     var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(cred), { muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) return out({ ok: false, error: 'unauthorized' });
+    var code = res.getResponseCode();
+    if (code !== 200) {
+      console.warn('googleLogin: Google tokeninfo returned HTTP ' + code);
+      return out({ ok: false, error: 'unauthorized' });
+    }
     info = JSON.parse(res.getContentText());
-  } catch (err) { return out({ ok: false, error: 'google_unreachable' }); }
+  } catch (err) {
+    console.error('googleLogin: UrlFetchApp token verification failed:', err && (err.message || err.toString()));
+    return out({ ok: false, error: 'google_unreachable' });
+  }
 
-  var iss = String(info.iss || '');
-  var valid = info.aud === cid &&
-              (iss === 'accounts.google.com' || iss === 'https://accounts.google.com') &&
-              String(info.email_verified) === 'true' &&
-              Number(info.exp) * 1000 > Date.now();
-  if (!valid) return out({ ok: false, error: 'unauthorized' });
-  var email = String(info.email || '').toLowerCase();
-  if (allowed.indexOf(email) < 0) return out({ ok: false, error: 'not_allowed' });
+  var aud = String(info.aud || '').trim();
+  var azp = String(info.azp || '').trim();
+  var iss = String(info.iss || '').trim();
+  var isAudValid = (aud === cid || azp === cid);
+  var isIssValid = (iss === 'accounts.google.com' || iss === 'https://accounts.google.com');
+  var isEmailVerified = (String(info.email_verified) === 'true' || info.email_verified === true);
+  var isNotExpired = Number(info.exp) * 1000 > Date.now();
+
+  if (!isAudValid) {
+    console.warn('googleLogin: Audience mismatch. Token aud: ' + aud + ', azp: ' + azp + ' vs backend cid: ' + cid);
+    return out({ ok: false, error: 'audience_mismatch' });
+  }
+  if (!isIssValid) {
+    console.warn('googleLogin: Invalid issuer: ' + iss);
+    return out({ ok: false, error: 'invalid_issuer' });
+  }
+  if (!isEmailVerified) {
+    console.warn('googleLogin: Google email not verified');
+    return out({ ok: false, error: 'email_unverified' });
+  }
+  if (!isNotExpired) {
+    console.warn('googleLogin: ID token expired at ' + info.exp);
+    return out({ ok: false, error: 'token_expired' });
+  }
+
+  var email = String(info.email || '').toLowerCase().trim();
+  if (allowed.indexOf(email) < 0) {
+    console.warn('googleLogin: Access denied for email ' + email + ' (not in ADMIN_EMAILS allowlist)');
+    return out({ ok: false, error: 'not_allowed' });
+  }
 
   var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
   cache.put('sess_' + token, email + '|' + Date.now(), SESSION_SECONDS);
+  console.log('googleLogin: Admin login successful for ' + email);
   return out({ ok: true, session: token, email: email, name: String(info.name || ''), expiresIn: SESSION_SECONDS });
+}
+
+/**
+ * Diagnostic helper to verify Script Properties and authorize external requests.
+ * Run in Apps Script toolbar: select "verifyGoogleOAuthConfig" -> Run.
+ */
+function verifyGoogleOAuthConfig() {
+  var props = PropertiesService.getScriptProperties();
+  var cid = String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim();
+  var admins = adminEmails_();
+  var notify = props.getProperty('NOTIFY_EMAIL');
+  var targetCid = '978944394927-abs9pni1f95bc4ak5tjskdteeaursk37.apps.googleusercontent.com';
+  var targetEmail = 'itkingdom.support.in@gmail.com';
+
+  Logger.log('=== IT KINGDOM OAUTH CONFIGURATION CHECK ===');
+  Logger.log('GOOGLE_CLIENT_ID: ' + (cid || 'MISSING'));
+  Logger.log('ADMIN_EMAILS: ' + (admins.join(', ') || 'MISSING'));
+  Logger.log('NOTIFY_EMAIL: ' + (notify || 'NOT SET'));
+
+  var hasTargetAdmin = admins.indexOf(targetEmail) >= 0;
+  Logger.log('Target admin (' + targetEmail + ') in allowlist: ' + hasTargetAdmin);
+  Logger.log('Client ID matches expected: ' + (cid === targetCid));
+
+  // Exercise UrlFetchApp to test connectivity and trigger external_request scope authorization
+  try {
+    var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true });
+    Logger.log('UrlFetchApp connectivity: SUCCESS (HTTP ' + res.getResponseCode() + ')');
+    Logger.log('UrlFetchApp scope (https://www.googleapis.com/auth/script.external_request) is ACTIVE.');
+  } catch (err) {
+    Logger.log('UrlFetchApp connectivity: FAILED (' + err.message + ')');
+  }
+
+  return {
+    cidConfigured: Boolean(cid),
+    cidMatches: cid === targetCid,
+    hasTargetAdmin: hasTargetAdmin,
+    admins: admins
+  };
 }
 
 function sessionEmail_(tok, cache) {
@@ -397,6 +567,15 @@ function adminSaveJob_(d) {
 /* ---------- Website reads (GET) ---------- */
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.action === 'ping' || p.action === 'health') {
+    var props = PropertiesService.getScriptProperties();
+    return out({
+      ok: true,
+      service: 'itkingdom-gas',
+      version: 'v6',
+      googleAuthEnabled: Boolean(String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim() && adminEmails_().length)
+    });
+  }
   if (p.action === 'track') return track_(p);
   if (p.action === 'products') return products_();
   if (p.action === 'posts') return posts_();
@@ -629,6 +808,17 @@ function adminSaveProduct_(d) {
   clearCache_();
   return out({ ok: true, row: n });
 }
+
+// d: {row, expect (current name of that row)}
+function adminDeleteProduct_(d) {
+  var row = Number(d.row), sh = SpreadsheetApp.getActive().getSheetByName('Products');
+  if (!(row >= 2) || row > sh.getLastRow()) return err_('bad_request');
+  if (d.expect && String(sh.getRange(row, 2).getValue()) !== String(d.expect)) return err_('stale');
+  sh.deleteRow(row);
+  clearCache_();
+  return out({ ok: true });
+}
+
 
 // d: {name (one of SETTING_KEYS), value}   (not "key": that field is the admin password)
 function adminSaveSetting_(d) {

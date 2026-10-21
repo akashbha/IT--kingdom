@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { ProductItem } from '../types';
 import { SEO } from '../components/SEO';
+import { resolveProductIcon, mapSheetToProduct } from '../lib/productUtils';
 import {
   fetchProducts,
   SheetProduct,
@@ -81,7 +82,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Pen Drives & Flash Storage',
     shortLabel: 'Pen Drives',
     iconName: 'inventory_2',
-    icon3dName: 'tools',
+    icon3dName: 'storage',
     description: 'High-speed USB flash storage for mobile data, documents and media',
     examples: ['USB 3.2 Gen 1 Type-A', 'Dual Type-A + Type-C OTG', 'High-Speed Metal Casing', '32GB to 256GB'],
     keywords: ['pen drive', 'usb', 'flash drive', 'pendrive', 'thumb drive', 'otg', 'type-c usb', 'sandisk', 'hp'],
@@ -91,7 +92,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Hard Drives & External Storage',
     shortLabel: 'Hard Drives',
     iconName: 'hard_drive',
-    icon3dName: 'server',
+    icon3dName: 'hard_drive',
     description: 'High-capacity storage drives for backup archives and workstations',
     examples: ['2.5" Laptop HDD', '3.5" Desktop SATA Drive', 'Surveillance & NAS HDD', 'External Portable Drives'],
     keywords: ['hard drive', 'hdd', 'external hdd', 'seagate', 'wd blue', 'toshiba', 'surveillance drive'],
@@ -101,7 +102,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Keyboards & Mice',
     shortLabel: 'Keyboards & Mice',
     iconName: 'keyboard',
-    icon3dName: 'desktop',
+    icon3dName: 'keyboard',
     description: 'Ergonomic, wireless and wired input peripherals for productivity',
     examples: ['Wireless Combo Kits', 'Mechanical Typing Keyboards', 'Silent Optical Mice', 'Full-size Office Layouts'],
     keywords: ['keyboard', 'mouse', 'mice', 'combo', 'wireless keyboard', 'mechanical', 'logitech', 'dell keyboard', 'hp keyboard'],
@@ -111,7 +112,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Laptop Chargers & Power Adapters',
     shortLabel: 'Chargers & Adapters',
     iconName: 'battery_charging_full',
-    icon3dName: 'laptop',
+    icon3dName: 'battery',
     description: 'OEM-grade power supplies, barrel pin adapters and GaN fast chargers',
     examples: ['Type-C 65W/100W GaN', 'Dell/HP/Lenovo Barrel Pin', 'Acer/ASUS Slim Chargers', 'Heavy-Duty Power Cords'],
     keywords: ['charger', 'adapter', 'power adapter', '65w', '45w', '90w', 'type-c charger', 'power supply', 'barrel pin'],
@@ -121,7 +122,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Cables, Hubs & Converters',
     shortLabel: 'Cables & Hubs',
     iconName: 'cable',
-    icon3dName: 'network',
+    icon3dName: 'cable',
     description: 'Display cables, multi-port USB-C hubs and display converters',
     examples: ['Type-C Multiport Hubs', 'HDMI 2.1 & 4K DisplayPort', 'Cat6 Gigabit Ethernet', 'VGA/HDMI Converters'],
     keywords: ['cable', 'hub', 'hdmi', 'displayport', 'converter', 'dongle', 'type-c hub', 'cat6', 'ethernet cable'],
@@ -131,7 +132,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Laptop Batteries & Cooling Fans',
     shortLabel: 'Batteries & Fans',
     iconName: 'mode_fan',
-    icon3dName: 'tools',
+    icon3dName: 'fan',
     description: 'Internal replacement components for laptop thermal health and battery life',
     examples: ['Original Grade Batteries', 'CPU/GPU Thermal Fans', 'Heat Sink Modules', 'DC Power Jack Cables'],
     keywords: ['battery', 'fan', 'cooling fan', 'heatsink', 'thermal', 'laptop battery', 'replacement battery'],
@@ -141,7 +142,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategoryInfo[] = [
     name: 'Motherboards & Components',
     shortLabel: 'Motherboards',
     iconName: 'dns',
-    icon3dName: 'desktop',
+    icon3dName: 'motherboard',
     description: 'System motherboards, power supply units and internal PC components',
     examples: ['Intel & AMD Motherboards', '80-Plus Certified PSUs', 'PCIe Wi-Fi 6 Cards', 'Thermal Compound Paste'],
     keywords: ['motherboard', 'mainboard', 'psu', 'power supply', 'cabinet', 'cooler', 'smps', 'graphics card', 'thermal paste'],
@@ -194,22 +195,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
   useEffect(() => {
     let isMounted = true;
 
-    const mapSheetToProduct = (sp: SheetProduct, idx: number): ProductItem => ({
-      id: sp.code || `sp-${idx}`,
-      name: sp.name,
-      category: sp.category || 'Accessories',
-      brand: sp.category || 'IT Kingdom',
-      price: Number(sp.price) || 0,
-      mrp: Number(sp.price) || 0,
-      condition: 'Brand New',
-      warranty: 'Warranty Included',
-      inStock: true,
-      hubLocation: 'Bengaluru Central',
-      specs: sp.description ? [sp.description] : [],
-      gstRate: 18,
-      icon: 'inventory_2',
-      image: sp.image,
-    });
+    
 
     const loadProducts = async () => {
       try {
@@ -225,7 +211,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
           try {
             const sheetData = await fetchProducts();
             if (isMounted && Array.isArray(sheetData) && sheetData.length > 0) {
-              setProducts(sheetData.map(mapSheetToProduct));
+              setProducts(sheetData.map((sp, idx) => mapSheetToProduct(sp, idx)));
               setIsLoading(false);
               return;
             }
@@ -596,7 +582,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                     : 'bg-white text-[#414754] border border-[#E5EEFF] hover:bg-[#F5F8FC]'
                 }`}
               >
-                <Icon name={cat.iconName} className="text-[14px]" />
+                <Icon3D name={cat.icon3dName || cat.iconName} size={16} interactive={false} alt={cat.shortLabel} />
                 <span>{cat.shortLabel}</span>
               </button>
             ))}
@@ -743,8 +729,8 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="w-12 h-12 rounded-2xl bg-[#EEF4FF] border border-[#C4DCFF] flex items-center justify-center text-[#075CC8] group-hover:scale-105 transition-transform">
-                        <Icon name={category.iconName} className="text-[26px]" />
+                      <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#d8e2ff] flex items-center justify-center p-1 group-hover:scale-105 transition-transform shadow-2xs">
+                        <Icon3D name={category.icon3dName || category.iconName} size={38} glow={true} alt={category.name} />
                       </div>
                       <Badge variant="surface" size="sm" className="bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200/60">
                         AVAILABLE TO SOURCE
@@ -1009,7 +995,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Icon name={cat.iconName} className="text-[16px]" />
+                    <Icon3D name={cat.icon3dName || cat.iconName} size={20} interactive={false} alt={cat.name} />
                     <span>{cat.name}</span>
                   </div>
                   {selectedCategory === cat.id && <CheckCircle2 className="size-4 text-[#075CC8]" />}
