@@ -11,6 +11,7 @@ import { CookieConsent } from './components/CookieConsent';
 import { RepairBookingModal } from './components/RepairBookingModal';
 import { ArticleModal } from './components/ArticleModal';
 import { TrackTokenModal } from './components/TrackTokenModal';
+import { PaymentModal } from './components/PaymentModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
 import { ScrollProgress } from './components/ui/scroll-progress';
@@ -98,6 +99,25 @@ export default function App() {
   const [isTrackTokenOpen, setIsTrackTokenOpen] = useState(false);
   const [trackedTokenId, setTrackedTokenId] = useState<string>('');
 
+  // Payment Modal
+  const [isPaymentOpen, setIsPaymentOpen] = React.useState(false);
+  const [paymentPrefill, setPaymentPrefill] = React.useState<{
+    description?: string;
+    name?: string;
+    phone?: string;
+    email?: string;
+  }>({});
+
+  const handleOpenPayment = (prefill?: {
+    description?: string;
+    name?: string;
+    phone?: string;
+    email?: string;
+  }) => {
+    setPaymentPrefill(prefill || {});
+    setIsPaymentOpen(true);
+  };
+
   // Navigation router
   const handleNavigate = (screen: string, categoryFilter?: string) => {
     if (categoryFilter) {
@@ -156,6 +176,7 @@ export default function App() {
         onNavigate={handleNavigate}
         onOpenBooking={() => handleOpenBooking()}
         onOpenTrackToken={() => handleOpenTokenTracker()}
+        onOpenPayment={() => handleOpenPayment()}
       />
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
@@ -291,6 +312,16 @@ export default function App() {
         post={activeArticle}
         onClose={() => setActiveArticle(null)}
         onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
+      />
+
+      {/* Secure Razorpay Payment Modal */}
+      <PaymentModal
+        isOpen={isPaymentOpen}
+        onClose={() => setIsPaymentOpen(false)}
+        prefillDescription={paymentPrefill.description}
+        prefillName={paymentPrefill.name}
+        prefillPhone={paymentPrefill.phone}
+        prefillEmail={paymentPrefill.email}
       />
 
       {/* Mobile-Only Bottom Navigation Bar */}

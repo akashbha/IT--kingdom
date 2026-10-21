@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AdminBooking, AdminLead, AdminJob, AdminContentProduct } from '../../services/sheetService';
 import { WorkspaceItem } from '../dashboard-sidebar';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface DashboardOverviewProps {
   bookings: AdminBooking[];
@@ -97,9 +98,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              {currentWorkspace.name}
-            </h2>
+            <div className="flex items-center gap-3">
+              <BrandLogo variant="dark" iconOnly size="icon" className="size-8 shrink-0" />
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                {currentWorkspace.name}
+              </h2>
+            </div>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
               Real-time diagnostic bench telemetry, doorstep pickup logistics, and customer intake feed.
               Updated automatically from the central sheet repository.

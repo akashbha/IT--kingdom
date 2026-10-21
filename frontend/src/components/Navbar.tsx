@@ -16,6 +16,7 @@ interface NavbarProps {
   onNavigate: (screen: string) => void;
   onOpenBooking: () => void;
   onOpenTrackToken: () => void;
+  onOpenPayment?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenBooking,
   onOpenTrackToken,
+  onOpenPayment,
 }) => {
   const { settings } = useSettings();
   const location = useLocation();
@@ -357,6 +359,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                     <Icon name="chevron_right" className="text-[16px] text-[#9AA8BC] group-hover:text-[#075CC8] group-hover:translate-x-0.5 transition-all shrink-0 ml-auto" />
                   </button>
+
+                  {onOpenPayment && (
+                    <button
+                      onClick={() => {
+                        setShowProfileModal(false);
+                        onOpenPayment();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#ffdbd0] hover:text-[#a73400] flex items-center gap-2 font-medium cursor-pointer transition-colors text-[#cd4811]"
+                    >
+                      <Icon name="payments" className="text-[18px]" />
+                      <span>Pay Now via Razorpay</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Direct Desk Contact Footer */}
@@ -499,6 +514,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   Book a Repair / Diagnostic Visit
                 </button>
+
+                {onOpenPayment && (
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenPayment();
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 bg-[#213145] hover:bg-[#1F3045] text-white py-2.5 rounded-lg font-semibold text-xs shadow-sm cursor-pointer"
+                  >
+                    <Icon name="payments" className="text-[16px]" />
+                    <span>Pay Now · Secure Razorpay</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           </motion.div>
