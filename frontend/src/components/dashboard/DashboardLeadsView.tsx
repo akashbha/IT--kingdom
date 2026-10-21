@@ -468,7 +468,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, serviceCategory: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#ea580c] cursor-pointer"
                   >
-                    <option value="Laptop Repair">Laptop / MacBook Chip-Level Repair</option>
+                    <option value="Laptop Repair">Laptop / Computer Hardware Repair</option>
                     <option value="CCTV Security">CCTV & Surveillance Installation</option>
                     <option value="Network Infrastructure">Enterprise Networking & NAS Storage</option>
                     <option value="Corporate AMC">Annual Maintenance Contract (AMC)</option>

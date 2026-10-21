@@ -138,7 +138,7 @@ export const SpeedClock3D: React.FC<SvgProps> = ({ animate = true }) => (
       />
     ))}
 
-    {/* Same-Day Guarantee Arc on Dial */}
+    {/* Timer Dial Arc */}
     <path
       d="M32 60 A 28 28 0 0 1 88 60"
       stroke="#38bdf8"
@@ -177,7 +177,7 @@ export const SpeedClock3D: React.FC<SvgProps> = ({ animate = true }) => (
   </svg>
 );
 
-// 3. WARRANTY BADGE 3D (Official 1-Year OEM Written Warranty Crest)
+// 3. WARRANTY BADGE 3D (Service Support Crest)
 export const WarrantyBadge3D: React.FC<SvgProps> = () => (
   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
     <defs>
@@ -224,7 +224,7 @@ export const WarrantyBadge3D: React.FC<SvgProps> = () => (
 
     {/* Written Guarantee Banner */}
     <rect x="30" y="70" width="60" height="12" rx="4" fill="#0059bb" stroke="#38bdf8" strokeWidth="0.75" />
-    <text x="34" y="78" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">1-YR WARRANTY</text>
+    <text x="44" y="78" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">VERIFIED</text>
   </svg>
 );
 
@@ -313,8 +313,8 @@ export const GstInvoice3D: React.FC<SvgProps> = () => (
 
     {/* Header Banner (Navy/Blue) */}
     <path d="M28 22 C28 18.7 30.7 16 34 16 H82 C85.3 16 88 18.7 88 22 V32 H28 V22 Z" fill="url(#invHeader)" />
-    <text x="34" y="27" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">TAX INVOICE</text>
-    <text x="68" y="26.5" fontSize="3" fill="#ffdbd0" fontWeight="bold">18% GST</text>
+    <text x="34" y="27" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">INVOICE</text>
+    <text x="68" y="26.5" fontSize="3" fill="#ffdbd0" fontWeight="bold">GST</text>
 
     {/* Document Content Lines */}
     {/* Customer / GSTIN Block */}
@@ -330,7 +330,7 @@ export const GstInvoice3D: React.FC<SvgProps> = () => (
 
     {/* Total Amount Ribbon */}
     <rect x="34" y="80" width="48" height="12" rx="2" fill="#0059bb" />
-    <text x="38" y="88" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">INPUT CREDIT OK</text>
+    <text x="44" y="88" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">INVOICE</text>
 
     {/* Green Compliance Verified Stamp */}
     <circle cx="76" cy="62" r="8" fill="#10b981" fillOpacity="0.15" stroke="#10b981" strokeWidth="1.2" strokeDasharray="3 1" />

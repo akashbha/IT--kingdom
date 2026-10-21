@@ -43,7 +43,7 @@ export const DashboardAnalyticsView: React.FC<DashboardAnalyticsViewProps> = ({
   onRefresh,
   isRefreshing = false,
 }) => {
-  // Compute genuine statistics from live database records
+  // Compute statistics from live database records
   const stats = useMemo(() => {
     // 1. Revenue
     let repairsRevenue = 0;
@@ -85,7 +85,7 @@ export const DashboardAnalyticsView: React.FC<DashboardAnalyticsViewProps> = ({
     // 4. Hub distribution
     const hubMap: Record<string, number> = {};
     bookings.forEach((b) => {
-      const hub = b.hubLocation || 'Chandra Layout Super Hub (HQ)';
+      const hub = b.hubLocation || 'Main Service Lab';
       hubMap[hub] = (hubMap[hub] || 0) + 1;
     });
 
@@ -250,7 +250,7 @@ export const DashboardAnalyticsView: React.FC<DashboardAnalyticsViewProps> = ({
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 leading-relaxed mt-4">
-            <strong>Fleet Dispatch SLA:</strong> Average doorstep technician arrival within 120 minutes across all covered Bangalore pincodes.
+            <strong>Fleet Dispatch:</strong> Doorstep technician coverage across active service areas in Bengaluru.
           </div>
         </div>
       </div>

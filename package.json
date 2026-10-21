@@ -4,18 +4,15 @@
   "private": true,
   "description": "IT Kingdom Bengaluru - IT Hardware Sales & Laptop Service Platform (Frontend + Backend)",
   "scripts": {
-    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev": "npm run dev --prefix frontend",
     "dev:frontend": "npm run dev --prefix frontend",
-    "dev:backend": "npm run dev --prefix backend",
-    "build": "npm run build:backend && npm run build:frontend",
+    "build": "npm run build --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
-    "build:backend": "npm run build --prefix backend",
-    "start": "npm run start --prefix backend",
+    "build:seo": "npm run build:seo --prefix frontend",
     "preview": "npm run preview --prefix frontend",
-    "clean": "npm run clean:frontend && npm run clean:backend",
+    "clean": "npm run clean:frontend",
     "clean:frontend": "npm run clean --prefix frontend",
-    "clean:backend": "npm run clean --prefix backend",
-    "install:all": "npm install --include=dev && npm install --prefix frontend --include=dev && npm install --prefix backend --include=dev"
+    "install:all": "npm install --include=dev && npm install --prefix frontend --include=dev"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

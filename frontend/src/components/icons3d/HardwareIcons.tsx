@@ -6,7 +6,7 @@ interface SvgProps {
   className?: string;
 }
 
-// 1. LAPTOP 3D (MacBook Pro / Enterprise Laptop with glowing Retina display)
+// 1. LAPTOP 3D (Enterprise Laptop with glowing display)
 export const Laptop3D: React.FC<SvgProps> = ({ animate = true }) => (
   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
     <defs>
@@ -287,7 +287,7 @@ export const Monitor3D: React.FC<SvgProps> = ({ animate = true }) => (
   </svg>
 );
 
-// 4. MOTHERBOARD 3D (Chip-Level BGA Logic Board with Gold Circuit Traces)
+// 4. MOTHERBOARD 3D (Motherboard Logic Board with Circuit Traces)
 export const Motherboard3D: React.FC<SvgProps> = ({ animate = true }) => (
   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
     <defs>
@@ -456,10 +456,8 @@ export const Storage3D: React.FC<SvgProps> = ({ animate = true }) => (
       <line x1="74" y1="47" x2="74" y2="73" stroke="#000000" strokeWidth="0.75" strokeOpacity="0.3" />
       <line x1="82" y1="47" x2="82" y2="73" stroke="#000000" strokeWidth="0.75" strokeOpacity="0.3" />
 
-      {/* NVMe Badge & Speed Rating */}
-      <text x="32" y="55" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">NVMe PCIe 4.0</text>
-      <text x="32" y="63" fontSize="6.5" fill="#ffffff" fontWeight="900">7500 MB/s</text>
-      <text x="32" y="70" fontSize="3.5" fill="#ffd5c4" fontWeight="bold">ITK LAB RECOVERED</text>
+      {/* NVMe Label */}
+      <text x="32" y="60" fontSize="5" fill="#ffffff" fontWeight="extrabold">NVMe PCIe</text>
 
       {/* Activity Blinking LED */}
       {animate ? (
@@ -627,8 +625,8 @@ export const Battery3D: React.FC<SvgProps> = ({ animate = true }) => (
       <polygon points="61,45 53,58 59,58 57,69 67,55 61,55" fill="#facc15" stroke="#ca8a04" strokeWidth="0.5" />
     </g>
 
-    {/* Diagnostic Voltage & OEM Specs */}
-    <text x="36" y="96" fontSize="4.5" fill="#94a3b8" fontWeight="bold">OEM GRADE-A · 99.8Wh</text>
+    {/* Battery Spec */}
+    <text x="46" y="96" fontSize="4.5" fill="#94a3b8" fontWeight="bold">99.8Wh</text>
 
     {/* Animated Pulsing Charge Wave */}
     {animate && (

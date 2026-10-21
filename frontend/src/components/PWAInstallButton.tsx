@@ -40,7 +40,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
           className={`flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white/90 hover:bg-white text-[#0b1c30] font-bold transition-all cursor-pointer ${
             compact ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
           }`}
-          title="Install on iPhone / iPad"
+          title="Install on iOS"
         >
           <Icon name="install_mobile" className="text-[16px] text-[#0059bb]" />
           <span>Install iOS</span>
@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                     ITK
                   </div>
                   <div>
-                    <h3 className="font-headline font-bold text-sm text-[#0b1c30]">Install on iPhone / iPad</h3>
+                    <h3 className="font-headline font-bold text-sm text-[#0b1c30]">Install on iOS</h3>
                     <p className="text-[11px] text-slate-500">Run IT Kingdom full-screen without Safari browser bar</p>
                   </div>
                 </div>
@@ -100,7 +100,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
     <button
       onClick={() => {
         alert(
-          'To install IT Kingdom on your Laptop or Mobile:\n\n• On Chrome/Edge (Laptop/Android): Click the "Install" icon in your address bar (or Menu ➔ Install IT Kingdom).\n• On iPhone/Safari: Tap Share ➔ Add to Home Screen.\n\nThe app runs offline with instant launch speed!'
+          'To install IT Kingdom on your Laptop or Mobile:\n\n• On Chrome/Edge (Laptop/Android): Click the "Install" icon in your address bar (or Menu ➔ Install IT Kingdom).\n• On iOS Safari: Tap Share ➔ Add to Home Screen.\n\nThe app runs offline with instant launch speed!'
         );
       }}
       className={`flex items-center gap-1.5 rounded-lg border border-[#c4dcff] bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] font-bold transition-all cursor-pointer ${

@@ -632,7 +632,7 @@ export const DashboardQuotesView: React.FC<DashboardQuotesViewProps> = ({
                       <input
                         type="text"
                         required
-                        placeholder="Description (e.g. MacBook Pro Liquid Cleanroom Rework)"
+                        placeholder="Description (e.g. Laptop Motherboard Cleanroom Rework)"
                         value={it.description}
                         onChange={(e) => handleLineItemChange(idx, 'description', e.target.value)}
                         className="flex-1 text-xs bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-[#0b1c30] focus:outline-none focus:border-blue-500"
@@ -697,7 +697,7 @@ export const DashboardQuotesView: React.FC<DashboardQuotesViewProps> = ({
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Includes 6 months warranty, free pickup & delivery"
+                  placeholder="e.g. Scope terms and delivery timeline"
                   className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[#0b1c30] focus:outline-none focus:border-blue-500"
                 />
               </div>

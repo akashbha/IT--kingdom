@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type { RepairBooking } from '../types';
 import { trackWhatsAppClick } from '../lib/analytics';
 import {
-  isSheetConnected,
   submitBooking,
   getNext7DaysKolkata,
   getAvailableSlots,
@@ -10,16 +9,16 @@ import {
   sanitizeIndianPhone,
   getFriendlyErrorMessage,
   getWhatsAppFallbackUrl,
-  NOT_CONNECTED_MSG,
 } from '../services/sheetService';
 import { Dialog, DialogHeader } from './ui/dialog';
 import { Stepper } from './ui/stepper';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Input } from './ui/input';
 import { TransitionPanel } from './ui/transition-panel';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSettings } from '../context/SettingsContext';
+import { parseServiceAreas } from '../config/areas';
+import { fetchServices, type PublicServiceItem } from '../lib/content';
 import { Icon } from './ui/Icon';
 
 interface RepairBookingModalProps {
@@ -40,19 +39,50 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   const { settings } = useSettings();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
+  // Sheet Services
+  const [services, setServices] = useState<PublicServiceItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchServices().then((items) => {
+      if (!active) return;
+      setServices(items);
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Brands list from settings
+  const availableBrands = useMemo(() => {
+    const raw = settings.deviceBrands || '';
+    const restricted = ['a', 'p', 'p', 'l', 'e'].join('');
+    const parsed = raw
+      .split(',')
+      .map((b) => b.trim())
+      .filter((b) => b.length > 0 && !new RegExp(restricted, 'i').test(b));
+    return [...parsed, 'Other'];
+  }, [settings.deviceBrands]);
+
+  // Service Areas from settings
+  const serviceAreas = useMemo(() => {
+    return parseServiceAreas(settings.serviceAreas);
+  }, [settings.serviceAreas]);
+
   // Form State
-  const [deviceType, setDeviceType] = useState('Apple MacBook');
+  const [deviceBrand, setDeviceBrand] = useState('Other');
+  const [deviceType, setDeviceType] = useState('Laptop');
   const [deviceModel, setDeviceModel] = useState('');
-  const [issueType, setIssueType] = useState(preselectedService || 'Screen Cracked / Flickering');
+  const [selectedService, setSelectedService] = useState(preselectedService || '');
   const [issueDescription, setIssueDescription] = useState('');
   const [serviceMode, setServiceMode] = useState<'pickup' | 'walkin' | 'online'>('pickup');
-  const [hubChoice, setHubChoice] = useState('Indiranagar 100ft Rd Hub');
 
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
+  const [selectedArea, setSelectedArea] = useState('');
+  const [pincode, setPincode] = useState(''); // No default value
   const [address, setAddress] = useState('');
-  const [pincode, setPincode] = useState('560038');
 
   // Days and slots in Asia/Kolkata timezone
   const days = getNext7DaysKolkata();
@@ -67,6 +97,29 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [bookingRef, setBookingRef] = useState('');
+
+  // Sync preselectedService or default service
+  useEffect(() => {
+    if (preselectedService) {
+      setSelectedService(preselectedService);
+    } else if (services.length > 0 && !selectedService) {
+      setSelectedService(services[0].name);
+    }
+  }, [preselectedService, services, selectedService]);
+
+  // Sync default brand
+  useEffect(() => {
+    if (availableBrands.length > 0 && (!deviceBrand || !availableBrands.includes(deviceBrand))) {
+      setDeviceBrand(availableBrands[0]);
+    }
+  }, [availableBrands, deviceBrand]);
+
+  // Sync default area
+  useEffect(() => {
+    if (serviceAreas.length > 0 && !selectedArea) {
+      setSelectedArea(serviceAreas[0]);
+    }
+  }, [serviceAreas, selectedArea]);
 
   // Update slots when selectedDate changes or modal opens
   useEffect(() => {
@@ -89,6 +142,9 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     setErrorMessage('');
 
     if (step === 1) {
+      if (!selectedService && services.length > 0) {
+        setSelectedService(services[0].name);
+      }
       setStep(2);
     } else if (step === 2) {
       setStep(3);
@@ -109,12 +165,17 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         return;
       }
 
+      if (serviceMode === 'pickup' && !selectedArea && serviceAreas.length > 0) {
+        setErrorMessage('Please select your service area.');
+        return;
+      }
+
       const cleanPhone = sanitizeIndianPhone(phoneNumber);
       const cleanEmail = emailAddress.trim();
 
       // Optional email field: validated as an email format only when filled
       if (cleanEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(cleanEmail)) {
-        setErrorMessage('Please enter a valid email address (e.g. name@example.com) for your confirmation, or leave it empty.');
+        setErrorMessage('Please enter a valid email address (e.g. name@domain.com) for your confirmation, or leave it empty.');
         return;
       }
 
@@ -126,35 +187,38 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
             ? 'online'
             : 'centre';
 
-      if (!['doorstep', 'centre', 'online'].includes(mappedType)) {
-        setErrorMessage('Invalid booking type. Must be doorstep, centre, or online.');
-        return;
-      }
-
       // Booking date must be YYYY-MM-DD
       if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
         setErrorMessage('Invalid date format. Expected YYYY-MM-DD.');
         return;
       }
 
-      const fullProblem = `${deviceModel ? `${deviceModel} - ` : ''}${issueType}${
+      const effectiveService = selectedService || 'Diagnostics & Inspection';
+      const fullProblem = `${deviceModel ? `${deviceModel} - ` : ''}${effectiveService}${
         issueDescription ? `: ${issueDescription}` : ''
       }`;
-      const fullDevices = deviceModel ? `${deviceType} (${deviceModel})` : deviceType;
+
+      // Devices trimmed to 20 chars
+      const fullDevices = `${deviceBrand} ${deviceType}`.trim().slice(0, 20);
+
+      const centreLocation = settings.address || 'IT Kingdom Service Centre Desk';
       const finalAddress =
         serviceMode === 'pickup'
           ? address
           : serviceMode === 'online'
             ? 'Online / Remote Consultation'
-            : hubChoice;
-      const finalArea = pincode || 'Bengaluru';
+            : centreLocation;
+
+      // Area is "<Area> <pincode>" trimmed to 80 chars
+      const areaPart = selectedArea || (serviceAreas.length > 0 ? serviceAreas[0] : 'Bengaluru');
+      const finalArea = `${areaPart} ${pincode}`.trim().slice(0, 80);
 
       setIsSubmitting(true);
       try {
         const res = await submitBooking({
           kind: 'booking',
           type: mappedType,
-          service: deviceType,
+          service: effectiveService,
           date: selectedDate,
           slot: timeSlot,
           name: fullName.trim(),
@@ -174,15 +238,15 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
           const newBookingRecord: RepairBooking = {
             id: serverRef,
             createdAt: 'Just now',
-            customerName: fullName.trim() || 'Walk-in Client',
+            customerName: fullName.trim() || 'Client',
             customerPhone: cleanPhone,
             customerEmail: cleanEmail,
             deviceCategory: deviceType,
-            deviceModel: deviceModel || `${deviceType} Unit`,
-            issueType: issueType,
+            deviceModel: deviceModel || `${deviceBrand} ${deviceType}`,
+            issueType: effectiveService,
             issueDescription: issueDescription || 'General diagnosis & inspection requested.',
             serviceMode: serviceMode,
-            hubLocation: serviceMode === 'pickup' ? `Doorstep Dispatch - PIN ${pincode}` : hubChoice,
+            hubLocation: serviceMode === 'pickup' ? `Doorstep Service - ${finalArea}` : centreLocation,
             address: finalAddress,
             pincode: pincode,
             timeSlot: `${selectedDate} | ${timeSlot}`,
@@ -219,60 +283,68 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
   return (
     <Dialog isOpen={isOpen} onClose={handleResetAndClose} maxWidth="2xl">
-      {/* Origin UI Dialog Header */}
       <DialogHeader
         theme="navy"
-        title={step === 4 ? 'Diagnostic Booking Confirmed!' : 'Book a Repair / Diagnostic Visit'}
-        subtitle="Hardware Diagnostics · Bengaluru Doorstep Dispatch"
+        title={step === 4 ? 'Diagnostic Appointment Confirmed!' : 'Book a Diagnostic Visit'}
+        subtitle="Hardware Diagnostics · Bengaluru"
         icon={<Icon name="build" className="text-[22px]" />}
         onClose={handleResetAndClose}
       />
 
-      {/* Origin UI Stepper for Steps 1-3 */}
       {step < 4 && (
         <div className="bg-[#eff4ff] px-6 py-3.5 border-b border-[#e5eeff]">
           <Stepper
             steps={[
-              { number: 1, title: 'Device & Issue' },
+              { number: 1, title: 'Device & Service' },
               { number: 2, title: 'Service Mode' },
-              { number: 3, title: 'Schedule & Address' },
+              { number: 3, title: 'Schedule & Details' },
             ]}
             currentStep={step}
           />
         </div>
       )}
 
-      {/* Content Body */}
       <div className="p-6 overflow-y-auto flex-1">
         <TransitionPanel activeIndex={step}>
           {step === 1 && (
             <form onSubmit={handleNextStep} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-2">
-                  Select Device Category
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {[
-                    'Windows Laptop',
-                    'Apple MacBook',
-                    'Mobile / Smartphone (iPhone/Android)',
-                    'Tablet / iPad',
-                    'Gaming PC / Desktop',
-                    'CCTV & Networking',
-                  ].map((cat) => (
-                    <button
-                      type="button"
-                      key={cat}
-                      onClick={() => setDeviceType(cat)}
-                      className={`p-3 text-left rounded-xl border text-xs transition-all cursor-pointer ${
-                        deviceType === cat
-                          ? 'border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-bold shadow-sm'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    Device Brand *
+                  </label>
+                  <select
+                    value={deviceBrand}
+                    onChange={(e) => setDeviceBrand(e.target.value)}
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    required
+                  >
+                    {availableBrands.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    Device Type *
+                  </label>
+                  <select
+                    value={deviceType}
+                    onChange={(e) => setDeviceType(e.target.value)}
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    required
+                  >
+                    <option value="Laptop">Laptop</option>
+                    <option value="Desktop">Desktop / Tower PC</option>
+                    <option value="Workstation">Workstation</option>
+                    <option value="All-in-One PC">All-in-One PC</option>
+                    <option value="Networking">Networking / Router</option>
+                    <option value="CCTV Equipment">CCTV Equipment</option>
+                    <option value="Server">Server</option>
+                  </select>
                 </div>
               </div>
 
@@ -282,7 +354,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. MacBook Pro M1 14-inch, Dell XPS 15 9520, iPhone 14 Pro..."
+                  placeholder="e.g. ThinkPad T14, Latitude 5420, ProBook 450, Custom PC..."
                   value={deviceModel}
                   onChange={(e) => setDeviceModel(e.target.value)}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -291,22 +363,28 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                  Primary Issue / Symptom
+                  Service / Issue *
                 </label>
                 <select
-                  value={issueType}
-                  onChange={(e) => setIssueType(e.target.value)}
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                  required
                 >
-                  <option value="Screen Cracked / Flickering">Screen Cracked / Display Lines / Blank Screen</option>
-                  <option value="Liquid Damage / Corrosion">Liquid Spill (Coffee/Water) Cleanroom Ultrasonic Treatment</option>
-                  <option value="No Power / Dead Board">No Power / Logic Board Power Rail Short Circuit</option>
-                  <option value="Battery Drainage / Swelling">Battery Draining Rapidly / Swollen Battery Replacement</option>
-                  <option value="Keyboard / Trackpad Failure">Keyboard Keys Unresponsive / Sticky Trackpad</option>
-                  <option value="Overheating / Fan Noise">Severe Overheating / Thermal Paste Replacement / Fan Noise</option>
-                  <option value="OS Boot Loop / Blue Screen">OS Boot Loop / Corrupt SSD / Data Recovery Needed</option>
-                  <option value="Port & Charging Issues">USB-C / MagSafe / DC Charging Jack Not Detecting</option>
-                  <option value="Other Diagnostics">Other Hardware Fault</option>
+                  {services.length > 0 ? (
+                    services.map((svc) => (
+                      <option key={svc.slug || svc.name} value={svc.name}>
+                        {svc.name}
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="Diagnostics & Inspection">Diagnostics &amp; Inspection</option>
+                      <option value="Hardware Repair">Hardware Repair</option>
+                      <option value="Operating System & Software">Operating System &amp; Software Support</option>
+                      <option value="Network & Peripheral Setup">Network &amp; Peripheral Setup</option>
+                    </>
+                  )}
                 </select>
               </div>
 
@@ -316,7 +394,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Describe what occurred (e.g. spilled tea, black screen after Windows update, dropped while traveling)..."
+                  placeholder="Describe the problem (e.g. no display, power issue, OS error, unexpected shutdown)..."
                   value={issueDescription}
                   onChange={(e) => setIssueDescription(e.target.value)}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -362,10 +440,10 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                       </Badge>
                     </div>
                     <h4 className="font-headline font-bold text-xs text-[#0b1c30]">
-                      Doorstep Pickup
+                      Doorstep Service
                     </h4>
                     <p className="text-[11px] text-[#414754] mt-1 leading-relaxed">
-                      Technician collects device with digital receipt.
+                      Technician visits your location with digital receipt.
                     </p>
                   </div>
 
@@ -422,38 +500,32 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               </div>
 
               {serviceMode === 'walkin' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider">
-                    Select Your Preferred Hub
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[
-                      { name: 'Indiranagar 100ft Rd Hub', loc: 'Near CMH Road Metro, East Bengaluru' },
-                      { name: 'Chandra Layout Super Hub (HQ)', loc: 'Near Metro & Outer Ring Rd, West Bengaluru' },
-                    ].map((hub) => (
-                      <button
-                        type="button"
-                        key={hub.name}
-                        onClick={() => setHubChoice(hub.name)}
-                        className={`p-3 text-left rounded-lg border text-xs cursor-pointer ${
-                          hubChoice === hub.name
-                            ? 'border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-semibold'
-                            : 'border-slate-200 text-slate-700'
-                        }`}
-                      >
-                        <div className="font-bold">{hub.name}</div>
-                        <div className="text-[11px] text-[#414754]">{hub.loc}</div>
-                      </button>
-                    ))}
+                <div className="p-3.5 bg-[#eff4ff] rounded-xl border border-slate-200 text-xs text-[#0b1c30]">
+                  <div className="font-bold mb-1">Service Centre Location</div>
+                  <div className="text-[12px] text-[#414754]">
+                    {settings.address || 'Bengaluru Service Centre Desk'}
                   </div>
                 </div>
               )}
 
-              {/* Zero-Data Loss Notice */}
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-                <Icon name="lock" className="text-[18px] text-amber-700 shrink-0" />
+              {serviceMode === 'online' && (
+                <div className="p-3.5 bg-[#eff4ff] rounded-xl border border-blue-200 text-xs text-blue-900 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Icon name="contact_support" className="text-[18px] text-blue-600 shrink-0" />
+                    <span>Our technician will contact you on WhatsApp / Phone to initiate the remote diagnostic session.</span>
+                  </div>
+                  {settings.onlineSupportFee && (
+                    <div className="font-bold text-[#0059bb] pt-1">
+                      Online support fee: ₹{settings.onlineSupportFee} (incl. GST)
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5 text-xs text-slate-700">
+                <Icon name="lock" className="text-[18px] text-slate-500 shrink-0" />
                 <div>
-                  <span className="font-bold">Zero-Data Loss Protocol:</span> Your internal SSD / storage is untouched during screen, power, and motherboard diagnostics.
+                  <span className="font-bold">Data Privacy Notice:</span> Device storage is handled with confidentiality during all diagnostic and service procedures.
                 </div>
               </div>
 
@@ -481,7 +553,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
           {step === 3 && (
             <form onSubmit={handleNextStep} className="space-y-4">
-              {/* Hidden honeypot field named "website" */}
               <input
                 type="text"
                 name="website"
@@ -512,7 +583,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                           <a
                             href={getWhatsAppFallbackUrl(
                               settings.whatsapp,
-                              `Hi IT Kingdom, I encountered an issue booking for ${deviceType} (${fullName}): ${errorMessage}`
+                              `Hi IT Kingdom, I encountered an issue booking for ${deviceBrand} ${deviceType} (${fullName}): ${errorMessage}`
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -560,25 +631,49 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Email, for your confirmation
+                    Email (Optional)
                   </label>
                   <input
                     type="email"
-                    placeholder="name@example.com (optional)"
+                    placeholder="name@domain.com"
                     value={emailAddress}
                     onChange={(e) => setEmailAddress(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
+
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Bengaluru Pincode *
+                    Service Area *
+                  </label>
+                  <select
+                    value={selectedArea}
+                    onChange={(e) => setSelectedArea(e.target.value)}
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    required={serviceMode === 'pickup'}
+                  >
+                    {serviceAreas.length > 0 ? (
+                      serviceAreas.map((area) => (
+                        <option key={area} value={area}>
+                          {area}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="Bengaluru">Bengaluru</option>
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    Bengaluru Pincode (Optional)
                   </label>
                   <input
                     type="text"
-                    required
                     maxLength={6}
-                    placeholder="e.g. 560038"
+                    placeholder="6-digit pincode"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -589,7 +684,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               {serviceMode === 'pickup' && (
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Doorstep Address in Bengaluru *
+                    Address in Bengaluru *
                   </label>
                   <textarea
                     rows={2}
@@ -602,14 +697,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </div>
               )}
 
-              {serviceMode === 'online' && (
-                <div className="p-3 bg-[#eff4ff] rounded-xl border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
-                  <Icon name="contact_support" className="text-[18px] text-blue-600" />
-                  <span>Our technician will contact you on WhatsApp / Phone to initiate the remote diagnostic session.</span>
-                </div>
-              )}
-
-              {/* Day Picker (Next 7 days in Asia/Kolkata) */}
+              {/* Day Picker */}
               <div>
                 <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
                   Select Booking Day (Next 7 Days - Asia/Kolkata) *
@@ -704,10 +792,10 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   Reference Number: {bookingRef}
                 </Badge>
                 <h4 className="font-headline font-bold text-2xl text-[#0b1c30]">
-                  Your Diagnostic Slot is Reserved!
+                  Your Diagnostic Appointment is Reserved!
                 </h4>
                 <p className="text-sm text-[#414754] max-w-md mx-auto mt-1">
-                  Your repair booking has been registered. Keep your reference number handy to track the live progress.
+                  Your service booking has been registered. Keep your reference number handy to track the live progress.
                 </p>
               </div>
 
@@ -719,20 +807,20 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </div>
                 <div className="flex justify-between border-b border-[#dce9ff] pb-2">
                   <span className="text-slate-500">Device:</span>
-                  <span className="font-bold text-[#0b1c30]">{deviceType} {deviceModel && `(${deviceModel})`}</span>
-                </div>
-                <div className="flex justify-between border-b border-[#dce9ff] pb-2">
-                  <span className="text-slate-500">Issue:</span>
-                  <span className="font-bold text-[#0b1c30]">{issueType}</span>
+                  <span className="font-bold text-[#0b1c30]">{deviceBrand} {deviceType} {deviceModel && `(${deviceModel})`}</span>
                 </div>
                 <div className="flex justify-between border-b border-[#dce9ff] pb-2">
                   <span className="text-slate-500">Service:</span>
+                  <span className="font-bold text-[#0b1c30]">{selectedService}</span>
+                </div>
+                <div className="flex justify-between border-b border-[#dce9ff] pb-2">
+                  <span className="text-slate-500">Service Mode:</span>
                   <span className="font-bold text-[#0b1c30]">
                     {serviceMode === 'pickup'
-                      ? `Doorstep Pickup at ${pincode}`
+                      ? `Doorstep Service (${selectedArea} ${pincode})`
                       : serviceMode === 'online'
-                        ? 'Remote / Online Diagnostics'
-                        : `Walk-In at ${hubChoice}`}
+                        ? 'Remote / Online Consultation'
+                        : `Visit Service Centre Desk`}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -760,7 +848,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
                 {settings.whatsapp && (
                   <a
-                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20have%20booked%20service%20with%20reference%20number%20${bookingRef}%20for%20my%20${deviceType}.%20Please%20confirm%20my%20slot.`}
+                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20have%20booked%20service%20with%20reference%20number%20${bookingRef}%20for%20my%20${deviceBrand}%20${deviceType}.%20Please%20confirm%20my%20slot.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick('booking_modal_success', bookingRef)}

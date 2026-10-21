@@ -13,3 +13,5 @@ backend/.env.local
 backend/data/db.json
 data/db.json
 frontend/dev-dist/
+services-seed*.csv
+*.csv

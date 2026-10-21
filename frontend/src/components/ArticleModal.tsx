@@ -93,7 +93,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
           <div>
             <h4 className="font-headline font-bold text-base">Experiencing Similar Hardware Troubles?</h4>
             <p className="text-xs text-[#d8e2ff] mt-0.5">
-              Get free bench diagnosis at Indiranagar &amp; Chandra Layout Hubs, or order doorstep dispatch.
+              Consult with our technician team or book diagnostic service.
             </p>
           </div>
           <Button

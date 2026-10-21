@@ -173,7 +173,7 @@ export function getNext7DaysKolkata(): DayOption[] {
 
 /**
  * Returns available time slots for a given date.
- * Same-day slots in Asia/Kolkata require at least 1 hour (60 mins) of notice.
+ * Booking slots in Asia/Kolkata require advance notice.
  */
 export function getAvailableSlots(dateString: string): SlotOption[] {
   const now = new Date();

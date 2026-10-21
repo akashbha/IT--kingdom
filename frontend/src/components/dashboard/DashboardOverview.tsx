@@ -401,48 +401,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               ))
             )}
           </div>
-
-          {/* Quick Hub Dispatch Overview */}
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3 shadow-xs">
-            <div className="flex items-center gap-2">
-              <MapPin className="size-4 text-[#0059bb]" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#0b1c30]">
-                Dispatch Fleet Status
-              </h4>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div>
-                  <div className="font-semibold text-slate-800">West Zone (HQ)</div>
-                  <div className="text-[10px] text-slate-500">Chandra Layout · 560040</div>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-bold">
-                  15-30m ETA
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div>
-                  <div className="font-semibold text-slate-800">East Zone (100ft Rd)</div>
-                  <div className="text-[10px] text-slate-500">Indiranagar · 560038</div>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-bold">
-                  20-35m ETA
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div>
-                  <div className="font-semibold text-slate-800">South Fleet Node</div>
-                  <div className="text-[10px] text-slate-500">HSR Sector 3 · 560102</div>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-bold">
-                  20-35m ETA
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

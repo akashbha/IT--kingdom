@@ -173,7 +173,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   to="/shop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Refurbished MacBooks &amp; Laptops
+                  Refurbished Laptops &amp; Desktops
                 </Link>
               </li>
               <li>
@@ -247,22 +247,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   GST Invoicing &amp; Contact Desk
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/sonar-demo"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left flex items-center gap-1.5 font-medium text-[#0059bb]"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0059bb] animate-pulse"></span>
-                  <span>Live Dispatch Telemetry</span>
-                </Link>
-              </li>
             </ul>
           </div>
         </InView>
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-[#e5eeff] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#414754]">
-          <p>© 2026 IT Kingdom. All rights reserved. Registered under Karnataka Shops &amp; Commercial Establishment Act.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+            <p>© 2026 IT Kingdom. All rights reserved.</p>
+            {settings.gstin && (
+              <span className="font-mono text-[#0059bb] font-semibold">
+                GSTIN: {settings.gstin}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-4">
             <span className="hover:text-[#0059bb] transition-colors">Professional Repair Facility</span>
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]"></span>

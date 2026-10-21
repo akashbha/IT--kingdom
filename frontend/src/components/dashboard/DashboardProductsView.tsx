@@ -157,7 +157,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               <span>Products &amp; Hardware Inventory</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Refurbished MacBooks, enterprise workstations, NVMe spares, and networking gear.
+              Commercial laptops, enterprise workstations, NVMe spares, and networking gear.
             </p>
           </div>
 
@@ -405,7 +405,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                     type="text"
                     value={editingDraft.category}
                     onChange={(e) => setEditingDraft({ ...editingDraft, category: e.target.value })}
-                    placeholder="Laptops, MacBooks, Storage..."
+                    placeholder="Laptops, Desktops, Storage..."
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   />
                 </div>

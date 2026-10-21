@@ -30,12 +30,12 @@ export default defineConfig(({ mode, command }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['apple-touch-icon.png', 'icon.svg'],
+        includeAssets: ['icon.svg'],
         manifest: {
           id: '/',
           name: 'IT Kingdom - IT Hardware Sales & Laptop Service Bengaluru',
           short_name: 'IT Kingdom',
-          description: 'Expert chip-level laptop repair, smartphone diagnosis, CCTV installation, high-speed networking, and genuine IT hardware sales across Bengaluru.',
+          description: 'Laptop repair, desktop service, CCTV installation, network setup, and IT hardware support across Bengaluru.',
           theme_color: '#0059bb',
           background_color: '#f8f9ff',
           display: 'standalone',

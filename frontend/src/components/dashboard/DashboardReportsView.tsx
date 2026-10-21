@@ -51,7 +51,7 @@ export const DashboardReportsView: React.FC<DashboardReportsViewProps> = ({
           <span>Operational Reports &amp; Volume Telemetry</span>
         </h2>
         <p className="text-xs text-slate-400">
-          Aggregated diagnostic intake metrics, service mode split, and chip-level bench pipeline status.
+          Aggregated diagnostic intake metrics, service mode split, and hardware bench pipeline status.
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export const DashboardReportsView: React.FC<DashboardReportsViewProps> = ({
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Cpu className="size-4 text-amber-400" />
-              <span>In-Lab Chip-Level Pipeline</span>
+              <span>In-Lab Bench Pipeline</span>
             </h3>
             <span className="font-mono text-xs text-slate-400">{jobs.length} Tokens</span>
           </div>

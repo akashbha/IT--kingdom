@@ -21,23 +21,23 @@ export const DashboardWarrantyView: React.FC = () => {
     },
     {
       title: 'Lithium-Polymer Battery Packs',
-      duration: '1 Year Comprehensive Warranty',
-      coverage: 'Premature capacity degradation (<80% within 12 months), cell swelling, charging IC handshake error.',
-      sla: 'Direct swap within 45 minutes at any Bengaluru hub.',
+      duration: 'Warranty Available',
+      coverage: 'Premature capacity degradation, cell swelling, charging IC handshake error.',
+      sla: 'Replacement swap upon diagnostic verification.',
       icon: Clock,
     },
     {
-      title: 'Motherboard BGA & Logic Board Chip-Level Repair',
-      duration: '3 to 6 Months Diagnostic Warranty',
+      title: 'Motherboard BGA & Logic Board Repair',
+      duration: 'Diagnostic Warranty',
       coverage: 'Re-flowed BGA power rails, charging IC replacement, shorted capacitor repair lines.',
-      sla: 'Complimentary bench re-inspection with zero labor charge.',
+      sla: 'Bench re-inspection support.',
       icon: RotateCcw,
     },
     {
-      title: 'Certified Refurbished Hardware Purchases',
-      duration: '6 Months to 1 Year Comprehensive',
+      title: 'Refurbished Hardware Purchases',
+      duration: 'Warranty Terms Included',
       coverage: 'Complete motherboard, display, memory, keyboard, and SSD warranty backed by IT Kingdom GST invoice.',
-      sla: 'Loaner machine provided if repair turnaround exceeds 48 hours.',
+      sla: 'Service support provided during warranty period.',
       icon: ShieldCheck,
     },
   ];
@@ -51,7 +51,7 @@ export const DashboardWarrantyView: React.FC = () => {
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] tracking-tight">
-              Warranty &amp; Service Level Agreement (SLA) Standards
+              Warranty &amp; Service Standards
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Official IT Kingdom warranty coverage terms, replacement turnaround standards, and ISO 9001:2015 diagnostic compliance.
@@ -86,7 +86,7 @@ export const DashboardWarrantyView: React.FC = () => {
                   <span className="text-slate-700 leading-relaxed">{pol.coverage}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 font-semibold">Resolution SLA: </span>
+                  <span className="text-slate-500 font-semibold">Resolution Support: </span>
                   <span className="text-slate-700 leading-relaxed">{pol.sla}</span>
                 </div>
               </div>

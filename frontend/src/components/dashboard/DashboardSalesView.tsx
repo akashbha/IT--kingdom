@@ -217,7 +217,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Audit-tracked genuine orders from storefront cart, walk-in counter sales, and converted quotations.
+            Audit-tracked orders from storefront cart, walk-in counter sales, and converted quotations.
           </p>
         </div>
 
@@ -261,7 +261,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
           <div className="text-2xl font-bold text-emerald-900 font-mono">
             ₹{metrics.totalRevenue.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">From genuine customer sales</div>
+          <div className="text-[11px] text-slate-500 mt-1">From completed customer sales</div>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs">
@@ -732,10 +732,10 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                 <div>
                   <h2 className="text-xl font-black tracking-tight text-blue-900">IT KINGDOM</h2>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    IT Hardware Sales & Chip-Level Repair Lab
+                    IT Hardware Sales & Technical Service Lab
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    #42, 1st Main, Chandra Layout, Vijayanagar, Bengaluru 560040
+                    Bengaluru, Karnataka
                   </p>
                   <p className="text-[11px] font-mono text-slate-600">GSTIN: 29ABCDE1234F1Z5</p>
                 </div>

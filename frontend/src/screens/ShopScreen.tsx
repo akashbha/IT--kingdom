@@ -286,24 +286,24 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 IT Hardware &amp; Computers in Bengaluru
               </TextEffect>
               <p className="text-sm md:text-base text-[#414754] font-normal leading-relaxed">
-                Source commercial hardware through our three dedicated pathways: certified refurbished laptops on RefurbLaptops.in, genuine-grade component upgrades &amp; accessories, and custom desktop workstations assembled to your exact specifications across Bengaluru.
+                Source commercial hardware through our three dedicated pathways: commercial laptops on RefurbLaptops.in, component upgrades &amp; accessories, and custom desktop workstations assembled to your exact specifications across Bengaluru.
               </p>
             </div>
 
             {/* Trust / Billing Ribbon */}
             <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
               <div className="flex items-center gap-2.5">
-                <Icon3D name="receipt" size={24} interactive={false} alt="GST Invoicing" />
+                <Icon3D name="support" size={24} interactive={false} alt="GST Invoicing" />
                 <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoices (18% ITC)</span>
               </div>
               <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
               <div className="flex items-center gap-2.5">
-                <Icon3D name="truck" size={24} interactive={false} alt="Doorstep Delivery" />
-                <span className="text-xs sm:text-sm font-bold">Bengaluru Doorstep Pickup &amp; Delivery</span>
+                <Icon3D name="desktop" size={24} interactive={false} alt="Bengaluru Dispatch" />
+                <span className="text-xs sm:text-sm font-bold">Bengaluru Service &amp; Delivery</span>
               </div>
               <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
               <div className="flex items-center gap-2.5">
-                <Icon3D name="warranty" size={24} interactive={false} alt="Hardware Support" />
+                <Icon3D name="tools" size={24} interactive={false} alt="Hardware Support" />
                 <span className="text-xs sm:text-sm font-bold">Tested Components &amp; Clear Invoicing</span>
               </div>
             </div>
@@ -315,7 +315,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                      <Icon3D name="laptop" size={42} glow alt="Refurbished Laptops" />
+                      <Icon3D name="laptop" size={42} glow alt="Commercial Laptops" />
                     </div>
                     <Badge variant="navy" size="sm" className="font-bold text-[10px]">
                       ONLINE STORE
@@ -332,7 +332,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
-                      <span>ThinkPad, Latitude, EliteBook, MacBook Pro</span>
+                      <span>ThinkPad, Latitude, EliteBook, ProBook</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />

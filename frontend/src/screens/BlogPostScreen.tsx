@@ -9,7 +9,6 @@ import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { ArticleCard } from '../components/common/ArticleCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
-import { AdSenseUnit } from '../components/common/AdSenseUnit';
 import { trackArticleConversionClick } from '../lib/analytics';
 import {
   Clock,
@@ -164,7 +163,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         name: 'Commercial CCTV & Surveillance',
         slug: 'cctv-surveillance',
         cta: 'Planning commercial surveillance for your office or warehouse?',
-        desc: 'Free on-site blueprint survey, 4K IP PoE cameras, and Western Digital Purple NVR storage.',
+        desc: 'On-site blueprint survey, 4K IP PoE cameras, and Western Digital Purple NVR storage.',
         link: '/services/cctv-surveillance',
         btnText: 'Book CCTV Survey',
       };
@@ -222,7 +221,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
   // Recommend 2 relevant products based on article topic
   const recommendedProducts = useMemo(() => {
     const text = `${post?.title || ''} ${post?.category || ''}`.toLowerCase();
-    if (text.includes('screen') || text.includes('laptop') || text.includes('macbook')) {
+    if (text.includes('screen') || text.includes('laptop')) {
       return liveProducts.filter((p) => p.category === 'Commercial Laptops').slice(0, 2);
     }
     if (text.includes('wifi') || text.includes('network') || text.includes('cctv')) {
@@ -453,12 +452,6 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
           <SafeMarkdown content={post.body} />
         </article>
 
-        {/* Mid-Article Compliant AdSense Unit */}
-        <AdSenseUnit
-          format="rectangle"
-          className="my-6"
-        />
-
         {/* Practical Conclusion & Actionable Next Steps */}
         {localEnrichment?.keyTakeaways && localEnrichment.keyTakeaways.length > 0 && (
           <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e5eeff] shadow-xs space-y-4">
@@ -566,12 +559,6 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
             </div>
           </section>
         )}
-
-        {/* Bottom Compliant AdSense Unit */}
-        <AdSenseUnit
-          format="horizontal"
-          className="my-6"
-        />
 
         {/* Related Articles Section */}
         {relatedPosts.length > 0 && (

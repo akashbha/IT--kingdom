@@ -8,7 +8,6 @@ import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
-import { SonarGridDemo } from './components/ui/sonar-grid-demo';
 import { RepairBookingModal } from './components/RepairBookingModal';
 import { ArticleModal } from './components/ArticleModal';
 import { TrackTokenModal } from './components/TrackTokenModal';
@@ -70,7 +69,6 @@ export default function App() {
     if (p.startsWith('/service-areas')) return 'service-areas';
     if (p.startsWith('/blog')) return 'blog';
     if (p.startsWith('/contact')) return 'contact';
-    if (p.startsWith('/sonar-demo')) return 'sonar-demo';
     return 'home';
   }, [location.pathname]);
   const [shopCategory, setShopCategory] = useState<string>('All');
@@ -244,18 +242,6 @@ export default function App() {
             <Route
               path="/terms-and-conditions"
               element={<Navigate to="/terms" replace />}
-            />
-
-            <Route
-              path="/sonar-demo"
-              element={
-                <div className="w-full">
-                  <SonarGridDemo
-                    onPrimaryClick={() => handleOpenBooking('Doorstep Technician Dispatch')}
-                    onSecondaryClick={() => handleNavigate('service-areas')}
-                  />
-                </div>
-              }
             />
 
             {/* Catch-all route for true 404 */}

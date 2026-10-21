@@ -23,6 +23,8 @@ A full-stack, enterprise-grade IT hardware sales and chip-level laptop repair pl
 
 ## 📁 Project Structure
 
+> **Note**: The standalone Node.js / Express backend code is preserved in git history (commit `b9d7d15` and earlier). The application uses the Google Apps Script Sheet backend for live public and admin data.
+
 ```text
 it-kingdom/
 ├── frontend/                 # React 19 + TypeScript + Vite + Tailwind CSS + PWA
@@ -30,23 +32,12 @@ it-kingdom/
 │   ├── src/
 │   │   ├── components/       # Modals, Navbar, Cart, Tracking, and Portal UI
 │   │   ├── screens/          # Home, Services, Shop, Coverage, Blog, Contact
-│   │   ├── services/         # Typed API clients & auth services
+│   │   ├── services/         # Typed Sheet API service & auth
 │   │   ├── hooks/            # PWA install & network status hooks
 │   │   ├── App.tsx           # Main application view controller
 │   │   └── main.tsx          # Client entrypoint
-│   └── vite.config.ts        # Vite configuration & dev proxy
-│
-├── backend/                  # Node.js + Express + TypeScript REST API
-│   ├── src/
-│   │   ├── routes/           # REST endpoints (bookings, products, blogs, auth)
-│   │   ├── data/             # Persistent JSON database layer
-│   │   ├── types.ts          # Shared TypeScript models
-│   │   └── server.ts         # Express server setup
-│   └── data/db.json          # Local database file
-│
-├── run-local.bat             # One-click Windows batch launcher
-├── run-local.ps1             # One-click PowerShell launcher
-└── package.json              # Monorepo scripts orchestrator
+│   └── vite.config.ts        # Vite configuration & prerender tooling
+└── package.json              # Workspace orchestrator
 ```
 
 ---

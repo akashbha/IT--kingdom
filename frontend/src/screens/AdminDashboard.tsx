@@ -22,9 +22,7 @@ import {
   AdminContentProduct,
   AdminContentSetting,
 } from '../services/sheetService';
-import type { Quotation } from '../types';
 
-// Dashboard layout & components
 import { DashboardSidebar, ITK_WORKSPACES, WorkspaceItem } from '../components/dashboard-sidebar';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { DashboardSearchDialog } from '../components/dashboard/DashboardSearchDialog';
@@ -37,19 +35,6 @@ import { DashboardServicesView } from '../components/dashboard/DashboardServices
 import { DashboardBlogView } from '../components/dashboard/DashboardBlogView';
 import { DashboardSettingsView } from '../components/dashboard/DashboardSettingsView';
 import { DashboardLoginView } from '../components/dashboard/DashboardLoginView';
-import { DashboardQuotesView } from '../components/dashboard/DashboardQuotesView';
-
-// Unconnected secondary views kept for reference
-import { DashboardInventoryView } from '../components/dashboard/DashboardInventoryView';
-import { DashboardSalesView } from '../components/dashboard/DashboardSalesView';
-import { DashboardCustomersView } from '../components/dashboard/DashboardCustomersView';
-import { DashboardAuditLogsView } from '../components/dashboard/DashboardAuditLogsView';
-import { DashboardAnalyticsView } from '../components/dashboard/DashboardAnalyticsView';
-import { DashboardTestimonialsView } from '../components/dashboard/DashboardTestimonialsView';
-import { DashboardCoverageView } from '../components/dashboard/DashboardCoverageView';
-import { DashboardWarrantyView } from '../components/dashboard/DashboardWarrantyView';
-import { DashboardNotificationsView } from '../components/dashboard/DashboardNotificationsView';
-
 import { SEO } from '../components/SEO';
 
 export interface AdminDashboardProps {
@@ -60,37 +45,27 @@ export type TabType =
   | 'overview'
   | 'bookings'
   | 'leads'
-  | 'quotes'
   | 'jobs'
   | 'products'
   | 'services'
   | 'blog'
   | 'settings'
-  | 'inventory'
-  | 'sales'
-  | 'customers'
-  | 'testimonials'
-  | 'coverage'
-  | 'warranty'
-  | 'analytics'
-  | 'audit-logs'
-  | 'notifications'
   | 'login';
 
 export const AVAILABLE_SERVICE_ICONS = [
   { value: 'laptop_chromebook', label: 'Laptop / Display' },
   { value: 'battery_charging_full', label: 'Battery / Power' },
-  { value: 'memory', label: 'Chip-Level / Logic Board' },
+  { value: 'memory', label: 'Motherboard / Board' },
   { value: 'videocam', label: 'CCTV Surveillance' },
   { value: 'hub', label: 'Network / Cabling' },
-  { value: 'handshake', label: 'Corporate AMC' },
+  { value: 'handshake', label: 'Corporate Support' },
   { value: 'hard_drive', label: 'Data Recovery' },
   { value: 'keyboard', label: 'Keyboard / Trackpad' },
   { value: 'mode_fan', label: 'Thermal / Cooling' },
   { value: 'dns', label: 'Server / NAS Storage' },
   { value: 'build', label: 'General Diagnostics' },
   { value: 'desktop_windows', label: 'PC / Workstation' },
-  { value: 'security', label: 'Security / Antivirus' },
+  { value: 'security', label: 'Security Support' },
   { value: 'devices', label: 'Hardware Devices' },
 ];
 
@@ -134,8 +109,6 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Customer Repair Bookings';
     case 'leads':
       return 'Service Requests & Inquiries';
-    case 'quotes':
-      return 'Commercial & Quote Inquiries';
     case 'jobs':
       return 'Repair Tracker (Jobs)';
     case 'products':
@@ -145,25 +118,7 @@ function getActiveTabTitle(tab: TabType): string {
     case 'blog':
       return 'Technical Guides & Knowledge Base';
     case 'settings':
-      return 'Hub Contact & Website Settings';
-    case 'inventory':
-      return 'Inventory & Stock Control (Not Connected)';
-    case 'sales':
-      return 'Sales Ledger (Not Connected)';
-    case 'customers':
-      return 'Customer Directory (Not Connected)';
-    case 'testimonials':
-      return 'Customer Testimonials (Not Connected)';
-    case 'coverage':
-      return 'Hub Coverage (Not Connected)';
-    case 'warranty':
-      return 'Warranty & SLA (Not Connected)';
-    case 'analytics':
-      return 'Telemetry & Analytics (Not Connected)';
-    case 'audit-logs':
-      return 'Audit Logs (Not Connected)';
-    case 'notifications':
-      return 'Alerts (Not Connected)';
+      return 'Settings & Website Configuration';
     default:
       return 'Control Hub';
   }
@@ -174,7 +129,6 @@ function getActiveTabCategory(tab: TabType): string {
     case 'overview':
     case 'bookings':
     case 'leads':
-    case 'quotes':
     case 'jobs':
       return 'Core Operations';
     case 'products':
@@ -209,21 +163,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     if (target === 'products') return 'products';
     if (target === 'bookings') return 'bookings';
     if (target === 'leads') return 'leads';
-    if (target === 'quotes') return 'quotes';
     if (target === 'jobs') return 'jobs';
     if (target === 'blog') return 'blog';
     if (target === 'settings') return 'settings';
-
-    // Unconnected views fallback
-    if (target === 'inventory') return 'inventory';
-    if (target === 'sales') return 'sales';
-    if (target === 'customers') return 'customers';
-    if (target === 'testimonials') return 'testimonials';
-    if (target === 'coverage') return 'coverage';
-    if (target === 'warranty') return 'warranty';
-    if (target === 'analytics' || target === 'reports') return 'analytics';
-    if (target === 'audit-logs') return 'audit-logs';
-    if (target === 'notifications') return 'notifications';
 
     return 'overview';
   }, [location.pathname]);
@@ -438,43 +380,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // Quotes derived from Leads whose source is quote/b2b/business
-  const mappedQuotesFromLeads: Quotation[] = useMemo(() => {
-    return leads
-      .filter((l) => {
-        const src = (l.source || '').toLowerCase();
-        return (
-          src.includes('quote') ||
-          src.includes('b2b') ||
-          src.includes('business') ||
-          src.includes('commercial')
-        );
-      })
-      .map((l) => ({
-        id: `QT-${l.row}`,
-        customerName: l.name,
-        customerPhone: l.phone,
-        customerEmail: l.email,
-        company: l.company,
-        status: (l.status === 'Won' ? 'ACCEPTED' : l.status === 'Lost' ? 'EXPIRED' : 'DRAFT') as any,
-        items: [
-          {
-            id: `line-${l.row}`,
-            description: l.message || l.page || 'Equipment & Service Inquiry',
-            quantity: 1,
-            unitPrice: 0,
-            amount: 0,
-          },
-        ],
-        subtotal: 0,
-        gstRate: 18,
-        gstAmount: 0,
-        totalAmount: 0,
-        createdAt: l.received,
-        validUntil: '',
-        notes: l.message,
-      }));
-  }, [leads]);
+
 
   // ----------------------------------------------------
   // MUTATION HANDLERS (Connected exclusively to Apps Script)
@@ -1150,28 +1056,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             />
           )}
 
-          {/* TAB 4: QUOTATIONS (Quotes from Leads) */}
-          {activeTab === 'quotes' && (
-            <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-4 text-xs flex items-center justify-between">
-                <span>
-                  <strong>Connected to Google Sheets:</strong> Showing commercial inquiries, quote requests, and B2B leads from the <em>Leads</em> tab.
-                </span>
-                <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                  {mappedQuotesFromLeads.length} Inquiries
-                </span>
-              </div>
-              <DashboardQuotesView
-                quotes={mappedQuotesFromLeads}
-                onCreateQuote={async () => ({ success: false, error: 'Direct creation unsupported on Sheets backend' })}
-                onUpdateQuote={async () => ({ success: false, error: 'Edit on Sheets backend' })}
-                onConvertQuote={async () => ({ success: false, error: 'Unsupported' })}
-                onDeleteQuote={async () => ({ success: false, error: 'Unsupported' })}
-                onRefresh={() => loadDashboardData()}
-                isRefreshing={isRefreshing}
-              />
-            </div>
-          )}
+
 
           {/* TAB 5: BENCH DIAGNOSTICS / JOBS */}
           {activeTab === 'jobs' && (
@@ -1234,92 +1119,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             />
           )}
 
-          {/* VIEWS NOT CONNECTED TO SHEETS BACKEND (Rendered with clear status banner if visited) */}
-          {(activeTab === 'inventory' ||
-            activeTab === 'sales' ||
-            activeTab === 'customers' ||
-            activeTab === 'testimonials' ||
-            activeTab === 'coverage' ||
-            activeTab === 'warranty' ||
-            activeTab === 'analytics' ||
-            activeTab === 'audit-logs' ||
-            activeTab === 'notifications') && (
-            <div className="space-y-5">
-              <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 text-xs flex items-center justify-between">
-                <span>
-                  <strong>Not connected to the Sheets backend:</strong> This view requires an external relational database. Active production modules (Bookings, Leads, Jobs, Products, Services, Blog, Settings) are synchronized live with Google Sheets.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('overview')}
-                  className="px-3 py-1 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors"
-                >
-                  Return to Overview
-                </button>
-              </div>
 
-              {activeTab === 'inventory' && (
-                <DashboardInventoryView
-                  products={[]}
-                  movements={[]}
-                  onAdjustStock={async () => ({ success: false, error: 'Not connected to Sheets backend' })}
-                  onRefresh={() => {}}
-                  isRefreshing={false}
-                />
-              )}
-
-              {activeTab === 'sales' && (
-                <DashboardSalesView
-                  orders={[]}
-                  products={[]}
-                  onCreateSale={async () => ({ success: false, error: 'Not connected to Sheets backend' })}
-                  onUpdateSale={async () => ({ success: false, error: 'Not connected to Sheets backend' })}
-                  onDeleteSale={async () => ({ success: false, error: 'Not connected to Sheets backend' })}
-                  onRefresh={() => {}}
-                  isRefreshing={false}
-                />
-              )}
-
-              {activeTab === 'customers' && (
-                <DashboardCustomersView
-                  customers={[]}
-                  onRefresh={() => {}}
-                  isRefreshing={false}
-                />
-              )}
-
-              {activeTab === 'testimonials' && <DashboardTestimonialsView />}
-              {activeTab === 'coverage' && <DashboardCoverageView />}
-              {activeTab === 'warranty' && <DashboardWarrantyView />}
-              {activeTab === 'analytics' && (
-                <DashboardAnalyticsView
-                  bookings={bookings as any}
-                  products={products as any}
-                  orders={[]}
-                  quotes={[]}
-                  leads={leads as any}
-                  customers={[]}
-                  onRefresh={() => {}}
-                  isRefreshing={false}
-                />
-              )}
-              {activeTab === 'audit-logs' && (
-                <DashboardAuditLogsView
-                  logs={[]}
-                  onRefresh={() => {}}
-                  isRefreshing={false}
-                />
-              )}
-              {activeTab === 'notifications' && (
-                <DashboardNotificationsView
-                  bookings={bookings}
-                  leads={leads}
-                  jobs={jobs}
-                  onNavigateTab={handleSelectTab}
-                />
-              )}
-            </div>
-          )}
         </main>
       </div>
 

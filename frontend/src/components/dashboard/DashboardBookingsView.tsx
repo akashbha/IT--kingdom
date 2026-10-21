@@ -64,10 +64,10 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
     customerEmail: '',
     deviceCategory: 'Laptop',
     deviceModel: '',
-    issueType: 'Chip-Level Motherboard Diagnostics',
+    issueType: 'Motherboard Diagnostics',
     issueDescription: '',
     serviceMode: 'walkin',
-    hubLocation: 'Chandra Layout Super Hub (HQ)',
+    hubLocation: 'Main Service Lab',
     timeSlot: 'Today - Immediate Intake',
     address: '',
   });
@@ -149,10 +149,10 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                     customerEmail: '',
                     deviceCategory: 'Laptop',
                     deviceModel: '',
-                    issueType: 'Chip-Level Motherboard Diagnostics',
+                    issueType: 'Motherboard Diagnostics',
                     issueDescription: '',
                     serviceMode: 'walkin',
-                    hubLocation: 'Chandra Layout Super Hub (HQ)',
+                    hubLocation: 'Main Service Lab',
                     timeSlot: 'Today - Immediate Intake',
                     address: '',
                   });
@@ -722,7 +722,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                     required
                     value={newBookingForm.deviceModel}
                     onChange={(e) => setNewBookingForm({ ...newBookingForm, deviceModel: e.target.value })}
-                    placeholder="e.g. MacBook Pro M1 2020 / ThinkPad X1"
+                    placeholder="e.g. ThinkPad T14 / Dell Latitude 5420"
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
                   />
                 </div>
@@ -736,12 +736,12 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                     onChange={(e) => setNewBookingForm({ ...newBookingForm, issueType: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0059bb] cursor-pointer"
                   >
-                    <option value="Chip-Level Motherboard Diagnostics">Chip-Level Logic Board Diagnostics</option>
-                    <option value="Display / Retina Screen Replacement">Display / Screen Replacement</option>
-                    <option value="OEM Battery Replacement">OEM Battery Replacement</option>
-                    <option value="Liquid Damage Recovery">Liquid Damage Chemical Bath & QC</option>
+                    <option value="Motherboard Diagnostics">Motherboard Diagnostics</option>
+                    <option value="Display / Screen Replacement">Display / Screen Replacement</option>
+                    <option value="Battery Replacement">Battery Replacement</option>
+                    <option value="Liquid Damage Recovery">Liquid Damage Cleaning & Inspection</option>
                     <option value="Thermal Overheating / Fan Service">Thermal Paste & Heat Sink Service</option>
-                    <option value="OS Installation / SSD Upgrade">NVMe SSD Upgrade & Data Migration</option>
+                    <option value="OS Installation / SSD Upgrade">SSD Upgrade & Data Migration</option>
                   </select>
                 </div>
 

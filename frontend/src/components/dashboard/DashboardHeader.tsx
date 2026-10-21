@@ -38,7 +38,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   activeTab,
   activeTabTitle,
   categoryLabel = 'Operations',
-  activeWorkspaceName = 'All Bengaluru Hubs',
+  activeWorkspaceName = 'Bengaluru Service Desk',
   onToggleMobileSidebar,
   onOpenSearch,
   notificationsCount = 0,

@@ -13,6 +13,7 @@ export interface ServiceItem {
   fullDesc: string;
   startingPrice: number;
   priceDisplay: string;
+  price?: string;
   warranty: string;
   turnaround: string;
   highlights: string[];
@@ -184,7 +185,7 @@ export interface AdminAuditLog {
   entityType: 'SERVICE' | 'PRODUCT' | 'INVENTORY' | 'BOOKING' | 'LEAD' | 'QUOTE' | 'SALE' | 'BLOG' | 'SETTINGS';
   entityId: string;
   details: string;
-  ipAddress?: string;
+  clientIp?: string;
 }
 
 export interface HubSettings {
@@ -193,8 +194,10 @@ export interface HubSettings {
   supportEmail: string;
   whatsappPhone: string;
   headquartersAddress: string;
-  gstin: string;
-  emergencySlaMinutes: number;
+  gstin?: string;
+  onlineSupportFee?: string;
+  serviceAreas?: string;
+  deviceBrands?: string;
   lowStockGlobalThreshold: number;
   maintenanceMode: boolean;
   announcementBanner?: string;

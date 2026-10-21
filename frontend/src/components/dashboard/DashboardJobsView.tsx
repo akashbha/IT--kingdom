@@ -107,7 +107,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-[#0b1c30] flex items-center gap-2">
               <Cpu className="size-5 text-amber-600" />
-              <span>Chip-Level Bench Diagnostics &amp; Repair Tracking</span>
+              <span>Bench Diagnostics &amp; Repair Tracking</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Live token tracker jobs. Updates sync directly to the customer token portal.
@@ -297,7 +297,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                           [job.row]: { ...currentDraft, email: newEmail },
                         }));
                       }}
-                      placeholder="e.g. name@example.com"
+                      placeholder="e.g. name@domain.com"
                       className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 placeholder:text-slate-400"
                     />
                   </div>
@@ -376,7 +376,7 @@ export const DashboardJobsView: React.FC<DashboardJobsViewProps> = ({
                         if (typedEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(typedEmail)) {
                           setRowErrors((prev) => ({
                             ...prev,
-                            [job.row]: 'Please enter a valid email address (e.g. name@example.com) or leave it blank.',
+                            [job.row]: 'Please enter a valid email address (e.g. name@domain.com) or leave it blank.',
                           }));
                           return;
                         }

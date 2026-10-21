@@ -148,20 +148,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Price & GST Breakdown */}
         <div className="mb-4">
           <div className="flex items-baseline gap-2">
-            <span className="font-headline font-extrabold text-xl text-[#0b1c30]">
-              ₹{price.toLocaleString('en-IN')}
+            <span className="font-headline font-bold text-base text-[#0b1c30]">
+              {price > 0 ? `₹${price.toLocaleString('en-IN')} (incl. GST)` : 'Contact us for a quote'}
             </span>
-            {mrp > price && (
+            {mrp > price && price > 0 && (
               <span className="text-xs text-[#717786] line-through">
                 ₹{mrp.toLocaleString('en-IN')}
               </span>
             )}
           </div>
-          {showGstBreakdown && (
-            <div className="text-[10px] text-[#49607e] mt-0.5">
-              Includes applicable taxes · Itemized invoice available
-            </div>
-          )}
         </div>
       </div>
 

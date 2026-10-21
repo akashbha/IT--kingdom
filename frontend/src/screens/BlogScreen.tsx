@@ -10,7 +10,6 @@ import { ContactCTASection } from '../components/common/ContactCTASection';
 import { SearchInput } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { AdSenseUnit } from '../components/common/AdSenseUnit';
 import {
   HelpCircle,
   Wrench,
@@ -141,7 +140,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'Can a liquid-damaged MacBook logic board be fixed without whole-board replacement?',
+        name: 'Can a liquid-damaged laptop motherboard be fixed without whole-board replacement?',
         acceptedAnswer: {
           '@type': 'Answer',
           text: 'Many laptop service inquiries involve motherboard-level faults rather than complete unit failure. Component-level diagnostics, ultrasonic cleaning, and replacing damaged power rail capacitors or chips can often resolve the fault without replacing the entire board.',
@@ -376,12 +375,6 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 />
               ))}
             </AnimatedGroup>
-
-            {/* AdSense Unit placement within the article archive layout */}
-            <AdSenseUnit
-              format="horizontal"
-              className="my-6"
-            />
           </div>
         )}
 
@@ -398,7 +391,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 bg-[#eff4ff] rounded-2xl space-y-2 border border-[#dce9ff]">
               <div className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30]">
-                Can a liquid-damaged MacBook logic board be fixed without replacement?
+                Can a liquid-damaged laptop motherboard be fixed without replacement?
               </div>
               <p className="text-xs text-[#414754] leading-relaxed font-normal">
                 Many laptop service inquiries involve motherboard-level faults rather than complete unit failure. Component-level diagnostics, cleaning, and replacing damaged power rail capacitors or chips can often resolve the fault without replacing the entire board.

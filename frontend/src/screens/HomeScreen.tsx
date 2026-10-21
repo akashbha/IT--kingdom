@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { BlogPost } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { fetchServices } from '../lib/content';
-import { getConfirmedAreas } from '../config/areas';
+import { parseServiceAreas } from '../config/areas';
 import { SonarGrid } from '../components/ui/sonar-grid';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -59,7 +59,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           icon: s.icon,
           description: s.short,
           short: s.short,
-          price: 'Free Initial Assessment',
+          price: s.price && s.price.trim() !== ''
+            ? (s.price.includes('GST') ? s.price : `₹${s.price.replace(/^₹/, '')} (incl. GST)`)
+            : 'Contact us for a quote',
         })));
       }
     }).catch((e) => console.debug('Home services load note:', e));
@@ -79,9 +81,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const query = pincodeQuery.trim().toLowerCase();
     if (!query) return;
 
-    const confirmedAreas = getConfirmedAreas();
-    const match = confirmedAreas.find(
-      (h) => (h.pincode && h.pincode.includes(query)) || h.name.toLowerCase().includes(query)
+    const serviceAreas = parseServiceAreas(settings.serviceAreas);
+    const match = serviceAreas.find(
+      (a) => a.toLowerCase().includes(query)
     );
 
     trackServiceAreaCheck(query, Boolean(match));
@@ -89,18 +91,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (match) {
       setPincodeResult({
         found: true,
-        area: match.name,
-        eta: '30 - 45 Mins',
-        hub: 'Local Bengaluru Service Dispatch',
-        message: `Active Coverage Verified for ${match.name}! Doorstep technician pickup active across Bengaluru.`,
+        area: match,
+        eta: '',
+        hub: 'Bengaluru Service Facility',
+        message: `Service coverage available for ${match}. Pickup and diagnostic service active across Bengaluru.`,
       });
     } else {
       setPincodeResult({
         found: true,
         area: query,
-        eta: '30 - 60 Mins',
-        hub: 'Central Bengaluru Service Dispatch',
-        message: `Serviced across Bengaluru! Free doorstep diagnostic pickup available within 60 mins.`,
+        eta: '',
+        hub: 'Bengaluru Service Facility',
+        message: `Service available across Bengaluru. Request a callback or booking for your location.`,
       });
     }
   };
@@ -116,8 +118,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         };
 
   const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
-  const confirmedAreaNames = getConfirmedAreas().map((a) => a.name);
-  const areaServed = confirmedAreaNames.length > 0 ? confirmedAreaNames : ['Bengaluru'];
+  const serviceAreas = parseServiceAreas(settings.serviceAreas);
 
   const schemaAddress: Record<string, string> = {
     '@type': 'PostalAddress',
@@ -143,7 +144,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     url: siteUrl,
     logo: `${siteUrl}/icon.svg`,
     image: `${siteUrl}/icon.svg`,
-    priceRange: '₹₹',
     address: schemaAddress,
     openingHoursSpecification: [
       {
@@ -161,10 +161,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         closes: '21:30',
       },
     ],
-    areaServed: areaServed.map((name) => ({
-      '@type': 'AdministrativeArea',
-      name,
-    })),
+    ...(serviceAreas.length > 0
+      ? {
+          areaServed: serviceAreas.map((name) => ({
+            '@type': 'AdministrativeArea',
+            name,
+          })),
+        }
+      : {}),
   };
 
   if (settings.phone) {
@@ -473,29 +477,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* Trust Invoicing Ribbon */}
           <div className="w-full bg-[#dce9ff] text-[#001c37] p-4 rounded-xl mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs border border-[#c4dcff]">
             <div className="flex items-center gap-2.5">
-              <Icon3D name="receipt" size={24} interactive={false} alt="GST Invoicing" />
+              <Icon3D name="support" size={24} interactive={false} alt="GST Invoicing" />
               <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoicing Available</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
             <div className="flex items-center gap-2.5">
-              <Icon3D name="amc" size={24} interactive={false} alt="Corporate Discounts" />
+              <Icon3D name="building" size={24} interactive={false} alt="Corporate Discounts" />
               <span className="text-xs sm:text-sm font-bold">Bulk Corporate Volume Discounts</span>
             </div>
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#c1c6d7]" />
             <div className="flex items-center gap-2.5">
-              <Icon3D name="warranty" size={24} interactive={false} alt="Hardware Support" />
+              <Icon3D name="tools" size={24} interactive={false} alt="Hardware Support" />
               <span className="text-xs sm:text-sm font-bold">Hardware Support &amp; Clear Invoicing</span>
             </div>
           </div>
 
-          {/* OEM Ecosystem Marquee */}
+          {/* Hardware Ecosystem Marquee */}
           <div className="mb-8 py-3.5 px-4 bg-white rounded-2xl border border-[#e5eeff] shadow-2xs overflow-hidden">
             <div className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider mb-2 text-center sm:text-left">
               Component Spares &amp; Hardware Diagnostics
             </div>
             <Marquee pauseOnHover={true} repeat={3} className="[--duration:34s]">
               {[
-                { name: 'Apple MacBook Logic Spares', icon: 'laptop_mac' },
+                { name: 'Laptop Motherboard Spares', icon: 'laptop' },
                 { name: 'Dell EMC Enterprise Servers', icon: 'dns' },
                 { name: 'Lenovo ThinkPad Fleets', icon: 'computer' },
                 { name: 'HP Enterprise Workstations', icon: 'desktop_windows' },
@@ -504,7 +508,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 { name: 'Hikvision 4K IP CCTV Arrays', icon: 'videocam' },
                 { name: 'CP PLUS Surveillance Tech', icon: 'security' },
                 { name: 'Samsung V-NAND Pro SSDs', icon: 'memory' },
-                { name: 'Crucial & Kingston High-Speed RAM', icon: 'speed' },
+                { name: 'Crucial & Kingston High-Speed RAM', icon: 'memory' },
               ].map((brand) => (
                 <div
                   key={brand.name}
@@ -520,7 +524,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* 10 Product Categories Grid */}
           <AnimatedGroup preset="blur-slide" stagger={0.035} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {[
-              { title: 'Commercial Laptops', desc: 'ThinkPad, Latitude, EliteBook, MacBook Pro', icon: 'computer' },
+              { title: 'Commercial Laptops', desc: 'ThinkPad, Latitude, EliteBook, ProBook', icon: 'computer' },
               { title: 'Thermal & Laser Printers', desc: 'HP, Canon, Epson, Brother Workgroup Units', icon: 'print' },
               { title: 'HD CCTV Cameras', desc: 'Hikvision, CP PLUS, Dahua 4K IP Systems', icon: 'videocam' },
               { title: 'Network Devices', desc: 'Cisco, Ubiquiti Routers, Managed Switches', icon: 'router' },
@@ -602,29 +606,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   Our technicians cover residential and commercial localities across Bengaluru for diagnostics and device pickup.
                 </p>
 
-                {/* Localities Badges Grid */}
-                <AnimatedGroup preset="fade" stagger={0.025} className="grid grid-cols-2 gap-2 pt-2">
-                  {[
-                    'Chandra Layout (HQ)',
-                    'Kengeri Satellite Town',
-                    'Nagarbhavi',
-                    'Rajarajeshwari Nagar (RR)',
-                    'Ullal Main Road',
-                    'Gnanabharathi Layout',
-                    'Kumbalgodu Industrial',
-                    'Vijayanagar',
-                    'Indiranagar Hub',
-                    'HSR Layout Hub',
-                  ].map((hub) => (
-                    <div
-                      key={hub}
-                      className="flex items-center gap-2 bg-[#dce9ff]/10 p-2.5 rounded-lg text-xs font-medium text-white hover:bg-[#dce9ff]/20 transition-colors"
-                    >
-                      <MapPin className="size-3.5 text-[#ffdbd0] shrink-0" />
-                      <span className="truncate">{hub}</span>
-                    </div>
-                  ))}
-                </AnimatedGroup>
+                {/* Localities Badges Grid from Settings.serviceAreas */}
+                {serviceAreas.length > 0 && (
+                  <AnimatedGroup preset="fade" stagger={0.025} className="grid grid-cols-2 gap-2 pt-2">
+                    {serviceAreas.map((area) => (
+                      <div
+                        key={area}
+                        className="flex items-center gap-2 bg-[#dce9ff]/10 p-2.5 rounded-lg text-xs font-medium text-white hover:bg-[#dce9ff]/20 transition-colors"
+                      >
+                        <MapPin className="size-3.5 text-[#ffdbd0] shrink-0" />
+                        <span className="truncate">{area}</span>
+                      </div>
+                    ))}
+                  </AnimatedGroup>
+                )}
               </div>
 
               {/* Service Check Widget & Instant Form */}
@@ -634,12 +629,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     Check Doorstep Pickup Availability
                   </h3>
                   <p className="text-xs text-[#414754] mb-3.5">
-                    Enter your Bengaluru pincode or area name for real-time mobile van route verification.
+                    Enter your Bengaluru pincode or area name for technician availability check.
                   </p>
                   <form onSubmit={handleCheckPincode} className="flex flex-col sm:flex-row gap-2">
                     <Input
                       className="flex-1 bg-[#eff4ff] border-[#dce9ff]"
-                      placeholder="e.g. 560040, 560038, or Chandra Layout"
+                      placeholder="e.g. 560040 or your area in Bengaluru"
                       type="text"
                       leftIcon={<Search className="size-4 text-[#717786]" />}
                       value={pincodeQuery}

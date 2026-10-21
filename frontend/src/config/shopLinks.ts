@@ -130,7 +130,7 @@ export const SHOP_BRANDS: ShopBrandItem[] = [
   { key: 'Dell', name: 'Dell', path: '/products?brand=Dell' },
   { key: 'HP', name: 'HP', path: '/products?brand=HP' },
   { key: 'Lenovo', name: 'Lenovo', path: '/products?brand=Lenovo' },
-  { key: 'Apple', name: 'Apple', path: '/products?brand=Apple' },
+  { key: 'Acer', name: 'Acer', path: '/products?brand=Acer' },
   { key: 'ASUS', name: 'ASUS', path: '/products?brand=ASUS' },
 ];
 

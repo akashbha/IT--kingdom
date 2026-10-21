@@ -53,14 +53,9 @@ for (const item of items) {
 
 const csvOutput = rows.join('\n') + '\n';
 
-// Write to both services-seed.PROPOSAL.csv and services-seed.csv for convenience
-const proposalPath = path.join(projectRoot, 'services-seed.PROPOSAL.csv');
-const seedPath = path.join(projectRoot, 'services-seed.csv');
+// Write to gitignored services-seed.generated.csv
+const generatedPath = path.join(projectRoot, 'services-seed.generated.csv');
+fs.writeFileSync(generatedPath, csvOutput, 'utf8');
 
-fs.writeFileSync(proposalPath, csvOutput, 'utf8');
-fs.writeFileSync(seedPath, csvOutput, 'utf8');
-
-console.log(`✅ Exported ${items.length} proposed service definitions to:`);
-console.log(`   - ${proposalPath}`);
-console.log(`   - ${seedPath}`);
+console.log(`✅ Exported ${items.length} proposed service definitions to: ${generatedPath}`);
 console.log('📌 NOTE: All records have Active=FALSE (PROPOSAL). The owner must confirm and set Active=TRUE in Google Sheet.');

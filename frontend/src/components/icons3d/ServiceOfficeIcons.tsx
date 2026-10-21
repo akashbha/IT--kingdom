@@ -186,8 +186,7 @@ export const DeliveryVan3D: React.FC<SvgProps> = ({ animate = true }) => (
 
     {/* IT Kingdom Cargo Livery / Speed Arrow */}
     <path d="M22 60 H52 L46 72 H16 Z" fill="#cd4811" />
-    <text x="24" y="54" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">IT KINGDOM</text>
-    <text x="24" y="58" fontSize="3" fill="#ffdbd0" fontWeight="bold">RAPID FLEET</text>
+    <text x="24" y="56" fontSize="4.5" fill="#ffffff" fontWeight="extrabold">IT KINGDOM</text>
 
     {/* Cabin Front Section */}
     <path
@@ -269,7 +268,7 @@ export const StorefrontHub3D: React.FC<SvgProps> = () => (
     <line x1="62" y1="74" x2="62" y2="82" stroke="#0f172a" strokeWidth="1.5" strokeLinecap="round" />
 
     {/* Large Display Windows on both sides */}
-    {/* Left Window (Showcasing MacBook Laptop) */}
+    {/* Left Window (Showcasing Laptop) */}
     <rect x="26" y="58" width="16" height="24" rx="2" fill="#0f172a" stroke="#94a3b8" strokeWidth="0.75" />
     <rect x="29" y="66" width="10" height="7" rx="1" fill="#38bdf8" />
     <rect x="28" y="73" width="12" height="2" fill="#cbd5e1" />
@@ -340,7 +339,7 @@ export const Diagnostics3D: React.FC<SvgProps> = () => (
   </svg>
 );
 
-// 6. CORPORATE AMC & SLA PARTNERSHIP 3D (Enterprise Handshake & Seal)
+// 6. CORPORATE AMC PARTNERSHIP 3D (Enterprise Handshake & Seal)
 export const CorporateAmc3D: React.FC<SvgProps> = () => (
   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
     <defs>
@@ -385,8 +384,7 @@ export const CorporateAmc3D: React.FC<SvgProps> = () => (
       strokeWidth="0.75"
     />
 
-    {/* SLA Clock Ring / 2-Hour Guarantee Ribbon */}
-    <rect x="42" y="78" width="36" height="11" rx="4" fill="#cd4811" stroke="#ffedd5" strokeWidth="0.75" />
-    <text x="46" y="86" fontSize="5" fill="#ffffff" fontWeight="extrabold">2-HR SLA</text>
+    {/* Support Accent */}
+    <circle cx="60" cy="82" r="5" fill="#cd4811" stroke="#ffedd5" strokeWidth="0.75" />
   </svg>
 );

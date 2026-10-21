@@ -12,7 +12,7 @@ export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Marquee - Magic UI inspired infinite loop ticker.
- * Provides smooth, continuous motion for OEM brand badges and verified highlights.
+ * Provides smooth, continuous motion for brand badges and verified highlights.
  * Honors prefers-reduced-motion by keeping items stationary with horizontal scroll.
  */
 export const Marquee: React.FC<MarqueeProps> = ({

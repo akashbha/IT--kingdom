@@ -61,39 +61,11 @@ export interface WorkspaceItem {
 
 export const ITK_WORKSPACES: WorkspaceItem[] = [
   {
-    id: 'all',
-    name: 'All Hubs (Bengaluru Central)',
-    zone: 'Metro Grid',
-    pincode: '560001',
-    activeStatus: '14 Nodes Online',
-  },
-  {
-    id: 'chandra',
-    name: 'Chandra Layout Super Hub (HQ)',
-    zone: 'West Zone',
-    pincode: '560040',
-    activeStatus: 'Primary BGA Cleanroom',
-  },
-  {
-    id: 'indiranagar',
-    name: 'Indiranagar 100ft Rd Hub',
-    zone: 'East Zone',
-    pincode: '560038',
-    activeStatus: 'Express Walk-in Center',
-  },
-  {
-    id: 'hsr',
-    name: 'HSR Sector 3 Dispatch Node',
-    zone: 'South Zone',
-    pincode: '560102',
-    activeStatus: 'Doorstep Fleet Hub',
-  },
-  {
-    id: 'kumbalgodu',
-    name: 'Kumbalgodu Industrial Fleet',
-    zone: 'SW Industrial',
-    pincode: '560074',
-    activeStatus: 'Enterprise AMC Unit',
+    id: 'primary',
+    name: 'Bengaluru Service Desk',
+    zone: 'Bengaluru Central',
+    pincode: '',
+    activeStatus: 'Active Node',
   },
 ];
 
@@ -201,18 +173,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           description: 'Customer inquiries & corporate leads',
         },
         {
-          id: 'quotes',
-          title: 'Quotations',
-          icon: FileText,
-          description: 'Commercial RFPs & line item quotes',
-        },
-        {
           id: 'jobs',
           title: 'Bench Diagnostics',
           icon: Cpu,
           badge: counts.jobs && counts.jobs > 0 ? counts.jobs : undefined,
           badgeVariant: 'amber',
-          description: 'Chip-level lab repair tracking tokens',
+          description: 'Repair tracking tokens',
         },
       ],
     },

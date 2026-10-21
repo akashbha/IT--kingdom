@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getConfirmedAreas } from '../config/areas';
+import { parseServiceAreas } from '../config/areas';
 import { SEO } from '../components/SEO';
 import { useSettings } from '../context/SettingsContext';
 
@@ -9,8 +9,8 @@ interface CoverageScreenProps {
 }
 
 export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking }) => {
-  const confirmedAreas = getConfirmedAreas();
   const { settings } = useSettings();
+  const serviceAreas = parseServiceAreas(settings.serviceAreas);
   const activeWhatsApp = (settings.whatsapp || '').replace(/\D/g, '');
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                 Device Pickup &amp; Service Availability
               </h2>
               <p className="text-sm text-[#414754] mt-1">
-                Tell us your pincode or area in Bengaluru, and our team will guide you on turnaround and dispatch.
+                Tell us your area in Bengaluru, and our team will assist you.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -89,35 +89,34 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
             </div>
           </div>
 
-          {/* Area List: Renders only confirmed areas */}
-          {confirmedAreas.length > 0 ? (
+          {/* Area List: Renders only confirmed areas from Settings.serviceAreas */}
+          {serviceAreas.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-              {confirmedAreas.map((area) => (
-                <Link
-                  key={area.slug}
-                  to={`/service-areas/${area.slug}`}
-                  className="p-5 rounded-xl border border-[#e5eeff] hover:border-[#0059bb] hover:bg-[#eff4ff] transition-all bg-[#f8f9ff] flex flex-col justify-between group"
+              {serviceAreas.map((areaName) => (
+                <div
+                  key={areaName}
+                  className="p-5 rounded-xl border border-[#e5eeff] hover:border-[#0059bb] hover:bg-[#eff4ff] transition-all bg-[#f8f9ff] flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb]">
-                        {area.name}
+                      <span className="font-headline font-bold text-base text-[#0b1c30]">
+                        {areaName}
                       </span>
-                      {area.pincode && (
-                        <span className="text-xs font-mono text-[#0059bb] bg-white px-2 py-0.5 rounded border border-[#dce9ff]">
-                          {area.pincode}
-                        </span>
-                      )}
                     </div>
-                    <p className="text-xs text-[#414754] line-clamp-3 leading-relaxed">
-                      {area.intro}
+                    <p className="text-xs text-[#414754] leading-relaxed">
+                      Service and doorstep pickup available for {areaName} and surrounding localities.
                     </p>
                   </div>
-                  <div className="text-xs font-semibold text-[#0059bb] mt-4 flex items-center gap-1">
-                    <span>View {area.name} Service Details</span>
-                    <span>→</span>
+                  <div className="pt-3">
+                    <button
+                      onClick={onOpenBooking}
+                      className="text-xs font-semibold text-[#0059bb] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Book Service in {areaName}</span>
+                      <span>→</span>
+                    </button>
                   </div>
-                </Link>
+                </div>
               ))}
             </div>
           ) : (

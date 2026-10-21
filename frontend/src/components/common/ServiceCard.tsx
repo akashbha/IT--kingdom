@@ -85,8 +85,8 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
 
         {/* Pricing display */}
         <div className="flex items-baseline justify-between mb-5">
-          <div className="font-headline font-extrabold text-xl text-[#0059bb]">
-            {service.priceDisplay || (service.startingPrice ? `From ₹${service.startingPrice.toLocaleString('en-IN')}` : 'Custom Quote')}
+          <div className="font-headline font-bold text-base text-[#0059bb]">
+            {service.priceDisplay || (service.price && service.price.trim() !== '' ? (service.price.includes('GST') ? service.price : `₹${service.price.replace(/^₹/, '')} (incl. GST)`) : 'Contact us for a quote')}
           </div>
           {service.warranty && (
             <span className="text-[11px] font-medium text-[#49607e] bg-[#eff4ff] px-2 py-0.5 rounded">

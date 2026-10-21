@@ -34,7 +34,7 @@ export const FALLBACK_SERVICES: PublicServiceItem[] = [
     short: 'Cracked OLED/FHD screens, flickering, dead vertical lines, or dim backlight. Quality replacement panels installed with care.',
     long: `## Display Replacement & Diagnostics
 
-We provide display replacements for Apple MacBook, Dell, Lenovo ThinkPad, HP, ASUS, and Acer laptops.
+We provide display replacements for Dell, Lenovo ThinkPad, HP, ASUS, and Acer laptops.
 
 ### What We Do:
 - **Display Inspection:** Screen crack inspection, dead pixel checks, and digitizer assessment.
@@ -76,7 +76,7 @@ Our diagnostic bench features multimeters, optical inspection, and thermal diagn
 - Diagnostic inspection for power rails and charging circuitry.
 - Ultrasonic cleaning for liquid-exposed boards.
 - Diagnostic thermal tracing for short circuits.
-- Circuit-level testing for MacBooks and Windows laptops.`
+- Circuit-level testing for commercial laptops.`
   },
   {
     name: 'CCTV Installation',

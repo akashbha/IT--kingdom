@@ -1,9 +1,7 @@
 /**
  * Service Areas Configuration
- * 
- * Defines geographic coverage areas in Bengaluru for local SEO and service routing.
- * The client will populate verified areas here.
- * Only areas with `confirmed: true` are displayed on the website or included in sitemaps/prerendering.
+ * All active service areas are defined exclusively in Settings.serviceAreas on Google Sheets.
+ * If Settings.serviceAreas is empty, no service areas are displayed.
  */
 
 export interface AreaItem {
@@ -11,28 +9,29 @@ export interface AreaItem {
   name: string;
   pincode?: string;
   distanceNote?: string;
-  intro: string; // Unique, 80-120 words
+  intro: string;
   commonIssues: string[];
   doorstep: boolean;
   confirmed: boolean;
 }
 
-/**
- * Verified Bengaluru Service Areas
- * Kept empty initially per client instruction; populated as client confirms areas.
- */
 export const SERVICE_AREAS: AreaItem[] = [];
 
-/**
- * Returns only confirmed service areas.
- */
 export function getConfirmedAreas(): AreaItem[] {
-  return SERVICE_AREAS.filter((area) => area.confirmed);
+  return [];
+}
+
+export function getAreaBySlug(_slug: string): AreaItem | undefined {
+  return undefined;
 }
 
 /**
- * Retrieve area by URL slug.
+ * Parse comma-separated service areas from Settings.serviceAreas
  */
-export function getAreaBySlug(slug: string): AreaItem | undefined {
-  return SERVICE_AREAS.find((area) => area.slug === slug);
+export function parseServiceAreas(raw?: string): string[] {
+  if (!raw || typeof raw !== 'string') return [];
+  return raw
+    .split(',')
+    .map((a) => a.trim())
+    .filter(Boolean);
 }

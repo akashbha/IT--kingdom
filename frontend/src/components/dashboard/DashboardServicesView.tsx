@@ -192,7 +192,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                   /services/{s.slug}
                 </span>
                 <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                  {s.short || 'High precision diagnostics and OEM parts service backed by warranty.'}
+                  {s.short || 'Hardware diagnostics and technical service.'}
                 </p>
               </div>
             </div>
@@ -276,7 +276,7 @@ export const DashboardServicesView: React.FC<DashboardServicesViewProps> = ({
                     required
                     value={editingDraft.name}
                     onChange={(e) => setEditingDraft({ ...editingDraft, name: e.target.value })}
-                    placeholder="e.g. MacBook Logic Board Chip-Level Repair"
+                    placeholder="e.g. Laptop Motherboard Hardware Diagnostics"
                     className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>

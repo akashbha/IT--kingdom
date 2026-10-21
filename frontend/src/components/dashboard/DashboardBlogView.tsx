@@ -281,7 +281,7 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                     required
                     value={postDraft.title}
                     onChange={(e) => setPostDraft({ ...postDraft, title: e.target.value })}
-                    placeholder="e.g. MacBook Logic Board Diagnostic Protocol"
+                    placeholder="e.g. Laptop Motherboard Diagnostic Protocol"
                     className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>
@@ -294,7 +294,7 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                     type="text"
                     value={postDraft.slug}
                     onChange={(e) => setPostDraft({ ...postDraft, slug: e.target.value })}
-                    placeholder="macbook-logic-board-protocol"
+                    placeholder="laptop-motherboard-protocol"
                     className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:border-[#0059bb] focus:bg-white"
                   />
                 </div>

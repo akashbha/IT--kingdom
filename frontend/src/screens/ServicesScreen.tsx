@@ -13,8 +13,6 @@ import { ServiceCard } from '../components/common/ServiceCard';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction } from '../lib/analytics';
-import { ShieldCheck, Clock, Award, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { Icon } from '../components/ui/Icon';
 import { Icon3D } from '../components/icons3d';
 
 interface ServicesScreenProps {
@@ -34,14 +32,20 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           slug: s.slug,
           title: s.name,
           name: s.name,
-          category: s.slug.includes('cctv') ? 'cctv' : s.slug.includes('network') || s.slug.includes('wifi') ? 'network' : s.slug.includes('corporate') || s.slug.includes('amc') ? 'amc' : 'laptop',
+          category: s.slug.includes('cctv')
+            ? 'cctv'
+            : s.slug.includes('network') || s.slug.includes('wifi')
+            ? 'network'
+            : s.slug.includes('corporate') || s.slug.includes('amc')
+            ? 'amc'
+            : 'laptop',
           icon: s.icon || 'build',
           shortDesc: s.short || '',
           fullDesc: s.long || s.short || '',
-          price: 'Diagnostic Assessment',
-          turnaround: '24-48 Hours',
+          price: s.price ? `₹${s.price.replace(/^₹/, '')} (incl. GST)` : '',
+          turnaround: '',
           warranty: '',
-          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Device Pickup & Return'],
+          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Service Assistance'],
           published: true,
         })));
       } else {
@@ -53,16 +57,13 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     });
     return () => { isMounted = false; };
   }, []);
+
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Interactive Estimator state
-  const [estDevice, setEstDevice] = useState('Apple MacBook');
-  const [estIssue, setEstIssue] = useState('Liquid Damage / Motherboard Short');
-
   const categories = [
-    { id: 'all', label: 'All Services (10)' },
-    { id: 'laptop', label: 'Laptop & MacBook Repairs' },
+    { id: 'all', label: 'All Services' },
+    { id: 'laptop', label: 'Laptop & Computer Repairs' },
     { id: 'cctv', label: 'CCTV & Security' },
     { id: 'network', label: 'Enterprise Wi-Fi & NAS' },
     { id: 'amc', label: 'Corporate IT Maintenance' },
@@ -78,68 +79,46 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
       svc.title.toLowerCase().includes(q) ||
       svc.shortDesc.toLowerCase().includes(q) ||
       svc.fullDesc.toLowerCase().includes(q) ||
-      svc.highlights.some((h) => h.toLowerCase().includes(q));
+      svc.highlights.some((h: string) => h.toLowerCase().includes(q));
 
     return matchesCategory && matchesSearch;
   });
 
-  const getEstimatedPrice = () => {
-    if (estDevice === 'Commercial CCTV' || estIssue.includes('CCTV'))
-      return { price: 'Free Site Survey', time: '1 - 3 Days Turnkey', note: 'Site inspection & estimate' };
-    if (estDevice === 'Corporate Fleet' || estIssue.includes('Fleet') || estIssue.includes('AMC'))
-      return { price: 'From ₹499/Seat/Mo', time: 'Dedicated Support', note: 'Monthly fleet support' };
-    if (estIssue.includes('Network') || estIssue.includes('Wi-Fi') || estIssue.includes('Cabling'))
-      return { price: 'Custom Quote', time: 'Turnkey Cabling', note: 'Office infrastructure setup' };
-    if (estIssue.includes('Liquid Damage'))
-      return { price: '₹2,200 - ₹8,500', time: '24 - 48 Hours', note: 'Board diagnostics' };
-    if (estIssue.includes('Screen'))
-      return { price: '₹1,850 - ₹9,500', time: '2 - 4 Hours', note: 'Display replacement' };
-    if (estIssue.includes('Battery'))
-      return { price: '₹1,450 - ₹4,800', time: '45 - 90 Minutes', note: 'Battery replacement' };
-    if (estIssue.includes('Thermal'))
-      return { price: '₹850 - ₹1,400', time: '1 - 2 Hours', note: 'Internal dust cleaning' };
-    if (estIssue.includes('Data Recovery'))
-      return { price: '₹2,500 - ₹6,500', time: '24 - 72 Hours', note: 'Storage recovery' };
-    return { price: 'Custom Quote', time: 'Standard Schedule', note: 'Diagnostic inspection' };
-  };
-
-  const estimate = getEstimatedPrice();
-
   const faqItems = [
     {
       id: 'faq-1',
-      title: 'What is the turnaround time for logic board inspection and repairs?',
-      badge: '24-48 Hours',
+      title: 'What is the diagnostic process for motherboard and hardware faults?',
+      badge: 'Diagnostics',
       content:
-        'Standard board repairs (such as power shorts, display IC issues, and cleaning for liquid ingress) are typically completed within 24 to 48 hours depending on parts availability. Priority inspection is available upon request for business clients.',
+        'Technicians test power rails, display ICs, and component short-circuits using dedicated bench equipment. Estimates are communicated once inspection confirms the underlying issue.',
     },
     {
       id: 'faq-2',
       title: 'Where are replacement panels, batteries, and keyboards sourced from?',
-      badge: 'Tested Spares',
+      badge: 'Replacement Spares',
       content:
-        'All laptop screens, batteries, keyboards, and internal DC charging ports are sourced from reputable component suppliers. Replaced parts are invoiced with clear component details.',
+        'All laptop screens, batteries, keyboards, and internal ports are sourced from reputable component distributors. Invoices provide transparent spare item details.',
     },
     {
       id: 'faq-3',
       title: 'How does device service and pickup coordination work across Bengaluru?',
       badge: 'Service Logistics',
       content:
-        'Our service team coordinates device collection and return across Bengaluru localities. The technician issues a digital receipt upon intake, and devices are handled with care during transit.',
+        'Our service team coordinates device collection and return across active service localities in Bengaluru. A digital receipt is issued upon intake.',
     },
     {
       id: 'faq-4',
       title: 'What is the data confidentiality protocol during hardware repairs?',
       badge: 'Confidentiality',
       content:
-        'Your internal storage drives and personal operating system remain private during screen, chassis, thermal paste, and motherboard power repairs. We follow privacy standards and do not request operating system passwords unless user-consented software troubleshooting is specifically requested.',
+        'Internal storage drives remain private during screen, chassis, thermal paste, and power diagnostics. Password access is not requested unless software troubleshooting is explicitly authorized.',
     },
     {
       id: 'faq-5',
       title: 'Do you provide official commercial invoices for business projects?',
       badge: 'Official Invoicing',
       content:
-        'Yes. All hardware procurement, structured Cat6 cabling, IP camera arrays, and corporate maintenance services include itemized commercial tax invoices for your company records.',
+        'Yes. All hardware maintenance, structured cabling, IP camera arrays, and corporate maintenance services include itemized commercial tax invoices for your records.',
     },
   ];
 
@@ -200,98 +179,8 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
               Laptop Repairs &amp; IT Services in Bengaluru
             </TextEffect>
             <p className="text-sm md:text-base text-[#414754] mt-2.5 leading-relaxed font-normal">
-              From component diagnostics for liquid-damaged laptops to structured network cabling and CCTV surveillance, our technicians provide careful diagnostics and clear estimates.
+              From component diagnostics for laptop hardware to structured network cabling and CCTV surveillance, our technicians provide careful diagnostics and clear estimates.
             </p>
-          </div>
-        </BlurFade>
-
-        {/* Interactive Instant Repair Estimator Widget */}
-        <BlurFade delay={0.12}>
-          <div className="bg-gradient-to-br from-[#213145] via-[#162744] to-[#0a2540] text-white p-6 md:p-8 rounded-3xl shadow-xl border border-[#314865]">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
-              <div>
-                <span className="text-[#ffdbd0] text-[10px] font-bold tracking-widest uppercase block">
-                  SMART BENCH CALCULATOR
-                </span>
-                <h2 className="font-headline font-bold text-xl md:text-2xl mt-1 text-white">
-                  Repair Estimates &amp; Turnaround Guide
-                </h2>
-              </div>
-              <div className="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm self-start md:self-auto text-emerald-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Live Bengaluru Diagnostic Bench</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
-              <div>
-                <label className="block text-xs font-semibold text-[#d8e2ff] mb-2 uppercase tracking-wider">
-                  1. Select Device Ecosystem
-                </label>
-                <select
-                  value={estDevice}
-                  onChange={(e) => setEstDevice(e.target.value)}
-                  className="w-full bg-[#162744] border border-[#314865] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                >
-                  <option value="Apple MacBook">Apple MacBook Pro / Air (M1/M2/M3 &amp; Intel)</option>
-                  <option value="Windows Laptop">Dell XPS / ThinkPad / HP EliteBook</option>
-                  <option value="Gaming Rig">ASUS ROG / Acer Predator / Lenovo Legion</option>
-                  <option value="Commercial CCTV">Hikvision / CP PLUS IP Surveillance Array</option>
-                  <option value="Corporate Fleet">Corporate IT Maintenance (Multi-Seat)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#d8e2ff] mb-2 uppercase tracking-wider">
-                  2. Select Issue Type
-                </label>
-                <select
-                  value={estIssue}
-                  onChange={(e) => setEstIssue(e.target.value)}
-                  className="w-full bg-[#162744] border border-[#314865] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                >
-                  <option value="Liquid Damage / Motherboard Short">Liquid Damage / Dead Board BGA Rework</option>
-                  <option value="Screen Replacement">Cracked Display / Dim Backlight / Lines</option>
-                  <option value="Battery Replacement">Swollen Battery / Fast Draining Cell</option>
-                  <option value="Thermal Optimization">Overheating / Grinding Fan Repasting</option>
-                  <option value="Data Recovery">Corrupted SSD / Clicking HDD File Recovery</option>
-                  <option value="Commercial CCTV Installation">Commercial 4K IP CCTV &amp; NVR Setup</option>
-                  <option value="Enterprise Network Cabling">Cat6 Structured Cabling &amp; UniFi Wi-Fi</option>
-                  <option value="Corporate Fleet Maintenance">Corporate Fleet Maintenance &amp; Support</option>
-                </select>
-              </div>
-
-              <div className="bg-white/10 rounded-2xl p-4 flex flex-col justify-between border border-white/10">
-                <div>
-                  <div className="text-[10px] uppercase font-bold text-[#ffdbd0] tracking-wider">
-                    Bench Diagnostic Estimate
-                  </div>
-                  <div className="font-headline font-extrabold text-2xl text-white mt-1">
-                    {estimate.price}
-                  </div>
-                  <div className="text-[11px] text-[#adc7ff] mt-1 flex items-center gap-2">
-                    <span>⏱ {estimate.time}</span>
-                    <span>•</span>
-                    <span>{estimate.note}</span>
-                  </div>
-                </div>
-                <Button
-                  variant="orange"
-                  size="sm"
-                  onClick={() => {
-                    trackServiceInteraction('book_click', `${estDevice} - ${estIssue}`);
-                    onOpenBooking(`${estDevice} - ${estIssue}`);
-                  }}
-                  className="mt-3 font-bold text-xs shadow-md"
-                >
-                  {estDevice === 'Commercial CCTV' || estIssue.includes('CCTV') || estIssue.includes('Cabling')
-                    ? 'Request Free On-Site Survey'
-                    : estDevice === 'Corporate Fleet' || estIssue.includes('AMC')
-                    ? 'Request Corporate Consultation'
-                    : 'Book Priority Diagnostic Pickup'}
-                </Button>
-              </div>
-            </div>
           </div>
         </BlurFade>
 
@@ -317,7 +206,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           {/* Search bar */}
           <div className="w-full md:w-72 shrink-0">
             <SearchInput
-              placeholder="Search repair services..."
+              placeholder="Search services..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClear={() => setSearchQuery('')}
@@ -335,11 +224,11 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
               <div className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
                 <span>Looking for Commercial CCTV Arrays or Office Wi-Fi Cabling?</span>
                 <Badge variant="surface" size="sm" className="bg-emerald-500/20 text-emerald-300 border-none text-[10px] font-bold">
-                  Free On-Site Survey
+                  On-Site Survey
                 </Badge>
               </div>
               <p className="text-xs text-[#c1c6d7] mt-1 max-w-2xl leading-relaxed">
-                Turnkey 4K IP surveillance cameras, Cat6 gigabit trunking, PoE switches, server rack dressing, and Ubiquiti Wi-Fi 6 mesh setup with 100% GST tax invoices.
+                IP surveillance cameras, Cat6 gigabit trunking, PoE switches, server rack dressing, and Wi-Fi mesh setup with itemized GST invoices.
               </p>
             </div>
           </div>
@@ -353,7 +242,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
               }}
               className="w-full md:w-auto text-xs font-bold shadow-md"
             >
-              Request Free Site Survey
+              Request Site Survey
             </Button>
             <Link
               to="/services/network-cabling"
@@ -402,10 +291,10 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         {/* Trust FAQ Section */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e5eeff] shadow-xs">
           <SectionHeading
-            badge="TRANSPARENT WORKFLOW"
+            badge="SERVICE INFORMATION"
             badgeVariant="orange"
             title="Frequently Asked Questions About IT Kingdom Services"
-            subtitle="Clear policies on turnarounds, replacement parts, data privacy, and corporate invoicing."
+            subtitle="Details on diagnostics, replacement parts, data privacy, and invoicing."
             align="left"
           />
 

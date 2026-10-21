@@ -621,7 +621,7 @@ export const DashboardInventoryView: React.FC<DashboardInventoryViewProps> = ({
                   <option value="PROCUREMENT">PROCUREMENT (Vendor batch intake)</option>
                   <option value="CUSTOMER_SALE">CUSTOMER_SALE (Direct sales order)</option>
                   <option value="BENCH_CONSUMED">BENCH_CONSUMED (Used in repair ticket)</option>
-                  <option value="DAMAGED_RMA">DAMAGED_RMA (Defective or OEM return)</option>
+                  <option value="DAMAGED_RMA">DAMAGED_RMA (Defective or vendor return)</option>
                   <option value="STOCKTAKE_ADJUSTMENT">STOCKTAKE_ADJUSTMENT (Cycle count reconciliation)</option>
                 </select>
               </div>

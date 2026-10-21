@@ -82,7 +82,7 @@ export const DashboardCustomersView: React.FC<DashboardCustomersViewProps> = ({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Verified customer profiles consolidated from chip-level repair tickets, hardware sales, and corporate inquiries.
+            Verified customer profiles consolidated from hardware repair tickets, hardware sales, and corporate inquiries.
           </p>
         </div>
 
