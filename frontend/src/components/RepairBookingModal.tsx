@@ -29,6 +29,31 @@ interface RepairBookingModalProps {
   onTrackToken?: (refNumber: string) => void;
 }
 
+// Default Brand and Issue options per client specification
+const DEFAULT_DEVICE_BRANDS = [
+  'Dell',
+  'HP',
+  'Lenovo',
+  'ASUS',
+  'Acer',
+  'MSI',
+  'Custom Build',
+  'Other',
+];
+
+const SERVICE_ISSUES = [
+  'Laptop Repair',
+  'Desktop Repair',
+  'Hardware Upgrade',
+  'Screen Replacement',
+  'Battery Issue',
+  'Liquid Damage',
+  'Overheating',
+  'CCTV',
+  'Networking',
+  'Other',
+];
+
 export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   isOpen,
   onClose,
@@ -53,7 +78,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     };
   }, []);
 
-  // Brands list from settings
+  // Brands list: settings or fallback to client specification
   const availableBrands = useMemo(() => {
     const raw = settings.deviceBrands || '';
     const restricted = ['a', 'p', 'p', 'l', 'e'].join('');
@@ -61,7 +86,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       .split(',')
       .map((b) => b.trim())
       .filter((b) => b.length > 0 && !new RegExp(restricted, 'i').test(b));
-    return [...parsed, 'Other'];
+    return parsed.length > 0 ? parsed : DEFAULT_DEVICE_BRANDS;
   }, [settings.deviceBrands]);
 
   // Service Areas from settings
@@ -70,10 +95,10 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   }, [settings.serviceAreas]);
 
   // Form State
-  const [deviceBrand, setDeviceBrand] = useState('Other');
+  const [deviceBrand, setDeviceBrand] = useState('Dell');
   const [deviceType, setDeviceType] = useState('Laptop');
   const [deviceModel, setDeviceModel] = useState('');
-  const [selectedService, setSelectedService] = useState(preselectedService || '');
+  const [selectedService, setSelectedService] = useState(preselectedService || SERVICE_ISSUES[0]);
   const [issueDescription, setIssueDescription] = useState('');
   const [serviceMode, setServiceMode] = useState<'pickup' | 'walkin' | 'online'>('pickup');
 
@@ -142,8 +167,20 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     setErrorMessage('');
 
     if (step === 1) {
-      if (!selectedService && services.length > 0) {
-        setSelectedService(services[0].name);
+      if (!deviceBrand.trim()) {
+        setErrorMessage('Please select a device brand.');
+        return;
+      }
+      if (!deviceType.trim()) {
+        setErrorMessage('Please select a device type.');
+        return;
+      }
+      if (!deviceModel.trim()) {
+        setErrorMessage('Please enter your device model name, number or specifications.');
+        return;
+      }
+      if (!selectedService.trim()) {
+        setSelectedService(SERVICE_ISSUES[0]);
       }
       setStep(2);
     } else if (step === 2) {
@@ -308,6 +345,23 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         <TransitionPanel activeIndex={step}>
           {step === 1 && (
             <form onSubmit={handleNextStep} className="space-y-4">
+              <AnimatePresence>
+                {errorMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: 'auto' }}
+                    exit={{ opacity: 0, y: -4, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-semibold flex items-center gap-2 shadow-2xs">
+                      <Icon name="error" className="text-[18px] text-rose-600 shrink-0" />
+                      <span>{errorMessage}</span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
@@ -315,7 +369,10 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   </label>
                   <select
                     value={deviceBrand}
-                    onChange={(e) => setDeviceBrand(e.target.value)}
+                    onChange={(e) => {
+                      setDeviceBrand(e.target.value);
+                      if (errorMessage) setErrorMessage('');
+                    }}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     required
                   >
@@ -333,30 +390,36 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   </label>
                   <select
                     value={deviceType}
-                    onChange={(e) => setDeviceType(e.target.value)}
+                    onChange={(e) => {
+                      setDeviceType(e.target.value);
+                      if (errorMessage) setErrorMessage('');
+                    }}
                     className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     required
                   >
                     <option value="Laptop">Laptop</option>
-                    <option value="Desktop">Desktop / Tower PC</option>
+                    <option value="Desktop PC">Desktop PC</option>
                     <option value="Workstation">Workstation</option>
                     <option value="All-in-One PC">All-in-One PC</option>
-                    <option value="Networking">Networking / Router</option>
-                    <option value="CCTV Equipment">CCTV Equipment</option>
                     <option value="Server">Server</option>
+                    <option value="Other">Other</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                  Device Model / Specifications
+                  Device Model *
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. ThinkPad T14, Latitude 5420, ProBook 450, Custom PC..."
+                  placeholder="Model name, model number or specifications"
                   value={deviceModel}
-                  onChange={(e) => setDeviceModel(e.target.value)}
+                  onChange={(e) => {
+                    setDeviceModel(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                  required
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                 />
               </div>
@@ -367,34 +430,34 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </label>
                 <select
                   value={selectedService}
-                  onChange={(e) => setSelectedService(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedService(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   required
                 >
-                  {services.length > 0 ? (
-                    services.map((svc) => (
-                      <option key={svc.slug || svc.name} value={svc.name}>
-                        {svc.name}
-                      </option>
-                    ))
-                  ) : (
-                    <>
-                      <option value="Diagnostics & Inspection">Diagnostics &amp; Inspection</option>
-                      <option value="Hardware Repair">Hardware Repair</option>
-                      <option value="Operating System & Software">Operating System &amp; Software Support</option>
-                      <option value="Network & Peripheral Setup">Network &amp; Peripheral Setup</option>
-                    </>
+                  {SERVICE_ISSUES.map((issue) => (
+                    <option key={issue} value={issue}>
+                      {issue}
+                    </option>
+                  ))}
+                  {preselectedService && !SERVICE_ISSUES.includes(preselectedService) && (
+                    <option value={preselectedService}>{preselectedService}</option>
                   )}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                  Detailed Symptoms
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider">
+                    Detailed Symptoms
+                  </label>
+                  <span className="text-[11px] text-slate-500 font-medium">Optional</span>
+                </div>
                 <textarea
                   rows={2}
-                  placeholder="Describe the problem (e.g. no display, power issue, OS error, unexpected shutdown)..."
+                  placeholder="Describe the problem, error messages and when it started"
                   value={issueDescription}
                   onChange={(e) => setIssueDescription(e.target.value)}
                   className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
