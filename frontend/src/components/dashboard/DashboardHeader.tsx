@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { BrandLogo } from '../common/BrandLogo';
 import {
   Menu,
   Search,
@@ -83,6 +84,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           >
             <Menu className="size-5" />
           </button>
+
+          {/* Mobile Admin Header Branding */}
+          <div className="lg:hidden shrink-0 flex items-center">
+            <BrandLogo variant="light" iconOnly size="icon" className="size-7" />
+          </div>
 
           <div className="min-w-0">
             {/* Breadcrumb Trail */}
@@ -172,8 +178,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               aria-haspopup="menu"
               aria-expanded={profileOpen}
             >
-              <div className="size-6 rounded-lg bg-gradient-to-tr from-[#0059bb] to-[#2563eb] text-white flex items-center justify-center text-xs font-bold shadow-2xs">
-                <Shield className="size-3.5 text-white" />
+              <div className="size-6 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center p-0.5 shadow-2xs shrink-0 overflow-hidden">
+                <BrandLogo variant="light" iconOnly size="icon" className="size-5" />
               </div>
               <div className="hidden sm:block text-left">
                 <div className="text-xs font-bold text-[#0b1c30] leading-tight">
@@ -189,9 +195,13 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             {profileOpen && (
               <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 text-slate-800">
                 <div className="px-4 py-2 border-b border-slate-100">
-                  <div className="text-xs font-bold text-[#0b1c30] flex items-center gap-1.5">
-                    <Shield className="size-3.5 text-[#0059bb]" />
-                    <span>IT Kingdom Owner Desk</span>
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="size-7 rounded-lg bg-slate-100 border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                      <BrandLogo variant="light" iconOnly size="icon" className="size-6" />
+                    </div>
+                    <div className="text-xs font-bold text-[#0b1c30] leading-tight">
+                      IT Kingdom Owner Desk
+                    </div>
                   </div>
                   <div className="text-[11px] text-slate-500 truncate mt-0.5 font-mono">
                     {userEmail || 'admin@itkingdom.in'}

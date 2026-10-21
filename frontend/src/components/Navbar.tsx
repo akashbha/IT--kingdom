@@ -16,6 +16,7 @@ interface NavbarProps {
   onNavigate: (screen: string) => void;
   onOpenBooking: () => void;
   onOpenTrackToken: () => void;
+  onOpenPayment?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenBooking,
   onOpenTrackToken,
+  onOpenPayment,
 }) => {
   const { settings } = useSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -193,8 +195,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-full bg-[#d8e2ff] text-[#001a41] flex items-center justify-center font-bold text-sm">
-                      ITK
+                    <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+                      <BrandLogo variant="light" iconOnly size="icon" className="size-8" />
                     </div>
                     <div>
                       <div className="font-bold text-sm text-[#0b1c30]">IT Kingdom Portal</div>
@@ -247,6 +249,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Icon name="two_wheeler" className="text-[18px]" />
                     <span>Bengaluru Van Dispatch</span>
                   </button>
+
+                  {onOpenPayment && (
+                    <button
+                      onClick={() => {
+                        setShowProfileModal(false);
+                        onOpenPayment();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#ffdbd0] hover:text-[#a73400] flex items-center gap-2 font-medium cursor-pointer transition-colors text-[#cd4811]"
+                    >
+                      <Icon name="payments" className="text-[18px]" />
+                      <span>Pay Now via Razorpay</span>
+                    </button>
+                  )}
                 </div>
 
                 {settings.phone && (
@@ -363,6 +378,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   Book a Repair / Diagnostic Visit
                 </button>
+
+                {onOpenPayment && (
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenPayment();
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 bg-[#213145] hover:bg-[#1F3045] text-white py-2.5 rounded-lg font-semibold text-xs shadow-sm cursor-pointer"
+                  >
+                    <Icon name="payments" className="text-[16px]" />
+                    <span>Pay Now · Secure Razorpay</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           </motion.div>
