@@ -217,11 +217,15 @@ export async function fetchPost(
 export async function fetchServices(forceRefresh = false): Promise<PublicServiceItem[]> {
   const data = await fetchFromSheet<{ services: any[] }>('services', CACHE_TTL_MS, forceRefresh);
   const activeLive: PublicServiceItem[] = (data?.services || [])
-    .filter(
-      (s: any) =>
-        (s.Active === true || s.active === true || s.Active === 'TRUE' || s.active === 'TRUE') &&
-        (s.Slug || s.slug)
-    )
+    .filter((s: any) => {
+      const slug = s.Slug || s.slug;
+      if (!slug) return false;
+      const activeVal = s.Active !== undefined ? s.Active : s.active;
+      if (activeVal === undefined || activeVal === null || activeVal === '') return true;
+      if (typeof activeVal === 'boolean') return activeVal;
+      const lower = String(activeVal).trim().toLowerCase();
+      return lower === 'true' || lower === 'yes' || lower === '1';
+    })
     .map((s: any) => ({
       name: s.Name || s.name || '',
       slug: s.Slug || s.slug || '',
@@ -234,6 +238,7 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
       confirmed: true,
     }));
 
+  activeLive.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   return activeLive;
 }
 
@@ -284,11 +289,14 @@ export async function fetchProducts(forceRefresh = false): Promise<PublicProduct
   const data = await fetchFromSheet<{ products: any[] }>('products', CACHE_TTL_MS, forceRefresh);
   if (data && Array.isArray(data.products)) {
     return data.products
-      .filter(
-        (p: any) =>
-          (p.Active === true || p.Active === 'TRUE' || p.active === true || p.active === 'TRUE') &&
-          Boolean(p.Name || p.name)
-      )
+      .filter((p: any) => {
+        if (!p.Name && !p.name) return false;
+        const activeVal = p.Active !== undefined ? p.Active : p.active;
+        if (activeVal === undefined || activeVal === null || activeVal === '') return true;
+        if (typeof activeVal === 'boolean') return activeVal;
+        const lower = String(activeVal).trim().toLowerCase();
+        return lower === 'true' || lower === 'yes' || lower === '1';
+      })
       .map((p: any) => ({
         name: p.Name || p.name || '',
         category: p.Category || p.category || '',

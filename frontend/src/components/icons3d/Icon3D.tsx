@@ -100,6 +100,8 @@ const ICON_COMPONENT_MAP: Record<string, React.FC<{ animate?: boolean }>> = {
   // Networking & Enterprise
   router: Router3D,
   wifi: Router3D,
+  network: Router3D,
+  networking: Router3D,
   hub: Switch3D,
   switch: Switch3D,
   server: Server3D,
@@ -113,6 +115,7 @@ const ICON_COMPONENT_MAP: Record<string, React.FC<{ animate?: boolean }>> = {
   wrench: RepairTools3D,
   tools: RepairTools3D,
   repair: RepairTools3D,
+  support: PhoneSupport3D,
   diagnostics: Diagnostics3D,
   microscope: Diagnostics3D,
   delivery: DeliveryVan3D,

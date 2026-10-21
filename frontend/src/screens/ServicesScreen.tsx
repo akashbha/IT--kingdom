@@ -21,6 +21,7 @@ interface ServicesScreenProps {
 
 export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking }) => {
   const [services, setServices] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -54,6 +55,11 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
     }).catch((err) => {
       console.warn('Failed to load services:', err);
       if (isMounted) setServices([]);
+    }).finally(() => {
+      if (isMounted) setIsLoading(false);
+      if (typeof window !== 'undefined') {
+        (window as any).__PRERENDER_READY__ = true;
+      }
     });
     return () => { isMounted = false; };
   }, []);
@@ -161,6 +167,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         description="Explore computer and IT services by IT Kingdom in Bengaluru, including diagnostics, hardware maintenance, network setup, and commercial CCTV support."
         canonicalPath="/services"
         schema={[breadcrumbSchema, faqSchema]}
+        manualPrerenderReady={true}
       />
 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-12">
@@ -255,7 +262,13 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
 
         {/* Services Cards Grid */}
         <div>
-          {filteredServices.length === 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="h-64 rounded-2xl bg-white border border-[#e5eeff] p-6 animate-pulse" />
+              ))}
+            </div>
+          ) : filteredServices.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center border border-[#e5eeff]">
               <div className="flex justify-center mb-3">
                 <Icon3D name="tools" size={60} glow animate="gentleFloat" alt="No services found" />

@@ -77,7 +77,15 @@ async function fetchLiveServices(sheetUrl) {
     const data = await res.json();
     if (data && Array.isArray(data.services)) {
       return data.services
-        .filter((s) => (s.Active === true || s.Active === 'TRUE' || s.active === true || s.active === 'TRUE') && (s.Slug || s.slug))
+        .filter((s) => {
+          const slug = s.Slug || s.slug;
+          if (!slug) return false;
+          const activeVal = s.Active !== undefined ? s.Active : s.active;
+          if (activeVal === undefined || activeVal === null || activeVal === '') return true;
+          if (typeof activeVal === 'boolean') return activeVal;
+          const lower = String(activeVal).trim().toLowerCase();
+          return lower === 'true' || lower === 'yes' || lower === '1';
+        })
         .map((s) => s.Slug || s.slug);
     }
     return [];

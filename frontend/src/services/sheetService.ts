@@ -392,11 +392,13 @@ export async function fetchProducts(): Promise<SheetProduct[]> {
     const list = Array.isArray(data?.products) ? data.products : [];
     return list
       .filter((p: any) => {
+        const activeVal = p.Active !== undefined ? p.Active : p.active;
         const isActive =
-          p.active === true ||
-          p.Active === true ||
-          String(p.active || p.Active || '').toLowerCase() === 'true' ||
-          String(p.active || p.Active || '').toLowerCase() === 'yes';
+          activeVal === undefined || activeVal === null || activeVal === ''
+            ? true
+            : typeof activeVal === 'boolean'
+            ? activeVal
+            : ['true', 'yes', '1'].includes(String(activeVal).trim().toLowerCase());
         const name = String(p.name || p.Name || '').trim();
         return isActive && name.length > 0;
       })

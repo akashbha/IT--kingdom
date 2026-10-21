@@ -43,7 +43,7 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
         remarkPlugins={[remarkGfm]}
         urlTransform={safeUrlTransform}
         components={{
-          a: ({ href, children, ...props }) => {
+          a: ({ href, children, node, ...props }: any) => {
             const isExternal = typeof href === 'string' && /^https?:\/\//i.test(href);
             return (
               <a
@@ -57,7 +57,7 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
               </a>
             );
           },
-          img: ({ src, alt, ...props }) => (
+          img: ({ src, alt, node, ...props }: any) => (
             <figure className="my-6">
               <img
                 src={src || ''}
@@ -75,7 +75,7 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
               )}
             </figure>
           ),
-          h1: ({ children, ...props }) => {
+          h1: ({ children, node, ...props }: any) => {
             const id = slugifyText(children);
             return (
               <h1 id={id} className="scroll-mt-28 text-2xl sm:text-3xl font-extrabold text-[#0b1c30] mt-8 mb-4 tracking-tight" {...props}>
@@ -83,7 +83,7 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
               </h1>
             );
           },
-          h2: ({ children, ...props }) => {
+          h2: ({ children, node, ...props }: any) => {
             const id = slugifyText(children);
             return (
               <h2 id={id} className="scroll-mt-28 text-xl sm:text-2xl font-bold text-[#0b1c30] mt-8 mb-3 tracking-tight border-b border-[#e5eeff] pb-2" {...props}>
@@ -91,7 +91,7 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
               </h2>
             );
           },
-          h3: ({ children, ...props }) => {
+          h3: ({ children, node, ...props }: any) => {
             const id = slugifyText(children);
             return (
               <h3 id={id} className="scroll-mt-28 text-lg sm:text-xl font-bold text-[#0b1c30] mt-6 mb-2 tracking-tight" {...props}>
@@ -99,54 +99,54 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
               </h3>
             );
           },
-          p: ({ children, ...props }) => (
+          p: ({ children, node, ...props }: any) => (
             <p className="mb-4 text-sm sm:text-base leading-relaxed text-[#414754]" {...props}>
               {children}
             </p>
           ),
-          ul: ({ children, ...props }) => (
+          ul: ({ children, node, ...props }: any) => (
             <ul className="list-disc list-inside mb-4 space-y-2 text-sm sm:text-base text-[#414754] pl-2" {...props}>
               {children}
             </ul>
           ),
-          ol: ({ children, ...props }) => (
+          ol: ({ children, node, ...props }: any) => (
             <ol className="list-decimal list-inside mb-4 space-y-2 text-sm sm:text-base text-[#414754] pl-2" {...props}>
               {children}
             </ol>
           ),
-          blockquote: ({ children, ...props }) => (
+          blockquote: ({ children, node, ...props }: any) => (
             <blockquote className="border-l-4 border-[#0059bb] pl-4 py-2 italic bg-[#eff4ff] rounded-r-xl my-5 text-[#213145]" {...props}>
               {children}
             </blockquote>
           ),
-          code: ({ children, ...props }) => (
+          code: ({ children, node, ...props }: any) => (
             <code className="bg-[#eff4ff] text-[#003875] px-1.5 py-0.5 rounded text-xs font-mono border border-[#dce9ff]" {...props}>
               {children}
             </code>
           ),
-          table: ({ children, ...props }) => (
+          table: ({ children, node, ...props }: any) => (
             <div className="overflow-x-auto my-6 rounded-xl border border-[#e5eeff]">
               <table className="min-w-full divide-y divide-[#e5eeff] text-left text-xs sm:text-sm text-[#414754]" {...props}>
                 {children}
               </table>
             </div>
           ),
-          thead: ({ children, ...props }) => (
+          thead: ({ children, node, ...props }: any) => (
             <thead className="bg-[#f0f4fa] text-[#0b1c30] font-bold uppercase text-[11px] tracking-wider" {...props}>
               {children}
             </thead>
           ),
-          tbody: ({ children, ...props }) => (
+          tbody: ({ children, node, ...props }: any) => (
             <tbody className="divide-y divide-[#f0f4fa] bg-white" {...props}>
               {children}
             </tbody>
           ),
-          th: ({ children, ...props }) => (
+          th: ({ children, node, ...props }: any) => (
             <th className="px-4 py-3" {...props}>
               {children}
             </th>
           ),
-          td: ({ children, ...props }) => (
+          td: ({ children, node, ...props }: any) => (
             <td className="px-4 py-3 whitespace-normal" {...props}>
               {children}
             </td>

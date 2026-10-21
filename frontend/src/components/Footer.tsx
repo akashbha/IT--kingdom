@@ -9,6 +9,7 @@ import {
 } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
+import { fetchServices } from '../lib/content';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -17,6 +18,15 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => {
   const { settings } = useSettings();
+  const [footerServices, setFooterServices] = React.useState<{ name: string; slug: string }[]>([]);
+
+  React.useEffect(() => {
+    fetchServices().then((items) => {
+      if (items && items.length > 0) {
+        setFooterServices(items.slice(0, 5).map((s) => ({ name: s.name, slug: s.slug })));
+      }
+    }).catch(() => {});
+  }, []);
 
   return (
     <footer className="w-full bg-[#eff4ff] text-[#0b1c30] pt-10 pb-8 border-t border-[#e5eeff]">
@@ -97,52 +107,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
           <div className="space-y-4">
             <h4 className="font-headline font-semibold text-lg text-[#0b1c30]">Services</h4>
             <ul className="space-y-2 text-sm text-[#414754]">
-              <li>
-                <Link
-                  to="/services/motherboard-repair"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  Computer Diagnostic &amp; Board Care
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/services/laptop-screen"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  Hardware Maintenance &amp; Component Care
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/corporate-b2b"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  Enterprise IT Maintenance
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/services/data-recovery"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  Data Recovery &amp; Storage Backup
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/service-areas"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  On-Site Corporate Fleet Support
-                </Link>
-              </li>
+              {footerServices.length > 0 ? (
+                footerServices.map((svc) => (
+                  <li key={svc.slug}>
+                    <Link
+                      to={`/services/${svc.slug}`}
+                      className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
+                    >
+                      {svc.name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <Link
+                    to="/services"
+                    className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
+                  >
+                    View All Services
+                  </Link>
+                </li>
+              )}
               <li>
                 <button
                   onClick={onOpenBooking}
                   className="hover:text-[#0059bb] hover:translate-x-1 text-[#cd4811] font-semibold transition-all duration-150 text-left cursor-pointer inline-flex items-center gap-1"
                 >
-                  Diagnostic Assessment Pickup →
+                  Book a Diagnostic Visit →
                 </button>
               </li>
             </ul>

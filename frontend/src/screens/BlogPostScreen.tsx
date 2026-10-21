@@ -190,20 +190,20 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
     }
     if (text.includes('backup') || text.includes('recovery')) {
       return {
-        name: 'Data Recovery & Backup Systems',
-        slug: 'data-recovery',
-        cta: 'Need data recovery or storage backup consultation?',
-        desc: 'Drive inspection, storage extraction, and backup configuration for systems across Bengaluru.',
-        link: '/services/data-recovery',
-        btnText: 'Consult Diagnostics Team',
+        name: 'Storage & Drive Inspection',
+        slug: 'laptop-repair',
+        cta: 'Need storage inspection or hardware diagnostics?',
+        desc: 'Drive inspection and storage diagnostic services for laptops and workstations in Bengaluru.',
+        link: '/services/laptop-repair',
+        btnText: 'Book Diagnostic Visit',
       };
     }
     return {
-      name: 'Motherboard & Board-Level Repair',
-      slug: 'motherboard-repair',
+      name: 'Laptop & Computer Hardware Repair',
+      slug: 'laptop-repair',
       cta: 'Need hardware bench diagnostics for your laptop or workstation?',
-      desc: 'Component inspection, circuit tracing, and board repair with diagnostic handover.',
-      link: '/services/motherboard-repair',
+      desc: 'Screen, keyboard, battery, charging and hardware diagnostics with clear estimates.',
+      link: '/services/laptop-repair',
       btnText: 'Book Diagnostic Visit',
     };
   }, [post]);
