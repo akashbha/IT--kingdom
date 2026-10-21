@@ -87,7 +87,7 @@ export const CLAIMS: Record<string, ClaimItem> = {
   },
   'home-hero-headline': {
     id: 'home-hero-headline',
-    text: 'Laptop Repairs, CCTV & Enterprise Hardware — Handled by Bengaluru’s Trusted IT Partner',
+    text: 'Laptop Repairs & IT Hardware — Handled by Bengaluru’s Trusted IT Partner',
     kind: 'claim',
     confirmed: false,
   },

@@ -262,11 +262,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 staggerDuration={0.025}
                 className="font-headline font-extrabold text-3xl sm:text-5xl text-[#0b1c30] tracking-tight leading-[1.12]"
               >
-                Laptop Repairs, CCTV & IT Hardware in Bengaluru
+                Laptop Repairs & IT Hardware in Bengaluru
               </TextEffect>
 
               <p className="text-sm sm:text-base text-[#414754] max-w-2xl leading-relaxed">
-                Laptop repair, CCTV security setup, office networking, and computer hardware sales for homes, offices, and growing businesses in Bengaluru.
+                Laptop repair, office networking, and computer hardware sales for homes, offices, and growing businesses in Bengaluru.
               </p>
 
               {/* Primary Service and Booking CTAs */}
