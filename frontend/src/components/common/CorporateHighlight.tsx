@@ -116,8 +116,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
 
               <div className="space-y-3 text-xs">
                 <div className="bg-white/5 p-3 rounded-xl flex items-center justify-between">
-                  <span className="text-[#c1c6d7]">Base Support Rate:</span>
-                  <span className="font-headline font-bold text-white text-sm">₹499 / Seat / Month</span>
+                  <span className="text-[#c1c6d7]">Pricing Structure:</span>
+                  <span className="font-headline font-bold text-white text-sm">Contact us for a quote</span>
                 </div>
                 <div className="bg-white/5 p-3 rounded-xl flex items-center justify-between">
                   <span className="text-[#c1c6d7]">Technician Arrival:</span>

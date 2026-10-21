@@ -311,10 +311,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: 'Screen Cracked / Flickering', price: 'From ₹1,850', icon: 'laptop_chromebook' },
-                    { label: 'Liquid Damage / Dead Board', price: 'Board Diagnostics', icon: 'memory' },
-                    { label: 'Battery Swollen / Fast Drain', price: '45-min Swap', icon: 'battery_charging_full' },
-                    { label: 'Thermal Throttling / Fan Noise', price: 'Kryonaut Repaste', icon: 'mode_fan' },
+                    { label: 'Screen Cracked / Flickering', price: 'Diagnostic Inspection', icon: 'laptop' },
+                    { label: 'Liquid Damage / Dead Board', price: 'Board Diagnostics', icon: 'chip' },
+                    { label: 'Battery Swollen / Fast Drain', price: 'Battery Inspection', icon: 'laptop' },
+                    { label: 'Thermal Throttling / Fan Noise', price: 'Thermal Servicing', icon: 'tools' },
                   ].map((issue) => (
                     <button
                       key={issue.label}
