@@ -403,11 +403,25 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                   </label>
                   <input
                     type="text"
+                    list="product-category-suggestions"
                     value={editingDraft.category}
                     onChange={(e) => setEditingDraft({ ...editingDraft, category: e.target.value })}
-                    placeholder="Laptops, Desktops, Storage..."
+                    placeholder="Laptops, SSDs, RAM, Chargers..."
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   />
+                  <datalist id="product-category-suggestions">
+                    <option value="Laptops" />
+                    <option value="Desktops" />
+                    <option value="Solid-State Drives (SSDs)" />
+                    <option value="RAM (Memory)" />
+                    <option value="Pen Drives & Flash Storage" />
+                    <option value="Hard Drives & External Storage" />
+                    <option value="Keyboards & Mice" />
+                    <option value="Laptop Chargers & Power Adapters" />
+                    <option value="Cables, Hubs & Converters" />
+                    <option value="Laptop Batteries & Cooling Fans" />
+                    <option value="Motherboards & Components" />
+                  </datalist>
                 </div>
 
                 <div>

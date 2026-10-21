@@ -365,12 +365,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       <Icon3D name="ssd" size={42} glow alt="Accessories & Storage" />
                     </div>
                     <Badge variant="surface" size="sm" className="bg-blue-50 text-[#0059bb] border-none font-bold text-[10px]">
-                      COMPONENTS
+                      CATALOGUE
                     </Badge>
                   </div>
-                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
-                    Accessories &amp; Spares
-                  </h2>
+                  <Link to="/shop/accessories" className="block group-hover:text-[#0059bb] transition-colors">
+                    <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                      Accessories &amp; Spares
+                    </h2>
+                  </Link>
                   <p className="text-xs text-[#414754] leading-relaxed mb-4">
                     High-speed storage, memory upgrades, and essential peripherals to accelerate, repair, or complement your laptops and workstations.
                   </p>
@@ -378,7 +380,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                      <span><strong>Solid-State Drives:</strong> NVMe M.2 &amp; 2.5" SATA (256GB - 2TB)</span>
+                      <span><strong>Solid-State Drives:</strong> NVMe M.2 &amp; 2.5&quot; SATA (256GB - 2TB)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
@@ -395,14 +397,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleQuickEnquiry('Accessories (SSD, RAM, Pen Drive, Adapter)')}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#eff4ff] hover:bg-[#0059bb] text-[#0059bb] hover:text-white px-5 py-3 rounded-xl text-xs font-bold transition-all border border-[#bfdbfe] group-hover:border-[#0059bb]"
+                <Link
+                  to="/shop/accessories"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
                 >
-                  <span>Request Accessories Quote</span>
+                  <span>Explore Accessories &amp; Spares</span>
                   <ArrowRight className="size-4" />
-                </button>
+                </Link>
               </div>
 
               {/* SECTION 3: ASSEMBLE (Custom PC) */}

@@ -10,6 +10,9 @@ export interface PopoverProps {
   children: React.ReactNode;
   className?: string;
   align?: 'left' | 'right' | 'center';
+  id?: string;
+  role?: string;
+  ariaLabel?: string;
 }
 
 export const Popover: React.FC<PopoverProps> = ({
@@ -18,9 +21,41 @@ export const Popover: React.FC<PopoverProps> = ({
   children,
   className,
   align = 'right',
+  id,
+  role,
+  ariaLabel,
 }) => {
   const popoverRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const [clampedOffset, setClampedOffset] = React.useState<number>(0);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setClampedOffset(0);
+      return;
+    }
+
+    const checkBounds = () => {
+      const el = popoverRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const padding = 12; // 12px viewport edge safety clearance
+      if (rect.left < padding) {
+        setClampedOffset(padding - rect.left);
+      } else if (rect.right > window.innerWidth - padding) {
+        setClampedOffset((window.innerWidth - padding) - rect.right);
+      } else {
+        setClampedOffset(0);
+      }
+    };
+
+    const animId = requestAnimationFrame(checkBounds);
+    window.addEventListener('resize', checkBounds);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', checkBounds);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -60,6 +95,9 @@ export const Popover: React.FC<PopoverProps> = ({
       {isOpen && (
         <motion.div
           ref={popoverRef}
+          id={id}
+          role={role}
+          aria-label={ariaLabel}
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -6 }}
           animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
@@ -68,8 +106,9 @@ export const Popover: React.FC<PopoverProps> = ({
               ? { duration: 0.12 }
               : { ...SPRING_PRESETS.snappy }
           }
+          style={clampedOffset ? { translate: `${clampedOffset}px 0` } : undefined}
           className={cn(
-            'absolute mt-2 z-50 bg-white rounded-xl shadow-xl border border-[#e5eeff] p-4 text-left origin-top',
+            'absolute mt-2 z-50 bg-white rounded-[18px] shadow-[0_14px_40px_-6px_rgba(11,28,48,0.14),0_2px_10px_-1px_rgba(11,28,48,0.06)] border border-[#E2ECF8] p-3 sm:p-3.5 text-left origin-top',
             alignStyles,
             className
           )}

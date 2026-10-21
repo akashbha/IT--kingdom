@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useSettings } from '../context/SettingsContext';
 import { AnnouncementBanner } from './AnnouncementBanner';
@@ -9,7 +9,7 @@ import { Popover } from './ui/popover';
 import { trackPhoneContactClick } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
-
+import { cn } from '../lib/utils';
 
 interface NavbarProps {
   currentScreen: string;
@@ -25,9 +25,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenTrackToken,
 }) => {
   const { settings } = useSettings();
+  const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const isLinkActive = (id: string): boolean => {
+    const path = location.pathname;
+    if (id === 'services') return path.startsWith('/services');
+    if (id === 'shop') return path.startsWith('/shop');
+    if (id === 'corporate-b2b') return path.startsWith('/corporate-b2b');
+    if (id === 'service-areas') return path.startsWith('/service-areas');
+    if (id === 'blog') return path.startsWith('/blog');
+    if (id === 'contact') return path.startsWith('/contact');
+    return currentScreen === id;
+  };
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -57,50 +70,58 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Top Announcement Banner (Dismissible, only renders when non-empty) */}
       <AnnouncementBanner />
 
-      {/* Top Bar matching design */}
-      <div className="w-full bg-[#213145] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#314865]/40">
-        <div className="max-w-7xl mx-auto h-10 flex items-center justify-between text-xs font-normal">
-          <div className="flex items-center gap-4 sm:gap-6">
-            {settings.address && (
-              <div className="flex items-center gap-1.5">
-                <Icon name="location_on" className="text-[16px] text-[#ffdbd0]" />
-                <span className="truncate max-w-[200px] sm:max-w-none">
-                  {settings.address}
-                </span>
-              </div>
-            )}
-            {settings.hours && (
-              <div className="hidden md:flex items-center gap-1.5">
-                <Icon name="schedule" className="text-[16px] text-[#d8e2ff]" />
-                <span>{settings.hours}</span>
-              </div>
-            )}
+      {/* Top Utility Bar — Option B: Customer-Support Focused */}
+      <div className="w-full bg-[#1B2A3D] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#2C3E55]/60">
+        <div className="max-w-7xl mx-auto min-h-[48px] h-12 sm:h-[50px] flex items-center justify-between gap-3 text-xs">
+          {/* Left Group: Location & Timings */}
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+            {/* Map-pin + Kengeri, Bengaluru */}
+            <div className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF]">
+              <Icon name="location_on" className="text-[15px] text-[#8BA8CC]" />
+              <span className="font-medium whitespace-nowrap">
+                {settings.address || 'Kengeri, Bengaluru'}
+              </span>
+            </div>
+
+            {/* Subtle Divider */}
+            <span className="hidden md:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
+
+            {/* Clock + Mon–Sun · 10:00 AM–9:30 PM */}
+            <div className="hidden md:flex items-center gap-1.5 text-[#D3E2F5] shrink-0">
+              <Icon name="schedule" className="text-[15px] text-[#8BA8CC]" />
+              <span className="font-normal whitespace-nowrap">
+                {settings.hours && settings.hours.includes('10:00') ? 'Mon–Sun · 10:00 AM–9:30 PM' : (settings.hours || 'Mon–Sun · 10:00 AM–9:30 PM')}
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* PWA App Install Button */}
-            <PWAInstallButton compact={true} />
+          {/* Right Group: Customer-Support Actions */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Green "Install App" Button (Desktop / Tablet) */}
+            <div className="hidden md:block">
+              <PWAInstallButton variant="utilityBar" />
+            </div>
 
-            {/* Direct Token Track Shortcut */}
+            {/* Outlined "Track Token" Button (Tablet / Desktop) */}
             <button
               onClick={onOpenTrackToken}
-              className="flex items-center gap-1 text-[#ffdbd0] hover:text-white transition-colors text-xs font-semibold cursor-pointer"
+              className="h-7.5 px-2.5 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2A3D]"
               title="Track your repair status using Token ID"
             >
-              <Icon name="manage_search" className="text-[15px]" />
-              <span className="hidden sm:inline">Track Token</span>
+              <Icon name="manage_search" className="text-[16px] text-[#A6C3E8]" />
+              <span className="whitespace-nowrap">Track Token</span>
             </button>
 
-            {settings.phone && (
-              <a
-                className="hidden lg:flex items-center gap-1 text-[#ffdbd0] font-semibold hover:underline"
-                href={`tel:${settings.phone}`}
-                onClick={() => trackPhoneContactClick(settings.phone, 'navbar_top_bar')}
-              >
-                <Icon name="call" className="text-[16px]" />
-                <span>{settings.phone}</span>
-              </a>
-            )}
+            {/* Direct Phone Contact: Phone Icon + 9620969619 */}
+            <a
+              href={`tel:${settings.phone || '9620969619'}`}
+              onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'navbar_top_bar')}
+              className="h-7.5 px-2 sm:px-2.5 rounded-lg flex items-center gap-1.5 text-[#EAF1FF] hover:text-white hover:bg-[#283C53]/80 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2A3D]"
+              title="Call IT Kingdom Support Hub"
+            >
+              <Icon name="call" className="text-[15px] text-[#8BA8CC]" />
+              <span className="whitespace-nowrap">{settings.phone || '9620969619'}</span>
+            </a>
           </div>
         </div>
       </div>
@@ -132,26 +153,35 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Nav Links Desktop */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1 sm:gap-1.5" aria-label="Main Navigation">
             {navLinks.map((link) => {
-              const isActive = currentScreen === link.id;
+              const isActive = isLinkActive(link.id);
               return (
                 <Link
                   key={link.id}
                   to={`/${link.id}`}
                   onClick={() => handleNavClick(link.id)}
-                  className={`relative text-sm px-3.5 py-2 rounded-lg transition-colors font-medium cursor-pointer ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'relative inline-flex items-center justify-center min-h-[44px] h-[44px] px-3.5 sm:px-4 rounded-[11px] text-[14.5px] font-medium leading-none select-none cursor-pointer',
+                    'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
                     isActive
-                      ? 'text-[#0059bb] font-bold bg-[#eff4ff]'
-                      : 'text-[#414754] hover:text-[#0b1c30] hover:bg-[#eff4ff]'
-                  }`}
+                      ? 'bg-[#EEF4FF] text-[#075CC8]'
+                      : 'bg-transparent text-[#27364B] hover:bg-[#F5F8FC] hover:text-[#27364B]'
+                  )}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
                   {isActive && (
-                    <motion.div
+                    <motion.span
                       layoutId="activeNavIndicator"
-                      className="absolute bottom-1 left-3 right-3 h-0.5 bg-[#0059bb] rounded-full"
-                      transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                      className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#075CC8] rounded-full pointer-events-none"
+                      aria-hidden="true"
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 500, damping: 38 }
+                      }
                     />
                   )}
                 </Link>
@@ -176,12 +206,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User Profile Icon */}
             <div className="relative">
               <button
-                onClick={() => setShowProfileModal(!showProfileModal)}
-                title="Customer &amp; Owner Portal Menu"
-                className="w-9 h-9 rounded-full bg-[#0059bb] hover:bg-[#004493] flex items-center justify-center text-white shrink-0 shadow-sm transition-colors cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2"
+                onClick={() => {
+                  setShowProfileModal((prev) => !prev);
+                  setMobileMenuOpen(false);
+                }}
+                title="IT Kingdom Customer Portal"
+                aria-label="Customer Portal Menu"
+                aria-haspopup="menu"
+                aria-expanded={showProfileModal}
+                aria-controls="customer-portal-menu"
+                className="w-9 h-9 rounded-full bg-[#075CC8] hover:bg-[#0549A5] active:scale-95 flex items-center justify-center text-white shrink-0 shadow-sm transition-all duration-180 cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2"
               >
                 <Icon name="person" className="text-[18px]" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" aria-hidden="true" />
               </button>
 
               {/* Origin UI Profile Popover */}
@@ -189,70 +226,151 @@ export const Navbar: React.FC<NavbarProps> = ({
                 isOpen={showProfileModal}
                 onClose={() => setShowProfileModal(false)}
                 align="right"
-                className="w-72 p-4"
+                id="customer-portal-menu"
+                role="menu"
+                ariaLabel="IT Kingdom Customer Portal"
+                className="w-[min(320px,calc(100vw-1.5rem))] -right-11 sm:right-0 p-3 sm:p-3.5"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-full bg-[#d8e2ff] text-[#001a41] flex items-center justify-center font-bold text-sm">
-                      ITK
+                {/* Portal Header */}
+                <div className="flex items-center gap-3 pb-3 border-b border-[#EEF4FF]">
+                  <div className="w-10 h-10 rounded-xl bg-[#EEF4FF] border border-[#DCE8FC] flex items-center justify-center shrink-0 shadow-xs">
+                    <BrandLogo
+                      variant="light"
+                      iconOnly={true}
+                      size="icon"
+                      animated={false}
+                      alt="IT KINGDOM"
+                      className="w-6 h-6 text-[#075CC8]"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <h3 className="font-bold text-[14px] text-[#0B1C30] tracking-[-0.01em] truncate">
+                        IT Kingdom Portal
+                      </h3>
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        Live Hub
+                      </span>
                     </div>
-                    <div>
-                      <div className="font-bold text-sm text-[#0b1c30]">IT Kingdom Portal</div>
-                      <div className="text-[11px] text-[#414754]">Bengaluru Operations</div>
+                    <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#5B6B82] mt-0.5">
+                      <Icon name="location_on" className="text-[13px] text-[#075CC8] shrink-0" />
+                      <span className="truncate">Bengaluru Operations</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="py-2.5 space-y-1 text-xs text-[#414754]">
+                {/* Portal Menu Actions */}
+                <div className="py-2 space-y-1" role="none">
+                  {/* Track Any Token / Ticket */}
                   <button
+                    role="menuitem"
+                    tabIndex={0}
                     onClick={() => {
                       setShowProfileModal(false);
                       onOpenTrackToken();
                     }}
-                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
+                    className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <Icon name="manage_search" className="text-[18px]" />
-                    <span>Track Any Token / Ticket</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
+                      <Icon name="manage_search" className="text-[19px]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
+                        Track Any Token / Ticket
+                      </div>
+                      <div className="text-[11.5px] text-[#607187] leading-snug mt-0.5 truncate">
+                        Live repair status &amp; ticket updates
+                      </div>
+                    </div>
+                    <Icon name="chevron_right" className="text-[16px] text-[#9AA8BC] group-hover:text-[#075CC8] group-hover:translate-x-0.5 transition-all shrink-0 ml-auto" />
                   </button>
 
+                  {/* Book Diagnostic Repair */}
                   <button
+                    role="menuitem"
+                    tabIndex={0}
                     onClick={() => {
                       setShowProfileModal(false);
                       onOpenBooking();
                     }}
-                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
+                    className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <Icon name="build" className="text-[18px]" />
-                    <span>Book Diagnostic Repair</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
+                      <Icon name="build" className="text-[18px]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
+                        Book Diagnostic Repair
+                      </div>
+                      <div className="text-[11.5px] text-[#607187] leading-snug mt-0.5 truncate">
+                        Schedule doorstep or centre diagnosis
+                      </div>
+                    </div>
+                    <Icon name="chevron_right" className="text-[16px] text-[#9AA8BC] group-hover:text-[#075CC8] group-hover:translate-x-0.5 transition-all shrink-0 ml-auto" />
                   </button>
 
+                  {/* GST Invoices & Service Slips */}
                   <button
+                    role="menuitem"
+                    tabIndex={0}
                     onClick={() => {
                       setShowProfileModal(false);
                       handleNavClick('corporate-b2b');
                     }}
-                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
+                    className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <Icon name="receipt_long" className="text-[18px]" />
-                    <span>GST Invoices &amp; Service Slips</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
+                      <Icon name="receipt_long" className="text-[18px]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
+                        GST Invoices &amp; Service Slips
+                      </div>
+                      <div className="text-[11.5px] text-[#607187] leading-snug mt-0.5 truncate">
+                        Commercial tax billing &amp; ITC records
+                      </div>
+                    </div>
+                    <Icon name="chevron_right" className="text-[16px] text-[#9AA8BC] group-hover:text-[#075CC8] group-hover:translate-x-0.5 transition-all shrink-0 ml-auto" />
                   </button>
 
+                  {/* Bengaluru Van Dispatch */}
                   <button
+                    role="menuitem"
+                    tabIndex={0}
                     onClick={() => {
                       setShowProfileModal(false);
                       handleNavClick('service-areas');
                     }}
-                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#eff4ff] hover:text-[#0059bb] flex items-center gap-2 font-medium cursor-pointer transition-colors"
+                    className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <Icon name="two_wheeler" className="text-[18px]" />
-                    <span>Bengaluru Van Dispatch</span>
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
+                      <Icon name="two_wheeler" className="text-[19px]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
+                        Bengaluru Van Dispatch
+                      </div>
+                      <div className="text-[11.5px] text-[#607187] leading-snug mt-0.5 truncate">
+                        Rapid doorstep coverage &amp; pickup zones
+                      </div>
+                    </div>
+                    <Icon name="chevron_right" className="text-[16px] text-[#9AA8BC] group-hover:text-[#075CC8] group-hover:translate-x-0.5 transition-all shrink-0 ml-auto" />
                   </button>
                 </div>
 
+                {/* Direct Desk Contact Footer */}
                 {settings.phone && (
-                  <div className="pt-2 border-t border-[#e5eeff] text-[11px] text-[#717786] flex justify-between items-center">
-                    <span>Direct Desk:</span>
-                    <a href={`tel:${settings.phone}`} className="text-[#0059bb] font-bold hover:underline">
+                  <div className="pt-2.5 mt-1 border-t border-[#EEF4FF] text-[11.5px] text-[#607187] flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Icon name="support_agent" className="text-[15px] text-[#075CC8]" />
+                      <span>Direct Desk:</span>
+                    </span>
+                    <a
+                      href={`tel:${settings.phone}`}
+                      onClick={() => trackPhoneContactClick(settings.phone, 'navbar_profile_menu')}
+                      className="text-[#075CC8] font-bold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] rounded px-1 transition-colors"
+                    >
                       {settings.phone}
                     </a>
                   </div>
@@ -262,7 +380,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Mobile Hamburger Toggle */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => {
+                setMobileMenuOpen(!mobileMenuOpen);
+                setShowProfileModal(false);
+              }}
               className="lg:hidden p-2 rounded-lg text-[#0b1c30] hover:bg-[#eff4ff]"
               aria-label="Toggle Navigation Menu"
             >
@@ -307,24 +428,39 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Link
                 to="/"
                 onClick={() => handleNavClick('home')}
-                className={`text-left px-3 py-2 rounded-lg text-xs font-medium ${
-                  currentScreen === 'home' ? 'bg-[#eff4ff] text-[#0059bb] font-bold' : 'text-[#414754]'
-                }`}
+                className={cn(
+                  'text-left min-h-[44px] h-[44px] px-3.5 rounded-[11px] text-[14.5px] font-medium flex items-center transition-colors duration-[180ms]',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]',
+                  location.pathname === '/' || currentScreen === 'home'
+                    ? 'bg-[#EEF4FF] text-[#075CC8] font-semibold'
+                    : 'bg-transparent text-[#27364B] hover:bg-[#F5F8FC]'
+                )}
               >
                 Home
               </Link>
-              {navLinks.map((link) => (
-                <Link
-                  key={link.id}
-                  to={`/${link.id}`}
-                  onClick={() => handleNavClick(link.id)}
-                  className={`text-left px-3 py-2 rounded-lg text-xs font-medium ${
-                    currentScreen === link.id ? 'bg-[#eff4ff] text-[#0059bb] font-bold' : 'text-[#414754]'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = isLinkActive(link.id);
+                return (
+                  <Link
+                    key={link.id}
+                    to={`/${link.id}`}
+                    onClick={() => handleNavClick(link.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'text-left min-h-[44px] h-[44px] px-3.5 rounded-[11px] text-[14.5px] font-medium flex items-center justify-between transition-colors duration-[180ms]',
+                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]',
+                      isActive
+                        ? 'bg-[#EEF4FF] text-[#075CC8] font-semibold'
+                        : 'bg-transparent text-[#27364B] hover:bg-[#F5F8FC]'
+                    )}
+                  >
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <span className="w-2 h-2 rounded-full bg-[#075CC8]" aria-hidden="true" />
+                    )}
+                  </Link>
+                );
+              })}
 
               <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
                 <PWAInstallButton />

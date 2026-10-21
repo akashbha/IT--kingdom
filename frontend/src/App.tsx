@@ -20,6 +20,7 @@ const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => (
 const ServicesScreen = React.lazy(() => import('./screens/ServicesScreen').then((m) => ({ default: m.ServicesScreen })));
 const ServiceDetailScreen = React.lazy(() => import('./screens/ServiceDetailScreen').then((m) => ({ default: m.ServiceDetailScreen })));
 const ShopScreen = React.lazy(() => import('./screens/ShopScreen').then((m) => ({ default: m.ShopScreen })));
+const AccessoriesScreen = React.lazy(() => import('./screens/AccessoriesScreen').then((m) => ({ default: m.AccessoriesScreen })));
 const CorporateScreen = React.lazy(() => import('./screens/CorporateScreen').then((m) => ({ default: m.CorporateScreen })));
 const CoverageScreen = React.lazy(() => import('./screens/CoverageScreen').then((m) => ({ default: m.CoverageScreen })));
 const BlogScreen = React.lazy(() => import('./screens/BlogScreen').then((m) => ({ default: m.BlogScreen })));
@@ -158,7 +159,7 @@ export default function App() {
       />
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
-      <main className="flex-1 pt-[7.5rem] pb-20 md:pb-0">
+      <main className="flex-1 pt-32 sm:pt-[8.125rem] pb-20 md:pb-0">
         <Suspense
           fallback={
             <div className="min-h-[50vh] flex items-center justify-center py-16">
@@ -195,6 +196,15 @@ export default function App() {
               element={
                 <ShopScreen
                   initialCategory={shopCategory}
+                  products={products}
+                  onOpenBooking={handleOpenBooking}
+                />
+              }
+            />
+            <Route
+              path="/shop/accessories"
+              element={
+                <AccessoriesScreen
                   products={products}
                   onOpenBooking={handleOpenBooking}
                 />

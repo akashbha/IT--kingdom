@@ -4,15 +4,95 @@ import { Icon } from './ui/Icon';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
+  variant?: 'default' | 'utilityBar';
+  className?: string;
 }
 
-export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = false }) => {
+export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
+  compact = false,
+  variant = 'default',
+  className = '',
+}) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
   // If already running inside installed standalone app (on laptop or mobile), hide prompt
   if (isInstalled) {
     return null;
+  }
+
+  // Option B Top Utility Bar Variant (Consistent Green Install App Button)
+  if (variant === 'utilityBar') {
+    const handleUtilityInstall = () => {
+      if (isInstallable) {
+        install();
+      } else if (isIOS) {
+        setShowIOSGuide(true);
+      } else {
+        alert(
+          'To install IT Kingdom on your Laptop or Mobile:\n\n• On Chrome/Edge (Laptop/Android): Click the "Install" icon in your address bar (or Menu ➔ Install IT Kingdom).\n• On iOS Safari: Tap Share ➔ Add to Home Screen.\n\nThe app runs offline with instant launch speed!'
+        );
+      }
+    };
+
+    return (
+      <>
+        <button
+          onClick={handleUtilityInstall}
+          className={`h-7.5 px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2A3D] ${className}`}
+          title="Install IT Kingdom as native app on your Laptop or Mobile"
+        >
+          <Icon name="download_for_offline" className="text-[15px]" />
+          <span>Install App</span>
+        </button>
+
+        {showIOSGuide && (
+          <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 text-left space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs">
+                    ITK
+                  </div>
+                  <div>
+                    <h3 className="font-headline font-bold text-sm text-[#0b1c30]">Install on iOS</h3>
+                    <p className="text-[11px] text-slate-500">Run IT Kingdom full-screen without Safari browser bar</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowIOSGuide(false)}
+                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <Icon name="close" className="text-[18px]" />
+                </button>
+              </div>
+
+              <div className="space-y-3 text-xs text-[#414754]">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
+                  <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                  <p>Tap the <strong>Share</strong> button <Icon name="ios_share" className="text-[14px] align-middle inline-block" /> in your Safari bottom bar.</p>
+                </div>
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
+                  <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                  <p>Scroll down in the action sheet and select <strong>&quot;Add to Home Screen&quot;</strong> <Icon name="add_box" className="text-[14px] align-middle inline-block" />.</p>
+                </div>
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#eff4ff]">
+                  <span className="w-6 h-6 rounded-full bg-[#0059bb] text-white flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                  <p>Tap <strong>Add</strong> in top-right corner. IT Kingdom will now launch directly like a native iOS application!</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowIOSGuide(false)}
+                className="w-full rounded-xl bg-[#0059bb] text-white py-2 text-xs font-bold shadow hover:bg-[#004493] cursor-pointer"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
   }
 
   // Desktop / Android flow when browser provides prompt
