@@ -210,6 +210,10 @@ export default function App() {
               path="/service-areas"
               element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
             />
+            <Route
+              path="/service-areas/:slug"
+              element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+            />
 
             <Route
               path="/blog"

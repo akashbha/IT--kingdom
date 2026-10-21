@@ -1050,7 +1050,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           {activeTab === 'leads' && (
             <DashboardLeadsView
               leads={leads}
-              statuses={statuses.lead || ['New', 'Contacted', 'Won', 'Lost']}
+              statuses={
+                statuses.lead && statuses.lead.length > 0
+                  ? Array.from(new Set([...statuses.lead, 'Available', 'Unavailable']))
+                  : ['New', 'Contacted', 'Available', 'Unavailable', 'Won', 'Lost']
+              }
               onSetStatus={handleLeadStatusChange}
               actionInProgress={actionInProgress}
             />

@@ -132,6 +132,7 @@ function auditHtmlFile(filePath) {
     relPath,
     h1Count,
     h1Text: h1Text.slice(0, 30),
+    fullH1: h1Text,
     title,
     titleLen,
     desc,
@@ -229,14 +230,14 @@ async function runVerification() {
     console.log('✓ All descriptions are unique.');
   }
 
-  const allH1s = results.map((r) => r.h1Text).filter(Boolean);
+  const allH1s = results.map((r) => r.fullH1 || r.h1Text).filter(Boolean);
   const dupH1s = allH1s.filter((h, i) => allH1s.indexOf(h) !== i);
   if (dupH1s.length > 0) {
     failed++;
     const uniqueDups = [...new Set(dupH1s)];
     console.error(`❌ DUPLICATE H1s (${uniqueDups.length}): ${uniqueDups.join(' | ')}`);
     uniqueDups.forEach((dup) => {
-      const pages = results.filter((r) => r.h1Text === dup).map((r) => r.relPath);
+      const pages = results.filter((r) => (r.fullH1 || r.h1Text) === dup).map((r) => r.relPath);
       console.error(`   "${dup}" → ${pages.join(', ')}`);
     });
   } else {

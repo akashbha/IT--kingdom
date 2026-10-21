@@ -256,7 +256,7 @@ export interface BookingPayload {
 
 export interface LeadPayload {
   kind: 'lead';
-  source: 'lead-box' | 'business' | 'product' | 'quote';
+  source: 'lead-box' | 'business' | 'product' | 'quote' | 'Service Area Request' | string;
   name: string;
   phone: string;
   email: string;
@@ -339,6 +339,53 @@ export async function submitLead(payload: LeadPayload): Promise<SheetPostResult>
     });
   }
   return result;
+}
+
+export interface ServiceAreaRequestPayload {
+  name: string;
+  phone: string;
+  area: string;
+  pincode: string;
+  service: string;
+  mode: 'doorstep' | 'centre' | 'online' | 'unsure';
+  address?: string;
+  details?: string;
+  email?: string;
+  website?: '';
+}
+
+export async function submitServiceAreaRequest(payload: ServiceAreaRequestPayload): Promise<SheetPostResult> {
+  const modeLabels: Record<string, string> = {
+    doorstep: 'Doorstep Visit',
+    centre: 'Service Centre Visit',
+    online: 'Remote / Online Support',
+    unsure: 'Unsure / Need Advice',
+  };
+
+  const messageParts = [
+    `Area: ${payload.area.trim()}`,
+    `PIN: ${payload.pincode.trim()}`,
+    `Service: ${payload.service.trim()}`,
+    `Preferred Mode: ${modeLabels[payload.mode] || payload.mode}`,
+  ];
+  if (payload.address && payload.address.trim()) {
+    messageParts.push(`Address: ${payload.address.trim()}`);
+  }
+  if (payload.details && payload.details.trim()) {
+    messageParts.push(`Details: ${payload.details.trim()}`);
+  }
+
+  return submitLead({
+    kind: 'lead',
+    source: 'Service Area Request',
+    name: payload.name.trim(),
+    phone: sanitizeIndianPhone(payload.phone),
+    email: (payload.email || '').trim(),
+    company: `${payload.area.trim()} (PIN: ${payload.pincode.trim()})`,
+    message: messageParts.join(' | '),
+    page: '/service-areas',
+    website: '',
+  });
 }
 
 // ----------------------------------------------------

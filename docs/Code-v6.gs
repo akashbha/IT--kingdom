@@ -51,7 +51,7 @@ var MAX_TRACK_TRIES = 10;     // wrong guesses per reference per hour
 var MAX_SUBMITS_PER_HOUR = 5; // form submissions per phone number per hour
 var MAX_ADMIN_FAILS = 10;     // wrong admin passwords per hour (all sources together)
 var BIZ = 'IT Kingdom';
-var LEAD_STATUSES = ['New', 'Contacted', 'Won', 'Lost'];
+var LEAD_STATUSES = ['New', 'Contacted', 'Available', 'Unavailable', 'Won', 'Lost'];
 var BOOKING_STATUSES = ['New', 'Confirmed', 'Done', 'Cancelled'];
 
 var TABS = {

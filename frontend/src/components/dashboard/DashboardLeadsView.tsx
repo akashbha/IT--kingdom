@@ -17,6 +17,7 @@ import {
   Trash2,
   AlertTriangle,
   Save,
+  MapPin,
 } from 'lucide-react';
 import { AdminLead } from '../../services/sheetService';
 
@@ -91,10 +92,17 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
     currentPage * itemsPerPage
   );
 
+  const effectiveStatuses = useMemo(() => {
+    const list = Array.isArray(statuses) && statuses.length > 0 ? statuses : ['New', 'Contacted', 'Won', 'Lost'];
+    return Array.from(new Set([...list, 'Available', 'Unavailable']));
+  }, [statuses]);
+
   const getStatusColor = (status: string) => {
     const s = (status || '').toLowerCase();
     if (s === 'new') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     if (s === 'contacted') return 'bg-blue-50 text-blue-700 border-blue-200';
+    if (s === 'available') return 'bg-teal-50 text-teal-700 border-teal-200';
+    if (s === 'unavailable') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (s === 'won') return 'bg-purple-50 text-purple-700 border-purple-200';
     if (s === 'lost') return 'bg-rose-50 text-rose-700 border-rose-200';
     return 'bg-slate-100 text-slate-700 border-slate-200';
@@ -172,7 +180,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 shrink-0">
-            {['All', 'New', 'Contacted', 'Won', 'Lost'].map((st) => (
+            {['All', ...effectiveStatuses].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -222,6 +230,12 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                     >
                       {lead.status || 'New'}
                     </span>
+                    {lead.source && /area request/i.test(lead.source) && (
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold flex items-center gap-1 border border-indigo-200">
+                        <MapPin className="size-3 text-indigo-600" />
+                        <span>Area Request</span>
+                      </span>
+                    )}
                     {lead.company && (
                       <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold flex items-center gap-1 border border-blue-200">
                         <Building className="size-3 text-[#0059bb]" />
@@ -278,7 +292,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                       onChange={(e) => onSetStatus(lead, e.target.value)}
                       className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/20 focus:border-[#ea580c] cursor-pointer disabled:opacity-50"
                     >
-                      {statuses.map((st) => (
+                      {effectiveStatuses.map((st) => (
                         <option key={st} value={st}>
                           {st}
                         </option>
