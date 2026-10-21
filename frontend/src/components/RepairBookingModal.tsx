@@ -109,8 +109,8 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   const [pincode, setPincode] = useState(''); // No default value
   const [address, setAddress] = useState('');
 
-  // Days and slots in Asia/Kolkata timezone
-  const days = getNext7DaysKolkata();
+  // Days and slots in India Standard Time (IST / Asia/Kolkata)
+  const days = useMemo(() => getNext7DaysKolkata(), [isOpen]);
   const [selectedDate, setSelectedDate] = useState<string>(days[0]?.dateString || '');
   const [availableSlots, setAvailableSlots] = useState(() => getAvailableSlots(days[0]?.dateString || ''));
   const [timeSlot, setTimeSlot] = useState<string>('');
@@ -146,19 +146,120 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     }
   }, [serviceAreas, selectedArea]);
 
-  // Update slots when selectedDate changes or modal opens
+  // Recalculate available slots whenever selectedDate changes or modal opens
   useEffect(() => {
     if (selectedDate) {
       const slots = getAvailableSlots(selectedDate);
       setAvailableSlots(slots);
-      const firstAvailable = slots.find((s) => s.available);
-      if (firstAvailable) {
-        setTimeSlot(firstAvailable.slot);
-      } else {
-        setTimeSlot('');
-      }
+      setTimeSlot((prevSlot) => {
+        const isPrevStillValid = slots.some((s) => s.slot === prevSlot && s.available);
+        if (isPrevStillValid) return prevSlot;
+        const firstAvailable = slots.find((s) => s.available);
+        return firstAvailable ? firstAvailable.slot : '';
+      });
     }
   }, [selectedDate, isOpen]);
+
+  // Handle explicit date switch by user
+  const handleSelectDate = (dateString: string) => {
+    setSelectedDate(dateString);
+    const slots = getAvailableSlots(dateString);
+    setAvailableSlots(slots);
+    setTimeSlot((prevSlot) => {
+      const isPrevStillValid = slots.some((s) => s.slot === prevSlot && s.available);
+      if (isPrevStillValid) return prevSlot;
+      const firstAvailable = slots.find((s) => s.available);
+      return firstAvailable ? firstAvailable.slot : '';
+    });
+  };
+
+  // Selected date human label
+  const selectedDateLabel = useMemo(() => {
+    const found = days.find((d) => d.dateString === selectedDate);
+    return found ? found.label : selectedDate;
+  }, [days, selectedDate]);
+
+  // Minimum Service Charge computation
+  // ₹249 onwards for Doorstep, ₹149 onwards for Remote / Online, actual configured price for Service Centre (never invented)
+  const serviceChargeDisplay = useMemo(() => {
+    if (serviceMode === 'pickup') {
+      return {
+        amount: '₹249 onwards',
+        label: 'Minimum Doorstep Diagnostic Charge',
+        badge: 'Doorstep Service',
+      };
+    }
+    if (serviceMode === 'online') {
+      const configuredFee = settings.onlineSupportFee ? `₹${settings.onlineSupportFee} onwards` : '₹149 onwards';
+      return {
+        amount: configuredFee,
+        label: 'Remote / Online Diagnostic Fee',
+        badge: 'Remote / Online',
+      };
+    }
+    // Walk-in / Service Centre
+    // "Use the actual configured price for Service Centre bookings; never invent one."
+    const matchingService = services.find(
+      (s) =>
+        s.name.toLowerCase() === selectedService.toLowerCase() ||
+        (s as any).slug?.toLowerCase() === selectedService.toLowerCase()
+    );
+    if (matchingService?.price && matchingService.price.trim()) {
+      return {
+        amount: matchingService.price,
+        label: 'Service Centre Inspection Fee',
+        badge: 'Service Centre Desk',
+      };
+    }
+    if ((settings as any).serviceCentreFee) {
+      return {
+        amount: `₹${(settings as any).serviceCentreFee}`,
+        label: 'Service Centre Inspection Fee',
+        badge: 'Service Centre Desk',
+      };
+    }
+    return {
+      amount: 'Quoted upon bench inspection',
+      label: 'Service Centre Assessment',
+      badge: 'Service Centre Desk',
+    };
+  }, [serviceMode, settings, services, selectedService]);
+
+  // Comprehensive Step 3 validation to control button state and form submission
+  const isStep3Valid = useMemo(() => {
+    if (!fullName.trim()) return false;
+    if (!isValidIndianMobile(phoneNumber)) return false;
+    if (!selectedDate || !timeSlot) return false;
+
+    // Check slot availability for selectedDate
+    const slots = getAvailableSlots(selectedDate);
+    const chosenSlot = slots.find((s) => s.slot === timeSlot && s.available);
+    if (!chosenSlot) return false;
+
+    // Address is required only for service modes that need a physical visit (Doorstep)
+    if (serviceMode === 'pickup') {
+      if (!address.trim()) return false;
+      if (serviceAreas.length > 0 && !selectedArea) return false;
+    }
+
+    // Optional email validation: validated only if provided
+    const cleanEmail = emailAddress.trim();
+    if (cleanEmail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(cleanEmail)) {
+      return false;
+    }
+
+    return true;
+  }, [
+    fullName,
+    phoneNumber,
+    selectedDate,
+    timeSlot,
+    serviceMode,
+    address,
+    serviceAreas,
+    selectedArea,
+    emailAddress,
+  ]);
 
   if (!isOpen) return null;
 
@@ -186,8 +287,16 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     } else if (step === 2) {
       setStep(3);
     } else if (step === 3) {
+      // Prevent duplicate submissions while in progress
+      if (isSubmitting) return;
+
       // Validate honeypot: must be empty
       if (website.trim() !== '') {
+        return;
+      }
+
+      if (!fullName.trim()) {
+        setErrorMessage('Please enter your full name.');
         return;
       }
 
@@ -197,14 +306,29 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         return;
       }
 
-      if (!timeSlot) {
-        setErrorMessage('Please select an available time window slot.');
+      if (!selectedDate || !timeSlot) {
+        setErrorMessage('Please select a booking day and preferred time window slot.');
         return;
       }
 
-      if (serviceMode === 'pickup' && !selectedArea && serviceAreas.length > 0) {
-        setErrorMessage('Please select your service area.');
+      // Check slot availability in IST
+      const slots = getAvailableSlots(selectedDate);
+      const chosen = slots.find((s) => s.slot === timeSlot && s.available);
+      if (!chosen) {
+        setErrorMessage('The selected time window slot is unavailable. Please select another slot.');
         return;
+      }
+
+      // Address is required ONLY for physical visit
+      if (serviceMode === 'pickup') {
+        if (!selectedArea && serviceAreas.length > 0) {
+          setErrorMessage('Please select your service area.');
+          return;
+        }
+        if (!address.trim()) {
+          setErrorMessage('Please enter your doorstep visit address in Bengaluru.');
+          return;
+        }
       }
 
       const cleanPhone = sanitizeIndianPhone(phoneNumber);
@@ -241,7 +365,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       const centreLocation = settings.address || 'IT Kingdom Service Centre Desk';
       const finalAddress =
         serviceMode === 'pickup'
-          ? address
+          ? address.trim()
           : serviceMode === 'online'
             ? 'Online / Remote Consultation'
             : centreLocation;
@@ -286,12 +410,12 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
             hubLocation: serviceMode === 'pickup' ? `Doorstep Service - ${finalArea}` : centreLocation,
             address: finalAddress,
             pincode: pincode,
-            timeSlot: `${selectedDate} | ${timeSlot}`,
+            timeSlot: `${selectedDate} | ${timeSlot} (IST)`,
             status: 'Pending Dispatch',
             statusStep: 1,
             assignedTechnician: '',
             technicianPhone: '',
-            estimatedCost: '',
+            estimatedCost: serviceChargeDisplay.amount,
             diagnosticNotes: '',
           };
 
@@ -329,7 +453,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       />
 
       {step < 4 && (
-        <div className="bg-[#eff4ff] px-6 py-3.5 border-b border-[#e5eeff]">
+        <div className="bg-[#eff4ff] px-4 sm:px-6 py-3.5 border-b border-[#e5eeff] shrink-0">
           <Stepper
             steps={[
               { number: 1, title: 'Device & Service' },
@@ -341,7 +465,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         </div>
       )}
 
-      <div className="p-6 overflow-y-auto flex-1">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 overscroll-contain">
         <TransitionPanel activeIndex={step}>
           {step === 1 && (
             <form onSubmit={handleNextStep} className="space-y-4">
@@ -662,6 +786,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 )}
               </AnimatePresence>
 
+              {/* Row 1: Full Name & WhatsApp / Phone Number */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
@@ -673,7 +798,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     placeholder="e.g. Ramesh Kumar"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
                 <div>
@@ -686,11 +811,12 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     placeholder="e.g. 98450 12345 (10-digit mobile)"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
               </div>
 
+              {/* Row 2: Email & Service Area */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
@@ -701,18 +827,18 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     placeholder="name@domain.com"
                     value={emailAddress}
                     onChange={(e) => setEmailAddress(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Service Area *
+                    Service Area {serviceMode === 'pickup' ? '*' : '(Optional)'}
                   </label>
                   <select
                     value={selectedArea}
                     onChange={(e) => setSelectedArea(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     required={serviceMode === 'pickup'}
                   >
                     {serviceAreas.length > 0 ? (
@@ -728,52 +854,95 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Bengaluru Pincode (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    placeholder="6-digit pincode"
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                  />
-                </div>
-              </div>
+              {/* Address / Service Mode Specific Details */}
+              {serviceMode === 'pickup' ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                        Bengaluru Pincode (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="e.g. 560060 (6-digit pincode)"
+                        value={pincode}
+                        onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      />
+                    </div>
+                  </div>
 
-              {serviceMode === 'pickup' && (
-                <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                    Address in Bengaluru *
-                  </label>
-                  <textarea
-                    rows={2}
-                    required
-                    placeholder="Building name, flat/office number, street, landmark..."
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                  />
+                  <div>
+                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                      Doorstep Visit Address in Bengaluru *
+                    </label>
+                    <textarea
+                      rows={2}
+                      required
+                      placeholder="Building name, flat/office number, street, landmark..."
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {serviceMode === 'walkin' && (
+                    <div className="p-3 bg-[#eff4ff] border border-[#dce9ff] rounded-xl text-xs text-[#0b1c30] flex items-start gap-2.5">
+                      <Icon name="storefront" className="text-[18px] text-[#0059bb] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-bold text-[#0059bb]">Service Centre Visit (No doorstep address required)</div>
+                        <div className="text-[11px] text-[#414754] mt-0.5">
+                          Bring your device directly to our service desk at: <span className="font-semibold text-[#0b1c30]">{settings.address || 'Kengeri, Bengaluru'}</span> during your chosen slot.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {serviceMode === 'online' && (
+                    <div className="p-3 bg-[#eff4ff] border border-[#dce9ff] rounded-xl text-xs text-[#0b1c30] flex items-start gap-2.5">
+                      <Icon name="devices" className="text-[18px] text-[#0059bb] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-bold text-[#0059bb]">Remote / Online Support (No physical address needed)</div>
+                        <div className="text-[11px] text-[#414754] mt-0.5">
+                          Our specialist technician will connect with you via WhatsApp or phone call at your selected slot.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                        Bengaluru Pincode (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="e.g. 560060 (6-digit pincode)"
+                        value={pincode}
+                        onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 
               {/* Day Picker */}
               <div>
-                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
-                  Select Booking Day (Next 7 Days - Asia/Kolkata) *
+                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                  Select Booking Day (Next 7 Days - IST) *
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {days.map((d) => (
                     <button
                       type="button"
                       key={d.dateString}
-                      onClick={() => setSelectedDate(d.dateString)}
-                      className={`p-2 rounded-lg border text-xs text-center cursor-pointer transition-colors ${
+                      onClick={() => handleSelectDate(d.dateString)}
+                      className={`p-2.5 rounded-lg border text-xs text-center cursor-pointer transition-all ${
                         selectedDate === d.dateString
-                          ? 'border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-bold shadow-sm'
+                          ? 'border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-bold shadow-xs ring-1 ring-[#0059bb]'
                           : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'
                       }`}
                     >
@@ -785,41 +954,133 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
               {/* Time-Window Picker */}
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
                   <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider">
                     Preferred Time Window *
                   </label>
-                  <span className="text-[10px] text-slate-500">
-                    Booking requires ≥ 1 hr notice (Kolkata Time)
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Booking requires ≥ 1 hr advance notice (IST)
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                  {availableSlots.map((s) => (
-                    <button
-                      type="button"
-                      key={s.slot}
-                      disabled={!s.available}
-                      onClick={() => setTimeSlot(s.slot)}
-                      className={`p-2.5 rounded-lg border text-xs text-left transition-all ${
-                        !s.available
-                          ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-60'
-                          : timeSlot === s.slot
-                          ? 'border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-bold shadow-sm cursor-pointer'
-                          : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50 cursor-pointer'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span>{s.slot}</span>
-                        {!s.available && (
-                          <span className="text-[9px] font-bold text-slate-400">Past/Closed</span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
+                  {availableSlots.map((s) => {
+                    const isSelected = timeSlot === s.slot;
+                    const isPastOrUnavailable = !s.available;
+
+                    return (
+                      <button
+                        type="button"
+                        key={s.slot}
+                        disabled={isPastOrUnavailable}
+                        onClick={() => {
+                          if (!isPastOrUnavailable) {
+                            setTimeSlot(s.slot);
+                          }
+                        }}
+                        className={`p-2.5 rounded-lg border text-xs text-left transition-all ${
+                          isPastOrUnavailable
+                            ? 'border-slate-200 bg-slate-100/90 text-slate-400 cursor-not-allowed opacity-60 select-none'
+                            : isSelected
+                            ? 'border-2 border-[#0059bb] bg-[#eff4ff] text-[#0059bb] font-bold shadow-xs ring-1 ring-[#0059bb]/30 cursor-pointer'
+                            : 'border-slate-200 text-[#0b1c30] bg-white hover:border-[#0059bb]/60 hover:bg-[#f8faff] cursor-pointer'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className={isSelected ? 'text-[#0059bb] font-bold' : ''}>{s.slot}</span>
+                          {isPastOrUnavailable ? (
+                            <span className="text-[9px] font-semibold text-slate-400 bg-slate-200/70 px-1.5 py-0.5 rounded">
+                              Past/Closed
+                            </span>
+                          ) : isSelected ? (
+                            <span className="text-[9px] font-bold text-[#0059bb] bg-[#dbe8fe] px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                              <Icon name="check" className="text-[11px]" />
+                              Selected
+                            </span>
+                          ) : (
+                            <span className="text-[9px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                              Available
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {availableSlots.length > 0 && availableSlots.every((s) => !s.available) && (
+                  <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-start gap-2">
+                    <Icon name="schedule" className="text-[16px] text-amber-600 shrink-0 mt-0.5" />
+                    <span>
+                      All slots for this day are past or within the 1-hour notice window. Please choose tomorrow or another upcoming day.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Compact Booking Summary Card */}
+              <div className="p-3.5 bg-[#f8faff] rounded-xl border border-[#dce9ff] text-xs shadow-2xs space-y-2.5">
+                <div className="flex items-center justify-between border-b border-[#e5eeff] pb-2">
+                  <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-[#0059bb]">
+                    <Icon name="receipt_long" className="text-[16px]" />
+                    <span>Booking Summary</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-[#0059bb] bg-white border border-[#dce9ff] px-2 py-0.5 rounded-full">
+                    {serviceChargeDisplay.badge}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+                  <div>
+                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Device</span>
+                    <span className="font-semibold text-[#0b1c30]">
+                      {deviceBrand} {deviceType} {deviceModel ? `(${deviceModel})` : ''}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Service</span>
+                    <span className="font-semibold text-[#0b1c30]">{selectedService || 'Diagnostics & Inspection'}</span>
+                  </div>
+
+                  <div>
+                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Service Mode</span>
+                    <span className="font-semibold text-[#0b1c30]">
+                      {serviceMode === 'pickup'
+                        ? 'Doorstep Service'
+                        : serviceMode === 'online'
+                        ? 'Remote / Online Support'
+                        : 'Service Centre Visit'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Booking Window (IST)</span>
+                    <span className="font-semibold text-[#0b1c30]">
+                      {selectedDateLabel} · {timeSlot ? `${timeSlot}` : 'Select slot'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-[#e5eeff] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">
+                      {serviceChargeDisplay.label}
+                    </span>
+                    <span className="text-sm font-bold text-[#e05600]">
+                      {serviceChargeDisplay.amount}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-1.5 border-t border-[#e5eeff]/80 text-[11px] text-slate-500 leading-normal flex items-start gap-1.5">
+                  <Icon name="info" className="text-[14px] text-slate-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Notice:</strong> Initial service charge covers diagnostics. Replacement parts, components, and additional repairs may incur extra charges only after diagnosis and your prior approval.
+                  </span>
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-between">
+              {/* Action Buttons - Sticky at bottom */}
+              <div className="sticky bottom-0 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 px-4 sm:px-6 py-3.5 bg-white/95 backdrop-blur-xs border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 z-10">
                 <Button
                   type="button"
                   variant="ghost"
@@ -832,8 +1093,9 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   type="submit"
                   variant="orange"
                   size="default"
+                  disabled={!isStep3Valid || isSubmitting}
                   isLoading={isSubmitting}
-                  className="px-7 py-2.5 shadow-md"
+                  className="px-7 py-2.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Confirm Booking
                 </Button>

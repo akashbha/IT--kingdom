@@ -172,8 +172,13 @@ export function getNext7DaysKolkata(): DayOption[] {
 }
 
 /**
- * Returns available time slots for a given date.
- * Booking slots in Asia/Kolkata require advance notice.
+ * Alias for getNext7DaysKolkata using India Standard Time (IST).
+ */
+export const getNext7DaysIST = getNext7DaysKolkata;
+
+/**
+ * Returns available time slots for a given date in India Standard Time (IST / Asia/Kolkata).
+ * Enforces a minimum 1-hour advance notice against current time in IST.
  */
 export function getAvailableSlots(dateString: string): SlotOption[] {
   const now = new Date();
@@ -184,9 +189,17 @@ export function getAvailableSlots(dateString: string): SlotOption[] {
     day: '2-digit',
   }).format(now);
 
-  const isToday = dateString === kolkataDateStr;
+  // If selected date is in the past relative to IST today, all slots are unavailable
+  if (dateString < kolkataDateStr) {
+    return TIME_WINDOWS.map((w) => ({
+      slot: w.slot,
+      startMinutes: w.startMinutes,
+      available: false,
+    }));
+  }
 
-  if (!isToday) {
+  // If selected date is in the future relative to IST today, all slots are available
+  if (dateString > kolkataDateStr) {
     return TIME_WINDOWS.map((w) => ({
       slot: w.slot,
       startMinutes: w.startMinutes,
@@ -194,17 +207,23 @@ export function getAvailableSlots(dateString: string): SlotOption[] {
     }));
   }
 
-  // Calculate current minutes from midnight in Asia/Kolkata
-  const kolkataTimeStr = new Intl.DateTimeFormat('en-US', {
+  // Today in IST: calculate current minutes from midnight in Asia/Kolkata
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kolkata',
     hour: 'numeric',
     minute: 'numeric',
-    hour12: false,
-  }).format(now);
+    hourCycle: 'h23',
+  }).formatToParts(now);
 
-  const [hStr, mStr] = kolkataTimeStr.split(':');
-  const h = parseInt(hStr, 10);
-  const m = parseInt(mStr, 10);
+  let h = 0;
+  let m = 0;
+  for (const p of parts) {
+    if (p.type === 'hour') {
+      h = parseInt(p.value, 10);
+    } else if (p.type === 'minute') {
+      m = parseInt(p.value, 10);
+    }
+  }
   const currentMinutes = h * 60 + m;
 
   return TIME_WINDOWS.map((w) => ({
@@ -213,6 +232,7 @@ export function getAvailableSlots(dateString: string): SlotOption[] {
     available: w.startMinutes - currentMinutes >= 60,
   }));
 }
+
 
 // ----------------------------------------------------
 // POST API: Booking & Lead Submissions
