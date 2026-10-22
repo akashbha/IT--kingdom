@@ -26,17 +26,17 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   return (
     <MagicCard
       gradientColor="#0059bb"
-      gradientOpacity={0.08}
-      gradientSize={280}
+      gradientOpacity={0.12}
+      gradientSize={320}
       className={cn(
-        'bg-white rounded-2xl p-6 shadow-xs border border-[#e5eeff] hover:border-[#0059bb]/40 hover:shadow-[0_16px_32px_-12px_rgba(0,89,187,0.12)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between group h-full',
+        'specular-shine relative overflow-hidden bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-xs border border-[#e2edff] hover:border-[#0059bb]/50 hover:shadow-[0_20px_40px_-15px_rgba(0,89,187,0.16)] hover:-translate-y-1.5 transition-all duration-300 ease-out flex flex-col justify-between group h-full transform-gpu',
         className
       )}
     >
       <div>
         {/* Card Header: Icon & Badges */}
         <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] flex items-center justify-center p-1.5 shadow-2xs border border-[#d8e2ff] group-hover:scale-105 group-hover:border-[#0059bb]/40 transition-all duration-300 ease-out">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] flex items-center justify-center p-1.5 shadow-2xs border border-[#d8e2ff] group-hover:scale-110 group-hover:rotate-1 group-hover:border-[#0059bb]/50 transition-all duration-300 ease-out">
             <Icon3D
               name={service.icon || 'build'}
               size={40}
@@ -47,12 +47,12 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-1.5 justify-end">
             {service.badge && (
-              <Badge variant="surface" size="sm" className="font-bold text-[10px]">
+              <Badge variant="surface" size="sm" className="font-bold text-[10px] shadow-2xs">
                 {service.badge}
               </Badge>
             )}
             {service.turnaround && (
-              <Badge variant="navy" size="sm" className="text-[10px] hidden sm:inline-flex">
+              <Badge variant="navy" size="sm" className="text-[10px] hidden sm:inline-flex shadow-2xs">
                 {service.turnaround}
               </Badge>
             )}
@@ -73,7 +73,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
 
         {/* Highlights (if enabled) */}
         {showHighlights && service.highlights && service.highlights.length > 0 && (
-          <ul className="space-y-1.5 mb-4 pt-2 border-t border-[#f0f4fa] text-xs text-[#314865]">
+          <ul className="space-y-1.5 mb-4 pt-2.5 border-t border-[#f0f4fa] text-xs text-[#314865]">
             {service.highlights.slice(0, 3).map((item, idx) => (
               <li key={idx} className="flex items-center gap-2">
                 <Icon name="check_circle" className="text-[15px] text-emerald-600 shrink-0" />
@@ -89,7 +89,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
             {service.priceDisplay || (service.price && service.price.trim() !== '' ? (service.price.includes('GST') ? service.price : `₹${service.price.replace(/^₹/, '')} (incl. GST)`) : 'Contact us for a quote')}
           </div>
           {service.warranty && (
-            <span className="text-[11px] font-medium text-[#49607e] bg-[#eff4ff] px-2 py-0.5 rounded">
+            <span className="text-[11px] font-semibold text-[#0059bb] bg-[#eff4ff] px-2 py-0.5 rounded-md border border-[#d8e2ff]">
               {service.warranty}
             </span>
           )}
@@ -97,7 +97,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
       </div>
 
       {/* Card Footer: Action CTAs */}
-      <div className="flex items-center justify-between pt-3 bg-[#f8faff] -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl border-t border-[#e5eeff]">
+      <div className="flex items-center justify-between pt-3 bg-gradient-to-r from-[#f8faff] to-[#eff4ff] -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl border-t border-[#e5eeff]">
         <Button
           variant="orange"
           size="sm"

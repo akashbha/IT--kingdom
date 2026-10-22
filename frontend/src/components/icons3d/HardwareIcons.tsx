@@ -793,3 +793,275 @@ export const Cabling3D: React.FC<SvgProps> = () => (
     <text x="46" y="97" fontSize="5" fill="#38bdf8" fontWeight="bold">CAT6A 10GbE</text>
   </svg>
 );
+
+// 10. RAM MODULE 3D (High-Speed DDR4 / DDR5 Dual Channel Memory with Heat Spreader)
+export const RamStick3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="ramSpreader" x1="15" y1="25" x2="105" y2="85" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#25374d" />
+        <stop offset="50%" stopColor="#1a2736" />
+        <stop offset="100%" stopColor="#0b131c" />
+      </linearGradient>
+      <linearGradient id="ramSpreaderFront" x1="20" y1="35" x2="110" y2="95" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#33465e" />
+        <stop offset="45%" stopColor="#213145" />
+        <stop offset="100%" stopColor="#111c27" />
+      </linearGradient>
+      <linearGradient id="ramGold" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#fef08a" />
+        <stop offset="40%" stopColor="#fbbf24" />
+        <stop offset="100%" stopColor="#b45309" />
+      </linearGradient>
+      <linearGradient id="ramRgb" x1="15" y1="20" x2="105" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0059bb" />
+        <stop offset="35%" stopColor="#38bdf8" />
+        <stop offset="70%" stopColor="#cd4811" />
+        <stop offset="100%" stopColor="#ff5722" />
+      </linearGradient>
+      <radialGradient id="ramFloorShadow" cx="60" cy="106" r="44" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="ramGlow" cx="60" cy="40" r="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0059bb" stopOpacity="0.25" />
+        <stop offset="100%" stopColor="#0059bb" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="44" ry="6" fill="url(#ramFloorShadow)" />
+
+    {/* Ambient RGB glow */}
+    <circle cx="60" cy="40" r="36" fill="url(#ramGlow)" />
+
+    {/* BACK MODULE (Offset slightly for 3D Dual-Channel kit depth) */}
+    <g transform="translate(-6, -8) rotate(-4 60 55)" opacity="0.75">
+      <rect x="18" y="32" width="84" height="42" rx="4" fill="url(#ramSpreader)" stroke="#475569" strokeWidth="0.75" />
+      <rect x="22" y="74" width="76" height="6" fill="url(#ramGold)" rx="1" />
+      <rect x="52" y="72" width="5" height="10" fill="#0b1c30" rx="1" />
+      <rect x="18" y="30" width="84" height="4" rx="2" fill="url(#ramRgb)" />
+    </g>
+
+    {/* FRONT MODULE (Primary prominent 3D RAM stick) */}
+    <g transform="rotate(-4 60 55)">
+      {/* Black multi-layer PCB substrate */}
+      <rect x="18" y="32" width="84" height="48" rx="4" fill="#090d16" stroke="#1e293b" strokeWidth="1" />
+
+      {/* Anodized Aluminum Heat Spreader with Diamond/Geometric Cutouts */}
+      <path
+        d="M18 34 C18 32 20 30 23 30 H97 C100 30 102 32 102 34 V74 H18 V34 Z"
+        fill="url(#ramSpreaderFront)"
+        stroke="#536a85"
+        strokeWidth="0.75"
+      />
+
+      {/* Top Diffused RGB Lightbar */}
+      <rect x="20" y="28" width="80" height="5" rx="2.5" fill="url(#ramRgb)" />
+      {animate && (
+        <motion.rect
+          x="20"
+          y="28"
+          width="80"
+          height="5"
+          rx="2.5"
+          fill="#ffffff"
+          opacity={0.3}
+          animate={{ opacity: [0.15, 0.55, 0.15] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      )}
+
+      {/* Heat spreader decorative ridges and facets */}
+      <g stroke="#33465e" strokeWidth="1.5">
+        <line x1="26" y1="42" x2="42" y2="42" />
+        <line x1="26" y1="48" x2="42" y2="48" />
+        <line x1="26" y1="54" x2="42" y2="54" />
+        <line x1="78" y1="42" x2="94" y2="42" />
+        <line x1="78" y1="48" x2="94" y2="48" />
+        <line x1="78" y1="54" x2="94" y2="54" />
+      </g>
+
+      {/* Center Metal Badge */}
+      <rect x="46" y="40" width="28" height="18" rx="2" fill="#0b131c" stroke="#cd4811" strokeWidth="1" />
+      <text x="49" y="52" fontSize="6" fill="#ffdbd0" fontWeight="bold" fontFamily="sans-serif">DDR5</text>
+      <text x="49" y="56" fontSize="3.5" fill="#38bdf8" fontWeight="bold" fontFamily="monospace">6000MHz</text>
+
+      {/* Specular Glint line across heat spreader */}
+      <line x1="20" y1="36" x2="100" y2="36" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.4" strokeLinecap="round" />
+
+      {/* Gold-Plated Edge Connector (Fingers) */}
+      <rect x="22" y="74" width="76" height="7" fill="url(#ramGold)" rx="1" />
+
+      {/* Gold Contact Pin Grooves */}
+      <g stroke="#78350f" strokeWidth="0.75" strokeLinecap="round">
+        {Array.from({ length: 22 }).map((_, i) => (
+          <line key={i} x1={24 + i * 3.3} y1="74" x2={24 + i * 3.3} y2="80" />
+        ))}
+      </g>
+
+      {/* Center Keying Notch (DDR5 Key offset) */}
+      <rect x="54" y="72" width="6" height="11" fill="#0b1c30" rx="1.5" />
+    </g>
+  </svg>
+);
+
+// 11. GRAPHICS CARD 3D (Dedicated GPU with Dual Axial Fans & PCIe Interface)
+export const GpuCard3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="gpuShroud" x1="16" y1="28" x2="108" y2="84" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#25374d" />
+        <stop offset="50%" stopColor="#1a2736" />
+        <stop offset="100%" stopColor="#0b131c" />
+      </linearGradient>
+      <linearGradient id="gpuBracket" x1="14" y1="20" x2="20" y2="92" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#e2e8f0" />
+        <stop offset="50%" stopColor="#94a3b8" />
+        <stop offset="100%" stopColor="#475569" />
+      </linearGradient>
+      <linearGradient id="copperPipe" x1="28" y1="36" x2="98" y2="36" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#f59e0b" />
+        <stop offset="50%" stopColor="#d97706" />
+        <stop offset="100%" stopColor="#b45309" />
+      </linearGradient>
+      <linearGradient id="fanBlades" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#33465e" />
+        <stop offset="100%" stopColor="#0f172a" />
+      </linearGradient>
+      <radialGradient id="gpuFloorShadow" cx="60" cy="106" r="46" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="gpuLogoGlow" cx="60" cy="34" r="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#cd4811" stopOpacity="0.4" />
+        <stop offset="100%" stopColor="#cd4811" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="46" ry="6" fill="url(#gpuFloorShadow)" />
+
+    {/* Left Stainless Steel I/O Bracket */}
+    <rect x="14" y="24" width="6" height="66" rx="2" fill="url(#gpuBracket)" stroke="#334155" strokeWidth="0.75" />
+    <rect x="15" y="32" width="4" height="6" rx="1" fill="#0f172a" />
+    <rect x="15" y="44" width="4" height="8" rx="1" fill="#0f172a" />
+    <rect x="15" y="58" width="4" height="8" rx="1" fill="#0f172a" />
+
+    {/* Copper Heatpipe visible at top edge */}
+    <path d="M26 33 H98" stroke="url(#copperPipe)" strokeWidth="3" strokeLinecap="round" />
+
+    {/* Aluminum Heatsink Fin Array */}
+    <g stroke="#64748b" strokeWidth="1" strokeOpacity="0.5">
+      {Array.from({ length: 28 }).map((_, i) => (
+        <line key={i} x1={24 + i * 2.8} y1="36" x2={24 + i * 2.8} y2="80" />
+      ))}
+    </g>
+
+    {/* Matte Dark Armor Shroud with Angular Geometric Accents */}
+    <path
+      d="M20 30 H104 C107 30 109 32 109 35 V76 C109 79 107 81 104 81 H20 V30 Z"
+      fill="url(#gpuShroud)"
+      stroke="#3b526d"
+      strokeWidth="1"
+    />
+
+    {/* Glowing Brand Nameplate on Top Edge */}
+    <rect x="42" y="29" width="36" height="7" rx="2" fill="#090d16" stroke="#cd4811" strokeWidth="0.75" />
+    <circle cx="60" cy="32" r="10" fill="url(#gpuLogoGlow)" />
+    <text x="47" y="34.5" fontSize="4.5" fill="#ffdbd0" fontWeight="bold">GEFORCE RTX</text>
+
+    {/* Left Axial Cooling Fan */}
+    <g transform="translate(42, 56)">
+      <circle cx="0" cy="0" r="17" fill="#0a0f18" stroke="#1e293b" strokeWidth="1.5" />
+      <circle cx="0" cy="0" r="15" fill="#131c28" />
+
+      {animate ? (
+        <motion.g
+          animate={{ rotate: 360 }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+        >
+          {Array.from({ length: 9 }).map((_, i) => (
+            <path
+              key={i}
+              d="M0 -3 C4 -8 11 -12 14 -7 C12 -4 8 -2 0 0 Z"
+              fill="url(#fanBlades)"
+              stroke="#33465e"
+              strokeWidth="0.5"
+              transform={`rotate(${i * 40})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="5" fill="#213145" stroke="#38bdf8" strokeWidth="0.75" />
+          <circle cx="0" cy="0" r="2" fill="#38bdf8" />
+        </motion.g>
+      ) : (
+        <g>
+          {Array.from({ length: 9 }).map((_, i) => (
+            <path
+              key={i}
+              d="M0 -3 C4 -8 11 -12 14 -7 C12 -4 8 -2 0 0 Z"
+              fill="url(#fanBlades)"
+              stroke="#33465e"
+              strokeWidth="0.5"
+              transform={`rotate(${i * 40})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="5" fill="#213145" stroke="#38bdf8" strokeWidth="0.75" />
+        </g>
+      )}
+    </g>
+
+    {/* Right Axial Cooling Fan */}
+    <g transform="translate(82, 56)">
+      <circle cx="0" cy="0" r="17" fill="#0a0f18" stroke="#1e293b" strokeWidth="1.5" />
+      <circle cx="0" cy="0" r="15" fill="#131c28" />
+
+      {animate ? (
+        <motion.g
+          animate={{ rotate: 360 }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+        >
+          {Array.from({ length: 9 }).map((_, i) => (
+            <path
+              key={i}
+              d="M0 -3 C4 -8 11 -12 14 -7 C12 -4 8 -2 0 0 Z"
+              fill="url(#fanBlades)"
+              stroke="#33465e"
+              strokeWidth="0.5"
+              transform={`rotate(${i * 40})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="5" fill="#213145" stroke="#cd4811" strokeWidth="0.75" />
+          <circle cx="0" cy="0" r="2" fill="#cd4811" />
+        </motion.g>
+      ) : (
+        <g>
+          {Array.from({ length: 9 }).map((_, i) => (
+            <path
+              key={i}
+              d="M0 -3 C4 -8 11 -12 14 -7 C12 -4 8 -2 0 0 Z"
+              fill="url(#fanBlades)"
+              stroke="#33465e"
+              strokeWidth="0.5"
+              transform={`rotate(${i * 40})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="5" fill="#213145" stroke="#cd4811" strokeWidth="0.75" />
+        </g>
+      )}
+    </g>
+
+    {/* Bottom PCIe x16 Gold Interface Edge */}
+    <rect x="24" y="81" width="56" height="6" fill="#fbbf24" stroke="#b45309" strokeWidth="0.5" rx="0.5" />
+    <rect x="36" y="81" width="3" height="7" fill="#0b1c30" />
+    <g stroke="#78350f" strokeWidth="0.5">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <line key={i} x1={25 + i * 3.4} y1="81" x2={25 + i * 3.4} y2="86" />
+      ))}
+    </g>
+
+    {/* Angular Accent Stripes */}
+    <path d="M58 43 L63 43 L68 70 L63 70 Z" fill="#0059bb" fillOpacity="0.75" />
+    <path d="M63 43 L68 43 L73 70 L68 70 Z" fill="#cd4811" fillOpacity="0.85" />
+  </svg>
+);

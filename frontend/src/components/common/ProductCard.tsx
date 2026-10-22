@@ -3,6 +3,7 @@ import type { ProductItem } from '../../types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/Icon';
+import { Icon3D } from '../icons3d';
 import { cn } from '../../lib/utils';
 import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
@@ -48,7 +49,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <div
       className={cn(
-        'bg-white rounded-2xl p-5 border border-[#e5eeff] shadow-xs hover:border-[#0059bb]/40 hover:shadow-[0_16px_32px_-12px_rgba(0,89,187,0.12)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between group relative overflow-hidden h-full',
+        'specular-shine bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-[#e2edff] shadow-xs hover:border-[#0059bb]/50 hover:shadow-[0_20px_40px_-15px_rgba(0,89,187,0.16)] hover:-translate-y-1.5 transition-all duration-300 ease-out flex flex-col justify-between group relative overflow-hidden h-full transform-gpu',
         className
       )}
     >
@@ -58,31 +59,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Badge
             variant={product.condition === 'Brand New' ? 'primary' : 'orange'}
             size="sm"
-            className="text-[10px] font-bold"
+            className="text-[10px] font-bold shadow-2xs"
           >
             {product.condition}
           </Badge>
-          <span className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider bg-[#f8f9ff] px-2 py-0.5 rounded border border-[#e5eeff]">
+          <span className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider bg-[#f8f9ff] px-2 py-0.5 rounded-md border border-[#e2edff] shadow-2xs">
             {product.brand}
           </span>
         </div>
 
         {/* Visual Showcase (Image or Stylized Tech Icon) */}
-        <div className="w-full h-40 rounded-xl bg-gradient-to-b from-[#f8faff] to-[#eff4ff] flex items-center justify-center p-3 mb-4 relative overflow-hidden border border-[#f0f4fa]">
+        <div className="w-full h-40 rounded-xl bg-gradient-to-b from-[#f8faff] via-[#eff4ff] to-[#e8f1ff] flex items-center justify-center p-3 mb-4 relative overflow-hidden border border-[#dce9ff] shadow-inner">
           {product.image ? (
             <img
               src={product.image}
               alt={product.name}
-              className="max-h-full max-w-full object-contain transform-gpu group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              className="max-h-full max-w-full object-contain transform-gpu group-hover:scale-105 transition-transform duration-500 ease-out"
               loading="lazy"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-[#0059bb]">
-              <Icon
-                name={product.icon || 'inventory_2'}
-                className="text-[48px] opacity-80 group-hover:scale-105 transition-transform duration-300 ease-out"
+            <div className="flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-300">
+              <Icon3D
+                name={product.icon || product.category || 'package'}
+                size={64}
+                glow={true}
+                interactive={true}
+                alt={product.name}
               />
-              <span className="text-[10px] text-[#717786] font-semibold mt-1">
+              <span className="text-[10px] text-[#717786] font-semibold mt-2">
                 {product.category}
               </span>
             </div>
@@ -92,16 +96,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className="absolute bottom-2 left-2">
             <span
               className={cn(
-                'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md',
+                'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md shadow-2xs',
                 product.inStock
-                  ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
-                  : 'bg-rose-500/10 text-rose-700 border border-rose-500/20'
+                  ? 'bg-emerald-500/15 text-emerald-800 border border-emerald-500/30'
+                  : 'bg-rose-500/15 text-rose-800 border border-rose-500/30'
               )}
             >
               <span
                 className={cn(
                   'w-1.5 h-1.5 rounded-full',
-                  product.inStock ? 'bg-emerald-500' : 'bg-rose-500'
+                  product.inStock ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
                 )}
               />
               {product.inStock ? 'In Stock (Bengaluru)' : 'Procurement Available'}

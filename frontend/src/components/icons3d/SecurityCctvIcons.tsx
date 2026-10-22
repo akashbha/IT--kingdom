@@ -274,3 +274,91 @@ export const LockPrivacy3D: React.FC<SvgProps> = () => (
     <text x="36" y="91" fontSize="4.5" fill="#94a3b8" fontWeight="bold">AIR-GAPPED · 256-BIT</text>
   </svg>
 );
+
+// 4. DOME CCTV CAMERA 3D (Commercial Ceiling/Wall 4K Vandal-Proof Dome Camera)
+export const DomeCamera3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="domeMount" x1="20" y1="28" x2="100" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#f8fafc" />
+        <stop offset="45%" stopColor="#e2e8f0" />
+        <stop offset="85%" stopColor="#94a3b8" />
+        <stop offset="100%" stopColor="#64748b" />
+      </linearGradient>
+      <radialGradient id="smokedDome" cx="60" cy="62" r="34" fx="55" fy="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#334155" stopOpacity="0.85" />
+        <stop offset="45%" stopColor="#1e293b" stopOpacity="0.92" />
+        <stop offset="85%" stopColor="#0f172a" />
+        <stop offset="100%" stopColor="#020617" />
+      </radialGradient>
+      <radialGradient id="domeFloorShadow" cx="60" cy="106" r="42" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="domeSheen" x1="38" y1="44" x2="82" y2="76" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+        <stop offset="40%" stopColor="#ffffff" stopOpacity="0.1" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="42" ry="6" fill="url(#domeFloorShadow)" />
+
+    {/* Outer Flange Mount Base (Ceiling / Junction plate) */}
+    <ellipse cx="60" cy="36" rx="46" ry="14" fill="url(#domeMount)" stroke="#94a3b8" strokeWidth="1" />
+    <ellipse cx="60" cy="38" rx="40" ry="11" fill="#cbd5e1" stroke="#64748b" strokeWidth="0.75" />
+
+    {/* Screw caps on mounting ring */}
+    <circle cx="24" cy="36" r="2.5" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
+    <circle cx="96" cy="36" r="2.5" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
+    <circle cx="60" cy="46" r="2" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
+
+    {/* Smoked Optical Polycarbonate Dome Hemisphere */}
+    <path
+      d="M26 38 C26 70 41 94 60 94 C79 94 94 70 94 38 Z"
+      fill="url(#smokedDome)"
+      stroke="#475569"
+      strokeWidth="1.2"
+    />
+
+    {/* Internal Motorized Gimbal Eyeball visible through dark dome */}
+    <g transform="translate(60, 60)">
+      {/* Eyeball Housing */}
+      <circle cx="0" cy="0" r="20" fill="#0f172a" stroke="#334155" strokeWidth="1" />
+
+      {/* IR Night-Vision Array Ring (8 LEDs) */}
+      {Array.from({ length: 8 }).map((_, i) => {
+        const angle = (i * 45 * Math.PI) / 180;
+        const x = Math.cos(angle) * 14;
+        const y = Math.sin(angle) * 14;
+        return <circle key={i} cx={x} cy={y} r="1.5" fill="#ef4444" fillOpacity="0.85" />;
+      })}
+
+      {/* 4K Multi-coated Glass Objective Lens */}
+      <circle cx="0" cy="0" r="9" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+      <circle cx="0" cy="0" r="5" fill="#0c1e33" />
+      <circle cx="-2" cy="-2" r="1.5" fill="#ffffff" />
+    </g>
+
+    {/* Dome Specular Curved Reflection Arc (Glass Sheen) */}
+    <path
+      d="M34 46 C34 68 45 84 58 86 C50 82 42 70 42 50 Z"
+      fill="url(#domeSheen)"
+    />
+
+    {/* Live Status LED */}
+    {animate ? (
+      <motion.circle
+        cx="82"
+        cy="44"
+        r="2"
+        fill="#10b981"
+        animate={{ opacity: [1, 0.3, 1] }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+    ) : (
+      <circle cx="82" cy="44" r="2" fill="#10b981" />
+    )}
+  </svg>
+);

@@ -20,6 +20,7 @@ import { useSettings } from '../context/SettingsContext';
 import { parseServiceAreas } from '../config/areas';
 import { fetchServices, type PublicServiceItem } from '../lib/content';
 import { Icon } from './ui/Icon';
+import { Icon3D } from './icons3d';
 
 interface RepairBookingModalProps {
   isOpen: boolean;
@@ -448,7 +449,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
         theme="navy"
         title={step === 4 ? 'Diagnostic Appointment Confirmed!' : 'Book a Diagnostic Visit'}
         subtitle="Hardware Diagnostics · Bengaluru"
-        icon={<Icon name="build" className="text-[22px]" />}
+        icon={<Icon3D name="tools" size={26} interactive={false} alt="Repair Diagnostics" />}
         onClose={handleResetAndClose}
       />
 
@@ -620,7 +621,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#d8e2ff] text-[#0059bb] flex items-center justify-center">
-                        <Icon name="two_wheeler" className="text-[22px]" />
+                        <Icon3D name="delivery" size={28} interactive={false} alt="Doorstep Pickup" />
                       </div>
                       <Badge variant="success" size="sm">
                         Doorstep
@@ -645,7 +646,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#ffdbd0] text-[#a73400] flex items-center justify-center">
-                        <Icon name="storefront" className="text-[22px]" />
+                        <Icon3D name="storefront" size={28} interactive={false} alt="Walk-in Diagnostic Hub" />
                       </div>
                       <Badge variant="surface" size="sm">
                         Centre Desk
@@ -670,7 +671,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="w-9 h-9 rounded-lg bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center">
-                        <Icon name="devices" className="text-[22px]" />
+                        <Icon3D name="laptop" size={28} interactive={false} alt="Device Diagnostics" />
                       </div>
                       <Badge variant="primary" size="sm">
                         Online
@@ -1106,7 +1107,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
           {step === 4 && (
             <div className="text-center py-4 space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-                <Icon name="verified" className="text-[36px]" />
+                <Icon3D name="verified" size={56} glow={true} alt="Booking Confirmed" />
               </div>
               <div>
                 <Badge

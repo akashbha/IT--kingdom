@@ -263,3 +263,152 @@ export const Server3D: React.FC<SvgProps> = ({ animate = true }) => (
     )}
   </svg>
 );
+
+// 4. CLOUD INFRASTRUCTURE 3D (Enterprise Cloud Network with Encrypted Sync & Orbiting Nodes)
+export const Cloud3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="cloudBody" x1="24" y1="28" x2="96" y2="88" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38bdf8" />
+        <stop offset="35%" stopColor="#0059bb" />
+        <stop offset="85%" stopColor="#1e293b" />
+        <stop offset="100%" stopColor="#0f172a" />
+      </linearGradient>
+      <linearGradient id="cloudHighlight" x1="30" y1="28" x2="80" y2="55" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.65" />
+        <stop offset="50%" stopColor="#ffffff" stopOpacity="0.1" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+      <radialGradient id="cloudFloorShadow" cx="60" cy="106" r="44" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="cloudPulseGlow" cx="60" cy="56" r="42" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0059bb" stopOpacity="0.35" />
+        <stop offset="100%" stopColor="#0059bb" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="44" ry="6" fill="url(#cloudFloorShadow)" />
+
+    {/* Ambient Glow */}
+    <circle cx="60" cy="56" r="38" fill="url(#cloudPulseGlow)" />
+
+    {/* Orbit Ring */}
+    <ellipse cx="60" cy="62" rx="46" ry="16" stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.6" />
+
+    {/* Orbiting Satellite Data Node 1 */}
+    {animate ? (
+      <motion.g
+        animate={{ x: [-35, 35, -35], y: [-6, 6, -6], scale: [0.9, 1.1, 0.9] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <circle cx="60" cy="62" r="4.5" fill="#cd4811" stroke="#ffdbd0" strokeWidth="1" />
+      </motion.g>
+    ) : (
+      <circle cx="26" cy="58" r="4.5" fill="#cd4811" stroke="#ffdbd0" strokeWidth="1" />
+    )}
+
+    {/* Main 3D Volumetric Cloud Formation */}
+    <path
+      d="M38 78 C28 78 20 70 20 60 C20 52 26 44 34 43 C36 33 46 26 58 26 C70 26 80 34 83 44 C93 45 100 52 100 62 C100 71 92 78 82 78 Z"
+      fill="url(#cloudBody)"
+      stroke="#536a85"
+      strokeWidth="1.2"
+    />
+
+    {/* Top Glass Specular Highlight Arc */}
+    <path
+      d="M36 43 C42 32 54 28 66 30 C76 32 82 38 82 44 C76 38 64 34 50 36 C42 37 38 40 36 43 Z"
+      fill="url(#cloudHighlight)"
+    />
+
+    {/* Data Circuit Matrix Lines on Cloud Face */}
+    <g stroke="#38bdf8" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.75">
+      <path d="M42 62 H54 L60 56 H72" />
+      <circle cx="42" cy="62" r="2" fill="#38bdf8" />
+      <circle cx="72" cy="56" r="2" fill="#38bdf8" />
+      <path d="M48 70 H64 L70 66" />
+      <circle cx="48" cy="70" r="1.5" fill="#38bdf8" />
+      <circle cx="70" cy="66" r="1.5" fill="#38bdf8" />
+    </g>
+
+    {/* Center High-Security Padlock / Shield Hologram */}
+    <rect x="54" y="60" width="14" height="12" rx="3" fill="#0b1c30" stroke="#cd4811" strokeWidth="1" />
+    <path d="M57 60 V56 C57 53.5 63 53.5 63 56 V60" stroke="#ffdbd0" strokeWidth="1.5" fill="none" />
+    <circle cx="61" cy="66" r="1.5" fill="#cd4811" />
+  </svg>
+);
+
+// 5. ACCESS POINT 3D (Enterprise Wi-Fi 6 Mesh Disc with Radiant Blue Halo Ring)
+export const AccessPoint3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="apDisc" x1="20" y1="28" x2="100" y2="88" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="40%" stopColor="#f1f5f9" />
+        <stop offset="80%" stopColor="#cbd5e1" />
+        <stop offset="100%" stopColor="#94a3b8" />
+      </linearGradient>
+      <radialGradient id="apHalo" cx="60" cy="58" r="18" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38bdf8" />
+        <stop offset="70%" stopColor="#0059bb" />
+        <stop offset="100%" stopColor="#0059bb" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="apFloorShadow" cx="60" cy="106" r="44" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="44" ry="6" fill="url(#apFloorShadow)" />
+
+    {/* Base Ring / Mounting Bracket */}
+    <ellipse cx="60" cy="62" rx="46" ry="24" fill="#64748b" stroke="#334155" strokeWidth="1" />
+
+    {/* Sleek Aerodynamic Disc Dome (Convex 3D Lens) */}
+    <ellipse cx="60" cy="58" rx="44" ry="22" fill="url(#apDisc)" stroke="#94a3b8" strokeWidth="1" />
+
+    {/* Inner Concentric Bevel Step */}
+    <ellipse cx="60" cy="58" rx="32" ry="16" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.75" />
+
+    {/* Center Radiant LED Halo Ring */}
+    <ellipse cx="60" cy="58" rx="14" ry="7" fill="#0b1c30" stroke="#38bdf8" strokeWidth="1.5" />
+    <circle cx="60" cy="58" r="12" fill="url(#apHalo)" opacity="0.4" />
+
+    {/* Animated Center Status Glow */}
+    {animate ? (
+      <motion.ellipse
+        cx="60"
+        cy="58"
+        rx="10"
+        ry="5"
+        fill="#38bdf8"
+        animate={{ opacity: [0.4, 0.95, 0.4] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      />
+    ) : (
+      <ellipse cx="60" cy="58" rx="10" ry="5" fill="#38bdf8" />
+    )}
+
+    {/* Radiating Wi-Fi Wave Arcs */}
+    {animate && (
+      <g stroke="#0059bb" strokeLinecap="round" fill="none">
+        <motion.path
+          d="M44 26 C54 22 66 22 76 26"
+          strokeWidth="2"
+          animate={{ opacity: [0.2, 0.9, 0.2] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.path
+          d="M36 18 C50 12 70 12 84 18"
+          strokeWidth="1.5"
+          animate={{ opacity: [0.1, 0.7, 0.1] }}
+          transition={{ duration: 1.8, delay: 0.3, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </g>
+    )}
+  </svg>
+);

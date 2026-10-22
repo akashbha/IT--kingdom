@@ -81,7 +81,24 @@ export type Icon3DName =
   | 'message_circle'
   | 'token'
   | 'manage_search'
-  | 'search';
+  | 'search'
+  | 'gpu'
+  | 'graphics'
+  | 'graphics_card'
+  | 'ram_stick'
+  | 'memory_stick'
+  | 'ddr4'
+  | 'ddr5'
+  | 'dome_camera'
+  | 'dome_cctv'
+  | 'cloud'
+  | 'cloud_queue'
+  | 'cloud_done'
+  | 'access_point'
+  | 'wifi_tethering'
+  | 'cartridge'
+  | 'toner'
+  | 'toner_cartridge';
 
 export interface Icon3DProps {
   /**

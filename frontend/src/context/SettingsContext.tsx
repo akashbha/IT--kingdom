@@ -14,9 +14,9 @@ const SettingsContext = createContext<SettingsContextType>({
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<SiteSettings>(FALLBACK_SETTINGS);
 
-  const loadSettings = async () => {
+  const loadSettings = async (forceRefresh: boolean = false) => {
     try {
-      const data = await fetchSettings();
+      const data = await fetchSettings(forceRefresh);
       if (data) {
         setSettings(data);
       }
@@ -27,10 +27,21 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     loadSettings();
+
+    const handleUpdated = () => {
+      loadSettings(true);
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('itk-content-updated', handleUpdated);
+      return () => {
+        window.removeEventListener('itk-content-updated', handleUpdated);
+      };
+    }
   }, []);
 
   return (
-    <SettingsContext.Provider value={{ settings, refreshSettings: loadSettings }}>
+    <SettingsContext.Provider value={{ settings, refreshSettings: () => loadSettings(true) }}>
       {children}
     </SettingsContext.Provider>
   );

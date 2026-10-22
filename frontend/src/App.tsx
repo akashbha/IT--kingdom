@@ -30,7 +30,7 @@ const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
-import { fetchPosts, fetchProducts } from './lib/content';
+import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
 import type { BlogPost } from './types';
 
 // Code-split admin bundle: loads only when navigating to /admin or #/admin
@@ -80,13 +80,23 @@ export default function App() {
   const [products, setProducts] = useState<any[]>([]);
 
   useEffect(() => {
-    fetchPosts().then((posts) => {
-      if (posts && posts.length > 0) setBlogPosts(posts);
-    }).catch((e) => console.debug('Posts fetch note:', e));
+    const refreshData = (forceRefresh = false) => {
+      fetchPosts(forceRefresh).then((posts) => {
+        if (posts && posts.length > 0) setBlogPosts(posts);
+      }).catch((e) => console.debug('Posts fetch note:', e));
 
-    fetchProducts().then((prods) => {
-      if (prods && prods.length > 0) setProducts(prods);
-    }).catch((e) => console.debug('Products fetch note:', e));
+      fetchProducts(forceRefresh).then((prods) => {
+        if (prods && prods.length > 0) setProducts(prods);
+      }).catch((e) => console.debug('Products fetch note:', e));
+    };
+
+    refreshData();
+
+    const handleUpdated = () => refreshData(true);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('itk-content-updated', handleUpdated);
+      return () => window.removeEventListener('itk-content-updated', handleUpdated);
+    }
   }, []);
 
   // Modals & Drawers
@@ -157,6 +167,7 @@ export default function App() {
       >
         <AdminDashboard
           onBackToSite={() => {
+            invalidateContentCache();
             window.location.hash = '';
             navigate('/');
           }}

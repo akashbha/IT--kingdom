@@ -17,6 +17,7 @@ import { Marquee } from '../components/ui/marquee';
 import { Tilt } from '../components/ui/tilt';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { TextEffect } from '../components/ui/text-effect';
+import { DiagnosticBenchCarousel } from '../components/common/DiagnosticBenchCarousel';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { ServiceCard } from '../components/common/ServiceCard';
 import { TrustBadgeBar } from '../components/common/TrustBadgeBar';
@@ -26,9 +27,10 @@ import { isClaimConfirmed } from '../config/claims';
 import { ArticleCard } from '../components/common/ArticleCard';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackServiceInteraction, trackServiceAreaCheck } from '../lib/analytics';
-import { ArrowRight, Star, MapPin, CheckCircle2, Search } from 'lucide-react';
+import { ArrowRight, Star, MapPin, CheckCircle2, Search, Sparkles, ChevronDown } from 'lucide-react';
 import { Icon } from '../components/ui/Icon';
 import { Icon3D } from '../components/icons3d';
+import { ContinuousGuideSpline } from '../components/common/ContinuousGuideSpline';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -207,7 +209,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const homeSchema = [localBusinessSchema, websiteSchema];
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full relative">
       <SEO
         title="Laptop Repair & IT Services in Bengaluru | IT Kingdom"
         description="Laptop repair, CCTV installation, networking, and IT hardware support for homes and businesses across Bengaluru. On-site service and diagnostics."
@@ -215,25 +217,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         schema={homeSchema}
       />
 
+      {/* Cinematic Continuous Guide Spline (OneTake Continuous Motion Anchor) */}
+      <ContinuousGuideSpline />
+
       {/* 2 & 3: HERO SECTION WITH SONAR GRID RADAR MATRIX & PRIMARY CTAs */}
       <SonarGrid
         id="hero-radar-matrix"
-        className="relative w-full bg-gradient-to-b from-[#eff4ff] via-[#f8f9ff] to-[#f8f9ff] overflow-hidden"
+        className="relative w-full bg-gradient-to-b from-[#eaf2ff] via-[#f4f7ff] to-[#f8f9ff] overflow-hidden"
         color="#0059bb"
-        baseOpacity={0.13}
-        ringWidth={100}
-        speed={180}
-        amplitude={1.25}
-        pingEvery={3.4}
+        baseOpacity={0.15}
+        ringWidth={110}
+        speed={160}
+        amplitude={1.35}
+        pingEvery={3.2}
         interactive={true}
         pingArea={[0.08, 0.1, 0.92, 0.85]}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_65%_55%_at_40%_45%,rgba(248,249,255,0.88)_0%,rgba(248,249,255,0.5)_65%,transparent_100%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_45%_40%,rgba(248,249,255,0.85)_0%,rgba(248,249,255,0.45)_65%,transparent_100%)]"
         />
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#adc7ff]/18 blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -left-20 w-80 h-80 rounded-full bg-[#ffb59d]/20 blur-3xl pointer-events-none" />
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#adc7ff]/25 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-20 w-80 h-80 rounded-full bg-[#ffb59d]/22 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 lg:px-8 pt-6 lg:pt-10 pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -248,8 +253,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 pingColor="bg-[#a73400]"
                 className="bg-[#d3e4fe] text-[#0b1c30] px-3.5 py-1.5 shadow-2xs border-[#cbdbf5]"
               >
-                <span className="text-xs font-bold tracking-wide">
-                  ⚡ Laptop Repair &amp; IT Hardware Support in Bengaluru
+                <span className="text-xs font-bold tracking-wide flex items-center gap-1.5">
+                  <Sparkles className="size-3.5 text-[#cd4811] animate-pulse" />
+                  <span>Chip-Level Repair &amp; IT Hardware Infrastructure in Bengaluru</span>
                 </span>
               </Badge>
 
@@ -266,7 +272,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </TextEffect>
 
               <p className="text-sm sm:text-base text-[#414754] max-w-2xl leading-relaxed">
-                Laptop repair, office networking, and computer hardware sales for homes, offices, and growing businesses in Bengaluru.
+                Precision BGA rework, commercial office networking, and genuine IT computer hardware with GST invoicing for homes, offices, and enterprise teams across Bengaluru.
               </p>
 
               {/* Primary Service and Booking CTAs */}
@@ -276,7 +282,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   size="lg"
                   onClick={() => onOpenBooking()}
                   leftIcon={<Icon name="build" className="text-[20px]" />}
-                  className="px-6 py-3.5 text-sm font-bold shadow-md"
+                  className="px-6 py-3.5 text-sm font-bold shadow-md hover:shadow-lg active:scale-95 transition-all"
                 >
                   Book a Repair / Diagnostic Visit
                 </Button>
@@ -285,7 +291,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   size="lg"
                   onClick={() => onNavigate('shop')}
                   leftIcon={<Icon name="inventory_2" className="text-[20px]" />}
-                  className="px-6 py-3.5 text-sm font-semibold shadow-xs"
+                  className="px-6 py-3.5 text-sm font-semibold shadow-xs hover:shadow-md active:scale-95 transition-all"
                 >
                   Explore Hardware Shop
                 </Button>
@@ -304,36 +310,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </Button>
               </div>
 
-              {/* Fast Diagnostic Chips for Common Issues (Journey 1) */}
+              {/* Fast Diagnostic Chips for Common Issues (OneTake Tangible Micro-interactions) */}
               <div className="w-full pt-2">
-                <span className="text-[11px] font-bold text-[#49607e] uppercase tracking-wider block mb-2">
-                  Immediate Help for Common Issues:
+                <span className="text-[11px] font-bold text-[#49607e] uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0059bb]" />
+                  <span>Immediate Help for Common Issues:</span>
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { label: 'Screen Cracked / Flickering', price: 'Diagnostic Inspection', icon: 'laptop' },
                     { label: 'Liquid Damage / Dead Board', price: 'Board Diagnostics', icon: 'chip' },
-                    { label: 'Battery Swollen / Fast Drain', price: 'Battery Inspection', icon: 'laptop' },
-                    { label: 'Thermal Throttling / Fan Noise', price: 'Thermal Servicing', icon: 'tools' },
+                    { label: 'Battery Swollen / Fast Drain', price: 'Battery Inspection', icon: 'battery' },
+                    { label: 'Thermal Throttling / Fan Noise', price: 'Thermal Servicing', icon: 'fan' },
                   ].map((issue) => (
-                    <button
+                    <motion.button
                       key={issue.label}
                       type="button"
+                      whileHover={prefersReducedMotion ? {} : { scale: 1.03, y: -2 }}
+                      whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
+                      transition={{ type: 'spring', damping: 20, stiffness: 300 }}
                       onClick={() => {
                         trackServiceInteraction('book_click', issue.label);
                         onOpenBooking(issue.label);
                       }}
-                      className="inline-flex items-center gap-1.5 bg-white hover:bg-[#eff4ff] text-[#0b1c30] hover:text-[#0059bb] px-2.5 py-1.5 rounded-lg border border-[#dce9ff] text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer group"
+                      className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs hover:bg-[#eff4ff] text-[#0b1c30] hover:text-[#0059bb] px-2.5 py-1.5 rounded-lg border border-[#dce9ff] text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer group"
                     >
-                      <Icon
-                        name={issue.icon}
-                        className="text-[16px] text-[#0059bb] group-hover:scale-110 transition-transform"
-                      />
+                      <Icon3D name={issue.icon} size={20} interactive={false} alt={issue.label} />
                       <span>{issue.label}</span>
                       <span className="text-[10px] text-[#a73400] font-bold bg-[#fff0eb] px-1.5 py-0.5 rounded">
                         {issue.price}
                       </span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -345,17 +352,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               className="lg:col-span-5 relative"
             >
               <Tilt
-                rotationFactor={8}
+                rotationFactor={7}
                 glare={true}
-                glareOpacity={0.16}
+                glareOpacity={0.18}
                 perspective={1000}
                 className="w-full"
               >
                 <div
                   style={{ transformStyle: 'preserve-3d' }}
-                  className="bg-white p-4 rounded-2xl shadow-xl flex flex-col gap-4 relative z-10 border border-[#e5eeff] overflow-hidden"
+                  className="bg-white/95 backdrop-blur-md p-4.5 rounded-3xl shadow-2xl flex flex-col gap-4 relative z-10 border border-[#d8e2ff] overflow-hidden"
                 >
-                  <BorderBeam duration={10} rx={16} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
+                  <BorderBeam duration={9} rx={22} borderWidth={2.5} colorFrom="#0059bb" colorTo="#cd4811" />
 
                   {/* 3D Floating Diagnostic Bench Status Pill */}
                   <div
@@ -363,46 +370,33 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     className="flex items-center justify-between px-1"
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0059bb]">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Live Cleanroom Diagnostic Bench</span>
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse ring-2 ring-emerald-500/20" />
+                      <span>Cleanroom Diagnostic Bench</span>
                     </div>
-                    <Badge variant="surface" size="sm" className="text-[10px] font-bold">
-                      99.8% Precision Rework
+                    <Badge variant="surface" size="sm" className="text-[10px] font-bold shadow-2xs">
+                      Class-10,000 ESD Safe
                     </Badge>
                   </div>
 
-                  <div className="relative w-full h-64 rounded-xl overflow-hidden bg-slate-100">
-                    <img
-                      className="w-full h-full object-cover transform-gpu"
-                      alt="Electronics diagnostics in Bengaluru showing a technician working on a disassembled laptop board."
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXRkowc8HMAJuHtDVDh9JdsAdGDiHSG9iAAytkxHm3aLB3g3P4fXC6BPU13p_q-XJYPzFHlmBfHmRQb625R3OstPJJD5t0-KOT2htIVoxLTUP-51rxWPVjyQOwH0Ov9GiqF3Vvtx_jOsoz-tr8jdQMRBgbzLhlv83tmYHg3CWM21qfjKtIWfzAbuJFRAh0YRErv2Xw5LSS9mhsVo-V5tCkLfvC-ge_KI1i1F0zQSoEnpi9_MUznk74uA"
-                    />
-                    <div
-                      style={{ transform: 'translateZ(24px)' }}
-                      className="absolute bottom-2 left-2 bg-[#213145]/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 shadow-md"
-                    >
-                      <Icon name="verified" className="text-[14px] text-[#ffdbd0]" />
-                      <span>Class-10,000 Precision BGA Rework Station</span>
-                    </div>
-                  </div>
+                  <DiagnosticBenchCarousel />
 
                   {/* Live Availability Floating Strip */}
                   <div
                     style={{ transform: 'translateZ(18px)' }}
-                    className="bg-[#eff4ff] p-3 rounded-xl flex items-center justify-between border border-[#dce9ff] shadow-2xs"
+                    className="bg-gradient-to-r from-[#eff4ff] to-[#e5eeff] p-3 rounded-2xl flex items-center justify-between border border-[#dce9ff] shadow-2xs"
                   >
                     <div className="flex items-center gap-3">
-                      <Icon name="two_wheeler" className="text-[#0059bb] text-[22px]" />
+                      <Icon3D name="delivery" size={28} interactive={false} alt="Rapid Pickups" />
                       <div>
-                        <div className="text-xs font-bold text-[#0b1c30]">Bengaluru Rapid Pickups</div>
-                        <div className="text-[11px] text-[#414754]">Technicians deployed across West, South &amp; East zones</div>
+                        <div className="text-xs font-bold text-[#0b1c30]">Bengaluru Rapid Dispatch</div>
+                        <div className="text-[11px] text-[#414754]">Technicians on standby across East, South &amp; West zones</div>
                       </div>
                     </div>
                     <Badge
                       variant="primary"
                       hasPing={true}
                       size="sm"
-                      className="font-bold text-[10px]"
+                      className="font-bold text-[10px] shadow-xs"
                     >
                       Active Now
                     </Badge>
@@ -416,11 +410,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <motion.div {...enterAnimation(0.22)} className="mt-10">
             <TrustBadgeBar />
           </motion.div>
+
+          {/* Connected Transition Indicator to Next Section */}
+          <div className="mt-8 flex justify-center">
+            <a
+              href="#services-section"
+              aria-label="Scroll down to services"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#49607e] hover:text-[#0059bb] transition-colors py-1 px-3 rounded-full bg-white/70 backdrop-blur-xs border border-[#dce9ff] shadow-2xs hover:shadow-xs group cursor-pointer"
+            >
+              <span>Explore Diagnostic &amp; Hardware Capabilities</span>
+              <ChevronDown className="size-3.5 text-[#0059bb] group-hover:translate-y-0.5 transition-transform" />
+            </a>
+          </div>
         </div>
       </SonarGrid>
 
       {/* 5: CORE IT REPAIR AND SUPPORT SERVICES */}
-      <section className="w-full bg-[#eff4ff] py-14 border-t border-[#e5eeff]">
+      <section id="services-section" className="w-full bg-[#eff4ff] py-14 border-t border-[#e5eeff]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <SectionHeading
             badge="CORE SPECIALIZATIONS"
@@ -503,12 +509,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 { name: 'Dell EMC Enterprise Servers', icon: 'dns' },
                 { name: 'Lenovo ThinkPad Fleets', icon: 'computer' },
                 { name: 'HP Enterprise Workstations', icon: 'desktop_windows' },
-                { name: 'Cisco Enterprise Switches', icon: 'hub' },
+                { name: 'Cisco Enterprise Switches', icon: 'switch' },
                 { name: 'Ubiquiti UniFi Mesh Wi-Fi', icon: 'router' },
                 { name: 'Hikvision 4K IP CCTV Arrays', icon: 'videocam' },
-                { name: 'CP PLUS Surveillance Tech', icon: 'security' },
-                { name: 'Samsung V-NAND Pro SSDs', icon: 'memory' },
-                { name: 'Crucial & Kingston High-Speed RAM', icon: 'memory' },
+                { name: 'CP PLUS Surveillance Tech', icon: 'dome_camera' },
+                { name: 'Samsung V-NAND Pro SSDs', icon: 'ssd' },
+                { name: 'Crucial & Kingston High-Speed RAM', icon: 'ram' },
               ].map((brand) => (
                 <div
                   key={brand.name}

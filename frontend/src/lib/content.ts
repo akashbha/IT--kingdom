@@ -311,8 +311,11 @@ export async function fetchProducts(forceRefresh = false): Promise<PublicProduct
 }
 
 /**
- * Invalidate in-memory cache to force fresh data on next read
+ * Invalidate in-memory cache to force fresh data on next read and notify listeners
  */
 export function invalidateContentCache(): void {
   memoryCache.clear();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('itk-content-updated'));
+  }
 }

@@ -29,7 +29,7 @@ export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
       bg: 'bg-gradient-to-br from-[#eff6ff] to-[#dbeafe] border border-[#bfdbfe]',
     },
     {
-      icon: <Icon3D name="cloud" size={32} glow glowColor="#cd4811" alt="Clear Billing" />,
+      icon: <Icon3D name="invoice" size={32} glow glowColor="#cd4811" alt="Clear Billing" />,
       title: <div className="font-headline font-bold text-lg text-[#0b1c30]">Clear Billing</div>,
       subtitle: 'Itemized commercial invoices',
       bg: 'bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa]',
@@ -45,11 +45,11 @@ export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
       {items.map((item, idx) => (
         <div
           key={idx}
-          className="bg-white p-4.5 rounded-xl shadow-xs border border-[#e5eeff] flex items-center gap-4 hover:shadow-md hover:border-[#0059bb]/30 hover:-translate-y-0.5 transition-all duration-300 group"
+          className="glass-card-interactive specular-shine relative overflow-hidden p-4.5 rounded-2xl shadow-xs border border-[#e2edff] flex items-center gap-4 hover:shadow-lg hover:border-[#0059bb]/40 hover:-translate-y-1 transition-all duration-300 group cursor-default"
         >
           <div
             className={cn(
-              'w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300',
+              'w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 shadow-2xs transition-transform duration-300',
               item.bg
             )}
           >
@@ -57,8 +57,10 @@ export const TrustBadgeBar: React.FC<TrustBadgeBarProps> = ({ className }) => {
           </div>
           <div className="min-w-0">
             {item.title}
-            <div className="text-xs text-[#414754] truncate">{item.subtitle}</div>
+            <div className="text-xs text-[#414754] font-medium truncate mt-0.5">{item.subtitle}</div>
           </div>
+          {/* Subtle Ambient Specular Accent */}
+          <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/40 to-transparent rounded-bl-full pointer-events-none opacity-50" />
         </div>
       ))}
     </AnimatedGroup>

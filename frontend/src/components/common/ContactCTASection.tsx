@@ -1,7 +1,8 @@
 import React from 'react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Phone, MessageCircle, Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { BorderBeam } from '../ui/border-beam';
+import { Phone, MessageCircle, Calendar, MapPin, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { trackPhoneContactClick, trackWhatsAppClick } from '../../lib/analytics';
 
@@ -25,10 +26,12 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
   return (
     <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="bg-gradient-to-br from-[#213145] via-[#162744] to-[#0b1c30] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#314865] relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#1b2b3d] via-[#102137] to-[#071324] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#2b415e] relative overflow-hidden">
+          <BorderBeam duration={12} rx={24} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
+
           {/* Subtle Glows */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#0059bb]/25 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#cd4811]/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#0059bb]/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#cd4811]/18 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left text lockup */}

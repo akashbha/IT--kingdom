@@ -37,6 +37,8 @@ import { DashboardBlogView } from '../components/dashboard/DashboardBlogView';
 import { DashboardSettingsView } from '../components/dashboard/DashboardSettingsView';
 import { DashboardLoginView } from '../components/dashboard/DashboardLoginView';
 import { SEO } from '../components/SEO';
+import { invalidateContentCache } from '../lib/content';
+import { useSettings } from '../context/SettingsContext';
 
 export interface AdminDashboardProps {
   onBackToSite?: () => void;
@@ -146,6 +148,7 @@ function getActiveTabCategory(tab: TabType): string {
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { refreshSettings } = useSettings();
 
   // Authentication State
   const [sessionToken, setSessionToken] = useState<string | null>(getStoredSession);
@@ -656,6 +659,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       setSuccessBanner(`Hardware product "${draft.name}" saved to Google Sheets!`);
+      invalidateContentCache();
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error saving product: ${err?.message || 'Network error'}`);
@@ -690,6 +694,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       setSuccessBanner(`Hardware product "${product.name}" removed from inventory!`);
+      invalidateContentCache();
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error deleting product: ${err?.message || 'Network error'}`);
@@ -764,6 +769,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       setSuccessBanner(`Service "${draft.name}" saved to Google Sheets!`);
+      invalidateContentCache();
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error saving service: ${err?.message || 'Network error'}`);
@@ -880,6 +886,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       setSuccessBanner(`Article "${draft.title}" saved to Google Sheets as ${finalStatus}!`);
+      invalidateContentCache();
       setIsEditingPost(false);
       loadDashboardData(true);
     } catch (err: any) {
@@ -939,6 +946,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         [fieldName]: { type: 'success', msg: 'Saved to Sheet' },
       }));
       setSuccessBanner(`Setting "${fieldName}" saved to Google Sheets.`);
+      invalidateContentCache();
+      try {
+        await refreshSettings();
+      } catch (e) {
+        console.warn('Failed to refresh local settings context:', e);
+      }
       loadDashboardData(true);
     } catch (err: any) {
       setSettingStatusMsg((prev) => ({

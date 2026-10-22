@@ -22,6 +22,7 @@ import {
 import { AdminBooking, AdminLead, AdminJob, AdminContentProduct } from '../../services/sheetService';
 import { WorkspaceItem } from '../dashboard-sidebar';
 import { BrandLogo } from '../common/BrandLogo';
+import { Icon3D } from '../icons3d';
 
 interface DashboardOverviewProps {
   bookings: AdminBooking[];
@@ -142,8 +143,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Repair Bookings
             </span>
-            <div className="size-9 rounded-xl bg-blue-50 border border-blue-200 text-[#0059bb] flex items-center justify-center group-hover:scale-105 transition-transform">
-              <CalendarClock className="size-5" />
+            <div className="size-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+              <Icon3D name="tools" size={24} interactive={false} alt="Repair Bookings" />
             </div>
           </div>
 
@@ -172,8 +173,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               In-Lab Diagnostics
             </span>
-            <div className="size-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Cpu className="size-5" />
+            <div className="size-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+              <Icon3D name="diagnostics" size={24} interactive={false} alt="In-Lab Diagnostics" />
             </div>
           </div>
 

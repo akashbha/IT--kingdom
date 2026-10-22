@@ -12,6 +12,7 @@ import {
   getWhatsAppFallbackUrl,
 } from '../services/sheetService';
 import { Dialog, DialogHeader } from './ui/dialog';
+import { Icon3D } from './icons3d';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -76,6 +77,12 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
 
       if (res.locked) {
         setErrorMessage('Too many attempts, please call us');
+      } else if (res.error) {
+        if (res.error === 'NOT_CONNECTED') {
+          setErrorMessage(NOT_CONNECTED_MSG);
+        } else {
+          setErrorMessage(`Unable to connect to live repair database (${res.error}). Please try again or reach out on WhatsApp.`);
+        }
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Failed to track repair. Please check your connection.');
@@ -94,9 +101,31 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   const currentStatusNum = typeof trackResult?.status === 'number' ? trackResult.status : -1;
   const currentStatusLabel = STATUS_MAP[currentStatusNum] || 'In Progress';
 
+  const formatTimestamp = (raw?: string) => {
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+      try {
+        const d = new Date(raw);
+        if (!isNaN(d.getTime())) {
+          return new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          }).format(d);
+        }
+      } catch {}
+    }
+    return raw;
+  };
+
   return (
     <Dialog isOpen={isOpen} onClose={onClose} maxWidth="3xl">
       <DialogHeader
+        icon={<Icon3D name="token" size={26} interactive={false} alt="Track Reference" />}
         title="Live Repair Reference Status Tracker"
         subtitle="Repair Diagnostics Feed · Requires Reference & Registered Phone"
         onClose={onClose}
@@ -249,7 +278,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               {trackResult.updated && (
                 <div className="text-left md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
                   <span className="text-[11px] text-[#414754] block">Last Status Update:</span>
-                  <span className="text-xs font-semibold text-[#0b1c30]">{trackResult.updated}</span>
+                  <span className="text-xs font-semibold text-[#0b1c30]">{formatTimestamp(trackResult.updated)}</span>
                 </div>
               )}
             </div>
@@ -306,6 +335,37 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               </Button>
             </div>
           </motion.div>
+          ) : trackResult?.error ? (
+            <motion.div
+              key="server-error"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="text-center py-12 space-y-3"
+            >
+              <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                <AlertCircle className="size-8 text-amber-600" />
+              </div>
+              <h4 className="font-headline font-bold text-lg text-[#0b1c30]">
+                Tracking Service Temporarily Unavailable
+              </h4>
+              <p className="text-xs text-[#414754] max-w-sm mx-auto">
+                We could not connect to the repair status database. Please check your connection or speak directly with our engineers on WhatsApp.
+              </p>
+              <div className="pt-2 flex justify-center gap-2">
+                <a
+                  href={getWhatsAppFallbackUrl(
+                    `Hi IT Kingdom, I encountered an issue connecting to tracking for reference ${refNumber}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                >
+                  <MessageCircle className="size-4" />
+                  <span>Contact Helpdesk on WhatsApp</span>
+                </a>
+              </div>
+            </motion.div>
           ) : hasSearched ? (
             <motion.div
               key="not-found"
@@ -345,7 +405,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               exit={{ opacity: 0 }}
               className="text-center py-10 space-y-2 text-[#414754]"
             >
-              <Search className="size-9 text-[#0059bb] mx-auto opacity-75" />
+              <div className="flex justify-center mb-2"><Icon3D name="token" size={56} glow={true} alt="Track Reference" /></div>
               <h4 className="font-headline font-bold text-base text-[#0b1c30]">
                 Enter Your Reference &amp; Phone to Track
               </h4>

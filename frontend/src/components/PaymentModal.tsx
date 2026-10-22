@@ -27,6 +27,7 @@ import { Shield, CreditCard, Lock, CheckCircle2, XCircle, AlertCircle, Loader2, 
 import { Dialog, DialogHeader } from './ui/dialog';
 import { Button } from './ui/button';
 import { Icon } from './ui/Icon';
+import { Icon3D } from './icons3d';
 import { useRazorpay, getRazorpayKeyId } from '../hooks/useRazorpay';
 import { useSettings } from '../context/SettingsContext';
 import { FADE_UP_VARIANTS, STAGGER_CONTAINER, SPRING_PRESETS } from '../lib/motion';
@@ -81,9 +82,9 @@ const SecurityIllustration: React.FC<{ state: PaymentState }> = ({ state }) => {
   const shouldReduceMotion = useReducedMotion();
 
   const iconMap: Record<PaymentState, React.ReactNode> = {
-    idle: <Shield className="w-8 h-8 text-white" />,
+    idle: <Icon3D name="security" size={36} glow={false} alt="Secure Payment" />,
     loading: <Loader2 className="w-8 h-8 text-white animate-spin" />,
-    success: <CheckCircle2 className="w-8 h-8 text-white" />,
+    success: <Icon3D name="verified" size={36} glow={false} alt="Payment Success" />,
     failed: <XCircle className="w-8 h-8 text-white" />,
     cancelled: <AlertCircle className="w-8 h-8 text-white" />,
     pending: <Loader2 className="w-8 h-8 text-white animate-spin" />,

@@ -9,6 +9,7 @@ import { Popover } from './ui/popover';
 import { trackPhoneContactClick } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
+import { Icon3D } from './icons3d';
 import { cn } from '../lib/utils';
 
 interface NavbarProps {
@@ -128,12 +129,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Main Navigation Bar matching design with scroll elevation */}
+      {/* Main Navigation Bar with Cinematic Glass & Scroll Elevation */}
       <div
         className={`w-full transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.08)] border-b border-[#d8e2ff]'
-            : 'bg-white/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.06)] border-b border-[#e5eeff]'
+            ? 'bg-white/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,89,187,0.08)] border-b border-[#d8e2ff]'
+            : 'bg-white/85 backdrop-blur-lg shadow-[0_2px_12px_rgba(0,0,0,0.04)] border-b border-[#e5eeff]/90'
         } px-4 lg:px-8`}
       >
         <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-4">
@@ -274,8 +275,8 @@ onClick={() => {
                     }}
                     className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
-                      <Icon name="manage_search" className="text-[19px]" />
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD]">
+                      <Icon3D name="token" size={24} interactive={false} alt="Track Token" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
@@ -298,8 +299,8 @@ onClick={() => {
                     }}
                     className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
-                      <Icon name="build" className="text-[18px]" />
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD]">
+                      <Icon3D name="tools" size={24} interactive={false} alt="Book Diagnostic" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
@@ -322,8 +323,8 @@ onClick={() => {
                     }}
                     className="group w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors duration-180 hover:bg-[#F4F8FD] active:bg-[#EAF2FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD] group-hover:text-[#0549A5]">
-                      <Icon name="receipt_long" className="text-[18px]" />
+                    <div className="w-9 h-9 rounded-xl bg-[#EEF4FF] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0ECFD]">
+                      <Icon3D name="receipt" size={24} interactive={false} alt="GST Invoices" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-[13.5px] font-semibold text-[#1C2A3A] group-hover:text-[#075CC8] transition-colors leading-tight truncate">
@@ -368,7 +369,7 @@ onClick={() => {
                       }}
                       className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#ffdbd0] hover:text-[#a73400] flex items-center gap-2 font-medium cursor-pointer transition-colors text-[#cd4811]"
                     >
-                      <Icon name="payments" className="text-[18px]" />
+                      <Icon3D name="warranty" size={20} interactive={false} alt="Payment" />
                       <span>Pay Now via Razorpay</span>
                     </button>
                   )}
@@ -378,7 +379,7 @@ onClick={() => {
                 {settings.phone && (
                   <div className="pt-2.5 mt-1 border-t border-[#EEF4FF] text-[11.5px] text-[#607187] flex items-center justify-between">
                     <span className="flex items-center gap-1.5 font-medium">
-                      <Icon name="support_agent" className="text-[15px] text-[#075CC8]" />
+                      <Icon3D name="phone" size={18} interactive={false} alt="Direct Desk" />
                       <span>Direct Desk:</span>
                     </span>
                     <a

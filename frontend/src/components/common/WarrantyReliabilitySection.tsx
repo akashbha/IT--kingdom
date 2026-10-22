@@ -1,12 +1,13 @@
 import React from 'react';
 import { SectionHeading } from './SectionHeading';
 import { AnimatedGroup } from '../ui/animated-group';
+import { Icon3D } from '../icons3d';
 import { ShieldCheck, Cpu, Truck, Lock, CheckCircle2 } from 'lucide-react';
 
 export const WarrantyReliabilitySection: React.FC = () => {
   const pillars = [
     {
-      icon: <ShieldCheck className="size-6 text-[#0059bb]" />,
+      icon: <Icon3D name="warranty" size={32} glow glowColor="#0059bb" alt="Component Quality" />,
       badge: 'Component Quality',
       title: 'Tested Replacement Hardware',
       description:
@@ -14,7 +15,7 @@ export const WarrantyReliabilitySection: React.FC = () => {
       accent: 'border-l-4 border-l-[#0059bb]',
     },
     {
-      icon: <Cpu className="size-6 text-[#cd4811]" />,
+      icon: <Icon3D name="motherboard" size={32} glow glowColor="#cd4811" alt="Circuit Diagnostics" />,
       badge: 'Circuit Diagnostics',
       title: 'Board & Component Inspection',
       description:
@@ -22,7 +23,7 @@ export const WarrantyReliabilitySection: React.FC = () => {
       accent: 'border-l-4 border-l-[#cd4811]',
     },
     {
-      icon: <Lock className="size-6 text-[#0059bb]" />,
+      icon: <Icon3D name="lock" size={32} glow glowColor="#0059bb" alt="Data Privacy" />,
       badge: 'Data Privacy',
       title: 'Confidentiality & Privacy',
       description:
@@ -30,7 +31,7 @@ export const WarrantyReliabilitySection: React.FC = () => {
       accent: 'border-l-4 border-l-[#0059bb]',
     },
     {
-      icon: <Truck className="size-6 text-[#cd4811]" />,
+      icon: <Icon3D name="delivery" size={32} glow glowColor="#cd4811" alt="Doorstep Pickup & Delivery" />,
       badge: 'Bengaluru Service',
       title: 'Doorstep Pickup & Delivery',
       description:

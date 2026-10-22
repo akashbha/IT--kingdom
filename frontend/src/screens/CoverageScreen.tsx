@@ -139,7 +139,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
             {confirmedAreas.map((area) => (
               <div
                 key={area.slug || area.name}
-                className="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#0059bb] hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between space-y-4"
+                className="group specular-shine glass-card-interactive rounded-2xl border border-[#dce9ff] hover:border-[#0059bb]/50 hover:shadow-xl transition-all duration-300 p-5 flex flex-col justify-between space-y-4 transform-gpu cursor-default"
               >
                 <div className="space-y-3">
                   {/* Top Bar with MapPin Icon and Zone/PIN Badge */}

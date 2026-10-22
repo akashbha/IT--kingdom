@@ -69,3 +69,48 @@ export const STAGGER_CONTAINER = (staggerChildren = 0.08, delayChildren = 0) => 
     },
   },
 });
+
+/**
+ * OneTake Continuous Motion & Cinematic Storytelling Presets
+ * Inspired by continuous camera motion, visual carry, and natural physical momentum.
+ */
+export const CINEMATIC_SPRING = {
+  type: 'spring',
+  damping: 24,
+  stiffness: 240,
+  mass: 0.9,
+} as const;
+
+export const CAMERA_REVEAL_VARIANTS = {
+  hidden: { opacity: 0, scale: 0.96, y: 20 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+};
+
+export const VISUAL_CARRY_VARIANTS = {
+  initial: { opacity: 0, scale: 0.92, filter: 'blur(8px)' },
+  animate: {
+    opacity: 1,
+    scale: 1,
+    filter: 'blur(0px)',
+    transition: {
+      type: 'spring',
+      damping: 22,
+      stiffness: 200,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.95,
+    filter: 'blur(4px)',
+    transition: { duration: 0.2 },
+  },
+};
+

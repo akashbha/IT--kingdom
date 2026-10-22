@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { BorderBeam } from '../ui/border-beam';
+import { Icon3D } from '../icons3d';
 import { ShieldCheck, Clock, Laptop, Receipt, CheckCircle2 } from 'lucide-react';
 
 export interface CorporateHighlightProps {
@@ -41,8 +42,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
               {/* 4 Value Points */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-[#ffdbd0]">
-                    <Clock className="size-4" />
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/15 shadow-inner">
+                    <Icon3D name="speed" size={24} interactive={false} alt="Responsive On-Site Visits" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white">Responsive On-Site Visits</h4>
@@ -51,8 +52,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
                 </div>
 
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-[#ffdbd0]">
-                    <Laptop className="size-4" />
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/15 shadow-inner">
+                    <Icon3D name="laptop" size={24} interactive={false} alt="Standby Support Units" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white">Standby Support Units</h4>
@@ -61,8 +62,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
                 </div>
 
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-[#ffdbd0]">
-                    <Receipt className="size-4" />
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/15 shadow-inner">
+                    <Icon3D name="invoice" size={24} interactive={false} alt="Commercial Invoicing" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white">Commercial Invoicing</h4>
@@ -71,8 +72,8 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
                 </div>
 
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-[#ffdbd0]">
-                    <ShieldCheck className="size-4" />
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/15 shadow-inner">
+                    <Icon3D name="fan" size={24} interactive={false} alt="Periodic Thermal Maintenance" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white">Periodic Thermal Maintenance</h4>

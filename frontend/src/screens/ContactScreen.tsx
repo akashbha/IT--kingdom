@@ -20,6 +20,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle, Building2 } from 'lucide-react';
+import { Icon3D } from '../components/icons3d';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { InView } from '../components/ui/in-view';
@@ -191,8 +192,8 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             >
               <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center group-hover:bg-[#0059bb] group-hover:text-white transition-colors mb-3">
-                    <Phone className="size-6" />
+                  <div className="w-13 h-13 rounded-2xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                    <Icon3D name="phone" size={36} glow={true} glowColor="#0059bb" alt="Direct Phone Line" />
                   </div>
                   <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Direct Phone Line</h3>
                   <p className="text-xs text-[#414754] mt-1">Speak with our technical team directly.</p>
@@ -221,8 +222,8 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             >
               <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-3">
-                    <MessageCircle className="size-6" />
+                  <div className="w-13 h-13 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-3 shadow-2xs">
+                    <Icon3D name="whatsapp" size={36} glow={true} glowColor="#25D366" alt="WhatsApp Support" />
                   </div>
                   <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">WhatsApp Support</h3>
                   <p className="text-xs text-[#414754] mt-1">Share device photos, error codes, and get quick answers.</p>

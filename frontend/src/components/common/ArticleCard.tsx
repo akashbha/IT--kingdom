@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../ui/badge';
 import { Icon } from '../ui/Icon';
+import { Icon3D } from '../icons3d';
 import { cn } from '../../lib/utils';
 import { Clock, User, ArrowRight } from 'lucide-react';
 
@@ -41,8 +42,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[#0059bb]">
-              <Icon name="article" className="text-4xl" />
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#f8faff] to-[#eff4ff]">
+              <Icon3D name="receipt" size={54} glow={true} interactive={true} alt={post.title} />
+              <span className="text-[11px] font-bold text-[#0059bb] mt-2">Technical Guide</span>
             </div>
           )}
           {post.category && (

@@ -388,3 +388,70 @@ export const CorporateAmc3D: React.FC<SvgProps> = () => (
     <circle cx="60" cy="82" r="5" fill="#cd4811" stroke="#ffedd5" strokeWidth="0.75" />
   </svg>
 );
+
+// 7. PRINTER TONER CARTRIDGE 3D (Laser Toner Cartridge with OPC Drum Roller & Gears)
+export const PrinterCartridge3D: React.FC<SvgProps> = ({ animate = true }) => (
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-md">
+    <defs>
+      <linearGradient id="tonerCasing" x1="16" y1="36" x2="104" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#25374d" />
+        <stop offset="50%" stopColor="#1a2736" />
+        <stop offset="100%" stopColor="#0b131c" />
+      </linearGradient>
+      <linearGradient id="opcDrum" x1="20" y1="78" x2="100" y2="78" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#059669" />
+        <stop offset="35%" stopColor="#10b981" />
+        <stop offset="70%" stopColor="#34d399" />
+        <stop offset="100%" stopColor="#047857" />
+      </linearGradient>
+      <linearGradient id="tonerHandle" x1="40" y1="28" x2="80" y2="38" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#cd4811" />
+        <stop offset="100%" stopColor="#ea580c" />
+      </linearGradient>
+      <radialGradient id="tonerFloorShadow" cx="60" cy="106" r="44" fx="60" fy="106" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0b1c30" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#0b1c30" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Floor shadow */}
+    <ellipse cx="60" cy="106" rx="44" ry="6" fill="url(#tonerFloorShadow)" />
+
+    {/* Top Ergonomic Grab Handle */}
+    <path
+      d="M44 38 V28 C44 25 48 24 52 24 H68 C72 24 76 25 76 28 V38"
+      stroke="url(#tonerHandle)"
+      strokeWidth="6"
+      strokeLinecap="round"
+      fill="none"
+    />
+
+    {/* Main Toner Hopper Chamber */}
+    <rect x="18" y="36" width="84" height="38" rx="6" fill="url(#tonerCasing)" stroke="#475569" strokeWidth="1" />
+
+    {/* Casing Structural Reinforcement Ribs */}
+    <g stroke="#33465e" strokeWidth="1.5">
+      <line x1="28" y1="42" x2="28" y2="68" />
+      <line x1="38" y1="42" x2="38" y2="68" />
+      <line x1="82" y1="42" x2="82" y2="68" />
+      <line x1="92" y1="42" x2="92" y2="68" />
+    </g>
+
+    {/* Center High-Yield Toner Spec Label */}
+    <rect x="46" y="44" width="28" height="18" rx="2" fill="#090d16" stroke="#cd4811" strokeWidth="0.75" />
+    <text x="49" y="52" fontSize="5" fill="#ffdbd0" fontWeight="bold">LASER TONER</text>
+    <text x="49" y="58" fontSize="4" fill="#38bdf8" fontWeight="bold">3,500 PAGES</text>
+
+    {/* Side Drive Gears (Left Gear Assembly) */}
+    <circle cx="16" cy="54" r="6" fill="#e2e8f0" stroke="#475569" strokeWidth="0.75" />
+    <circle cx="16" cy="54" r="3" fill="#475569" />
+
+    {/* Organic Photoconductor (OPC) Cylindrical Drum Roller at Bottom */}
+    <rect x="18" y="74" width="84" height="12" rx="4" fill="url(#opcDrum)" stroke="#065f46" strokeWidth="1" />
+    <line x1="22" y1="77" x2="98" y2="77" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.65" strokeLinecap="round" />
+
+    {/* Microchip Contact Pins on Right */}
+    <rect x="94" y="42" width="6" height="10" rx="1" fill="#fbbf24" stroke="#b45309" strokeWidth="0.5" />
+    <line x1="97" y1="42" x2="97" y2="52" stroke="#78350f" strokeWidth="0.5" />
+  </svg>
+);

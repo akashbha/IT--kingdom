@@ -29,8 +29,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
   }, []);
 
   return (
-    <footer className="w-full bg-[#eff4ff] text-[#0b1c30] pt-10 pb-8 border-t border-[#e5eeff]">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8">
+    <footer className="w-full bg-gradient-to-b from-[#eff4ff] to-[#e4edfc] text-[#0b1c30] pt-12 pb-8 border-t border-[#d8e2ff] relative overflow-hidden">
+      {/* Cinematic Cleanroom Micro-Grid Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cleanroom-grid opacity-35"
+      />
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
         <InView
           viewOptions={{ once: true, margin: '-30px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10"

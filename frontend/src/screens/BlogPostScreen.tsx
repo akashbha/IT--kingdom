@@ -8,6 +8,7 @@ import { Button } from '../components/ui/button';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { ArticleCard } from '../components/common/ArticleCard';
+import { Icon3D } from '../components/icons3d';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { trackArticleConversionClick } from '../lib/analytics';
 import {
@@ -126,6 +127,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'Battery replacements with itemized billing and diagnostic testing in Bengaluru.',
         link: '/services/battery-replacement',
         btnText: 'Book Battery Swap',
+        icon: 'battery',
       };
     }
     if (text.includes('screen') || text.includes('display') || text.includes('flicker')) {
@@ -136,6 +138,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'Display panel replacements with proper color calibration and hinge inspection.',
         link: '/services/laptop-screen',
         btnText: 'Book Screen Repair',
+        icon: 'laptop',
       };
     }
     if (text.includes('overheat') || text.includes('thermal') || text.includes('fan')) {
@@ -146,6 +149,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'Internal dust removal, copper heatsink repasting with thermal pads, and fan servicing.',
         link: '/services/thermal-servicing',
         btnText: 'Book Thermal Service',
+        icon: 'fan',
       };
     }
     if (text.includes('ssd') || text.includes('ram') || text.includes('upgrade')) {
@@ -156,6 +160,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'High-speed NVMe SSDs and RAM expansion modules with installation assistance.',
         link: '/shop',
         btnText: 'Browse Hardware Upgrades',
+        icon: 'ssd',
       };
     }
     if (text.includes('cctv') || text.includes('camera') || text.includes('surveillance')) {
@@ -166,6 +171,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'On-site blueprint survey, 4K IP PoE cameras, and Western Digital Purple NVR storage.',
         link: '/services/cctv-surveillance',
         btnText: 'Book CCTV Survey',
+        icon: 'cctv',
       };
     }
     if (text.includes('wifi') || text.includes('network') || text.includes('cabling')) {
@@ -176,6 +182,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'Structured Cat6 gigabit trunking, Ubiquiti UniFi 6 access points, and seamless roaming deployment.',
         link: '/services/network-cabling',
         btnText: 'Plan Network Cabling',
+        icon: 'router',
       };
     }
     if (text.includes('amc') || text.includes('downtime') || text.includes('maintenance')) {
@@ -186,6 +193,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         desc: 'Preventative quarterly servicing, on-site technician visits, and standby machines in Bengaluru.',
         link: '/corporate-b2b',
         btnText: 'Request Support Proposal',
+        icon: 'amc',
       };
     }
     if (text.includes('backup') || text.includes('recovery')) {

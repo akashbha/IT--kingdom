@@ -399,6 +399,7 @@ export interface TrackResult {
   updated?: string;
   note?: string;
   locked?: boolean;
+  error?: string;
 }
 
 export const STATUS_MAP: Record<number, string> = {
@@ -411,7 +412,7 @@ export const STATUS_MAP: Record<number, string> = {
 export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
   const url = getSheetUrl();
   if (!url) {
-    return { found: false };
+    return { found: false, error: 'NOT_CONNECTED' };
   }
 
   const cleanPhone = sanitizeIndianPhone(phone);
@@ -420,13 +421,13 @@ export async function trackRepair(ref: string, phone: string): Promise<TrackResu
   try {
     const res = await fetch(target, { method: 'GET' });
     if (!res.ok) {
-      return { found: false };
+      return { found: false, error: `HTTP_${res.status}` };
     }
     const data = (await res.json()) as TrackResult;
     return data;
-  } catch (err) {
+  } catch (err: any) {
     console.error('Sheet GET track error:', err);
-    return { found: false };
+    return { found: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
 

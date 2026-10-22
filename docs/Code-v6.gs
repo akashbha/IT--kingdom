@@ -70,8 +70,11 @@ var SESSION_MAX_MS = 12 * 3600 * 1000;  // a session can never live longer than 
 var SESSION_RE = /^[a-f0-9]{64}$/;
 var MAX_GOOGLE_TRIES = 60;              // Google sign-in attempts per hour (protects the daily fetch quota)
 var POST_STATUSES = ['Draft', 'Published', 'Archived'];
-var SETTING_KEYS = ['phone', 'whatsapp', 'hours', 'address', 'email', 'announcement',
-                    'streetAddress', 'postalCode', 'latitude', 'longitude', 'googleBusinessUrl', 'googleReviewsUrl'];
+var SETTING_KEYS = [
+  'phone', 'whatsapp', 'hours', 'address', 'email', 'announcement',
+  'gstin', 'onlineSupportFee', 'serviceAreas', 'deviceBrands',
+  'streetAddress', 'postalCode', 'latitude', 'longitude', 'googleBusinessUrl', 'googleReviewsUrl'
+];
 
 /* ---------- One-time setup ---------- */
 function setup() {
@@ -261,19 +264,41 @@ function doPost(e) {
     lock.releaseLock();
   }
 
-  notify_((data.kind === 'lead' ? 'New lead: ' : 'New booking ' + ref + ': ') + name, [
-    'Type: ' + data.kind + (data.type ? ' (' + data.type + ')' : ''),
-    'Name: ' + name,
-    'Phone: ' + phone,
-    'Service: ' + clean(data.service, 80),
-    'Date and time: ' + clean(data.date, 20) + ' ' + clean(data.slot, 40),
-    'Message: ' + clean(data.message || data.problem, 500)
-  ]);
-  if (data.kind === 'booking' && email) {
-    mailCustomer_(email, 'Booking received ' + ref,
-      'Hi ' + name + ',\n\nThanks for booking with ' + BIZ + '. We have received your request.\n\n' +
-      'Reference: ' + ref + '\nService: ' + clean(data.service, 80) + '\nDate and time: ' + clean(data.date, 20) + ' ' + clean(data.slot, 40) +
-      '\n\nWe will confirm shortly. Keep the reference to track your repair on our website.');
+  if (data.kind === 'lead') {
+    var leadEmail = cleanEmail_(data.email);
+    var leadLines = [
+      'Type: lead',
+      'Source: ' + (clean(data.source, 40) || 'website'),
+      'Name: ' + name,
+      'Phone: ' + phone,
+      (leadEmail ? 'Email: ' + leadEmail : ''),
+      (data.company ? 'Company / Locality: ' + clean(data.company, 120) : ''),
+      (data.page ? 'Page: ' + clean(data.page, 200) : ''),
+      'Message: ' + clean(data.message, 1000)
+    ].filter(function (x) { return x; });
+    notify_('New lead: ' + name, leadLines);
+  } else {
+    var bookingLines = [
+      'Type: booking' + (data.type ? ' (' + data.type + ')' : ''),
+      'Reference: ' + ref,
+      'Name: ' + name,
+      'Phone: ' + phone,
+      (email ? 'Email: ' + email : ''),
+      'Service: ' + clean(data.service, 80),
+      (data.devices ? 'Device: ' + clean(data.devices, 80) : ''),
+      'Date and time: ' + clean(data.date, 20) + ' ' + clean(data.slot, 40),
+      (data.area ? 'Area: ' + clean(data.area, 80) : ''),
+      (data.address ? 'Address: ' + clean(data.address, 300) : ''),
+      'Message: ' + clean(data.problem, 500)
+    ].filter(function (x) { return x; });
+    notify_('New booking ' + ref + ': ' + name, bookingLines);
+
+    if (email) {
+      mailCustomer_(email, 'Booking received ' + ref,
+        'Hi ' + name + ',\n\nThanks for booking with ' + BIZ + '. We have received your request.\n\n' +
+        'Reference: ' + ref + '\nService: ' + clean(data.service, 80) + '\nDate and time: ' + clean(data.date, 20) + ' ' + clean(data.slot, 40) +
+        '\n\nWe will confirm shortly. Keep your reference number to track your repair live on our website.');
+    }
   }
   return out({ ok: true, ref: ref });
 }
@@ -495,14 +520,20 @@ function adminRows_(tab, cols) {
 }
 
 function adminList_() {
+  var emailByRef = {};
   var leads = adminRows_('Leads', 9).map(function (r) {
     var v = r.v; return { row: r.row, received: v[0], source: v[1], name: v[2], phone: v[3], email: v[4], company: v[5], message: v[6], page: v[7], status: v[8] };
   });
   var bookings = adminRows_('Bookings', 14).map(function (r) {
-    var v = r.v; return { row: r.row, received: v[0], ref: v[1], type: v[2], service: v[3], date: v[4], slot: v[5], name: v[6], phone: v[7], area: v[8], address: v[9], devices: v[10], problem: v[11], status: v[12], email: v[13] };
+    var v = r.v;
+    var bRef = String(v[1]).trim().toUpperCase();
+    if (bRef && v[13]) emailByRef[bRef] = String(v[13]).trim();
+    return { row: r.row, received: v[0], ref: v[1], type: v[2], service: v[3], date: v[4], slot: v[5], name: v[6], phone: v[7], area: v[8], address: v[9], devices: v[10], problem: v[11], status: v[12], email: v[13] };
   });
   var jobs = adminRows_('Jobs', 7).map(function (r) {
-    var v = r.v; return { row: r.row, ref: v[0], phone: v[1], name: v[2], service: v[3], status: v[4], updated: v[5], note: v[6] };
+    var v = r.v;
+    var jRef = String(v[0]).trim().toUpperCase();
+    return { row: r.row, ref: v[0], phone: v[1], name: v[2], service: v[3], status: v[4], updated: v[5], note: v[6], email: emailByRef[jRef] || '' };
   });
   return out({ ok: true, leads: leads, bookings: bookings, jobs: jobs, statuses: { lead: LEAD_STATUSES, booking: BOOKING_STATUSES, job: JOB_STATUSES } });
 }
@@ -520,18 +551,57 @@ function adminSetStatus_(d) {
   if (d.tab === 'Jobs') sh.getRange(row, 6).setValue(new Date());
 
   var emailed = false;
-  if (d.tab === 'Bookings' && d.notify && (status === 'Confirmed' || status === 'Done' || status === 'Cancelled')) {
-    var r = sh.getRange(row, 1, 1, 14).getValues()[0];
-    var to = cleanEmail_(r[13]);
-    if (to) {
-      var line = { Confirmed: 'Your booking is confirmed. Our technician will reach you in the chosen time window.',
-                   Done: 'Your service is complete. Thank you for choosing ' + BIZ + '.',
-                   Cancelled: 'Your booking has been cancelled. Call or WhatsApp us if you would like to rebook.' }[status];
-      emailed = mailCustomer_(to, 'Booking ' + r[1] + ': ' + status,
-        'Hi ' + r[6] + ',\n\n' + line + '\n\nReference: ' + r[1] + '\nService: ' + r[3] + '\nDate and time: ' + r[4] + ' ' + r[5]);
+  var reason = 'not_requested';
+
+  if (d.notify) {
+    if (d.tab === 'Bookings') {
+      if (status === 'Confirmed' || status === 'Done' || status === 'Cancelled') {
+        var r = sh.getRange(row, 1, 1, 14).getValues()[0];
+        var to = cleanEmail_(r[13]);
+        if (to) {
+          var line = {
+            Confirmed: 'Your booking is confirmed. Our technician will reach you in the chosen time window.',
+            Done: 'Your service is complete. Thank you for choosing ' + BIZ + '.',
+            Cancelled: 'Your booking has been cancelled. Call or WhatsApp us if you would like to rebook.'
+          }[status];
+          emailed = mailCustomer_(to, 'Booking ' + r[1] + ': ' + status,
+            'Hi ' + r[6] + ',\n\n' + line + '\n\nReference: ' + r[1] + '\nService: ' + r[3] + '\nDate and time: ' + r[4] + ' ' + r[5]);
+          if (!emailed) reason = 'send_failed';
+        } else {
+          reason = 'no_email';
+        }
+      } else {
+        reason = 'status_has_no_email';
+      }
+    } else if (d.tab === 'Jobs') {
+      var jr = sh.getRange(row, 1, 1, 7).getValues()[0];
+      var jRef = String(jr[0]).trim();
+      var jEmail = '';
+      var bs = SpreadsheetApp.getActive().getSheetByName('Bookings');
+      if (bs) {
+        var bVals = bs.getDataRange().getValues();
+        for (var bIdx = 1; bIdx < bVals.length; bIdx++) {
+          if (String(bVals[bIdx][1]).trim().toUpperCase() === jRef.toUpperCase()) {
+            jEmail = cleanEmail_(bVals[bIdx][13]);
+            break;
+          }
+        }
+      }
+      if (jEmail) {
+        var jobMsg = 'Hi ' + (jr[2] || 'Customer') + ',\n\n' +
+          'Your repair status has been updated to: ' + status + '.\n\n' +
+          'Reference: ' + jRef + '\n' +
+          'Service: ' + jr[3] + '\n' +
+          (jr[6] ? 'Technician note: ' + jr[6] + '\n\n' : '\n') +
+          'Track live repair progress: https://itkingdom.in\nReference: ' + jRef + ' (Phone: ' + last10(jr[1]) + ')';
+        emailed = mailCustomer_(jEmail, 'Repair ' + jRef + ': ' + status, jobMsg);
+        if (!emailed) reason = 'send_failed';
+      } else {
+        reason = 'no_email';
+      }
     }
   }
-  return out({ ok: true, emailed: emailed });
+  return out({ ok: true, emailed: emailed, reason: reason });
 }
 
 // d: {row (Bookings row), phone}: creates a Jobs row using the booking reference, so the customer tracks with one reference.
@@ -541,27 +611,81 @@ function adminCreateJob_(d) {
   var row = Number(d.row);
   if (!(row >= 2)) return out({ ok: false, error: 'bad_request' });
   var r = bs.getRange(row, 1, 1, 14).getValues()[0];
-  if (last10(r[7]) !== last10(d.phone)) return out({ ok: false, error: 'stale' });
+  var bDisp = bs.getRange(row, 1, 1, 14).getDisplayValues()[0];
+  var bookingPhone = last10(bDisp[7]) || last10(r[7]);
+  if (bookingPhone !== last10(d.phone)) return out({ ok: false, error: 'stale' });
+
   var js = ss.getSheetByName('Jobs');
   var existing = js.getDataRange().getValues();
-  for (var i = 1; i < existing.length; i++) if (String(existing[i][0]).trim() === String(r[1])) return out({ ok: true, ref: r[1], existed: true });
+  var targetRef = String(r[1]).trim().toUpperCase();
+  for (var i = 1; i < existing.length; i++) {
+    if (String(existing[i][0]).trim().toUpperCase() === targetRef) {
+      return out({ ok: true, ref: r[1], existed: true });
+    }
+  }
+
   var n = js.getLastRow() + 1;
-  js.getRange(n, 2).setNumberFormat('@');
-  js.getRange(n, 1, 1, 7).setValues([[r[1], last10(r[7]), r[6], r[3], 'Received', new Date(), 'We have received your device.']]);
+  js.getRange(n, 1, 1, 7).setNumberFormat('@');
+  js.getRange(n, 1, 1, 7).setValues([[r[1], bookingPhone, r[6], r[3], 'Received', new Date(), 'Device checked in at IT Kingdom service lab. Diagnostics underway.']]);
   return out({ ok: true, ref: r[1] });
 }
 
-// d: {row, phone, status, note}: updates a job's status and the customer-visible note.
+// d: {row, phone, status, note, email, notify}: updates a job's status and the customer-visible note.
 function adminSaveJob_(d) {
   var row = Number(d.row);
   var status = String(d.status || '');
   if (!(row >= 2) || JOB_STATUSES.indexOf(status) < 0) return out({ ok: false, error: 'bad_request' });
   var sh = SpreadsheetApp.getActive().getSheetByName('Jobs');
   if (last10(sh.getRange(row, 2).getValue()) !== last10(d.phone)) return out({ ok: false, error: 'stale' });
+
+  var targetEmail = '';
+  if (d.email && String(d.email).trim()) {
+    targetEmail = cleanEmail_(d.email);
+    if (!targetEmail) return out({ ok: false, error: 'bad_email' });
+  }
+
+  var note = clean(d.note, 300);
   sh.getRange(row, 5).setValue(status);
   sh.getRange(row, 6).setValue(new Date());
-  sh.getRange(row, 7).setValue(clean(d.note, 300));
-  return out({ ok: true });
+  sh.getRange(row, 7).setValue(note);
+
+  var jRow = sh.getRange(row, 1, 1, 7).getValues()[0];
+  var jRef = String(jRow[0]).trim();
+  var jPhone = last10(jRow[1]);
+  var jName = String(jRow[2] || 'Customer');
+  var jService = String(jRow[3] || 'Hardware Repair');
+
+  if (!targetEmail) {
+    var bs = SpreadsheetApp.getActive().getSheetByName('Bookings');
+    if (bs) {
+      var bVals = bs.getDataRange().getValues();
+      for (var bIdx = 1; bIdx < bVals.length; bIdx++) {
+        if (String(bVals[bIdx][1]).trim().toUpperCase() === jRef.toUpperCase()) {
+          targetEmail = cleanEmail_(bVals[bIdx][13]);
+          break;
+        }
+      }
+    }
+  }
+
+  var emailed = false;
+  var reason = 'not_requested';
+  if (d.notify) {
+    if (targetEmail) {
+      var jobMsg = 'Hi ' + jName + ',\n\n' +
+        'Your repair status has been updated to: ' + status + '.\n\n' +
+        'Reference: ' + jRef + '\n' +
+        'Service: ' + jService + '\n' +
+        (note ? 'Technician note: ' + note + '\n\n' : '\n') +
+        'Track live progress at: https://itkingdom.in\nReference: ' + jRef + ' (Registered Phone: ' + jPhone + ')';
+      emailed = mailCustomer_(targetEmail, 'Repair ' + jRef + ' Update: ' + status, jobMsg);
+      if (!emailed) reason = 'send_failed';
+    } else {
+      reason = 'no_email';
+    }
+  }
+
+  return out({ ok: true, emailed: emailed, reason: reason });
 }
 
 /* ---------- Website reads (GET) ---------- */
@@ -588,28 +712,91 @@ function doGet(e) {
 function track_(p) {
   var ref = String(p.ref || '').trim().toUpperCase();
   var phone = last10(p.phone);
-  if (!ref || phone.length !== 10) return out({ found: false });
+  if (!ref || phone.length !== 10) return out({ found: false, error: 'bad_request' });
 
   var cache = CacheService.getScriptCache();
   var key = 'tries_' + ref;
   var tries = Number(cache.get(key) || 0);
   if (tries >= MAX_TRACK_TRIES) return out({ found: false, locked: true });
 
-  var rows = SpreadsheetApp.getActive().getSheetByName('Jobs').getDataRange().getValues();
-  for (var i = 1; i < rows.length; i++) {
-    var r = rows[i];
-    if (String(r[0]).trim().toUpperCase() === ref && last10(r[1]) === phone) {
-      var idx = JOB_STATUSES.indexOf(String(r[4]).trim());
-      if (idx < 0) break;
-      return out({
-        found: true, status: idx, service: String(r[3] || ''),
-        updated: r[5] instanceof Date ? r[5].toISOString() : String(r[5] || ''),
-        note: String(r[6] || '')
-      });
+  var ss = SpreadsheetApp.getActive();
+
+  // 1. Check Jobs tab first (active bench job)
+  var js = ss.getSheetByName('Jobs');
+  if (js) {
+    var jRows = js.getDataRange().getValues();
+    var jDisp = js.getDataRange().getDisplayValues();
+    for (var i = 1; i < jRows.length; i++) {
+      var rRef = String(jRows[i][0]).trim().toUpperCase();
+      var rPhone = last10(jDisp[i][1]) || last10(jRows[i][1]);
+      if (rRef === ref && rPhone === phone) {
+        var statusIdx = jobStatusIndex_(jRows[i][4]);
+        var updatedVal = jRows[i][5];
+        var updatedStr = updatedVal instanceof Date
+          ? Utilities.formatDate(updatedVal, TZ, 'dd MMM yyyy, hh:mm a')
+          : String(jDisp[i][5] || updatedVal || '');
+        cache.remove(key);
+        return out({
+          found: true,
+          status: statusIdx,
+          service: String(jRows[i][3] || ''),
+          updated: updatedStr,
+          note: String(jRows[i][6] || '')
+        });
+      }
     }
   }
+
+  // 2. If not found in Jobs, check Bookings tab (appointment logged / check-in pending)
+  var bs = ss.getSheetByName('Bookings');
+  if (bs) {
+    var bRows = bs.getDataRange().getValues();
+    var bDisp = bs.getDataRange().getDisplayValues();
+    for (var b = 1; b < bRows.length; b++) {
+      var bRef = String(bRows[b][1]).trim().toUpperCase();
+      var bPhone = last10(bDisp[b][7]) || last10(bRows[b][7]);
+      if (bRef === ref && bPhone === phone) {
+        var bStatus = String(bRows[b][12] || 'New').trim();
+        var bDate = clean(bDisp[b][4] || bRows[b][4], 20);
+        var bSlot = clean(bDisp[b][5] || bRows[b][5], 40);
+        var bService = clean(bRows[b][3], 80);
+        var bReceived = bRows[b][0] instanceof Date
+          ? Utilities.formatDate(bRows[b][0], TZ, 'dd MMM yyyy, hh:mm a')
+          : String(bDisp[b][0] || bRows[b][0] || '');
+
+        var note = '';
+        if (bStatus.toLowerCase() === 'cancelled') {
+          note = 'Booking has been cancelled. Please reach out to our central Bengaluru helpdesk if you wish to reschedule.';
+        } else if (bStatus.toLowerCase() === 'confirmed') {
+          note = 'Booking confirmed for ' + bDate + (bSlot ? ' (' + bSlot + ')' : '') + '. Technician intake and bench diagnostics will begin once device is checked in.';
+        } else {
+          note = 'Booking request received for ' + bDate + (bSlot ? ' (' + bSlot + ')' : '') + '. Pending technician intake and bench check-in.';
+        }
+
+        cache.remove(key);
+        return out({
+          found: true,
+          status: 0,
+          service: bService,
+          updated: bReceived,
+          note: note
+        });
+      }
+    }
+  }
+
   cache.put(key, String(tries + 1), 3600);
   return out({ found: false });
+}
+
+function jobStatusIndex_(raw) {
+  var s = String(raw || '').toLowerCase().trim();
+  if (s.indexOf('received') >= 0 || s.indexOf('intake') >= 0) return 0;
+  if (s.indexOf('diagnos') >= 0) return 1;
+  if (s.indexOf('repair') >= 0) return 2;
+  if (s.indexOf('handover') >= 0 || s.indexOf('ready') >= 0 || s.indexOf('deliver') >= 0 || s.indexOf('done') >= 0 || s.indexOf('complete') >= 0) return 3;
+  var idx = JOB_STATUSES.indexOf(raw);
+  return idx >= 0 ? idx : 0;
 }
 
 function products_() {
@@ -824,7 +1011,7 @@ function adminDeleteProduct_(d) {
 function adminSaveSetting_(d) {
   var key = String(d.name || ''), sh = SpreadsheetApp.getActive().getSheetByName('Settings');
   if (SETTING_KEYS.indexOf(key) < 0) return err_('bad_key');
-  var value = text_(d.value, 300);
+  var value = text_(d.value, 500);
   if (key === 'phone' || key === 'whatsapp') {
     if (value) {
       var ten = last10(value);
@@ -833,7 +1020,11 @@ function adminSaveSetting_(d) {
     }
   }
   if (key === 'email' && value && !cleanEmail_(value)) return err_('bad_email');
-  if (key === 'postalCode' && value && !/^\d{6}$/.test(value)) return err_('bad_postal_code');
+  if (key === 'postalCode' && value && !/^\d{6}$/.test(value.trim())) return err_('bad_postal_code');
+  if (key === 'onlineSupportFee' && value && !/^\d+$/.test(value.trim())) return err_('bad_fee');
+  if (key === 'gstin' && value) {
+    value = value.trim().toUpperCase();
+  }
   if ((key === 'latitude' || key === 'longitude') && value) {
     var num = Number(value), lim = key === 'latitude' ? 90 : 180;
     if (!/^-?\d{1,3}(\.\d{1,8})?$/.test(value) || Math.abs(num) > lim) return err_('bad_' + key);
@@ -863,11 +1054,24 @@ function cleanEmail_(v) {
 }
 
 function mailCustomer_(to, subject, body) {
+  var cleanTo = cleanEmail_(to);
+  if (!cleanTo) {
+    console.warn('mailCustomer_: invalid recipient email');
+    return false;
+  }
   try {
+    var quota = MailApp.getRemainingDailyQuota();
+    if (quota <= 0) {
+      console.warn('mailCustomer_: daily email quota exhausted (' + quota + ')');
+      return false;
+    }
     var phone = PropertiesService.getScriptProperties().getProperty('BUSINESS_PHONE') || '9620969619';
-    MailApp.sendEmail(to, BIZ + ': ' + subject, body + '\n\n' + BIZ + ', Kengeri, Bengaluru\nCall or WhatsApp: ' + phone, { name: BIZ });
+    MailApp.sendEmail(cleanTo, BIZ + ': ' + subject, body + '\n\n' + BIZ + ', Kengeri, Bengaluru\nCall or WhatsApp: ' + phone, { name: BIZ });
     return true;
-  } catch (err) { return false; }      // quota reached: the booking is still saved
+  } catch (err) {
+    console.error('mailCustomer_ failed: ' + (err && (err.message || err.toString())));
+    return false;
+  }
 }
 
 function tooManySubmits_(phone) {
@@ -892,9 +1096,23 @@ function turnstileOk_(token) {
 }
 
 function notify_(subject, lines) {
-  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  if (!to) return;
-  try { MailApp.sendEmail(to, subject, lines.join('\n')); } catch (err) { /* email quota reached: the row is still saved */ }
+  var to = cleanEmail_(PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL'));
+  if (!to) {
+    console.warn('notify_: NOTIFY_EMAIL is not set or invalid in Script Properties');
+    return false;
+  }
+  try {
+    var quota = MailApp.getRemainingDailyQuota();
+    if (quota <= 0) {
+      console.warn('notify_: daily email quota exhausted (' + quota + ')');
+      return false;
+    }
+    MailApp.sendEmail(to, '[' + BIZ + '] ' + subject, lines.join('\n'));
+    return true;
+  } catch (err) {
+    console.error('notify_ failed: ' + (err && (err.message || err.toString())));
+    return false;
+  }
 }
 
 function out(o) {

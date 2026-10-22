@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { useSettings } from '../context/SettingsContext';
 import { Icon } from '../components/ui/Icon';
+import { Icon3D } from '../components/icons3d';
 
 import {
   submitLead,
@@ -35,6 +36,101 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
   const [rfpSubmitted, setRfpSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [leadRef, setLeadRef] = useState('');
+
+  // Active tier card index (defaults to 1 = middle card, but dynamically follows user interaction)
+  const [activeTierIndex, setActiveTierIndex] = useState<number>(1);
+  const touchStartXRef = React.useRef<number | null>(null);
+  const touchStartYRef = React.useRef<number | null>(null);
+
+  const handleTouchStart = (index: number, e: React.TouchEvent) => {
+    setActiveTierIndex(index);
+    if (e.touches && e.touches[0]) {
+      touchStartXRef.current = e.touches[0].clientX;
+      touchStartYRef.current = e.touches[0].clientY;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+
+    // Real-time card tracking across touch/swipe motions
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    const card = target?.closest<HTMLElement>('[data-corporate-card-index]');
+    if (card && card.dataset.corporateCardIndex !== undefined) {
+      const idx = parseInt(card.dataset.corporateCardIndex, 10);
+      if (!isNaN(idx) && idx !== activeTierIndex) {
+        setActiveTierIndex(idx);
+        return;
+      }
+    }
+
+    // Horizontal swipe gesture detection for mobile & tablet screens
+    if (touchStartXRef.current !== null) {
+      const deltaX = touch.clientX - touchStartXRef.current;
+      const deltaY = touch.clientY - (touchStartYRef.current ?? touch.clientY);
+      if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX < 0 && activeTierIndex < corporatePlans.length - 1) {
+          setActiveTierIndex((prev) => Math.min(prev + 1, corporatePlans.length - 1));
+          touchStartXRef.current = touch.clientX;
+        } else if (deltaX > 0 && activeTierIndex > 0) {
+          setActiveTierIndex((prev) => Math.max(prev - 1, 0));
+          touchStartXRef.current = touch.clientX;
+        }
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+  };
+
+  const corporatePlans = [
+    {
+      id: 'startup',
+      tag: 'For Fast-Growing Teams',
+      title: 'Startup IT Support',
+      price: 'Contact us for a quote',
+      desc: 'Covers routine OS troubleshooting, hardware upgrades, and on-site support for team laptops and desktops.',
+      features: [
+        { label: 'On-Site Visits', bold: true },
+        { label: 'Scheduled Preventive Maintenance', bold: false },
+        { label: 'Remote Helpdesk Support', bold: false },
+      ],
+      buttonText: 'Request a quote',
+      topic: 'Startup IT Support Plan',
+    },
+    {
+      id: 'growth',
+      tag: 'For Established Operations',
+      title: 'Growth Business Suite',
+      price: 'Contact us for a quote',
+      desc: 'Coverage for computer fleets, office routers, switches, firewalls, and security CCTV setups.',
+      features: [
+        { label: 'Dedicated Technician Visits', bold: true },
+        { label: 'Periodic Preventive Maintenance', bold: false },
+        { label: 'CCTV & Wi-Fi Network Audits', bold: false },
+        { label: 'Board Repair & Component Diagnostics', bold: false },
+      ],
+      buttonText: 'Request a quote',
+      topic: 'Growth Business Suite Plan',
+    },
+    {
+      id: 'enterprise',
+      tag: 'Multi-Floor / Campus',
+      title: 'Enterprise Campus',
+      price: 'Contact us for a quote',
+      desc: 'Tailored for multi-seat facilities requiring structured support, server rack maintenance, and local network management.',
+      features: [
+        { label: 'Comprehensive IT AMC', bold: true },
+        { label: 'Resident Engineer Options', bold: false },
+        { label: 'Server, SAN, NAS & Network Management', bold: false },
+      ],
+      buttonText: 'Contact Enterprise Desk',
+      topic: 'Enterprise Campus Plan',
+    },
+  ];
 
   const handleConsultationClick = (topicName: string) => {
     setRequirements((prev) => (prev ? `${prev} | Inquiry: ${topicName}` : `Inquiry: ${topicName}`));
@@ -117,90 +213,85 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           </p>
         </div>
 
-        {/* 3 Tier Cards - Prices replaced with Contact us for a quote */}
-        <AnimatedGroup preset="blur-slide" stagger={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Tier 1 */}
-          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow h-full">
-            <div>
-              <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
-                For Fast-Growing Teams
-              </div>
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Startup IT Support</h3>
-              <div className="text-xl font-headline font-bold text-[#0059bb] mb-4">
-                Contact us for a quote
-              </div>
-              <p className="text-xs text-[#414754] mb-4 leading-relaxed">
-                Covers routine OS troubleshooting, hardware upgrades, and on-site support for team laptops and desktops.
-              </p>
-              <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>On-Site Visits</strong></li>
-                <li className="flex items-center gap-2">✓ Scheduled Preventive Maintenance</li>
-                <li className="flex items-center gap-2">✓ Remote Helpdesk Support</li>
-              </ul>
-            </div>
-            <button
-              onClick={() => handleConsultationClick('Startup IT Support Plan')}
-              className="w-full bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-            >
-              Request a quote
-            </button>
-          </div>
+        {/* 3 Tier Cards - Interactive Active Highlight Border */}
+        <div
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          className="relative"
+        >
+          <AnimatedGroup preset="blur-slide" stagger={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {corporatePlans.map((plan, index) => {
+              const isActive = activeTierIndex === index;
+              return (
+                <div
+                  key={plan.id}
+                  data-corporate-card-index={index}
+                  onMouseEnter={() => setActiveTierIndex(index)}
+                  onPointerEnter={() => setActiveTierIndex(index)}
+                  onTouchStart={(e) => handleTouchStart(index, e)}
+                  onClick={() => setActiveTierIndex(index)}
+                  onFocus={() => setActiveTierIndex(index)}
+                  tabIndex={0}
+                  className={`specular-shine rounded-2xl p-6 border flex flex-col justify-between relative h-full transition-all duration-300 outline-none select-none cursor-pointer transform-gpu ${
+                    isActive
+                      ? 'bg-white border-[#0059bb] shadow-xl ring-2 ring-[#0059bb]/30 -translate-y-1'
+                      : 'bg-white/95 border-[#e5eeff] shadow-sm hover:shadow-lg hover:-translate-y-0.5'
+                  }`}
+                >
+                  {/* Floating active highlight border that smoothly follows interaction across cards */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="corporate-active-card-border"
+                      className="absolute inset-0 rounded-xl border-2 border-[#0059bb] pointer-events-none z-10 shadow-[0_10px_30px_-5px_rgba(0,89,187,0.22)]"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 32,
+                        mass: 0.8,
+                      }}
+                    />
+                  )}
 
-          {/* Tier 2 */}
-          <div className="bg-white rounded-xl p-6 border-2 border-[#0059bb] shadow-xl flex flex-col justify-between relative overflow-hidden h-full">
-            <div>
-              <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
-                For Established Operations
-              </div>
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Growth Business Suite</h3>
-              <div className="text-xl font-headline font-bold text-[#0059bb] mb-4">
-                Contact us for a quote
-              </div>
-              <p className="text-xs text-[#414754] mb-4 leading-relaxed">
-                Coverage for computer fleets, office routers, switches, firewalls, and security CCTV setups.
-              </p>
-              <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>Dedicated Technician Visits</strong></li>
-                <li className="flex items-center gap-2">✓ Periodic Preventive Maintenance</li>
-                <li className="flex items-center gap-2">✓ CCTV &amp; Wi-Fi Network Audits</li>
-                <li className="flex items-center gap-2">✓ Board Repair &amp; Component Diagnostics</li>
-              </ul>
-            </div>
-            <button
-              onClick={() => handleConsultationClick('Growth Business Suite Plan')}
-              className="w-full bg-[#0059bb] hover:bg-[#004493] text-white py-2.5 rounded-lg text-xs font-bold shadow transition-colors cursor-pointer"
-            >
-              Request a quote
-            </button>
-          </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
+                      {plan.tag}
+                    </div>
+                    <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">{plan.title}</h3>
+                    <div className="text-xl font-headline font-bold text-[#0059bb] mb-4">
+                      {plan.price}
+                    </div>
+                    <p className="text-xs text-[#414754] mb-4 leading-relaxed">
+                      {plan.desc}
+                    </p>
+                    <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
+                      {plan.features.map((feat, fIdx) => (
+                        <li key={fIdx} className="flex items-center gap-2">
+                          <span>✓</span>
+                          {feat.bold ? <strong>{feat.label}</strong> : <span>{feat.label}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-          {/* Tier 3 */}
-          <div className="bg-white rounded-xl p-6 border border-[#e5eeff] shadow-sm flex flex-col justify-between hover:shadow-lg transition-shadow h-full">
-            <div>
-              <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
-                Multi-Floor / Campus
-              </div>
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">Enterprise Campus</h3>
-              <div className="text-xl font-headline font-bold text-[#0059bb] mb-4">
-                Contact us for a quote
-              </div>
-              <p className="text-xs text-[#414754] mb-4 leading-relaxed">
-                Tailored for multi-seat facilities requiring structured support, server rack maintenance, and local network management.
-              </p>
-              <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
-                <li className="flex items-center gap-2">✓ <strong>Comprehensive IT AMC</strong></li>
-                <li className="flex items-center gap-2">✓ Resident Engineer Options</li>
-                <li className="flex items-center gap-2">✓ Server, SAN, NAS &amp; Network Management</li>
-              </ul>
-            </div>
-            <button
-              onClick={() => handleConsultationClick('Enterprise Campus Plan')}
-              className="w-full bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-            >
-              Contact Enterprise Desk
-            </button>
-          </div>
-        </AnimatedGroup>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleConsultationClick(plan.topic);
+                    }}
+                    className={`w-full py-2.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0059bb] hover:bg-[#004493] text-white shadow'
+                        : 'bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb]'
+                    }`}
+                  >
+                    {plan.buttonText}
+                  </button>
+                </div>
+              );
+            })}
+          </AnimatedGroup>
+        </div>
 
         {/* Step 8: Education (schools and colleges) Section */}
         <div className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm">
@@ -217,9 +308,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="p-4 rounded-xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb] transition-colors">
-              <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mb-3">
-                <Icon name="computer" className="text-[20px]" />
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                <Icon3D name="desktop" size={30} alt="Computer Lab Maintenance" />
               </div>
               <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
                 Computer Lab Maintenance
@@ -229,9 +320,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb] transition-colors">
-              <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mb-3">
-                <Icon name="router" className="text-[20px]" />
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                <Icon3D name="router" size={30} alt="Networking" />
               </div>
               <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
                 Networking
@@ -241,9 +332,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb] transition-colors">
-              <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mb-3">
-                <Icon name="videocam" className="text-[20px]" />
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                <Icon3D name="dome_camera" size={30} alt="CCTV" />
               </div>
               <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
                 CCTV
@@ -253,9 +344,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb] transition-colors">
-              <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mb-3">
-                <Icon name="support_agent" className="text-[20px]" />
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                <Icon3D name="amc" size={30} alt="Annual Support" />
               </div>
               <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
                 Annual Support

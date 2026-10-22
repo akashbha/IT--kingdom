@@ -14,18 +14,23 @@ import {
   Battery3D,
   Keyboard3D,
   Cabling3D,
+  RamStick3D,
+  GpuCard3D,
 } from './HardwareIcons';
 
 import {
   CctvCamera3D,
   SecurityShield3D,
   LockPrivacy3D,
+  DomeCamera3D,
 } from './SecurityCctvIcons';
 
 import {
   Router3D,
   Switch3D,
   Server3D,
+  Cloud3D,
+  AccessPoint3D,
 } from './NetworkEnterpriseIcons';
 
 import {
@@ -35,6 +40,7 @@ import {
   StorefrontHub3D,
   Diagnostics3D,
   CorporateAmc3D,
+  PrinterCartridge3D,
 } from './ServiceOfficeIcons';
 
 import {
@@ -67,7 +73,6 @@ const ICON_COMPONENT_MAP: Record<string, React.FC<{ animate?: boolean }>> = {
   memory: Motherboard3D,
   cpu: Motherboard3D,
   chip: Motherboard3D,
-  ram: Motherboard3D,
   speed: Motherboard3D,
   storage: Storage3D,
   hard_drive: Storage3D,
@@ -86,12 +91,29 @@ const ICON_COMPONENT_MAP: Record<string, React.FC<{ animate?: boolean }>> = {
   ethernet: Cabling3D,
   accessories: Cabling3D,
 
+  // Dedicated RAM & GPU
+  ram: RamStick3D,
+  ram_stick: RamStick3D,
+  memory_stick: RamStick3D,
+  sodimm: RamStick3D,
+  dimm: RamStick3D,
+  ddr4: RamStick3D,
+  ddr5: RamStick3D,
+  gpu: GpuCard3D,
+  graphics: GpuCard3D,
+  graphics_card: GpuCard3D,
+  rtx: GpuCard3D,
+  geforce: GpuCard3D,
+
   // CCTV & Security
   cctv: CctvCamera3D,
   videocam: CctvCamera3D,
   camera: CctvCamera3D,
-  security: SecurityShield3D,
   surveillance: CctvCamera3D,
+  dome: DomeCamera3D,
+  dome_cctv: DomeCamera3D,
+  dome_camera: DomeCamera3D,
+  security: SecurityShield3D,
   shield: SecurityShield3D,
   shield_check: WarrantyBadge3D,
   lock: LockPrivacy3D,
@@ -107,8 +129,19 @@ const ICON_COMPONENT_MAP: Record<string, React.FC<{ animate?: boolean }>> = {
   server: Server3D,
   dns: Server3D,
   nas: Server3D,
+  cloud: Cloud3D,
+  cloud_queue: Cloud3D,
+  cloud_done: Cloud3D,
+  access_point: AccessPoint3D,
+  ap: AccessPoint3D,
+  wifi_tethering: AccessPoint3D,
+
+  // Office & Printing
   printer: Printer3D,
   print: Printer3D,
+  cartridge: PrinterCartridge3D,
+  toner: PrinterCartridge3D,
+  toner_cartridge: PrinterCartridge3D,
 
   // Service & Operations
   build: RepairTools3D,
@@ -174,11 +207,21 @@ export const Icon3D: React.FC<Icon3DProps> = ({
     .replace(/[^a-z0-9_]/g, '')
     .trim();
 
-  // Resolve component, fallback to Laptop3D if not found
+  // Resolve component, fallback with smart keyword matching
   const IconComponent =
     ICON_COMPONENT_MAP[normalizedKey] ||
-    (normalizedKey.includes('cctv') || normalizedKey.includes('cam')
-      ? CctvCamera3D
+    (normalizedKey.includes('cloud')
+      ? Cloud3D
+      : normalizedKey.includes('gpu') || normalizedKey.includes('graphic')
+      ? GpuCard3D
+      : normalizedKey.includes('ram') || normalizedKey.includes('sodimm') || normalizedKey.includes('dimm')
+      ? RamStick3D
+      : normalizedKey.includes('toner') || normalizedKey.includes('cartridge')
+      ? PrinterCartridge3D
+      : normalizedKey.includes('ap') || normalizedKey.includes('access_point')
+      ? AccessPoint3D
+      : normalizedKey.includes('cctv') || normalizedKey.includes('cam')
+      ? (normalizedKey.includes('dome') ? DomeCamera3D : CctvCamera3D)
       : normalizedKey.includes('net') || normalizedKey.includes('rout')
       ? Router3D
       : normalizedKey.includes('serv')

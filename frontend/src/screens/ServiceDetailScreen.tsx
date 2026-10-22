@@ -5,6 +5,7 @@ import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
+import { BorderBeam } from '../components/ui/border-beam';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import {
@@ -14,6 +15,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { Icon } from '../components/ui/Icon';
+import { Icon3D } from '../components/icons3d';
 
 interface ServiceDetailScreenProps {
   onOpenBooking: (serviceName?: string) => void;
@@ -212,17 +214,18 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
           <span className="text-[#0b1c30] font-bold truncate max-w-xs">{service.title}</span>
         </nav>
 
-        {/* Hero Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e5eeff] shadow-sm relative overflow-hidden">
+        {/* Hero Card with Cinematic Border Beam & Depth */}
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#dce9ff] shadow-xl relative overflow-hidden">
+          <BorderBeam duration={10} rx={24} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-[#eff4ff]">
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#dce9ff] text-[#0059bb] flex items-center justify-center shrink-0 shadow-2xs">
-                <Icon name={service.icon || 'build'} className="text-[32px]" />
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] flex items-center justify-center shrink-0 shadow-xs border border-[#d8e2ff] p-2">
+                <Icon3D name={service.icon || 'build'} size={60} glow={true} interactive={true} alt={service.title} />
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <Badge variant="orange" size="sm" className="font-bold text-[10px]">
-                    IT Service
+                  <Badge variant="orange" size="sm" className="font-bold text-[10px] shadow-2xs">
+                    Bengaluru Diagnostic Service
                   </Badge>
                 </div>
                 <h1 className="font-headline font-extrabold text-2xl sm:text-4xl text-[#0b1c30] tracking-tight leading-tight">
@@ -232,7 +235,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
             </div>
 
             {/* Price Pill */}
-            <div className="bg-[#eff4ff] border border-[#dce9ff] px-4 py-3 rounded-2xl text-left md:text-right shrink-0">
+            <div className="bg-gradient-to-br from-[#eff4ff] to-[#e5eeff] border border-[#dce9ff] px-4 py-3 rounded-2xl text-left md:text-right shrink-0 shadow-2xs">
               <span className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider block">
                 Estimated Price
               </span>
