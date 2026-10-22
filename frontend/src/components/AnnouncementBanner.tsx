@@ -1,55 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useSettings } from '../context/SettingsContext';
 import { Icon } from './ui/Icon';
-
-const DISMISSED_STORAGE_KEY = 'itk_dismissed_announcement_text';
+import { trackPhoneContactClick } from '../lib/analytics';
+import { getGoogleMapsUrl } from '../lib/content';
 
 export const AnnouncementBanner: React.FC = () => {
   const { settings } = useSettings();
-  const [isDismissed, setIsDismissed] = useState(false);
+  const phone = settings.phone || '9620969619';
+  const cleanPhone = phone.replace(/\s+/g, '');
+  const mapsUrl = getGoogleMapsUrl(settings);
 
-  useEffect(() => {
-    if (!settings.announcement) return;
-    try {
-      const dismissedText = sessionStorage.getItem(DISMISSED_STORAGE_KEY);
-      if (dismissedText === settings.announcement) {
-        setIsDismissed(true);
-      } else {
-        setIsDismissed(false);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, [settings.announcement]);
-
-  if (!settings.announcement || isDismissed) {
-    return null;
-  }
-
-  const handleDismiss = () => {
-    setIsDismissed(true);
-    try {
-      sessionStorage.setItem(DISMISSED_STORAGE_KEY, settings.announcement);
-    } catch {
-      // Ignore storage errors
-    }
-  };
+  const defaultAreaText = 'Bengaluru — Kengeri, Ullal, RR Nagar, Gnana Bharathi, Nagarbhavi, Vijayanagar, Kumbalgodu, Bidadi';
+  const areaContent = settings.announcement && !settings.announcement.includes('Service Area:')
+    ? settings.announcement
+    : defaultAreaText;
 
   return (
-    <aside aria-label="Announcement" className="w-full bg-gradient-to-r from-amber-600 via-orange-600 to-amber-600 text-white text-xs font-semibold py-2 px-4 shadow-md flex items-center justify-between gap-3 relative z-50">
-      <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center flex-1 pr-2">
-        <Icon name="campaign" className="text-[17px] text-amber-200 shrink-0" />
-        <span className="leading-snug">{settings.announcement}</span>
+    <aside
+      aria-label="Service Area and Contact Announcement"
+      className="w-full bg-[#0d1b2a] text-[#e3edf8] text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-[#1e2f44] relative z-50 select-none shadow-xs"
+    >
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-center sm:text-left">
+        {/* Service Area Notice (Clickable to Exact Google Maps Location) */}
+        <div className="flex items-center justify-center sm:justify-start gap-1.5 min-w-0">
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View IT Kingdom Service Location on Google Maps"
+            className="flex items-center gap-1.5 hover:text-[#ff9871] transition-colors group cursor-pointer shrink-0"
+          >
+            <Icon name="location_on" className="text-[14px] text-[#ff9871] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="font-bold text-[#ffb499] shrink-0 group-hover:underline underline-offset-2">Service Area:</span>
+          </a>
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View IT Kingdom Service Location on Google Maps"
+            className="text-[#cde0f5] hover:text-white truncate sm:whitespace-normal font-normal transition-colors cursor-pointer"
+          >
+            {areaContent}
+          </a>
+        </div>
+
+        {/* Clickable Phone Number */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="font-medium text-[#92a8c3]">Phone:</span>
+          <a
+            href={`tel:${cleanPhone}`}
+            onClick={() => trackPhoneContactClick(phone, 'top_announcement_bar')}
+            className="font-bold text-white hover:text-[#ff9871] underline underline-offset-2 decoration-[#ff9871]/60 hover:decoration-[#ff9871] transition-colors flex items-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ff9871]"
+            title={`Call IT Kingdom: ${phone}`}
+          >
+            <Icon name="call" className="text-[13px] text-[#ff9871]" />
+            <span>{phone}</span>
+          </a>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={handleDismiss}
-        className="w-6 h-6 rounded-full hover:bg-black/20 flex items-center justify-center text-white/90 hover:text-white transition-colors shrink-0 cursor-pointer"
-        title="Dismiss announcement"
-        aria-label="Dismiss announcement"
-      >
-        <Icon name="close" className="text-[16px]" />
-      </button>
     </aside>
   );
 };
+
+export default AnnouncementBanner;

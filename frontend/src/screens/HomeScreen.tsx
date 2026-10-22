@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { BlogPost } from '../types';
 import { useSettings } from '../context/SettingsContext';
-import { fetchServices } from '../lib/content';
+import { fetchServices, getGoogleMapsUrl } from '../lib/content';
 import { parseServiceAreas } from '../config/areas';
+import { FALLBACK_SERVICES } from '../data/fallbackServices';
 import { SonarGrid } from '../components/ui/sonar-grid';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -48,23 +49,46 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   blogPosts = [],
 }) => {
   const { settings } = useSettings();
-  const [services, setServices] = useState<any[]>([]);
+
+  const mapServiceToHome = (s: any) => {
+    const slug = s.slug || s.id;
+    let title = s.name || s.title || '';
+    let badge = s.badge || s.subtitle || '';
+    let short = s.short || s.shortDesc || s.description || '';
+
+    if (slug === 'motherboard-repair') {
+      title = 'Motherboard / Liquid Damage Repair';
+      badge = 'Professional Chip-Level Repair';
+      short = 'Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.';
+    } else if (slug === 'laptop-keyboard-repair') {
+      title = 'Keyboard / Body Panel Replacement';
+      badge = 'Quick Service';
+      short = 'Laptop keyboard replacement and body-panel repair or replacement, subject to model and spare-part availability.';
+    }
+
+    return {
+      id: slug,
+      slug: slug,
+      name: title,
+      title: title,
+      badge,
+      icon: s.icon || 'build',
+      description: short,
+      shortDesc: short,
+      price: s.price && String(s.price).trim() !== ''
+        ? (String(s.price).includes('GST') ? String(s.price) : `₹${String(s.price).replace(/^₹/, '')} (incl. GST)`)
+        : 'Contact us for a quote',
+    };
+  };
+
+  const [services, setServices] = useState<any[]>(() =>
+    FALLBACK_SERVICES.slice(0, 6).map(mapServiceToHome)
+  );
 
   useEffect(() => {
     fetchServices().then((data) => {
       if (data && data.length > 0) {
-        setServices(data.map((s) => ({
-          id: s.slug,
-          slug: s.slug,
-          name: s.name,
-          title: s.name,
-          icon: s.icon,
-          description: s.short,
-          short: s.short,
-          price: s.price && s.price.trim() !== ''
-            ? (s.price.includes('GST') ? s.price : `₹${s.price.replace(/^₹/, '')} (incl. GST)`)
-            : 'Contact us for a quote',
-        })));
+        setServices(data.map(mapServiceToHome));
       }
     }).catch((e) => console.debug('Home services load note:', e));
   }, []);
@@ -95,16 +119,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         found: true,
         area: match,
         eta: '',
-        hub: 'Bengaluru Service Facility',
-        message: `Service coverage available for ${match}. Pickup and diagnostic service active across Bengaluru.`,
+        hub: 'Bengaluru West Service Hub (Kengeri)',
+        message: `Service coverage confirmed for ${match}. Technician dispatch and diagnostic service active across Bengaluru West.`,
       });
     } else {
       setPincodeResult({
-        found: true,
+        found: false,
         area: query,
         eta: '',
-        hub: 'Bengaluru Service Facility',
-        message: `Service available across Bengaluru. Request a callback or booking for your location.`,
+        hub: 'Bengaluru West Service Hub (Kengeri)',
+        message: `Direct coverage is focused on Bengaluru West (${serviceAreas.join(', ')}). You can submit a coverage request or enquiry for your neighbourhood.`,
       });
     }
   };
@@ -255,7 +279,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               >
                 <span className="text-xs font-bold tracking-wide flex items-center gap-1.5">
                   <Sparkles className="size-3.5 text-[#cd4811] animate-pulse" />
-                  <span>Chip-Level Repair &amp; IT Hardware Infrastructure in Bengaluru</span>
+                  <span>Handled by Bengaluru’s Trusted IT Partner</span>
                 </span>
               </Badge>
 
@@ -268,11 +292,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 staggerDuration={0.025}
                 className="font-headline font-extrabold text-3xl sm:text-5xl text-[#0b1c30] tracking-tight leading-[1.12]"
               >
-                Laptop Repairs & IT Hardware in Bengaluru
+                Laptop Repairs, Laptop Spares & Enterprise Hardware
               </TextEffect>
 
+              <h2 className="font-headline font-bold text-base sm:text-xl text-[#0059bb] tracking-tight -mt-1">
+                Handled by Bengaluru’s Trusted IT Partner
+              </h2>
+
               <p className="text-sm sm:text-base text-[#414754] max-w-2xl leading-relaxed">
-                Precision BGA rework, commercial office networking, and genuine IT computer hardware with GST invoicing for homes, offices, and enterprise teams across Bengaluru.
+                Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.
               </p>
 
               {/* Primary Service and Booking CTAs */}
@@ -293,7 +321,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   leftIcon={<Icon name="inventory_2" className="text-[20px]" />}
                   className="px-6 py-3.5 text-sm font-semibold shadow-xs hover:shadow-md active:scale-95 transition-all"
                 >
-                  Explore Hardware Shop
+                  Spares &amp; Hardware Shop
                 </Button>
               </div>
 
@@ -388,8 +416,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <div className="flex items-center gap-3">
                       <Icon3D name="delivery" size={28} interactive={false} alt="Rapid Pickups" />
                       <div>
-                        <div className="text-xs font-bold text-[#0b1c30]">Bengaluru Rapid Dispatch</div>
-                        <div className="text-[11px] text-[#414754]">Technicians on standby across East, South &amp; West zones</div>
+                        <div className="text-xs font-bold text-[#0b1c30]">Bengaluru West Rapid Dispatch</div>
+                        <div className="text-[11px] text-[#414754]">Technicians on standby across Bengaluru West localities</div>
                       </div>
                     </div>
                     <Badge
@@ -527,32 +555,57 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </Marquee>
           </div>
 
-          {/* 10 Product Categories Grid */}
-          <AnimatedGroup preset="blur-slide" stagger={0.035} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {/* 4 Approved Hardware Categories Grid */}
+          <AnimatedGroup preset="blur-slide" stagger={0.06} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
-              { title: 'Commercial Laptops', desc: 'ThinkPad, Latitude, EliteBook, ProBook', icon: 'computer' },
-              { title: 'Thermal & Laser Printers', desc: 'HP, Canon, Epson, Brother Workgroup Units', icon: 'print' },
-              { title: 'HD CCTV Cameras', desc: 'Hikvision, CP PLUS, Dahua 4K IP Systems', icon: 'videocam' },
-              { title: 'Network Devices', desc: 'Cisco, Ubiquiti Routers, Managed Switches', icon: 'router' },
-              { title: 'Desktop Workstations', desc: 'Custom CAD/Rendering Towers & Thin Clients', icon: 'desktop_windows' },
-              { title: 'Professional Monitors', desc: '24"-32" IPS, 4K Ergonomic & Dual Screens', icon: 'display_settings' },
-              { title: 'Storage & SSD Drives', desc: 'NVMe M.2 SSDs, Surveillance HDDs & NAS', icon: 'hard_drive' },
-              { title: 'Laptop Accessories', desc: 'GaN Chargers, Docks, Keyboards & Adapters', icon: 'keyboard' },
-              { title: 'Structured Cabling', desc: 'Cat6 Spools, HDMI 2.1, DisplayPort, Patch Panels', icon: 'cable' },
-              { title: 'Licensed Software & OS', desc: 'Windows Pro, MS 365, Enterprise Antivirus', icon: 'security' },
-            ].map((cat) => (
+              {
+                title: 'Assembled Desktop',
+                badge: 'Custom Builds',
+                desc: 'Custom high-performance workstation and desktop builds configured for office, design, CAD, and coding.',
+                icon: 'desktop_windows',
+              },
+              {
+                title: 'Refurbished',
+                badge: 'Verified & Tested',
+                desc: 'Thoroughly tested enterprise laptops, desktops, and workstations backed by warranty and diagnostics.',
+                icon: 'computer',
+              },
+              {
+                title: 'IT Accessories',
+                badge: 'Genuine Spares',
+                desc: 'Displays, RAM, NVMe SSDs, GaN chargers, keyboards, adapters, and replacement components.',
+                icon: 'keyboard',
+              },
+              {
+                title: 'Branded Laptop/Desktop',
+                badge: 'Commercial Grade',
+                desc: 'Brand-new enterprise laptops and desktop towers from Dell, HP, Lenovo, and leading manufacturers.',
+                icon: 'laptop',
+              },
+            ].map((cat, idx) => (
               <button
                 key={cat.title}
+                type="button"
                 onClick={() => onNavigate('shop', cat.title)}
-                className="bg-white p-4 rounded-xl shadow-xs border border-[#e5eeff] hover:shadow-md hover:-translate-y-1 hover:border-[#0059bb]/40 transition-all duration-200 flex flex-col items-center text-center group cursor-pointer"
+                className="bg-white p-6 rounded-2xl shadow-xs border border-[#e5eeff] hover:shadow-lg hover:-translate-y-1 hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col items-center text-center group cursor-pointer relative"
               >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f8faff] to-[#eff4ff] border border-[#e2e8f0] flex items-center justify-center p-2 mb-2.5 group-hover:scale-105 group-hover:border-[#0059bb]/40 transition-all duration-300">
-                  <Icon3D name={cat.icon} size={40} glow={true} alt={cat.title} interactive={true} />
+                <span className="absolute top-3.5 right-3.5 text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                  0{idx + 1}
+                </span>
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#f8faff] to-[#eff4ff] border border-[#e2e8f0] flex items-center justify-center p-3 mb-3.5 group-hover:scale-105 group-hover:border-[#0059bb]/40 transition-all duration-300 shadow-2xs">
+                  <Icon3D name={cat.icon} size={42} glow={true} alt={cat.title} interactive={true} />
                 </div>
-                <h4 className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30] mb-1 leading-snug">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0059bb] bg-[#eff4ff] px-2.5 py-0.5 rounded-full mb-1.5">
+                  {cat.badge}
+                </span>
+                <h4 className="font-headline font-bold text-sm sm:text-base text-[#0b1c30] mb-1.5 leading-snug group-hover:text-[#0059bb] transition-colors">
                   {cat.title}
                 </h4>
-                <p className="text-[11px] text-[#414754] leading-normal">{cat.desc}</p>
+                <p className="text-xs text-[#414754] leading-relaxed mb-4">{cat.desc}</p>
+                <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] group-hover:gap-1.5 transition-all">
+                  <span>Explore Catalog</span>
+                  <Icon name="arrow_forward" className="text-[14px]" />
+                </span>
               </button>
             ))}
           </AnimatedGroup>
@@ -606,10 +659,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <span>Doorstep Technician Dispatch</span>
                 </span>
                 <h2 className="font-headline font-bold text-2xl md:text-3xl tracking-tight text-white">
-                  Service Coverage Across Bengaluru
+                  Service Coverage: Bengaluru West
                 </h2>
                 <p className="text-xs sm:text-sm text-[#c1c6d7] leading-relaxed">
-                  Our technicians cover residential and commercial localities across Bengaluru for diagnostics and device pickup.
+                  Our technicians cover residential and commercial localities across Bengaluru West for diagnostics and device pickup.
                 </p>
 
                 {/* Localities Badges Grid from Settings.serviceAreas */}
@@ -626,6 +679,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     ))}
                   </AnimatedGroup>
                 )}
+
+                <div className="pt-2">
+                  <a
+                    href={getGoogleMapsUrl(settings)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ffdbd0] hover:text-white transition-colors group cursor-pointer"
+                    title="View IT Kingdom Location on Google Maps"
+                  >
+                    <MapPin className="size-3.5 text-[#ffdbd0] group-hover:scale-110 transition-transform" />
+                    <span className="underline underline-offset-2">View Main Service Hub on Google Maps</span>
+                    <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </a>
+                </div>
               </div>
 
               {/* Service Check Widget & Instant Form */}

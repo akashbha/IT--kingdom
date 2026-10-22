@@ -19,8 +19,9 @@ import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
-import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle, Building2 } from 'lucide-react';
+import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle, Building2, MapPin, ArrowRight } from 'lucide-react';
 import { Icon3D } from '../components/icons3d';
+import { getGoogleMapsUrl } from '../lib/content';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { InView } from '../components/ui/in-view';
@@ -154,6 +155,17 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
     contactLocalBusinessSchema.email = settings.email;
   }
 
+  const mapUrl = getGoogleMapsUrl(settings);
+  contactLocalBusinessSchema.hasMap = mapUrl;
+  contactLocalBusinessSchema.sameAs = [mapUrl];
+  if (settings.latitude && settings.longitude) {
+    contactLocalBusinessSchema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: Number(settings.latitude),
+      longitude: Number(settings.longitude),
+    };
+  }
+
   return (
     <div className="w-full bg-[#f8f9ff] py-10">
       <SEO
@@ -247,26 +259,36 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             </Spotlight>
           )}
 
-          {settings.address && (
-            <Spotlight
-              fill="#0059bb"
-              size={180}
-              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
-            >
-              <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
-                <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#ffdbd0] text-[#a73400] flex items-center justify-center group-hover:bg-[#cd4811] group-hover:text-white transition-colors mb-3">
-                    <Building2 className="size-6" />
-                  </div>
-                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Service Location</h3>
-                  <p className="text-xs text-[#414754] mt-1">Serving clients across Bengaluru.</p>
+          <Spotlight
+            fill="#0059bb"
+            size={180}
+            className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+          >
+            <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
+              <div>
+                <div className="w-12 h-12 rounded-xl bg-[#ffdbd0] text-[#a73400] flex items-center justify-center group-hover:bg-[#cd4811] group-hover:text-white transition-colors mb-3">
+                  <Building2 className="size-6" />
                 </div>
-                <div className="space-y-1 text-xs pt-2 border-t border-[#eff4ff]">
-                  <p className="text-[#0b1c30] font-medium">{settings.address}</p>
-                </div>
+                <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">IT Kingdom — Main Headquarters</h3>
+                <p className="text-xs text-[#414754] mt-1">Walk-in diagnostics &amp; hardware hub.</p>
               </div>
-            </Spotlight>
-          )}
+              <div className="space-y-1.5 text-xs pt-2 border-t border-[#eff4ff]">
+                <p className="text-[#0b1c30] font-semibold">
+                  {settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}
+                </p>
+                <a
+                  href={getGoogleMapsUrl(settings)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#0059bb] hover:underline cursor-pointer group/link"
+                >
+                  <MapPin className="size-3.5 text-[#0059bb]" />
+                  <span>Get Directions on Google Maps</span>
+                  <ArrowRight className="size-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+                </a>
+              </div>
+            </div>
+          </Spotlight>
         </AnimatedGroup>
 
         {/* Form and Hubs Grid */}
@@ -463,6 +485,29 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
 
           {/* Locations & Operating Hours */}
           <div className="lg:col-span-5 space-y-6">
+            {/* Direct Google Maps Location Card */}
+            <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-3">
+              <div className="flex items-center gap-2 text-[#0059bb]">
+                <MapPin className="size-5 text-[#cd4811]" />
+                <h3 className="font-headline font-bold text-base text-[#0b1c30]">Service Center Location</h3>
+              </div>
+              <p className="text-xs text-[#414754] leading-relaxed">
+                {settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}
+              </p>
+              <div className="pt-1">
+                <a
+                  href={getGoogleMapsUrl(settings)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-2xs cursor-pointer group"
+                >
+                  <MapPin className="size-3.5 text-[#0059bb]" />
+                  <span>Open in Google Maps</span>
+                  <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+              </div>
+            </div>
+
             {settings.hours && (
               <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-4">
                 <h3 className="font-headline font-bold text-base text-[#0b1c30]">Operating Schedule</h3>

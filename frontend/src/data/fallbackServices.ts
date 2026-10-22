@@ -21,6 +21,8 @@ export interface PublicServiceItem {
   icon: string;
   short: string;
   long: string;
+  subtitle?: string;
+  badge?: string;
   /** false = draft, not confirmed by client; production must not render these */
   confirmed: boolean;
 }
@@ -63,20 +65,45 @@ Degraded or swollen lithium-polymer batteries can impair trackpad movement or wa
 Tell us your device brand and model for battery availability and replacement estimates.`
   },
   {
-    name: 'Motherboard Repair',
+    name: 'Motherboard / Liquid Damage Repair',
     slug: 'motherboard-repair',
     icon: 'memory',
-    confirmed: false,
-    short: 'Hardware diagnostics for liquid damage, dead logic boards, shorted power rails, and boot issues.',
-    long: `## Hardware Diagnostics & Board Repair
+    subtitle: 'Professional Chip-Level Repair',
+    badge: 'Professional Chip-Level Repair',
+    confirmed: true,
+    short: 'Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.',
+    long: `## Professional Chip-Level Motherboard & Liquid Damage Repair
 
 Our diagnostic bench features multimeters, optical inspection, and thermal diagnostic tools. We identify shorted capacitors, blown power ICs, and corroded traces to restore board operation.
 
-### Diagnostic Services:
-- Diagnostic inspection for power rails and charging circuitry.
-- Ultrasonic cleaning for liquid-exposed boards.
-- Diagnostic thermal tracing for short circuits.
-- Circuit-level testing for commercial laptops.`
+### Diagnostic & Repair Highlights:
+- **Diagnostic Inspection:** Comprehensive testing of power rails, charging circuitry, and logic lines.
+- **Liquid Damage Rework:** Ultrasonic cleaning and corrosion removal for liquid-exposed boards.
+- **Chip-Level Component Replacement:** Diagnosis and replacement of shorted capacitors, MOSFETs, and power management ICs.
+- **Power & Boot Diagnostics:** Resolution of no-power, sudden shutdown, and intermittent boot problems.
+
+### Service Details
+Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.`
+  },
+  {
+    name: 'Keyboard / Body Panel Replacement',
+    slug: 'laptop-keyboard-repair',
+    icon: 'keyboard',
+    subtitle: 'Quick Service',
+    badge: 'Quick Service',
+    confirmed: true,
+    short: 'Laptop keyboard replacement and body-panel repair or replacement, subject to model and spare-part availability.',
+    long: `## Keyboard & Body Panel Replacement
+
+Replacement keyboard assemblies, top upper cases, hinges, and body-panel repair or replacement, subject to model and spare-part availability.
+
+### Common Fixes & Services:
+- **Keyboard Replacement:** Sticky keys, missed keypresses, liquid residue, or unresponsive key rows.
+- **Body Panel & Chassis Repair:** Cracked hinges, separated palm rests, damaged bottom panels, and loose casing.
+- **Trackpad & Connector Servicing:** Ribbon cable reseating and touchpad responsiveness calibration.
+
+### Service Details
+Laptop keyboard replacement and body-panel repair or replacement, subject to model and spare-part availability.`
   },
   {
     name: 'CCTV Installation',
@@ -139,21 +166,6 @@ Data retrieval services for inaccessible hard drives, corrupted file systems, an
 - Sector-level disk imaging to prevent further platter wear.
 - Client confidentiality maintained throughout retrieval.
 - Handover on client-provided external storage media.`
-  },
-  {
-    name: 'Laptop Keyboard Repair',
-    slug: 'laptop-keyboard-repair',
-    icon: 'keyboard',
-    confirmed: false,
-    short: 'Sticky keys, missed keypresses, liquid spillage, or unresponsive multi-touch trackpads.',
-    long: `## Keyboard Replacement & Trackpad Servicing
-
-Replacement keyboard assemblies and trackpad servicing with precision mounting. We restore comfortable keypress feedback and smooth trackpad cursor response.
-
-### Common Fixes:
-- Sticky, unresponsive, or physically broken keyboard keys.
-- Liquid spillage residue cleaning and ribbon connector inspection.
-- Trackpad alignment and touch responsiveness adjustments.`
   },
   {
     name: 'Laptop Cooling & Fan Service',

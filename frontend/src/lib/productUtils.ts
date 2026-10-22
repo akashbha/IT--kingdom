@@ -81,3 +81,94 @@ export function mapSheetToProduct(
     image: p.image ? String(p.image).trim() : '',
   };
 }
+
+/**
+ * The four client-approved primary shop categories in exact order:
+ * 1. Assembled Desktop
+ * 2. Refurbished
+ * 3. IT Accessories
+ * 4. Branded Laptop/Desktop
+ */
+export const APPROVED_SHOP_CATEGORIES = [
+  'Assembled Desktop',
+  'Refurbished',
+  'IT Accessories',
+  'Branded Laptop/Desktop',
+] as const;
+
+export type ApprovedShopCategory = typeof APPROVED_SHOP_CATEGORIES[number];
+
+/**
+ * Checks whether a product matches a target shop category.
+ * If targetCategory === 'All', matches all items.
+ * Maps legacy or granular sheet categories to the 4 approved categories cleanly.
+ */
+export function matchProductCategory(
+  product: { category?: string; name?: string; condition?: string; brand?: string },
+  selectedCategory: string
+): boolean {
+  if (!selectedCategory || selectedCategory === 'All') return true;
+
+  const cat = (product.category || '').toLowerCase();
+  const cond = (product.condition || '').toLowerCase();
+  const name = (product.name || '').toLowerCase();
+  const brand = (product.brand || '').toLowerCase();
+
+  switch (selectedCategory) {
+    case 'Assembled Desktop':
+      return (
+        cat === 'assembled desktop' ||
+        cat.includes('assembled') ||
+        cat.includes('custom pc') ||
+        name.includes('assembled') ||
+        name.includes('custom pc') ||
+        name.includes('workstation tower')
+      );
+
+    case 'Refurbished':
+      return (
+        cat === 'refurbished' ||
+        cat.includes('refurbished') ||
+        cond.includes('refurbished') ||
+        name.includes('refurbished')
+      );
+
+    case 'IT Accessories':
+      return (
+        cat === 'it accessories' ||
+        cat.includes('accessories') ||
+        cat.includes('ssd') ||
+        cat.includes('solid-state') ||
+        cat.includes('ram') ||
+        cat.includes('memory') ||
+        cat.includes('pen drive') ||
+        cat.includes('flash') ||
+        cat.includes('hard drive') ||
+        cat.includes('storage') ||
+        cat.includes('keyboard') ||
+        cat.includes('mouse') ||
+        cat.includes('mice') ||
+        cat.includes('charger') ||
+        cat.includes('adapter') ||
+        cat.includes('cable') ||
+        cat.includes('hub') ||
+        cat.includes('converter') ||
+        cat.includes('batter') ||
+        cat.includes('cooling') ||
+        cat.includes('fan') ||
+        cat.includes('motherboard') ||
+        cat.includes('component')
+      );
+
+    case 'Branded Laptop/Desktop':
+      return (
+        cat === 'branded laptop/desktop' ||
+        cat.includes('branded') ||
+        ((cat.includes('laptop') || cat.includes('desktop')) && !cond.includes('refurbished') && !cat.includes('assembled')) ||
+        ['dell', 'hp', 'lenovo', 'asus', 'acer', 'apple'].some((b) => brand.includes(b) || name.includes(b))
+      );
+
+    default:
+      return cat === selectedCategory.toLowerCase();
+  }
+}

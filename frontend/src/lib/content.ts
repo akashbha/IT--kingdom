@@ -29,6 +29,8 @@ export interface PublicServiceItem {
   icon: string;
   order?: number;
   price?: string;
+  subtitle?: string;
+  badge?: string;
   active: boolean;
   confirmed: boolean;
 }
@@ -56,6 +58,21 @@ export interface SiteSettings {
   googleBusinessUrl?: string;
   /** Optional: Google Reviews URL */
   googleReviewsUrl?: string;
+  /** Optional: Direct Google Maps URL */
+  googleMapsUrl?: string;
+}
+
+export const GOOGLE_MAPS_LOCATION_URL =
+  'https://www.google.com/maps/place/IT+Kingdom+-+Laptop+Service/@12.9258936,77.4832306,17z/data=!3m1!4b1!4m6!3m5!1s0x3bae3f453e7b63eb:0x7b462bdf8a2fb375!8m2!3d12.9258884!4d77.4858055!16s%2Fg%2F11jx5qnwfq?entry=ttu&g_ep=EgoyMDI2MTAxOS4wIKXMDSoASAFQAw%3D%3D';
+
+export function getGoogleMapsUrl(settings?: Partial<SiteSettings>): string {
+  if (settings?.googleMapsUrl && typeof settings.googleMapsUrl === 'string' && settings.googleMapsUrl.trim()) {
+    return settings.googleMapsUrl.trim();
+  }
+  if (settings?.googleBusinessUrl && typeof settings.googleBusinessUrl === 'string' && settings.googleBusinessUrl.trim()) {
+    return settings.googleBusinessUrl.trim();
+  }
+  return GOOGLE_MAPS_LOCATION_URL;
 }
 
 export interface PublicProductItem {
@@ -68,25 +85,26 @@ export interface PublicProductItem {
 }
 
 export const EMPTY_SETTINGS: SiteSettings = {
-  phone: '',
-  whatsapp: '',
-  hours: '',
-  address: '',
-  email: '',
-  announcement: '',
+  phone: '9620969619',
+  whatsapp: '9620969619',
+  hours: 'Mon–Sun · 10:00 AM–9:30 PM',
+  address: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
+  email: 'contact@itkingdom.in',
+  announcement: 'Service Area: Bengaluru — Kengeri, Ullal, RR Nagar, Gnana Bharathi, Nagarbhavi, Vijayanagar, Kumbalgodu, Bidadi',
   gstin: '',
   onlineSupportFee: '',
-  serviceAreas: '',
+  serviceAreas: 'Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi',
   deviceBrands: '',
-  postalCode: '',
-  streetAddress: '',
-  latitude: '',
-  longitude: '',
-  googleBusinessUrl: '',
+  postalCode: '560060',
+  streetAddress: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle',
+  latitude: '12.9258884',
+  longitude: '77.4858055',
+  googleBusinessUrl: GOOGLE_MAPS_LOCATION_URL,
+  googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
   googleReviewsUrl: '',
 };
 
-export const FALLBACK_SETTINGS: SiteSettings = EMPTY_SETTINGS;
+export const FALLBACK_SETTINGS: SiteSettings = { ...EMPTY_SETTINGS };
 
 // 2-minute client cache TTL (120,000ms)
 const CACHE_TTL_MS = 2 * 60 * 1000;
@@ -226,17 +244,40 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
       const lower = String(activeVal).trim().toLowerCase();
       return lower === 'true' || lower === 'yes' || lower === '1';
     })
-    .map((s: any) => ({
-      name: s.Name || s.name || '',
-      slug: s.Slug || s.slug || '',
-      short: s['Short description'] || s.short || s.description || '',
-      long: s['Long description'] || s.long || '',
-      icon: s.Icon || s.icon || 'build',
-      order: s.Order !== undefined ? Number(s.Order) : undefined,
-      price: s.Price !== undefined ? String(s.Price).trim() : s.price !== undefined ? String(s.price).trim() : '',
-      active: true,
-      confirmed: true,
-    }));
+    .map((s: any) => {
+      const rawSlug = String(s.Slug || s.slug || '').trim();
+      const rawName = String(s.Name || s.name || '').trim();
+      let name = rawName;
+      let short = String(s['Short description'] || s.short || s.description || '').trim();
+      let subtitle = String(s.Subtitle || s.subtitle || '').trim();
+      let badge = String(s.Badge || s.badge || '').trim();
+
+      if (rawSlug === 'motherboard-repair') {
+        if (!name || name === 'Motherboard Repair') name = 'Motherboard / Liquid Damage Repair';
+        if (!subtitle) subtitle = 'Professional Chip-Level Repair';
+        if (!badge) badge = 'Professional Chip-Level Repair';
+        if (!short) short = 'Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.';
+      } else if (rawSlug === 'laptop-keyboard-repair') {
+        if (!name || name === 'Laptop Keyboard Repair') name = 'Keyboard / Body Panel Replacement';
+        if (!subtitle) subtitle = 'Quick Service';
+        if (!badge) badge = 'Quick Service';
+        if (!short) short = 'Laptop keyboard replacement and body-panel repair or replacement, subject to model and spare-part availability.';
+      }
+
+      return {
+        name,
+        slug: rawSlug,
+        short,
+        long: s['Long description'] || s.long || '',
+        icon: s.Icon || s.icon || 'build',
+        order: s.Order !== undefined ? Number(s.Order) : undefined,
+        price: s.Price !== undefined ? String(s.Price).trim() : s.price !== undefined ? String(s.price).trim() : '',
+        subtitle,
+        badge,
+        active: true,
+        confirmed: true,
+      };
+    });
 
   activeLive.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   return activeLive;
@@ -263,18 +304,18 @@ export async function fetchSettings(forceRefresh = false): Promise<SiteSettings>
   }
 
   return {
-    phone: parsed.phone || '',
-    whatsapp: parsed.whatsapp || '',
-    hours: parsed.hours || '',
-    address: parsed.address || '',
-    email: parsed.email || '',
-    announcement: parsed.announcement || '',
+    phone: parsed.phone || FALLBACK_SETTINGS.phone,
+    whatsapp: parsed.whatsapp || FALLBACK_SETTINGS.whatsapp,
+    hours: parsed.hours || FALLBACK_SETTINGS.hours,
+    address: parsed.address || FALLBACK_SETTINGS.address,
+    email: parsed.email || FALLBACK_SETTINGS.email,
+    announcement: parsed.announcement !== undefined && parsed.announcement !== '' ? parsed.announcement : FALLBACK_SETTINGS.announcement,
     gstin: parsed.gstin || '',
     onlineSupportFee: parsed.onlineSupportFee || '',
-    serviceAreas: parsed.serviceAreas || '',
+    serviceAreas: parsed.serviceAreas || FALLBACK_SETTINGS.serviceAreas,
     deviceBrands: parsed.deviceBrands || '',
-    streetAddress: parsed.streetAddress || '',
-    postalCode: parsed.postalCode || '',
+    streetAddress: parsed.streetAddress || FALLBACK_SETTINGS.streetAddress,
+    postalCode: parsed.postalCode || FALLBACK_SETTINGS.postalCode,
     latitude: parsed.latitude || '',
     longitude: parsed.longitude || '',
     googleBusinessUrl: parsed.googleBusinessUrl || '',

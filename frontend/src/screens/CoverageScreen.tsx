@@ -5,6 +5,7 @@ import { getConfirmedAreas, getAreaBySlug } from '../config/areas';
 import { SEO } from '../components/SEO';
 import { useSettings } from '../context/SettingsContext';
 import { RequestAreaModal } from '../components/RequestAreaModal';
+import { getGoogleMapsUrl } from '../lib/content';
 
 interface CoverageScreenProps {
   onOpenBooking: () => void;
@@ -57,12 +58,12 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
   };
 
   const pageTitle = areaDetail
-    ? `Laptop Repair in ${areaDetail.name} | IT Kingdom Bengaluru`
-    : 'Laptop Service Areas in Bengaluru | IT Kingdom';
+    ? `Laptop Repair in ${areaDetail.name} · Bengaluru West | IT Kingdom`
+    : 'Laptop Service Areas in Bengaluru West | IT Kingdom';
 
   const pageDesc = areaDetail
-    ? `Professional laptop repair and hardware diagnostics in ${areaDetail.name}, Bengaluru. Doorstep technician dispatch and service desk support.`
-    : 'Check IT Kingdom confirmed service coverage across Bengaluru localities including Kengeri, Nagarabhavi, RR Nagar, and Ullal. Request a technician visit in your area.';
+    ? `Professional laptop repair and hardware diagnostics in ${areaDetail.name}, Bengaluru West. Doorstep technician dispatch and service desk support.`
+    : 'Confirmed service coverage across Bengaluru West: Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, and Bidadi. Request a technician visit in your area.';
 
   const canonicalPath = areaDetail ? `/service-areas/${areaDetail.slug}` : '/service-areas';
 
@@ -83,13 +84,13 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
         {/* Header */}
         <div className="max-w-3xl">
           <span className="text-[#ea580c] text-[10px] font-bold tracking-widest uppercase block mb-1">
-            {areaDetail ? `BENGALURU LOCAL SERVICE COVERAGE · ${areaDetail.name.toUpperCase()}` : 'BENGALURU LOCAL SERVICE COVERAGE'}
+            {areaDetail ? `BENGALURU WEST SERVICE COVERAGE · ${areaDetail.name.toUpperCase()}` : 'BENGALURU WEST SERVICE COVERAGE'}
           </span>
           <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight">
-            {areaDetail ? `${areaDetail.name} Laptop Repair & Service` : 'Laptop Repair & Service Areas in Bengaluru'}
+            {areaDetail ? `${areaDetail.name} Laptop Repair & Service` : 'Laptop Repair & Service Areas in Bengaluru West'}
           </h1>
           <p className="text-base text-[#414754] mt-2 leading-relaxed">
-            {areaDetail?.intro || 'IT Kingdom provides professional laptop repair, hardware diagnostics, and IT support across Bengaluru. Explore verified service localities below or request coverage verification for your neighbourhood.'}
+            {areaDetail?.intro || 'IT Kingdom provides professional laptop repair, hardware diagnostics, and IT support focused across Bengaluru West. Explore verified service localities below or request coverage verification for your neighbourhood.'}
           </p>
         </div>
 
@@ -100,16 +101,16 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <CheckCircle2 className="size-3 text-emerald-600" />
-                  <span>Confirmed Coverage</span>
+                  <span>Coverage Area: Bengaluru West</span>
                 </span>
                 <span className="text-xs text-slate-400">·</span>
-                <span className="text-xs text-slate-500 font-medium">West &amp; South-West Bengaluru</span>
+                <span className="text-xs text-slate-500 font-medium">8 Verified Localities</span>
               </div>
               <h2 className="font-headline font-bold text-xl text-[#0b1c30] mt-1.5">
                 Verified Service Localities
               </h2>
               <p className="text-xs sm:text-sm text-[#414754] mt-1">
-                Technician doorstep dispatch and walk-in diagnostic assessment are confirmed for these localities.
+                Technician doorstep dispatch and walk-in diagnostic assessment are confirmed for Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, and Bidadi.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -131,6 +132,16 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                   <span>WhatsApp Desk</span>
                 </a>
               )}
+              <a
+                href={getGoogleMapsUrl(settings)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs border border-[#dce9ff]"
+                title="View IT Kingdom Location on Google Maps"
+              >
+                <MapPin className="size-3.5 text-[#0059bb]" />
+                <span>Service Center Map</span>
+              </a>
             </div>
           </div>
 
@@ -209,10 +220,10 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                 <span>EXPANDING LOCAL COVERAGE</span>
               </span>
               <h2 className="font-headline font-extrabold text-2xl sm:text-3xl text-[#0b1c30] tracking-tight">
-                Your area isn't listed?
+                Your area isn't listed in Bengaluru West?
               </h2>
               <p className="text-sm sm:text-base text-[#414754] leading-relaxed">
-                Tell us your location and the service you need. Our team will check availability and contact you.
+                Our active service coverage is focused on Bengaluru West (Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi). Tell us your neighbourhood and requirement to check dispatch feasibility.
               </p>
             </div>
 

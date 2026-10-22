@@ -11,10 +11,12 @@ import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
 import { Icon3D } from './icons3d';
 import { cn } from '../lib/utils';
+import { APPROVED_SHOP_CATEGORIES } from '../lib/productUtils';
+import { getGoogleMapsUrl } from '../lib/content';
 
 interface NavbarProps {
   currentScreen: string;
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: string, categoryFilter?: string) => void;
   onOpenBooking: () => void;
   onOpenTrackToken: () => void;
   onOpenPayment?: () => void;
@@ -78,13 +80,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-7xl mx-auto min-h-[48px] h-12 sm:h-[50px] flex items-center justify-between gap-3 text-xs">
           {/* Left Group: Location & Timings */}
           <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            {/* Map-pin + Kengeri, Bengaluru */}
-            <div className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF]">
-              <Icon name="location_on" className="text-[15px] text-[#8BA8CC]" />
-              <span className="font-medium whitespace-nowrap">
-                {settings.address || 'Kengeri, Bengaluru'}
+            {/* Map-pin + Headquarters Address (Clickable to Exact Google Maps Location) */}
+            <a
+              href={getGoogleMapsUrl(settings)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] transition-colors group cursor-pointer"
+              title="Open IT Kingdom Location on Google Maps (4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru)"
+            >
+              <Icon name="location_on" className="text-[15px] text-[#8BA8CC] group-hover:text-[#ff9871] group-hover:scale-110 transition-transform" />
+              <span className="font-medium whitespace-nowrap group-hover:underline underline-offset-2">
+                {settings.streetAddress ? `HQ: ${settings.streetAddress}` : 'HQ: Kengeri Ring Rd, Bengaluru'}
               </span>
-            </div>
+            </a>
 
             {/* Subtle Divider */}
             <span className="hidden md:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
@@ -114,17 +122,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Icon name="manage_search" className="text-[16px] text-[#A6C3E8]" />
               <span className="whitespace-nowrap">Track Token</span>
             </button>
-
-            {/* Direct Phone Contact: Phone Icon + 9620969619 */}
-            <a
-              href={`tel:${settings.phone || '9620969619'}`}
-              onClick={() => trackPhoneContactClick(settings.phone || '9620969619', 'navbar_top_bar')}
-              className="h-7.5 px-2 sm:px-2.5 rounded-lg flex items-center gap-1.5 text-[#EAF1FF] hover:text-white hover:bg-[#283C53]/80 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2A3D]"
-              title="Call IT Kingdom Support Hub"
-            >
-              <Icon name="call" className="text-[15px] text-[#8BA8CC]" />
-              <span className="whitespace-nowrap">{settings.phone || '9620969619'}</span>
-            </a>
           </div>
         </div>
       </div>
@@ -159,6 +156,88 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav className="hidden lg:flex items-center gap-1 sm:gap-1.5" aria-label="Main Navigation">
             {navLinks.map((link) => {
               const isActive = isLinkActive(link.id);
+
+              if (link.id === 'shop') {
+                return (
+                  <div key="shop" className="relative group">
+                    <Link
+                      to="/shop"
+                      onClick={() => handleNavClick('shop')}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'relative inline-flex items-center justify-center gap-1 min-h-[44px] h-[44px] px-3.5 sm:px-4 rounded-[11px] text-[14.5px] font-medium leading-none select-none cursor-pointer',
+                        'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
+                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                        isActive
+                          ? 'bg-[#EEF4FF] text-[#075CC8]'
+                          : 'bg-transparent text-[#27364B] hover:bg-[#F5F8FC] hover:text-[#27364B]'
+                      )}
+                    >
+                      <span>Shop</span>
+                      <Icon name="expand_more" className="text-[16px] text-slate-400 group-hover:text-[#075CC8] transition-transform duration-200 group-hover:rotate-180" />
+                      {isActive && (
+                        <motion.span
+                          layoutId="activeNavIndicator"
+                          className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#075CC8] rounded-full pointer-events-none"
+                          aria-hidden="true"
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 500, damping: 38 }
+                          }
+                        />
+                      )}
+                    </Link>
+
+                    {/* Shop Categories Dropdown */}
+                    <div
+                      className="absolute top-full left-0 pt-1.5 w-64 opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:translate-y-0 focus-within:pointer-events-auto transition-all duration-200 z-50 transform-gpu"
+                      role="menu"
+                      aria-label="Shop Categories"
+                    >
+                      <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-[#d8e2ff] p-2 space-y-1">
+                        <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          Hardware Categories
+                        </div>
+                        {APPROVED_SHOP_CATEGORIES.map((cat, idx) => (
+                          <Link
+                            key={cat}
+                            to={`/shop?category=${encodeURIComponent(cat)}`}
+                            onClick={() => {
+                              onNavigate('shop', cat);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-[#0b1c30] hover:text-[#0059bb] hover:bg-[#eff4ff] rounded-xl transition-colors cursor-pointer"
+                            role="menuitem"
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className="w-5 h-5 rounded-md bg-[#eff4ff] text-[#0059bb] flex items-center justify-center text-[10px] font-mono font-bold">
+                                {idx + 1}
+                              </span>
+                              <span>{cat}</span>
+                            </span>
+                            <Icon name="arrow_forward" className="text-[13px] text-slate-300" />
+                          </Link>
+                        ))}
+                        <div className="pt-1.5 mt-1 border-t border-slate-100">
+                          <Link
+                            to="/shop"
+                            onClick={() => {
+                              onNavigate('shop', 'All');
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="flex items-center justify-between px-3 py-1.5 text-[11px] font-bold text-[#0059bb] hover:bg-[#eff4ff] rounded-lg transition-colors cursor-pointer"
+                          >
+                            <span>Browse All Products</span>
+                            <Icon name="arrow_forward" className="text-[13px]" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={link.id}
@@ -456,6 +535,52 @@ onClick={() => {
               </Link>
               {navLinks.map((link) => {
                 const isActive = isLinkActive(link.id);
+
+                if (link.id === 'shop') {
+                  return (
+                    <div key="shop" className="space-y-1">
+                      <Link
+                        to="/shop"
+                        onClick={() => handleNavClick('shop')}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={cn(
+                          'text-left min-h-[44px] h-[44px] px-3.5 rounded-[11px] text-[14.5px] font-medium flex items-center justify-between transition-colors duration-[180ms]',
+                          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]',
+                          isActive
+                            ? 'bg-[#EEF4FF] text-[#075CC8] font-semibold'
+                            : 'bg-transparent text-[#27364B] hover:bg-[#F5F8FC]'
+                        )}
+                      >
+                        <span>Shop</span>
+                        {isActive && (
+                          <span className="w-2 h-2 rounded-full bg-[#075CC8]" aria-hidden="true" />
+                        )}
+                      </Link>
+                      {/* Mobile Shop Category Sublinks */}
+                      <div className="pl-3 pr-2 py-1 space-y-1 bg-[#f4f7fc] rounded-xl border border-[#e5eeff]">
+                        {APPROVED_SHOP_CATEGORIES.map((cat, idx) => (
+                          <Link
+                            key={cat}
+                            to={`/shop?category=${encodeURIComponent(cat)}`}
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              onNavigate('shop', cat);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="flex items-center justify-between py-2 px-2.5 text-xs text-[#414754] hover:text-[#0059bb] hover:bg-white rounded-lg transition-colors cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className="text-[10px] font-mono font-bold text-[#717786]">{idx + 1}.</span>
+                              <span className="font-semibold">{cat}</span>
+                            </span>
+                            <Icon name="chevron_right" className="text-[16px] text-slate-400" />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={link.id}
@@ -505,6 +630,17 @@ onClick={() => {
                     )}
                   </div>
                 )}
+
+                <a
+                  href={getGoogleMapsUrl(settings)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 bg-[#eff4ff] text-[#0059bb] hover:bg-[#dce9ff] py-2 rounded-lg font-semibold text-xs border border-[#dce9ff] transition-colors"
+                  title="Open IT Kingdom Location on Google Maps"
+                >
+                  <Icon name="location_on" className="text-[16px] text-[#0059bb]" />
+                  <span>View Location on Google Maps</span>
+                </a>
 
                 <button
                   onClick={() => {

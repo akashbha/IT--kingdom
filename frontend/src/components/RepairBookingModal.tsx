@@ -18,7 +18,7 @@ import { TransitionPanel } from './ui/transition-panel';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSettings } from '../context/SettingsContext';
 import { parseServiceAreas } from '../config/areas';
-import { fetchServices, type PublicServiceItem } from '../lib/content';
+import { fetchServices, type PublicServiceItem, getGoogleMapsUrl } from '../lib/content';
 import { Icon } from './ui/Icon';
 import { Icon3D } from './icons3d';
 
@@ -896,7 +896,18 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                       <div>
                         <div className="font-bold text-[#0059bb]">Service Centre Visit (No doorstep address required)</div>
                         <div className="text-[11px] text-[#414754] mt-0.5">
-                          Bring your device directly to our service desk at: <span className="font-semibold text-[#0b1c30]">{settings.address || 'Kengeri, Bengaluru'}</span> during your chosen slot.
+                          Bring your device directly to our service desk at:{' '}
+                          <a
+                            href={getGoogleMapsUrl(settings)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#0059bb] underline underline-offset-2 hover:text-[#004493] cursor-pointer inline-flex items-center gap-0.5"
+                            title="Open IT Kingdom Location on Google Maps"
+                          >
+                            <span>{settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}</span>
+                            <Icon name="open_in_new" className="text-[12px] inline" />
+                          </a>{' '}
+                          during your chosen slot.
                         </div>
                       </div>
                     </div>

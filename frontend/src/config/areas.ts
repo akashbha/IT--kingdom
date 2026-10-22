@@ -20,35 +20,71 @@ export const CONFIRMED_LOCATIONS: AreaItem[] = [
     slug: 'kengeri',
     name: 'Kengeri',
     pincode: '560060',
-    distanceNote: 'Primary Service Desk & Hub',
+    distanceNote: 'Bengaluru West — Hub & Facility',
     intro: 'Main service center location. Walk-in diagnostics and technician doorstep dispatch across Kengeri satellite town and Ring Road.',
     doorstep: true,
     confirmed: true,
   },
   {
-    slug: 'nagarabhavi',
-    name: 'Nagarabhavi',
-    pincode: '560072',
-    distanceNote: 'West Bengaluru Zone',
-    intro: 'Comprehensive laptop repair, hardware upgrades, and doorstep technician dispatch across Nagarabhavi 1st and 2nd Stages.',
+    slug: 'ullal',
+    name: 'Ullal',
+    pincode: '560056',
+    distanceNote: 'Bengaluru West',
+    intro: 'Prompt technician dispatch for screen replacements, battery issues, OS diagnostics, and hardware servicing in Ullal.',
     doorstep: true,
     confirmed: true,
   },
   {
     slug: 'rr-nagar',
-    name: 'Rajarajeshwari Nagar (RR Nagar)',
+    name: 'RR Nagar',
     pincode: '560098',
-    distanceNote: 'South-West Corridor',
+    distanceNote: 'Bengaluru West',
     intro: 'Active service coverage for residential layouts and commercial complexes across RR Nagar and surrounding zones.',
     doorstep: true,
     confirmed: true,
   },
   {
-    slug: 'ullal',
-    name: 'Ullal, Bengaluru',
+    slug: 'nagarbhavi',
+    name: 'Nagarbhavi',
+    pincode: '560072',
+    distanceNote: 'Bengaluru West',
+    intro: 'Comprehensive laptop repair, hardware upgrades, and doorstep technician dispatch across Nagarbhavi 1st and 2nd Stages.',
+    doorstep: true,
+    confirmed: true,
+  },
+  {
+    slug: 'vijayanagar',
+    name: 'Vijayanagar',
+    pincode: '560040',
+    distanceNote: 'Bengaluru West',
+    intro: 'On-site technician visits and hardware diagnostics for laptops and desktop systems in Vijayanagar.',
+    doorstep: true,
+    confirmed: true,
+  },
+  {
+    slug: 'gnana-bharathi',
+    name: 'Gnana Bharathi',
     pincode: '560056',
-    distanceNote: 'West Suburban Zone',
-    intro: 'Prompt technician dispatch for screen replacements, battery issues, OS diagnostics, and hardware servicing in Ullal.',
+    distanceNote: 'Bengaluru West',
+    intro: 'Hardware service desk assistance and doorstep pickup support for students, faculties, and residents in Gnana Bharathi.',
+    doorstep: true,
+    confirmed: true,
+  },
+  {
+    slug: 'kumbalgodu',
+    name: 'Kumbalgodu',
+    pincode: '560074',
+    distanceNote: 'Bengaluru West',
+    intro: 'Industrial area and residential hardware support, commercial desktop repairs, and laptop servicing in Kumbalgodu.',
+    doorstep: true,
+    confirmed: true,
+  },
+  {
+    slug: 'bidadi',
+    name: 'Bidadi',
+    pincode: '562109',
+    distanceNote: 'Bengaluru West',
+    intro: 'Industrial and commercial enterprise IT hardware support, laptop diagnostics, and pickup service in Bidadi.',
     doorstep: true,
     confirmed: true,
   },
@@ -94,7 +130,13 @@ export function getConfirmedAreas(raw?: string): AreaItem[] {
 }
 
 export function getAreaBySlug(slug: string): AreaItem | undefined {
-  return CONFIRMED_LOCATIONS.find((a) => a.slug === slug);
+  const norm = slug.toLowerCase();
+  return CONFIRMED_LOCATIONS.find(
+    (a) =>
+      a.slug === norm ||
+      (norm === 'nagarabhavi' && a.slug === 'nagarbhavi') ||
+      (norm === 'rajarajeshwari-nagar' && a.slug === 'rr-nagar')
+  );
 }
 
 /**

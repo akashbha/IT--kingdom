@@ -13,12 +13,24 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # 3. For /blog/* and /admin, fall back to index.html (dynamic content works before next build)
-  RewriteRule ^blog(/.*)?$ /index.html [L]
-  RewriteRule ^admin(/.*)?$ /index.html [L]
+  # 3. Route non-static asset requests to index.html for SPA & client-side deep linking
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !\.(css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|json|map|xml|txt)$ [NC]
+  RewriteRule ^ index.html [L]
 
-  # 4. Unknown routes go to /404.html with real 404 status
+  # 4. Missing static assets return real 404
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ - [R=404,L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
 # Gzip / Deflate Compression

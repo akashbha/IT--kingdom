@@ -9,6 +9,7 @@ import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send } from 'lucide-r
 import { useSettings } from '../../context/SettingsContext';
 import { isShopConfigured, buildShopUrl, trackShopClick } from '../../config/shopLinks';
 import { getWhatsAppFallbackUrl } from '../../services/sheetService';
+import { getGoogleMapsUrl } from '../../lib/content';
 
 export interface ProductCardProps {
   product: ProductItem;
@@ -143,10 +144,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <ShieldCheck className="size-3.5 text-[#0059bb] shrink-0" />
             <span className="truncate">{product.warranty}</span>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <MapPin className="size-3 text-[#a73400] shrink-0" />
-            <span>{product.hubLocation || 'Bengaluru Hub'}</span>
-          </div>
+          <a
+            href={getGoogleMapsUrl(settings)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View IT Kingdom Service Hub on Google Maps"
+            className="flex items-center gap-1 shrink-0 hover:text-[#0059bb] transition-colors cursor-pointer group/loc"
+          >
+            <MapPin className="size-3 text-[#a73400] group-hover/loc:scale-110 transition-transform shrink-0" />
+            <span className="group-hover/loc:underline">{product.hubLocation || 'Bengaluru Hub'}</span>
+          </a>
         </div>
 
         {/* Price & GST Breakdown */}

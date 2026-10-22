@@ -8,13 +8,15 @@ import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
-import { RepairBookingModal } from './components/RepairBookingModal';
-import { ArticleModal } from './components/ArticleModal';
-import { TrackTokenModal } from './components/TrackTokenModal';
-import { PaymentModal } from './components/PaymentModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
 import { ScrollProgress } from './components/ui/scroll-progress';
+
+// Code-split modals for on-demand bundle loading
+const RepairBookingModal = React.lazy(() => import('./components/RepairBookingModal').then((m) => ({ default: m.RepairBookingModal })));
+const ArticleModal = React.lazy(() => import('./components/ArticleModal').then((m) => ({ default: m.ArticleModal })));
+const TrackTokenModal = React.lazy(() => import('./components/TrackTokenModal').then((m) => ({ default: m.TrackTokenModal })));
+const PaymentModal = React.lazy(() => import('./components/PaymentModal').then((m) => ({ default: m.PaymentModal })));
 
 // Code-split route screens for performance
 const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => ({ default: m.HomeScreen })));
@@ -305,35 +307,51 @@ export default function App() {
         onOpenBooking={() => handleOpenBooking()}
       />
 
-      {/* Interactive Modals */}
-      <RepairBookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        preselectedService={preselectedService}
-        onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
-      />
+      {/* Interactive Modals (Lazy-loaded with Suspense) */}
+      {isBookingOpen && (
+        <Suspense fallback={null}>
+          <RepairBookingModal
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+            preselectedService={preselectedService}
+            onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
+          />
+        </Suspense>
+      )}
 
-      <TrackTokenModal
-        isOpen={isTrackTokenOpen}
-        onClose={() => setIsTrackTokenOpen(false)}
-        initialTokenId={trackedTokenId}
-      />
+      {isTrackTokenOpen && (
+        <Suspense fallback={null}>
+          <TrackTokenModal
+            isOpen={isTrackTokenOpen}
+            onClose={() => setIsTrackTokenOpen(false)}
+            initialTokenId={trackedTokenId}
+          />
+        </Suspense>
+      )}
 
-      <ArticleModal
-        post={activeArticle}
-        onClose={() => setActiveArticle(null)}
-        onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
-      />
+      {activeArticle && (
+        <Suspense fallback={null}>
+          <ArticleModal
+            post={activeArticle}
+            onClose={() => setActiveArticle(null)}
+            onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
+          />
+        </Suspense>
+      )}
 
       {/* Secure Razorpay Payment Modal */}
-      <PaymentModal
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
-        prefillDescription={paymentPrefill.description}
-        prefillName={paymentPrefill.name}
-        prefillPhone={paymentPrefill.phone}
-        prefillEmail={paymentPrefill.email}
-      />
+      {isPaymentOpen && (
+        <Suspense fallback={null}>
+          <PaymentModal
+            isOpen={isPaymentOpen}
+            onClose={() => setIsPaymentOpen(false)}
+            prefillDescription={paymentPrefill.description}
+            prefillName={paymentPrefill.name}
+            prefillPhone={paymentPrefill.phone}
+            prefillEmail={paymentPrefill.email}
+          />
+        </Suspense>
+      )}
 
       {/* Mobile-Only Bottom Navigation Bar */}
       <MobileBottomNav

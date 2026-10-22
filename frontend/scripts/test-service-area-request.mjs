@@ -116,9 +116,9 @@ import('../src/config/areas.js').catch(async () => {
   const areasFile = fs.readFileSync(path.resolve(scriptDir, '../src/config/areas.ts'), 'utf8');
 
   assert.ok(areasFile.includes("'Kengeri'"), 'Kengeri must be present');
-  assert.ok(areasFile.includes("'Nagarabhavi'"), 'Nagarabhavi must be present');
-  assert.ok(areasFile.includes("'Rajarajeshwari Nagar (RR Nagar)'"), 'RR Nagar must be present');
-  assert.ok(areasFile.includes("'Ullal, Bengaluru'"), 'Ullal must be present');
+  assert.ok(areasFile.includes("'Nagarbhavi'") || areasFile.includes("'Nagarabhavi'"), 'Nagarbhavi must be present');
+  assert.ok(areasFile.includes("'RR Nagar'") || areasFile.includes("'Rajarajeshwari Nagar (RR Nagar)'"), 'RR Nagar must be present');
+  assert.ok(areasFile.includes("'Ullal'") || areasFile.includes("'Ullal, Bengaluru'"), 'Ullal must be present');
   assert.ok(areasFile.includes('CONFIRMED_LOCATIONS'), 'CONFIRMED_LOCATIONS must be exported');
   assert.ok(areasFile.includes('getConfirmedAreas'), 'getConfirmedAreas must be exported');
   assert.ok(areasFile.includes('parseServiceAreas'), 'parseServiceAreas must be exported');

@@ -9,7 +9,7 @@ import {
 } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
-import { fetchServices } from '../lib/content';
+import { fetchServices, getGoogleMapsUrl } from '../lib/content';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -99,12 +99,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   </a>
                 </div>
               )}
-              {settings.address && (
-                <div className="flex items-start gap-2 group">
-                  <Icon name="location_on" className="text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform" />
-                  <span>{settings.address}</span>
+              <a
+                href={getGoogleMapsUrl(settings)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="View IT Kingdom Location on Google Maps"
+                className="flex items-start gap-2 group hover:text-[#0059bb] transition-colors cursor-pointer"
+              >
+                <Icon name="location_on" className="text-[18px] text-[#0059bb] shrink-0 group-hover:scale-110 transition-transform mt-0.5" />
+                <div className="flex flex-col">
+                  <span className="font-bold text-[#0b1c30] group-hover:underline underline-offset-2 flex items-center gap-1">
+                    <span>IT Kingdom — Main Headquarters</span>
+                    <Icon name="arrow_forward" className="text-[12px] text-[#0059bb] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </span>
+                  <span className="text-xs text-[#414754] group-hover:text-[#0b1c30] transition-colors">
+                    {settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}
+                  </span>
                 </div>
-              )}
+              </a>
             </div>
           </div>
 
@@ -150,50 +162,42 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
             <ul className="space-y-2 text-sm text-[#414754]">
               <li>
                 <Link
-                  to="/shop"
+                  to="/shop?category=Assembled+Desktop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Workstations &amp; Computers
+                  1. Assembled Desktop
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/shop"
+                  to="/shop?category=Refurbished"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Commercial Laptops (Dell, Lenovo, HP)
+                  2. Refurbished
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/shop"
+                  to="/shop?category=IT+Accessories"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  Refurbished Laptops &amp; Desktops
+                  3. IT Accessories
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/shop"
+                  to="/shop?category=Branded+Laptop%2FDesktop"
                   className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
-                  RAM, NVMe &amp; Component Spares
+                  4. Branded Laptop/Desktop
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/shop"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
-                >
-                  Networking Routers &amp; Equipment
-                </Link>
-              </li>
-              <li>
+              <li className="pt-1 border-t border-slate-200/60">
                 <Link
                   to="/corporate-b2b"
-                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
+                  className="hover:text-[#0059bb] hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1 font-semibold text-[#0059bb]"
                 >
-                  Bulk Corporate Procurement
+                  Bulk Corporate Procurement →
                 </Link>
               </li>
             </ul>

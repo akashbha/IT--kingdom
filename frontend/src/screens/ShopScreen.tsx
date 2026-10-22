@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { ProductItem } from '../types';
 import { SEO } from '../components/SEO';
-import { resolveProductIcon, mapSheetToProduct } from '../lib/productUtils';
+import { resolveProductIcon, mapSheetToProduct, APPROVED_SHOP_CATEGORIES, matchProductCategory } from '../lib/productUtils';
 import {
   fetchProducts,
   SheetProduct,
@@ -51,11 +51,36 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const [isLoading, setIsLoading] = useState(
     !(initialProducts && initialProducts.length > 0)
   );
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'All');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryCategory = searchParams.get('category');
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    queryCategory || initialCategory || 'All'
+  );
   const [selectedCondition, setSelectedCondition] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [showGstBreakdown, setShowGstBreakdown] = useState(true);
+
+  useEffect(() => {
+    if (queryCategory) {
+      setSelectedCategory(queryCategory);
+    } else if (initialCategory) {
+      setSelectedCategory(initialCategory);
+    }
+  }, [queryCategory, initialCategory]);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    if (cat === 'All') {
+      const next = new URLSearchParams(searchParams);
+      next.delete('category');
+      setSearchParams(next, { replace: true });
+    } else {
+      const next = new URLSearchParams(searchParams);
+      next.set('category', cat);
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   // Product Enquiry Lead Modal State
   const [enquiryProduct, setEnquiryProduct] = useState<ProductItem | null>(null);
@@ -117,12 +142,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     };
   }, [initialProducts]);
 
-  // Dynamically derive categories from products
-  const categories = ['All', ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))];
+  // Show the four client-approved primary categories in exact order
+  const categories = ['All', ...APPROVED_SHOP_CATEGORIES];
 
   const filteredProducts = products
     .filter((p) => {
-      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchesCat = matchProductCategory(p, selectedCategory);
       const matchesCond =
         selectedCondition === 'All' ||
         (selectedCondition === 'Brand New' && p.condition === 'Brand New') ||
@@ -294,39 +319,82 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               </div>
             </div>
 
-            {/* THREE SECTIONS CARDS GRID */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* SECTION 1: LAPTOPS (RefurbLaptops.in) */}
-              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 sm:p-7 border border-[#c4dcff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
+            {/* FOUR APPROVED SHOP CATEGORIES GRID */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* CATEGORY 1: ASSEMBLED DESKTOP */}
+              <div className="bg-gradient-to-b from-[#fffbf5] to-white rounded-3xl p-6 border border-[#fed7aa] shadow-xs hover:shadow-lg hover:border-[#cd4811]/50 transition-all duration-300 flex flex-col justify-between group">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                      <Icon3D name="laptop" size={42} glow alt="Commercial Laptops" />
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="gpu" size={38} glow glowColor="#cd4811" alt="Assembled Desktop" />
                     </div>
-                    <Badge variant="navy" size="sm" className="font-bold text-[10px]">
-                      ONLINE STORE
+                    <Badge variant="surface" size="sm" className="bg-orange-50 text-[#cd4811] border-none font-bold text-[10px]">
+                      CUSTOM RIGS
                     </Badge>
                   </div>
-                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
-                    Laptops
+                  <h2 className="font-headline font-bold text-lg text-[#0b1c30] group-hover:text-[#cd4811] transition-colors mb-2">
+                    1. Assembled Desktop
                   </h2>
                   <p className="text-xs text-[#414754] leading-relaxed mb-4">
-                    Explore thoroughly tested business and commercial laptops on our dedicated platform{' '}
-                    <strong className="text-[#0059bb]">RefurbLaptops.in</strong>. Ideal for corporate fleets, programming, CAD, and student use.
+                    Tailor-made workstation towers and custom PC assemblies matched for CAD, 3D modeling, coding, and office workloads.
+                  </p>
+
+                  <div className="space-y-2 mb-6 pt-3 border-t border-[#fef3c7] text-xs text-[#314865]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Custom CPU, GPU &amp; Tier-1 PSU matching</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Thermal stress testing &amp; clean wiring</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
+                      <span>Official 18% GST tax invoicing for businesses</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleQuickEnquiry('Assembled Desktop Custom Workstation Specification')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md cursor-pointer"
+                >
+                  <span>Configure Desktop</span>
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+
+              {/* CATEGORY 2: REFURBISHED */}
+              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 border border-[#c4dcff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="laptop" size={38} glow alt="Refurbished Hardware" />
+                    </div>
+                    <Badge variant="navy" size="sm" className="font-bold text-[10px]">
+                      CERTIFIED
+                    </Badge>
+                  </div>
+                  <h2 className="font-headline font-bold text-lg text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                    2. Refurbished
+                  </h2>
+                  <p className="text-xs text-[#414754] leading-relaxed mb-4">
+                    Tested commercial business laptops and corporate fleet systems backed by thorough diagnostic inspection.
                   </p>
 
                   <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
-                      <span>ThinkPad, Latitude, EliteBook, ProBook</span>
+                      <span>ThinkPad, Latitude, EliteBook fleets</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
-                      <span>Multi-point diagnostic inspection &amp; fresh OS</span>
+                      <span>Clean diagnostics, OS installation &amp; test logs</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
-                      <span>Direct online inventory with delivery across Bengaluru</span>
+                      <span>GST invoices &amp; prompt Bengaluru delivery</span>
                     </div>
                   </div>
                 </div>
@@ -335,107 +403,97 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   href={buildShopUrl('/', 'shop_page') || 'https://www.refurblaptops.in'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackShopClick('shop_laptops')}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
+                  onClick={() => trackShopClick('shop_refurbished')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md cursor-pointer"
                 >
-                  <span>Visit RefurbLaptops.in</span>
+                  <span>Browse Refurbished Stock</span>
                   <ArrowRight className="size-4" />
                 </a>
               </div>
 
-              {/* SECTION 2: ACCESSORIES (SSD, RAM, Pen Drive, Adapters) */}
-              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 sm:p-7 border border-[#e5eeff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
+              {/* CATEGORY 3: IT ACCESSORIES */}
+              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 border border-[#e5eeff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                      <Icon3D name="ssd" size={42} glow alt="Accessories & Storage" />
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="ssd" size={38} glow alt="IT Accessories" />
                     </div>
                     <Badge variant="surface" size="sm" className="bg-blue-50 text-[#0059bb] border-none font-bold text-[10px]">
-                      CATALOGUE
+                      SPARES
                     </Badge>
                   </div>
-                  <Link to="/shop/accessories" className="block group-hover:text-[#0059bb] transition-colors">
-                    <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
-                      Accessories &amp; Spares
-                    </h2>
-                  </Link>
+                  <h2 className="font-headline font-bold text-lg text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                    3. IT Accessories
+                  </h2>
                   <p className="text-xs text-[#414754] leading-relaxed mb-4">
-                    High-speed storage, memory upgrades, and essential peripherals to accelerate, repair, or complement your laptops and workstations.
+                    High-speed NVMe storage, RAM memory modules, laptop chargers, keyboards, and internal repair spares.
                   </p>
 
                   <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                      <span><strong>Solid-State Drives:</strong> NVMe M.2 &amp; 2.5&quot; SATA (256GB - 2TB)</span>
+                      <span>NVMe M.2 &amp; 2.5&quot; SATA SSDs (256GB–2TB)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                      <span><strong>RAM Modules:</strong> Crucial/Kingston DDR4 &amp; DDR5 speeds</span>
+                      <span>DDR4 &amp; DDR5 SODIMM/DIMM memory</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                      <span><strong>Flash Storage:</strong> High-speed USB 3.2 Pen Drives &amp; HDDs</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                      <span><strong>Peripherals:</strong> GaN Type-C Chargers, Adapters &amp; Docks</span>
+                      <span>Type-C adapters, hubs, chargers &amp; cables</span>
                     </div>
                   </div>
                 </div>
 
                 <Link
                   to="/shop/accessories"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md cursor-pointer"
                 >
-                  <span>Explore Accessories &amp; Spares</span>
+                  <span>Explore Accessories</span>
                   <ArrowRight className="size-4" />
                 </Link>
               </div>
 
-              {/* SECTION 3: ASSEMBLE (Custom PC) */}
-              <div className="bg-gradient-to-b from-[#fffbf5] to-white rounded-3xl p-6 sm:p-7 border border-[#fed7aa] shadow-xs hover:shadow-lg hover:border-[#cd4811]/50 transition-all duration-300 flex flex-col justify-between group">
+              {/* CATEGORY 4: BRANDED LAPTOP/DESKTOP */}
+              <div className="bg-gradient-to-b from-[#f8faff] to-white rounded-3xl p-6 border border-[#e5eeff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/50 transition-all duration-300 flex flex-col justify-between group">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border border-[#fed7aa] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                      <Icon3D name="gpu" size={42} glow glowColor="#cd4811" alt="Custom PC Assembly" />
+                    <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#bfdbfe] flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
+                      <Icon3D name="desktop" size={38} glow alt="Branded Laptop/Desktop" />
                     </div>
-                    <Badge variant="surface" size="sm" className="bg-orange-50 text-[#cd4811] border-none font-bold text-[10px]">
-                      CUSTOM RIGS
+                    <Badge variant="navy" size="sm" className="font-bold text-[10px]">
+                      OEM BRANDED
                     </Badge>
                   </div>
-                  <h2 className="font-headline font-bold text-xl text-[#0b1c30] group-hover:text-[#cd4811] transition-colors mb-2">
-                    Assemble (Custom PC)
+                  <h2 className="font-headline font-bold text-lg text-[#0b1c30] group-hover:text-[#0059bb] transition-colors mb-2">
+                    4. Branded Laptop/Desktop
                   </h2>
                   <p className="text-xs text-[#414754] leading-relaxed mb-4">
-                    Tailor-made workstation towers and desktop PCs designed for your workload, architecture modeling, video rendering, or office multitasking.
+                    Brand new and commercial Dell, HP, Lenovo, ASUS, and Acer systems for homes and growing enterprise teams.
                   </p>
 
-                  <div className="space-y-2 mb-6 pt-3 border-t border-[#fef3c7] text-xs text-[#314865]">
+                  <div className="space-y-2 mb-6 pt-3 border-t border-[#edf2f7] text-xs text-[#314865]">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
-                      <span>CAD, 3D Rendering, Editing &amp; Coding Workstations</span>
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>Commercial Dell, HP, Lenovo &amp; ASUS lineups</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
-                      <span>Balanced CPU, GPU, Motherboard &amp; Tier-1 PSU matching</span>
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>Volume corporate pricing with GST tax credit</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
-                      <span>Thermal stress testing &amp; clean interior cable dressing</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="size-3.5 text-[#cd4811] shrink-0" />
-                      <span>Itemized commercial invoice with 18% GST tax credit</span>
+                      <CheckCircle2 className="size-3.5 text-[#0059bb] shrink-0" />
+                      <span>Manufacturer warranty &amp; local IT setup</span>
                     </div>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => handleQuickEnquiry('Assemble Custom PC (Workstation / Desktop Specs)')}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white px-5 py-3 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md"
+                  onClick={() => handleQuickEnquiry('Branded Laptop / Desktop Procurement Quote')}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004797] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs group-hover:shadow-md cursor-pointer"
                 >
-                  <span>Configure Custom PC</span>
+                  <span>Request Branded Quote</span>
                   <ArrowRight className="size-4" />
                 </button>
               </div>
@@ -656,7 +714,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 {categories.map((cat) => (
                   <button
                     key={cat}
-                    onClick={() => setSelectedCategory(cat)}
+                    onClick={() => handleSelectCategory(cat)}
                     className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
                       selectedCategory === cat
                         ? 'bg-[#0059bb] text-white shadow-xs'
@@ -712,17 +770,53 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               </div>
             </div>
 
-            {/* Reusable ProductCard Grid */}
-            <AnimatedGroup preset="blur-slide" stagger={0.04} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProducts.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  product={p}
-                  onOpenEnquiry={handleOpenEnquiry}
-                  showGstBreakdown={false}
-                />
-              ))}
-            </AnimatedGroup>
+            {/* Reusable ProductCard Grid or Empty Category State */}
+            {filteredProducts.length > 0 ? (
+              <AnimatedGroup preset="blur-slide" stagger={0.04} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProducts.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    onOpenEnquiry={handleOpenEnquiry}
+                    showGstBreakdown={false}
+                  />
+                ))}
+              </AnimatedGroup>
+            ) : (
+              <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#dce9ff] text-center space-y-4 max-w-xl mx-auto shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mx-auto shadow-2xs">
+                  <Icon3D name="inventory" size={32} interactive={false} alt="Inventory Enquiry" />
+                </div>
+                <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
+                  {selectedCategory === 'All' ? 'No Hardware Found' : `${selectedCategory} Inventory & Procurement`}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#414754] leading-relaxed">
+                  We are actively sourcing and configuring {selectedCategory === 'All' ? 'products' : selectedCategory} for clients across Bengaluru. Contact our team to check warehouse availability or request custom procurement.
+                </p>
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Button
+                    variant="orange"
+                    size="default"
+                    onClick={() => handleQuickEnquiry(`${selectedCategory} Procurement & Quotation`)}
+                  >
+                    Request Quote for {selectedCategory}
+                  </Button>
+                  {settings.whatsapp && (
+                    <a
+                      href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                        `Hi IT Kingdom, I would like to inquire about availability and pricing for ${selectedCategory}.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                    >
+                      <MessageCircle className="size-4" />
+                      <span>Inquire on WhatsApp</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
           </>
         )}
 

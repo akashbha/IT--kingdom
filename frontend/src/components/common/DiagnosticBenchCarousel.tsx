@@ -6,6 +6,7 @@ import { Icon3D } from '../icons3d';
 export interface DiagnosticSlide {
   id: string;
   image: string;
+  imageWebp?: string;
   alt: string;
   title: string;
   category: string;
@@ -15,6 +16,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'bga-rework',
     image: '/assets/carousel/bga-rework-workstation.jpg',
+    imageWebp: '/assets/carousel/bga-rework-workstation.webp',
     alt: 'Electronics diagnostics in Bengaluru showing a high-precision BGA chip rework station and stereo microscope in IT Kingdom lab',
     title: 'Class-10,000 Precision BGA Rework Station',
     category: 'Chip-Level Lab',
@@ -22,6 +24,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'motherboard-service',
     image: '/assets/carousel/laptop-motherboard-service.jpg',
+    imageWebp: '/assets/carousel/laptop-motherboard-service.webp',
     alt: 'Technician conducting logic board and motherboard repairs on a disassembled laptop at IT Kingdom ESD workbench',
     title: 'Laptop & Desktop Motherboard Diagnostics',
     category: 'Hardware Repair',
@@ -29,6 +32,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'cctv-surveillance',
     image: '/assets/carousel/cctv-surveillance-system.jpg',
+    imageWebp: '/assets/carousel/cctv-surveillance-system.webp',
     alt: 'Commercial multi-camera CCTV security surveillance equipment, DVR and NVR setup',
     title: 'Commercial CCTV & Security Surveillance',
     category: 'Security Systems',
@@ -36,6 +40,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'hardware-upgrade',
     image: '/assets/carousel/ram-ssd-hardware-upgrade.jpg',
+    imageWebp: '/assets/carousel/ram-ssd-hardware-upgrade.webp',
     alt: 'High-speed RAM memory module and NVMe SSD installation on computer motherboard',
     title: 'High-Speed RAM & NVMe SSD Hardware Upgrades',
     category: 'Hardware Upgrades',
@@ -43,6 +48,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'networking-infrastructure',
     image: '/assets/carousel/networking-switches-rack.jpg',
+    imageWebp: '/assets/carousel/networking-switches-rack.webp',
     alt: 'Enterprise rackmount network Ethernet switches, routers, and structured patch cabling',
     title: 'Enterprise Network Switches & Cabling',
     category: 'IT Networking',
@@ -50,6 +56,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
     id: 'technician-workshop',
     image: '/assets/carousel/technician-repair-workshop.jpg',
+    imageWebp: '/assets/carousel/technician-repair-workshop.webp',
     alt: 'Certified IT Kingdom computer technician diagnosing and repairing equipment at Bengaluru repair workshop',
     title: 'Bengaluru Diagnostic & Repair Workshop',
     category: 'Workshop Lab',
@@ -260,29 +267,34 @@ export const DiagnosticBenchCarousel: React.FC = () => {
           exit="exit"
           className="absolute inset-0 w-full h-full overflow-hidden"
         >
-          <motion.img
-            src={currentSlide.image}
-            alt={currentSlide.alt}
-            loading={currentIndex === 0 ? 'eager' : 'lazy'}
-            fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
-            decoding="async"
-            className="w-full h-full object-cover transform-gpu pointer-events-none select-none"
-            animate={
-              prefersReducedMotion
-                ? { scale: 1 }
-                : {
-                    x: parallax.x,
-                    y: parallax.y,
-                    scale: 1.08,
-                  }
-            }
-            transition={{
-              type: 'spring',
-              stiffness: 220,
-              damping: 25,
-              mass: 0.5,
-            }}
-          />
+          <picture className="w-full h-full block">
+            {currentSlide.imageWebp && (
+              <source srcSet={currentSlide.imageWebp} type="image/webp" />
+            )}
+            <motion.img
+              src={currentSlide.image}
+              alt={currentSlide.alt}
+              loading={currentIndex === 0 ? 'eager' : 'lazy'}
+              fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+              decoding="async"
+              className="w-full h-full object-cover transform-gpu pointer-events-none select-none"
+              animate={
+                prefersReducedMotion
+                  ? { scale: 1 }
+                  : {
+                      x: parallax.x,
+                      y: parallax.y,
+                      scale: 1.08,
+                    }
+              }
+              transition={{
+                type: 'spring',
+                stiffness: 220,
+                damping: 25,
+                mass: 0.5,
+              }}
+            />
+          </picture>
           {/* Subtle gradient scrim at top and bottom for readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 pointer-events-none" />
         </motion.div>

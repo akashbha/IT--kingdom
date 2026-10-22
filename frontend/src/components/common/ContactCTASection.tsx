@@ -5,6 +5,7 @@ import { BorderBeam } from '../ui/border-beam';
 import { Phone, MessageCircle, Calendar, MapPin, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { trackPhoneContactClick, trackWhatsAppClick } from '../../lib/analytics';
+import { getGoogleMapsUrl } from '../../lib/content';
 
 export interface ContactCTASectionProps {
   onOpenBooking: (serviceName?: string) => void;
@@ -129,16 +130,28 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
                   </a>
                 )}
 
-                {/* Service Desk Location */}
-                <div className="sm:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-[#c1c6d7]">
-                  <MapPin className="size-5 text-[#ffdbd0] shrink-0" />
-                  <div>
-                    <span className="font-bold text-white">Bengaluru Service &amp; Dispatch:</span>
-                    <span className="block text-[11px] text-[#adc7ff]">
-                      Technician visits and on-site support available across residential and commercial localities.
-                    </span>
+                {/* Service Desk Location (Clickable to Exact Google Maps Location) */}
+                <a
+                  href={getGoogleMapsUrl(settings)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="View IT Kingdom Headquarters on Google Maps"
+                  className="sm:col-span-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-[#c1c6d7] transition-all group cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <MapPin className="size-5 text-[#ffdbd0] shrink-0 group-hover:scale-110 transition-transform" />
+                    <div>
+                      <span className="font-bold text-white group-hover:underline underline-offset-2">Bengaluru Service &amp; Dispatch Hub:</span>
+                      <span className="block text-[11px] text-[#adc7ff]">
+                        4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle · Bengaluru West
+                      </span>
+                    </div>
                   </div>
-                </div>
+                  <span className="text-[11px] font-bold text-[#ffdbd0] group-hover:text-white shrink-0 hidden sm:inline-flex items-center gap-1">
+                    <span>Directions</span>
+                    <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </a>
               </div>
             )}
           </div>
