@@ -1,20 +1,11 @@
 /**
  * IT Kingdom Bengaluru — Central Mutation Service
  *
- * ARCHITECTURAL MANDATE:
- * All mutations flow through this single orchestrator to guarantee
- * transactional write-through mirroring to Google Sheets (and queue on failure).
+ * All state modifications pass through this orchestrator.
+ * It updates in-memory database store and writes through to Google Sheets API v4.
  */
 
-import { isDbConnected, memoryStore } from '../db.js';
-import { Booking } from '../models/Booking.js';
-import { DesktopQuote } from '../models/DesktopQuote.js';
-import { Lead } from '../models/Lead.js';
-import { User } from '../models/User.js';
-import { Notification } from '../models/Notification.js';
-import { AuditLog } from '../models/AuditLog.js';
-import { SiteSetting } from '../models/SiteSetting.js';
-import { Payment } from '../models/Payment.js';
+import { memoryStore } from '../db.js';
 import { upsertRow, appendRow } from './sheetService.js';
 
 class MutationService {
@@ -22,24 +13,21 @@ class MutationService {
    * Create or update a Booking and write-through to Bookings sheet
    */
   async saveBooking(data) {
-    let saved = null;
     const at = new Date();
     const token = data.tokenId;
+    const existing = memoryStore.bookings.get(token) || {};
 
-    if (isDbConnected()) {
-      saved = await Booking.findOneAndUpdate(
-        { tokenId: token },
-        { $set: { ...data, updatedAt: at } },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
-      );
-    } else {
-      const existing = memoryStore.bookings.get(token) || {};
-      saved = { ...existing, ...data, updatedAt: at, _id: existing._id || `mem-book-${Date.now()}` };
-      memoryStore.bookings.set(token, saved);
-    }
+    const saved = {
+      ...existing,
+      ...data,
+      updatedAt: at,
+      _id: existing._id || `mem-book-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    };
 
-    // Mirror to Google Sheets asynchronously without blocking request
-    upsertRow('Bookings', token, saved.toObject ? saved.toObject() : saved).catch((err) =>
+    memoryStore.bookings.set(token, saved);
+
+    // Asynchronous write-through to Google Sheets
+    upsertRow('Bookings', token, saved).catch((err) =>
       console.warn(`[MutationService] Sheet write-through warning for booking ${token}:`, err.message)
     );
 
@@ -50,199 +38,234 @@ class MutationService {
    * Update an existing booking by token or ID
    */
   async updateBooking(idOrToken, updates, updatedBy = 'Admin') {
-    let booking = null;
     const cleanId = String(idOrToken).trim();
+    let booking = null;
+    let foundKey = null;
 
-    if (isDbConnected()) {
-      if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
-        booking = await Booking.findById(cleanId);
+    for (const [k, v] of memoryStore.bookings.entries()) {
+      if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId || v.phone === cleanId) {
+        booking = v;
+        foundKey = k;
+        break;
       }
-      if (!booking) {
-        booking = await Booking.findOne({
-          $or: [
-            { tokenId: cleanId.toUpperCase() },
-            { phone: cleanId },
-          ],
-        });
-      }
-
-      if (!booking) return null;
-
-      const oldStatus = booking.status;
-      if (updates.status && updates.status !== oldStatus) {
-        booking.status = updates.status;
-        booking.history.push({
-          status: updates.status,
-          timestamp: new Date(),
-          updatedBy: updatedBy || 'Admin',
-          note: updates.note || updates.technicianNotes || `Status updated from ${oldStatus} to ${updates.status}`,
-        });
-      }
-
-      if (updates.estimatedCost !== undefined) booking.estimatedCost = Number(updates.estimatedCost);
-      if (updates.finalCost !== undefined) booking.finalCost = Number(updates.finalCost);
-      if (updates.technicianNotes !== undefined) booking.technicianNotes = updates.technicianNotes;
-      booking.updatedAt = new Date();
-
-      await booking.save();
-    } else {
-      let foundKey = null;
-      for (const [k, v] of memoryStore.bookings.entries()) {
-        if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId || v.phone === cleanId) {
-          booking = v;
-          foundKey = k;
-          break;
-        }
-      }
-
-      if (!booking) return null;
-
-      const oldStatus = booking.status;
-      if (updates.status && updates.status !== oldStatus) {
-        booking.status = updates.status;
-        if (!booking.history) booking.history = [];
-        booking.history.push({
-          status: updates.status,
-          timestamp: new Date(),
-          updatedBy: updatedBy || 'Admin',
-          note: updates.note || updates.technicianNotes || `Status updated from ${oldStatus} to ${updates.status}`,
-        });
-      }
-
-      if (updates.estimatedCost !== undefined) booking.estimatedCost = Number(updates.estimatedCost);
-      if (updates.finalCost !== undefined) booking.finalCost = Number(updates.finalCost);
-      if (updates.technicianNotes !== undefined) booking.technicianNotes = updates.technicianNotes;
-      booking.updatedAt = new Date();
-
-      memoryStore.bookings.set(foundKey, booking);
     }
 
-    const plain = booking.toObject ? booking.toObject() : booking;
-    upsertRow('Bookings', plain.tokenId, plain).catch(() => {});
+    if (!booking) return null;
+
+    const oldStatus = booking.status;
+    const history = Array.isArray(booking.history) ? [...booking.history] : [];
+
+    if (updates.status && updates.status !== oldStatus) {
+      booking.status = updates.status;
+      history.push({
+        status: updates.status,
+        timestamp: new Date().toISOString(),
+        updatedBy: updatedBy || 'Admin',
+        note: updates.notes || updates.technicianNotes || `Status updated from ${oldStatus} to ${updates.status}`,
+      });
+      booking.history = history;
+    }
+
+    if (updates.technicianNotes !== undefined) booking.technicianNotes = updates.technicianNotes;
+    if (updates.brandModel !== undefined) booking.brandModel = updates.brandModel;
+    if (updates.deviceType !== undefined) booking.deviceType = updates.deviceType;
+    if (updates.address !== undefined) booking.address = updates.address;
+    if (updates.assignee !== undefined) booking.assignee = updates.assignee;
+    booking.updatedAt = new Date().toISOString();
+
+    memoryStore.bookings.set(foundKey, booking);
+
+    upsertRow('Bookings', foundKey, booking).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning on update for booking ${foundKey}:`, err.message)
+    );
+
     return booking;
   }
 
   /**
-   * Save a Desktop Quote and write-through
+   * Create or update a Desktop Quote and write-through to DesktopQuotes sheet
    */
-  async saveQuote(data) {
-    let saved = null;
+  async saveDesktopQuote(data) {
+    const at = new Date();
     const quoteId = data.quoteId;
+    const existing = memoryStore.quotes.get(quoteId) || {};
 
-    if (isDbConnected()) {
-      saved = await DesktopQuote.create(data);
-    } else {
-      saved = { ...data, _id: `mem-quote-${Date.now()}` };
-      memoryStore.quotes.set(quoteId, saved);
-    }
-
-    const plain = saved.toObject ? saved.toObject() : saved;
-    upsertRow('DesktopQuotes', quoteId, plain).catch(() => {});
-    return saved;
-  }
-
-  /**
-   * Save a Lead inquiry and write-through
-   */
-  async saveLead(data) {
-    let saved = null;
-    if (isDbConnected()) {
-      saved = await Lead.create(data);
-    } else {
-      saved = { ...data, _id: `mem-lead-${Date.now()}` };
-      memoryStore.leads.set(saved._id, saved);
-    }
-
-    const plain = saved.toObject ? saved.toObject() : saved;
-    upsertRow('Leads', plain._id, plain).catch(() => {});
-    return saved;
-  }
-
-  /**
-   * Save a Payment and write-through
-   */
-  async savePayment(data) {
-    let saved = null;
-    const paymentId = data.paymentId || `PAY-${Date.now()}`;
-    const payload = { ...data, paymentId };
-
-    if (isDbConnected()) {
-      saved = await Payment.create(payload);
-    } else {
-      saved = { ...payload, _id: `mem-pay-${Date.now()}` };
-      memoryStore.payments.set(paymentId, saved);
-    }
-
-    const plain = saved.toObject ? saved.toObject() : saved;
-    upsertRow('Payments', paymentId, plain).catch(() => {});
-    return saved;
-  }
-
-  /**
-   * Save a Notification and write-through to Notifications sheet
-   */
-  async saveNotification(notifData) {
-    const _id = notifData._id || `notif-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-    const notif = {
-      _id,
-      recipientRole: notifData.recipientRole || 'admin',
-      title: notifData.title || '',
-      message: notifData.message || '',
-      type: notifData.type || 'info',
-      link: notifData.link || '',
-      isRead: Boolean(notifData.isRead),
-      createdAt: notifData.createdAt || new Date(),
+    const saved = {
+      ...existing,
+      ...data,
+      updatedAt: at,
+      _id: existing._id || `mem-quote-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     };
 
-    if (isDbConnected()) {
-      await Notification.create(notif).catch(() => {});
+    memoryStore.quotes.set(quoteId, saved);
+
+    upsertRow('DesktopQuotes', quoteId, saved).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for quote ${quoteId}:`, err.message)
+    );
+
+    return saved;
+  }
+
+  /**
+   * Update desktop quote status and admin notes
+   */
+  async updateDesktopQuote(idOrQuoteId, updates, updatedBy = 'Admin') {
+    const cleanId = String(idOrQuoteId).trim();
+    let quote = null;
+    let foundKey = null;
+
+    for (const [k, v] of memoryStore.quotes.entries()) {
+      if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId) {
+        quote = v;
+        foundKey = k;
+        break;
+      }
     }
-    memoryStore.notifications.set(_id, notif);
-    upsertRow('Notifications', _id, notif).catch(() => {});
+
+    if (!quote) return null;
+
+    if (updates.status) quote.status = updates.status;
+    if (updates.adminNotes !== undefined) quote.adminNotes = updates.adminNotes;
+    if (updates.assignee !== undefined) quote.assignee = updates.assignee;
+    quote.updatedAt = new Date().toISOString();
+
+    memoryStore.quotes.set(foundKey, quote);
+
+    upsertRow('DesktopQuotes', foundKey, quote).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for quote ${foundKey}:`, err.message)
+    );
+
+    return quote;
+  }
+
+  /**
+   * Create or update Lead and write-through to Leads sheet
+   */
+  async saveLead(data) {
+    const at = new Date();
+    const id = data._id || `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+    const saved = {
+      ...data,
+      _id: id,
+      updatedAt: at,
+      createdAt: data.createdAt || at,
+    };
+
+    memoryStore.leads.set(id, saved);
+
+    upsertRow('Leads', id, saved).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for lead ${id}:`, err.message)
+    );
+
+    return saved;
+  }
+
+  /**
+   * Update lead status and internal notes
+   */
+  async updateLead(id, updates) {
+    const cleanId = String(id).trim();
+    const lead = memoryStore.leads.get(cleanId);
+    if (!lead) return null;
+
+    if (updates.status) lead.status = updates.status;
+    if (updates.notes !== undefined) lead.notes = updates.notes;
+    if (updates.assignee !== undefined) lead.assignee = updates.assignee;
+    lead.updatedAt = new Date().toISOString();
+
+    memoryStore.leads.set(cleanId, lead);
+
+    upsertRow('Leads', cleanId, lead).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for lead ${cleanId}:`, err.message)
+    );
+
+    return lead;
+  }
+
+  /**
+   * Save internal notification and write-through to Notifications sheet
+   */
+  async saveNotification(data) {
+    const id = data._id || `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const saved = {
+      ...data,
+      _id: id,
+      isRead: Boolean(data.isRead),
+      createdAt: data.createdAt || new Date(),
+    };
+
+    memoryStore.notifications.set(id, saved);
+
+    upsertRow('Notifications', id, saved).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for notification ${id}:`, err.message)
+    );
+
+    return saved;
+  }
+
+  async markNotificationRead(id) {
+    const notif = memoryStore.notifications.get(id);
+    if (!notif) return null;
+
+    notif.isRead = true;
+    memoryStore.notifications.set(id, notif);
+
+    upsertRow('Notifications', id, notif).catch(() => {});
     return notif;
   }
 
   /**
-   * Log an immutable Audit Log and append to sheet
+   * Upsert admin user
    */
-  async logAudit(entry) {
-    const payload = {
-      _id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      createdAt: new Date(),
-      ...entry,
+  async upsertUser(data) {
+    const email = String(data.email).toLowerCase().trim();
+    const existing = memoryStore.users.get(email) || {};
+
+    const saved = {
+      ...existing,
+      ...data,
+      email,
+      updatedAt: new Date(),
     };
 
-    if (isDbConnected()) {
-      await AuditLog.create(payload).catch(() => {});
-    } else {
-      memoryStore.auditLogs.push(payload);
-    }
+    memoryStore.users.set(email, saved);
 
-    appendRow('AuditLogs', payload).catch(() => {});
-    return payload;
+    upsertRow('Users', email, {
+      email: saved.email,
+      name: saved.name || '',
+      role: saved.role || 'admin',
+      isActive: saved.isActive !== false,
+      lastLogin: saved.lastLogin || new Date().toISOString(),
+      createdAt: saved.createdAt || new Date().toISOString(),
+    }).catch(() => {});
+
+    return saved;
   }
 
   /**
-   * Save or update an admin User
+   * Append audit log entry
    */
-  async upsertUser(userData) {
-    const email = userData.email.toLowerCase().trim();
-    let user = null;
+  async logAudit(data) {
+    const id = `audit-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const entry = {
+      _id: id,
+      actorEmail: data.actorEmail || 'system',
+      action: data.action || 'UNKNOWN',
+      entityType: data.entityType || 'General',
+      entityId: String(data.entityId || ''),
+      details: typeof data.details === 'object' ? JSON.stringify(data.details) : String(data.details || ''),
+      ipAddress: data.ipAddress || '',
+      createdAt: new Date().toISOString(),
+    };
 
-    if (isDbConnected()) {
-      user = await User.findOneAndUpdate(
-        { email },
-        { $set: { ...userData, email } },
-        { new: true, upsert: true }
-      );
-    } else {
-      user = { ...userData, email, _id: `mem-user-${Date.now()}` };
-      memoryStore.users.set(email, user);
+    memoryStore.auditLogs.push(entry);
+    if (memoryStore.auditLogs.length > 500) {
+      memoryStore.auditLogs.shift();
     }
 
-    const plain = user.toObject ? user.toObject() : user;
-    upsertRow('Users', email, plain).catch(() => {});
-    return user;
+    appendRow('AuditLogs', entry).catch(() => {});
+    return entry;
   }
 }
 

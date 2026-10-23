@@ -58,9 +58,6 @@ export function mapSheetToProduct(
   idx = 0
 ): ProductItem {
   const p = sp as Record<string, any>;
-  const rawPrice = String(p.price || '').trim();
-  const cleanPrice = rawPrice.replace(/[^\d.]/g, '');
-  const priceNum = cleanPrice ? Number(cleanPrice) || 0 : 0;
   const cat = String(p.category || 'Hardware').trim();
   const name = String(p.name || '').trim();
 
@@ -69,8 +66,6 @@ export function mapSheetToProduct(
     name,
     category: cat,
     brand: String(p.brand || cat).trim(),
-    price: priceNum,
-    mrp: p.mrp ? Number(p.mrp) || priceNum : priceNum,
     condition: String(p.condition || (/refurb/i.test(`${cat} ${name}`) ? 'Refurbished' : 'Brand New')),
     warranty: String(p.warranty || 'Warranty Included'),
     inStock: p.inStock !== undefined ? Boolean(p.inStock) : true,

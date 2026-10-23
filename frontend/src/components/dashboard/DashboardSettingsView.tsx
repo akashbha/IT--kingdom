@@ -24,9 +24,7 @@ import {
   Building,
   Bell,
   Layers,
-  CreditCard,
 } from 'lucide-react';
-import { RazorpaySettingsSection } from './RazorpaySettingsSection';
 import { EMPTY_SETTINGS } from '../../lib/content';
 
 interface DashboardSettingsViewProps {
@@ -301,14 +299,6 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
       category: 'coverage',
     },
     {
-      name: 'onlineSupportFee',
-      label: 'Online Support Fee (₹)',
-      icon: Coins,
-      placeholder: 'e.g. 299',
-      helper: 'Remote diagnosis & online software consultation fee in booking flow.',
-      category: 'coverage',
-    },
-    {
       name: 'gstin',
       label: 'GSTIN (GST Identification Number)',
       icon: FileSpreadsheet,
@@ -336,7 +326,6 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
 
   const categoryPills = [
     { id: 'all', label: 'All Settings' },
-    { id: 'payment', label: 'Payment Gateway (Razorpay)' },
     { id: 'services', label: 'IT Services Section' },
     { id: 'business', label: 'Business & Contact' },
     { id: 'hero', label: 'Website Hero & Banner' },
@@ -390,17 +379,7 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
         </div>
       </div>
 
-      {/* Razorpay Payment Gateway Section (When 'payment' tab active or 'all' active) */}
-      {(activeCategory === 'payment' || activeCategory === 'all') && (
-        <RazorpaySettingsSection
-          sessionToken={sessionToken}
-          onErrorBanner={onErrorBanner}
-          onSuccessBanner={onSuccessBanner}
-        />
-      )}
-
       {/* Connected Server Settings */}
-      {activeCategory !== 'payment' && (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -491,7 +470,6 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
           })}
         </div>
       </div>
-      )}
 
       {/* Local Preferences (Clearly Labeled as Frontend-Only) */}
       <div className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">

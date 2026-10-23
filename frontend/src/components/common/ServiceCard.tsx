@@ -6,7 +6,7 @@ import { Icon } from '../ui/Icon';
 import { Icon3D } from '../icons3d';
 import type { ServiceItem } from '../../types';
 import { MagicCard } from '../ui/magic-card';
-import { cn, formatCleanPriceDisplay } from '../../lib/utils';
+import { cn } from '../../lib/utils';
 
 export interface ServiceCardProps {
   service: ServiceItem & { slug?: string };
@@ -83,14 +83,10 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           </ul>
         )}
 
-        {/* Pricing display */}
+        {/* Quote display */}
         <div className="flex items-baseline justify-between mb-5">
-          <div className="font-headline font-bold text-base text-[#0059bb] dark:text-blue-400">
-            {service.priceDisplay
-              ? formatCleanPriceDisplay(service.priceDisplay)
-              : (service.price && service.price.trim() !== ''
-                  ? formatCleanPriceDisplay(service.price)
-                  : 'Contact us for a quote')}
+          <div className="font-headline font-semibold text-sm text-[#0059bb] dark:text-blue-400">
+            Contact us for a quote
           </div>
           {service.warranty && (
             <span className="text-[11px] font-semibold text-[#0059bb] dark:text-blue-300 bg-[#eff4ff] dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-blue-900/60">

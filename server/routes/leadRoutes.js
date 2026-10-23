@@ -1,55 +1,72 @@
 import express from 'express';
-import { Lead } from '../models/Lead.js';
-import { Notification } from '../models/Notification.js';
-import { isDbConnected, memoryStore } from '../db.js';
-import { authenticateToken, rateLimiter } from '../middleware/auth.js';
+import { memoryStore } from '../db.js';
+import { authenticateToken } from '../middleware/auth.js';
 import { sendLeadAlert } from '../services/emailService.js';
 import { mutationService } from '../services/mutationService.js';
+import { validateBody, LeadSchema, UpdateStatusSchema } from '../middleware/validate.js';
+import { generateTokenId } from './bookingRoutes.js';
+
+export const generateAtomicLeadId = generateTokenId;
 
 const router = express.Router();
+
+const submissionCache = new Map();
 
 /**
  * POST /api/leads
  * Public: General contact, Corporate B2B inquiry, or Service Area request
  */
-router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
+router.post('/', validateBody(LeadSchema), async (req, res) => {
   try {
-    const { name, phone, email, serviceCategory, message, source = 'contact_page' } = req.body;
+    const { name, phone, email, serviceCategory, message, source } = req.validatedBody;
 
-    const finalName = (name || '').trim();
-    const finalPhone = (phone || '').trim();
-    const finalMessage = (message || '').trim();
+    // 60-second idempotency check
+    const dedupKey = `${phone.trim()}_${(serviceCategory || '').trim()}`.toLowerCase();
+    const existing = submissionCache.get(dedupKey);
+    const now = Date.now();
 
-    if (!finalName || !finalPhone || !finalMessage) {
-      return res.status(400).json({
-        success: false,
-        error: 'Name, phone number, and message are required.',
+    if (existing && now - existing.timestamp < 60000) {
+      console.info(`[Lead Idempotency] Duplicate submission detected within 60s for ${phone}.`);
+      return res.status(200).json({
+        success: true,
+        message: 'Inquiry already received.',
+        tokenId: existing.tokenId,
+        lead: existing.lead,
       });
     }
 
+    const tokenId = generateTokenId();
     const leadData = {
-      name: finalName,
-      phone: finalPhone,
-      email: (email || '').trim().toLowerCase(),
-      serviceCategory: (serviceCategory || 'General Inquiry').trim(),
-      message: finalMessage,
-      source,
+      _id: `lead-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+      tokenId,
+      name,
+      phone,
+      email: (email || '').toLowerCase().trim(),
+      serviceCategory: serviceCategory || 'General Inquiry',
+      message,
+      source: source || 'website',
       status: 'New',
       notes: '',
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
 
+    // Save first
     const savedLead = await mutationService.saveLead(leadData);
 
+    submissionCache.set(dedupKey, { timestamp: now, tokenId, lead: savedLead });
+    setTimeout(() => submissionCache.delete(dedupKey), 65000).unref();
+
+    // Notification
     await mutationService.saveNotification({
       recipientRole: 'admin',
-      title: `New Lead: ${finalName}`,
+      title: `New Lead: ${name} (${tokenId})`,
       message: `${leadData.serviceCategory} enquiry from ${leadData.source}.`,
       type: 'lead',
       link: `/admin?tab=leads&id=${savedLead._id}`,
     }).catch(() => {});
 
-    // Dual email dispatch (Owner copy + optional customer acknowledgement)
+    // Send emails second
     sendLeadAlert(savedLead).catch((err) =>
       console.warn('⚠️ [Lead] Email dispatch warning:', err.message)
     );
@@ -57,6 +74,8 @@ router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Inquiry received. A representative will reach out to you shortly.',
+      tokenId,
+      leadId: tokenId,
       lead: savedLead,
     });
   } catch (err) {
@@ -72,100 +91,88 @@ router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
 router.get('/admin', authenticateToken, async (req, res) => {
   try {
     const { status, source, search, page = 1, limit = 100 } = req.query;
+    let list = Array.from(memoryStore.leads.values());
 
-    if (isDbConnected()) {
-      const query = {};
-      if (status && status !== 'All') query.status = status;
-      if (source && source !== 'All') query.source = source;
-      if (search) {
-        query.$or = [
-          { name: { $regex: search, $options: 'i' } },
-          { phone: { $regex: search, $options: 'i' } },
-          { email: { $regex: search, $options: 'i' } },
-          { serviceCategory: { $regex: search, $options: 'i' } },
-        ];
-      }
-
-      const total = await Lead.countDocuments(query);
-      const items = await Lead.find(query)
-        .sort({ createdAt: -1 })
-        .skip((Number(page) - 1) * Number(limit))
-        .limit(Number(limit));
-
-      return res.json({
-        success: true,
-        items,
-        total,
-        page: Number(page),
-        totalPages: Math.ceil(total / Number(limit)),
-      });
-    } else {
-      let all = Array.from(memoryStore.leads.values());
-      if (status && status !== 'All') all = all.filter((l) => l.status === status);
-      if (source && source !== 'All') all = all.filter((l) => l.source === source);
-      if (search) {
-        const s = search.toLowerCase();
-        all = all.filter(
-          (l) =>
-            l.name?.toLowerCase().includes(s) ||
-            l.phone?.includes(s) ||
-            l.serviceCategory?.toLowerCase().includes(s)
-        );
-      }
-
-      return res.json({
-        success: true,
-        items: all.reverse(),
-        total: all.length,
-        page: 1,
-        totalPages: 1,
-      });
+    if (status && status !== 'All') {
+      list = list.filter((l) => l.status === status);
     }
+
+    if (source && source !== 'All') {
+      list = list.filter((l) => l.source === source);
+    }
+
+    if (search) {
+      const q = String(search).toLowerCase();
+      list = list.filter((l) =>
+        (l.tokenId || '').toLowerCase().includes(q) ||
+        (l.name || '').toLowerCase().includes(q) ||
+        (l.phone || '').includes(q) ||
+        (l.email || '').toLowerCase().includes(q) ||
+        (l.serviceCategory || '').toLowerCase().includes(q)
+      );
+    }
+
+    list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    const total = list.length;
+    const pageNum = Number(page);
+    const limitNum = Number(limit);
+    const startIndex = (pageNum - 1) * limitNum;
+    const items = list.slice(startIndex, startIndex + limitNum);
+
+    return res.json({
+      success: true,
+      items,
+      total,
+      page: pageNum,
+      totalPages: Math.ceil(total / limitNum) || 1,
+    });
   } catch (err) {
-    console.error('Admin leads list error:', err);
-    res.status(500).json({ success: false, error: 'Failed to load customer leads' });
+    console.error('Admin leads fetch error:', err);
+    res.status(500).json({ success: false, error: 'Failed to fetch leads' });
   }
 });
 
 /**
  * PATCH /api/leads/admin/:id
- * Protected: Update status or administrative notes
- * Accepts :id as either _id or phone
+ * Protected: Update lead status & notes
  */
-router.patch('/admin/:id', authenticateToken, async (req, res) => {
+router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), async (req, res) => {
   try {
-    const { id } = req.params;
-    const { status, notes } = req.body;
-    const cleanId = String(id).trim();
+    const { status, notes, assignee } = req.validatedBody;
+    const lead = await mutationService.updateLead(req.params.id, { status, notes, assignee });
 
-    let lead = null;
-    if (isDbConnected()) {
-      if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
-        lead = await Lead.findById(cleanId);
-      }
-      if (!lead) {
-        lead = await Lead.findOne({ phone: cleanId });
-      }
-    } else {
-      for (const [k, v] of memoryStore.leads.entries()) {
-        if (String(k) === cleanId || String(v._id) === cleanId || v.phone === cleanId) {
-          lead = v;
-          break;
-        }
-      }
+    if (!lead) {
+      return res.status(404).json({ success: false, error: 'Lead not found' });
     }
 
-    if (!lead) return res.status(404).json({ success: false, error: 'Lead not found' });
-
-    if (status) lead.status = status;
-    if (notes !== undefined) lead.notes = notes;
-
-    await mutationService.saveLead(lead.toObject ? lead.toObject() : lead);
-
-    return res.json({ success: true, lead });
+    res.json({ success: true, lead });
   } catch (err) {
     console.error('Update lead error:', err);
-    res.status(500).json({ success: false, error: 'Failed to update lead status' });
+    res.status(500).json({ success: false, error: 'Failed to update lead' });
+  }
+});
+
+/**
+ * GET /api/leads/admin/export
+ * Protected: Export leads to CSV
+ */
+router.get('/admin/export', authenticateToken, (req, res) => {
+  try {
+    const list = Array.from(memoryStore.leads.values());
+    const headers = ['tokenId', 'name', 'phone', 'email', 'serviceCategory', 'source', 'status', 'createdAt'];
+    const rows = [headers.join(',')];
+
+    for (const l of list) {
+      const line = headers.map((h) => `"${String(l[h] || '').replace(/"/g, '""')}"`).join(',');
+      rows.push(line);
+    }
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="it-kingdom-leads.csv"');
+    res.send(rows.join('\n'));
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'CSV export failed' });
   }
 });
 

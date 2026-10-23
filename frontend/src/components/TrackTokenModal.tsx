@@ -17,24 +17,18 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Stepper } from './ui/stepper';
-import { Search, Phone, Tag, MessageCircle, AlertCircle, CheckCircle2, Lock, Info, CreditCard } from 'lucide-react';
+import { Search, Phone, Tag, MessageCircle, AlertCircle, CheckCircle2, Lock, Info } from 'lucide-react';
 
 interface TrackTokenModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTokenId?: string;
-  onOpenPayment?: (prefill: {
-    description?: string;
-    phone?: string;
-    refNumber?: string;
-  }) => void;
 }
 
 export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   isOpen,
   onClose,
   initialTokenId,
-  onOpenPayment,
 }) => {
   const { settings } = useSettings();
   const [refNumber, setRefNumber] = useState(initialTokenId || '');
@@ -127,7 +121,6 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   const isOrder = Boolean(
     trackResult?.isOrder ||
     refNumber.toUpperCase().startsWith('ORD-') ||
-    refNumber.toUpperCase().startsWith('PAY-') ||
     (trackResult?.service && trackResult.service.toLowerCase().startsWith('shop order'))
   );
 
@@ -406,26 +399,6 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-              {onOpenPayment && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const token = refNumber;
-                    const contact = phone;
-                    onClose();
-                    onOpenPayment({
-                      refNumber: token,
-                      phone: sanitizeIndianPhone(contact),
-                      description: `Repair Service Payment - ${token}`,
-                    });
-                  }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] text-white px-5 py-2.5 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer"
-                >
-                  <CreditCard className="size-4" />
-                  <span>Pay Online for Repair Ref</span>
-                </button>
-              )}
-
               <a
                 href={getWhatsAppFallbackUrl(
                   settings.whatsapp || '',

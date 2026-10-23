@@ -11,9 +11,6 @@ export interface ServiceItem {
   badge: string;
   shortDesc: string;
   fullDesc: string;
-  startingPrice: number;
-  priceDisplay: string;
-  price?: string;
   warranty: string;
   turnaround: string;
   highlights: string[];
@@ -28,8 +25,6 @@ export interface ProductItem {
   name: string;
   category: string;
   brand: string;
-  price: number;
-  mrp: number;
   condition: string;
   warranty: string;
   inStock: boolean;
@@ -361,7 +356,6 @@ export interface RepairBooking {
   statusStep: 1 | 2 | 3 | 4 | 5;
   assignedTechnician?: string;
   technicianPhone?: string;
-  estimatedCost?: string;
   diagnosticNotes?: string;
 }
 
@@ -377,7 +371,7 @@ export interface DesktopQuotePayload {
   kind: 'desktop_quote';
   primaryUsage: string;
   configPref: string;
-  budget: string;
+  workloadTier: string;
   cpuBrand: string;
   cpuModel?: string;
   motherboard?: string;
@@ -422,7 +416,7 @@ export interface AdminDesktopQuote {
   location: string;
   primaryUsage: string;
   configPref: string;
-  budget: string;
+  workloadTier?: string;
   quantity: string | number;
   cpu: string;
   motherboard: string;
@@ -451,11 +445,9 @@ export interface AdminDesktopQuote {
   customerName?: string;
   companyName?: string;
   useCase?: string;
-  budgetTier?: string;
-  budgetRange?: string;
+  targetTier?: string;
   specialRequirements?: string;
   gstin?: string;
-  estimatedTotal?: number | null;
   adminNotes?: string;
   pdfDriveUrl?: string;
   updatedAt?: string;

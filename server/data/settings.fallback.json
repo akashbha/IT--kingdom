@@ -1,5 +1,5 @@
 {
-  "revision": 4,
+  "revision": 5,
   "updatedAt": "2026-10-23T14:15:00.000Z",
   "settings": {
     "phone": "9620969619",
@@ -27,7 +27,6 @@
     "googleMapsUrl": "https://maps.app.goo.gl/wJ53fGvQk3bZ9P547",
     "googleReviewsUrl": "",
     "gstin": "29ABCDE1234F1Z5",
-    "onlineSupportFee": "499",
     "facebookUrl": "",
     "instagramUrl": "",
     "linkedinUrl": "",

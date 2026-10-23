@@ -1,17 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SiteSetting } from '../models/SiteSetting.js';
-import { AuditLog } from '../models/AuditLog.js';
-import { isDbConnected } from '../db.js';
-import { syncDocumentToSheet } from './googleSyncService.js';
+import { memoryStore } from '../db.js';
+import { upsertRow } from './sheetService.js';
+import { mutationService } from './mutationService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DATA_DIR = path.resolve(__dirname, '../data');
 const FALLBACK_FILE = path.join(DATA_DIR, 'settings.fallback.json');
 
-// Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -44,7 +42,6 @@ export const DEFAULT_SITE_SETTINGS = {
   googleMapsUrl: 'https://maps.app.goo.gl/wJ53fGvQk3bZ9P547',
   googleReviewsUrl: '',
   gstin: '29ABCDE1234F1Z5',
-  onlineSupportFee: '499',
   facebookUrl: '',
   instagramUrl: '',
   linkedinUrl: '',
@@ -67,10 +64,11 @@ class SettingsService {
         const raw = fs.readFileSync(FALLBACK_FILE, 'utf-8');
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          this.cache = { ...DEFAULT_SITE_SETTINGS, ...(parsed.settings || parsed) };
+          const loaded = parsed.settings || parsed;
+          delete loaded.onlineSupportFee; // Ensure legacy fee is removed
+          this.cache = { ...DEFAULT_SITE_SETTINGS, ...loaded };
           this.revision = typeof parsed.revision === 'number' ? parsed.revision : 1;
           this.updatedAt = parsed.updatedAt ? new Date(parsed.updatedAt) : new Date();
-          console.info(`[SettingsService] Loaded settings from disk (rev: ${this.revision})`);
         }
       }
     } catch (err) {
@@ -81,7 +79,7 @@ class SettingsService {
   getWhatsAppNumber() {
     const raw = this.cache.whatsappNumber || this.cache.whatsapp || '';
     const clean = String(raw).replace(/\D/g, '');
-    if (!clean) return '';
+    if (!clean) return '919620969619';
     return clean.startsWith('91') && clean.length === 12 ? clean : clean.length === 10 ? `91${clean}` : clean;
   }
 
@@ -98,21 +96,7 @@ class SettingsService {
     }
   }
 
-  async getSettings() {
-    if (isDbConnected()) {
-      try {
-        const records = await SiteSetting.find().lean();
-        const mongoMap = { ...this.cache };
-        for (const r of records) {
-          mongoMap[r.key] = r.value;
-        }
-        this.cache = mongoMap;
-      } catch (err) {
-        console.warn('[SettingsService] MongoDB fetch failed, using memory cache:', err.message);
-      }
-    }
-
-    console.info(`[SettingsService] GET settings (rev: ${this.revision}, updated: ${this.updatedAt.toISOString()})`);
+  getSettings() {
     return {
       settings: { ...this.cache },
       revision: this.revision,
@@ -125,54 +109,25 @@ class SettingsService {
       throw new Error('No settings updates provided');
     }
 
-    // 1. Update in-memory cache immediately
     const cleanPatch = {};
     for (const [k, v] of Object.entries(patch)) {
+      if (k === 'onlineSupportFee') continue; // Reject legacy fee fields
       cleanPatch[k] = String(v ?? '').trim();
       this.cache[k] = cleanPatch[k];
+      memoryStore.settings.set(k, cleanPatch[k]);
+      upsertRow('SiteSettings', k, { key: k, value: cleanPatch[k], updatedAt: new Date().toISOString() }).catch(() => {});
     }
 
     this.revision += 1;
     this.updatedAt = new Date();
-
-    // 2. Persist to disk
     this.saveToDisk();
 
-    // 3. Persist to MongoDB if connected
-    if (isDbConnected()) {
-      try {
-        const ops = Object.entries(cleanPatch).map(([key, value]) =>
-          SiteSetting.findOneAndUpdate(
-            { key },
-            { key, value, updatedBy: actorEmail, updatedAt: this.updatedAt },
-            { upsert: true, new: true }
-          )
-        );
-        await Promise.all(ops);
-
-        await AuditLog.create({
-          actorEmail,
-          action: 'UPDATE_SETTINGS',
-          entityType: 'SiteSetting',
-          details: cleanPatch,
-        }).catch(() => {});
-      } catch (err) {
-        console.error('[SettingsService] MongoDB write error:', err);
-        throw new Error(`MongoDB write failed: ${err.message}`);
-      }
-    }
-
-    // 4. Mirror to Google Sheets (non-blocking)
-    syncDocumentToSheet('SiteSettings', {
-      ...this.cache,
-      revision: this.revision,
-      updatedAt: this.updatedAt.toISOString(),
-      updatedBy: actorEmail,
-    }).catch((err) => {
-      console.warn('[SettingsService] Google Sheets sync warning:', err.message);
-    });
-
-    console.info(`[SettingsService] UPDATE settings saved (new rev: ${this.revision}, updated: ${this.updatedAt.toISOString()})`);
+    mutationService.logAudit({
+      actorEmail,
+      action: 'UPDATE_SETTINGS',
+      entityType: 'SiteSetting',
+      details: cleanPatch,
+    }).catch(() => {});
 
     return {
       success: true,
@@ -186,6 +141,5 @@ class SettingsService {
 export const settingsService = new SettingsService();
 
 export function getWhatsAppNumber() {
-  const num = settingsService.cache?.whatsappNumber || settingsService.cache?.whatsapp || '919620969619';
-  return String(num).replace(/\D/g, '');
+  return settingsService.getWhatsAppNumber();
 }

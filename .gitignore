@@ -17,4 +17,6 @@ services-seed*.csv
 *.csv
 service-account*.json
 client_secret*.json
+*.pem
+firebase-applet-config*.json
 IT-Kingdom/

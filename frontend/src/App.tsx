@@ -16,7 +16,6 @@ import { ScrollProgress } from './components/ui/scroll-progress';
 const RepairBookingModal = React.lazy(() => import('./components/RepairBookingModal').then((m) => ({ default: m.RepairBookingModal })));
 const ArticleModal = React.lazy(() => import('./components/ArticleModal').then((m) => ({ default: m.ArticleModal })));
 const TrackTokenModal = React.lazy(() => import('./components/TrackTokenModal').then((m) => ({ default: m.TrackTokenModal })));
-const PaymentModal = React.lazy(() => import('./components/PaymentModal').then((m) => ({ default: m.PaymentModal })));
 
 // Code-split route screens for performance
 const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => ({ default: m.HomeScreen })));
@@ -32,7 +31,7 @@ const BlogPostScreen = React.lazy(() => import('./screens/BlogPostScreen').then(
 const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m) => ({ default: m.ContactScreen })));
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
-const PayScreen = React.lazy(() => import('./screens/PayScreen').then((m) => ({ default: m.PayScreen })));
+const ServiceGuidelinesScreen = React.lazy(() => import('./screens/ServiceGuidelinesScreen').then((m) => ({ default: m.ServiceGuidelinesScreen })));
 const TrackScreen = React.lazy(() => import('./screens/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
@@ -119,28 +118,6 @@ export default function App() {
   const [isTrackTokenOpen, setIsTrackTokenOpen] = useState(false);
   const [trackedTokenId, setTrackedTokenId] = useState<string>('');
 
-  // Payment Modal
-  const [isPaymentOpen, setIsPaymentOpen] = React.useState(false);
-  const [paymentPrefill, setPaymentPrefill] = React.useState<{
-    description?: string;
-    name?: string;
-    phone?: string;
-    email?: string;
-    amount?: number;
-    refNumber?: string;
-  }>({});
-
-  const handleOpenPayment = (prefill?: {
-    description?: string;
-    name?: string;
-    phone?: string;
-    email?: string;
-    amount?: number;
-    refNumber?: string;
-  }) => {
-    setPaymentPrefill(prefill || {});
-    setIsPaymentOpen(true);
-  };
 
   // Navigation router
   const handleNavigate = (screen: string, categoryFilter?: string) => {
@@ -202,7 +179,6 @@ export default function App() {
         onNavigate={handleNavigate}
         onOpenBooking={() => handleOpenBooking()}
         onOpenTrackToken={() => handleOpenTokenTracker()}
-        onOpenPayment={() => handleOpenPayment()}
       />
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
@@ -312,14 +288,14 @@ export default function App() {
               element={<TrackScreen onOpenBooking={handleOpenBooking} />}
             />
 
-            {/* Dedicated Universal Payment Routes */}
+            {/* Dedicated Service Guidelines & Protocols */}
             <Route
-              path="/pay"
-              element={<PayScreen />}
+              path="/service-guidelines"
+              element={<ServiceGuidelinesScreen onOpenBooking={handleOpenBooking} />}
             />
             <Route
-              path="/pay/:refType/:refId"
-              element={<PayScreen />}
+              path="/guidelines"
+              element={<Navigate to="/service-guidelines" replace />}
             />
 
             <Route
@@ -379,7 +355,6 @@ export default function App() {
             onClose={() => setIsBookingOpen(false)}
             preselectedService={preselectedService}
             onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
-            onOpenPayment={(prefill) => handleOpenPayment(prefill)}
           />
         </Suspense>
       )}
@@ -390,7 +365,6 @@ export default function App() {
             isOpen={isTrackTokenOpen}
             onClose={() => setIsTrackTokenOpen(false)}
             initialTokenId={trackedTokenId}
-            onOpenPayment={(prefill) => handleOpenPayment(prefill)}
           />
         </Suspense>
       )}
@@ -401,22 +375,6 @@ export default function App() {
             post={activeArticle}
             onClose={() => setActiveArticle(null)}
             onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
-          />
-        </Suspense>
-      )}
-
-      {/* Secure Razorpay Payment Modal */}
-      {isPaymentOpen && (
-        <Suspense fallback={null}>
-          <PaymentModal
-            isOpen={isPaymentOpen}
-            onClose={() => setIsPaymentOpen(false)}
-            prefillDescription={paymentPrefill.description}
-            prefillName={paymentPrefill.name}
-            prefillPhone={paymentPrefill.phone}
-            prefillEmail={paymentPrefill.email}
-            prefillAmount={paymentPrefill.amount}
-            refNumber={paymentPrefill.refNumber}
           />
         </Suspense>
       )}

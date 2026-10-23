@@ -23,18 +23,9 @@ export interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onOpenEnquiry,
-  showGstBreakdown = true,
   className,
 }) => {
   const { settings } = useSettings();
-  const price = Number(product.price) || 0;
-  const mrp = Number(product.mrp) || 0;
-  const discountPercent = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
-
-  // Base price without 18% GST for corporate tax invoice clarity
-  const gstRate = product.gstRate || 18;
-  const basePrice = Math.round(price / (1 + gstRate / 100));
-  const gstAmount = price - basePrice;
 
   const isAssembledDesktop =
     product.category === 'Assembled Desktop' ||
@@ -55,7 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
   const whatsAppInquiryUrl = getWhatsAppFallbackUrl(
     settings.whatsapp,
-    `Hello IT Kingdom, I am inquiring about: ${product.name} (Code: ${product.id || 'N/A'}, Price: ₹${price}).`
+    `Hello IT Kingdom, I am inquiring about: ${product.name} (Code: ${product.id || 'N/A'}).`
   );
 
   return (
@@ -69,92 +60,79 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Top Tag Row */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <Badge
-            variant={product.condition === 'Brand New' ? 'primary' : 'orange'}
+            variant={product.inStock ? 'success' : 'surface'}
             size="sm"
-            className="text-[10px] font-bold shadow-2xs"
+            className="font-medium"
           >
-            {product.condition || 'Brand New'}
+            {product.inStock ? 'In Stock' : 'Procure on Order'}
           </Badge>
-          <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 shadow-2xs">
-            {product.brand || product.category || 'IT Kingdom'}
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
+            {product.brand || product.category}
           </span>
         </div>
 
-        {/* Visual Showcase (Image or Stylized Tech Icon) */}
-        <div className="w-full h-40 rounded-xl bg-gradient-to-b from-[#f8faff] via-[#eff4ff] to-[#e8f1ff] dark:from-slate-900 dark:via-slate-850 dark:to-slate-800 flex items-center justify-center p-3 mb-4 relative overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-inner">
+        {/* Product Visual Area */}
+        <div className="h-32 mb-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl overflow-hidden flex items-center justify-center p-3 relative group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20 transition-colors">
           {product.image ? (
             <img
               src={product.image}
               alt={product.name}
-              className="max-h-full max-w-full object-contain transform-gpu group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
             />
+          ) : product.icon ? (
+            <Icon3D
+              name={product.icon}
+              size={56}
+              className="group-hover:scale-110 transition-transform duration-300 drop-shadow-sm"
+            />
           ) : (
-            <div className="flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-300">
-              <Icon3D
-                name={product.icon || product.category || 'package'}
-                size={64}
-                glow={true}
-                interactive={true}
-                alt={product.name}
-              />
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-2">
-                {product.category}
-              </span>
-            </div>
+            <Icon
+              name="inventory_2"
+              className="size-12 text-slate-300 dark:text-slate-700"
+            />
           )}
 
-          {/* Stock Tag Overlay */}
-          <div className="absolute bottom-2 left-2">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-md shadow-2xs',
-                product.inStock
-                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/30'
-              )}
-            >
-              <span
-                className={cn(
-                  'w-1.5 h-1.5 rounded-full',
-                  product.inStock ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
-                )}
-              />
-              {product.inStock ? 'In Stock (Bengaluru)' : 'Procurement Available'}
+          {product.condition && (
+            <span className="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
+              {product.condition}
             </span>
-          </div>
-
-          {/* Discount Pill */}
-          {discountPercent > 0 && (
-            <div className="absolute top-2 right-2 bg-[#cd4811] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs">
-              {discountPercent}% OFF
-            </div>
           )}
         </div>
 
-        {/* Product Title */}
-        <h3 className="font-headline font-bold text-sm md:text-base text-slate-900 dark:text-slate-100 group-hover:text-[#0059bb] dark:group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug mb-2 min-h-[2.5rem]">
+        {/* Product Info */}
+        <h3 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 mb-1.5 group-hover:text-[#0059bb] dark:group-hover:text-blue-400 transition-colors">
           {product.name}
         </h3>
 
-        {/* Key Specifications */}
+        {product.description && (
+          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">
+            {product.description}
+          </p>
+        )}
+
+        {/* Specs List */}
         {product.specs && product.specs.length > 0 && (
-          <ul className="space-y-1 mb-4 text-[11px] text-slate-600 dark:text-slate-400">
+          <ul className="space-y-1 mb-4">
             {product.specs.slice(0, 3).map((spec, i) => (
-              <li key={i} className="flex items-start gap-1.5 line-clamp-1">
-                <Icon name="done" className="text-[14px] text-[#0059bb] dark:text-blue-400 shrink-0 mt-0.5" />
+              <li
+                key={i}
+                className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5 truncate"
+              >
+                <span className="size-1 rounded-full bg-[#0059bb] dark:bg-blue-400 shrink-0" />
                 <span className="truncate">{spec}</span>
               </li>
             ))}
           </ul>
         )}
 
-        {/* Warranty & Hub Info */}
-        <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-1">
-            <ShieldCheck className="size-3.5 text-[#0059bb] dark:text-blue-400 shrink-0" />
-            <span className="truncate">{product.warranty}</span>
+        {/* Metadata Footer: Warranty & Hub */}
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80 mb-3">
+          <div className="flex items-center gap-1 shrink-0">
+            <ShieldCheck className="size-3 text-[#0059bb] dark:text-blue-400 shrink-0" />
+            <span className="truncate">{product.warranty || 'Shop Warranty'}</span>
           </div>
+
           <a
             href={getGoogleMapsUrl(settings)}
             target="_blank"
@@ -167,17 +145,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </a>
         </div>
 
-        {/* Price display */}
+        {/* Quote notice */}
         <div className="mb-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">
-              {price > 0 ? `₹${price.toLocaleString('en-IN')}` : 'Contact us for a quote'}
+          <div className="flex items-center gap-2">
+            <span className="font-headline font-semibold text-sm text-[#0059bb] dark:text-blue-400">
+              Contact us for a quote
             </span>
-            {mrp > price && price > 0 && (
-              <span className="text-xs text-slate-400 dark:text-slate-500 line-through">
-                ₹{mrp.toLocaleString('en-IN')}
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -195,7 +168,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </Button>
         {isAssembledDesktop ? (
           <Link
-            to={`/assembled-desktop-quote?category=${encodeURIComponent(product.category || 'Assembled Desktop')}&model=${encodeURIComponent(product.name)}&budget=${encodeURIComponent(price > 0 ? `₹${price.toLocaleString('en-IN')}` : '')}`}
+            to={`/assembled-desktop-quote?category=${encodeURIComponent(product.category || 'Assembled Desktop')}&model=${encodeURIComponent(product.name)}`}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
           >
             <span>Configure Rig</span>

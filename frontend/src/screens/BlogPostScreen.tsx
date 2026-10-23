@@ -567,8 +567,8 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
                     <h4 className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 mt-1.5 truncate">
                       {prod.name}
                     </h4>
-                    <div className="font-headline font-bold text-sm text-[#0059bb] dark:text-blue-400 mt-0.5">
-                      ₹{prod.price.toLocaleString('en-IN')}
+                    <div className="font-medium text-xs text-[#0059bb] dark:text-blue-400 mt-0.5">
+                      Contact for quote
                     </div>
                   </div>
                   <Link

@@ -20,7 +20,6 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { AdminContentProduct } from '../../services/sheetService';
-import { formatCleanPriceDisplay } from '../../lib/utils';
 
 interface DashboardProductsViewProps {
   products: AdminContentProduct[];
@@ -30,7 +29,6 @@ interface DashboardProductsViewProps {
     active: boolean;
     name: string;
     category: string;
-    price: string;
     description: string;
     image: string;
     code: string;
@@ -67,7 +65,6 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
     active: boolean;
     name: string;
     category: string;
-    price: string;
     description: string;
     image: string;
     code: string;
@@ -75,7 +72,6 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
     active: true,
     name: '',
     category: 'Laptops',
-    price: 'Call for price',
     description: '',
     image: '',
     code: '',
@@ -103,8 +99,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
         (p.name || '').toLowerCase().includes(q) ||
         (p.description || '').toLowerCase().includes(q) ||
         (p.category || '').toLowerCase().includes(q) ||
-        (p.code || '').toLowerCase().includes(q) ||
-        (p.price || '').toLowerCase().includes(q);
+        (p.code || '').toLowerCase().includes(q);
 
       return matchesCat && matchesSearch;
     });
@@ -121,7 +116,6 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
       active: true,
       name: '',
       category: 'Laptops',
-      price: 'Call for price',
       description: '',
       image: '',
       code: `ITK-PRD-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -136,7 +130,6 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
       active: Boolean(p.active),
       name: p.name || '',
       category: p.category || 'Laptops',
-      price: p.price || '',
       description: p.description || '',
       image: p.image || '',
       code: p.code || '',
@@ -315,10 +308,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block">
-                    Price
+                    Inquiry
                   </span>
                   <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
-                    {formatCleanPriceDisplay(p.price) || 'Call for price'}
+                    Quote on Request
                   </span>
                 </div>
 
@@ -459,19 +452,6 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                   </datalist>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
-                    Price (₹ or display string)
-                  </label>
-                  <input
-                    type="text"
-                    value={editingDraft.price}
-                    onChange={(e) => setEditingDraft({ ...editingDraft, price: e.target.value })}
-                    placeholder="₹42,500 or Call for price"
-                    className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-                  />
-                </div>
-
                 <div className="col-span-2">
                   <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
                     Cover Image URL
@@ -588,7 +568,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               <div className="flex items-center gap-2 font-mono text-slate-500 dark:text-slate-400 text-[10px]">
                 <span>SKU: {productToDelete.code}</span>
                 <span>·</span>
-                <span>Price: {formatCleanPriceDisplay(productToDelete.price) || 'Call for price'}</span>
+                <span>Quote on Request</span>
               </div>
             </div>
 

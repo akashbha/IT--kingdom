@@ -303,7 +303,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               </li>
               <li>
                 <Link
-                  to="/terms"
+                  to="/service-guidelines"
                   className="hover:text-[#0059bb] dark:hover:text-blue-400 hover:translate-x-1 transition-all duration-150 text-left inline-flex items-center gap-1"
                 >
                   Service Guidelines

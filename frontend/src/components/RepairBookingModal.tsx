@@ -28,14 +28,6 @@ interface RepairBookingModalProps {
   preselectedService?: string;
   onBookingCreated?: (booking: RepairBooking) => void;
   onTrackToken?: (refNumber: string) => void;
-  onOpenPayment?: (prefill: {
-    description?: string;
-    name?: string;
-    phone?: string;
-    email?: string;
-    amount?: number;
-    refNumber?: string;
-  }) => void;
 }
 
 // Default Brand and Issue options per client specification
@@ -69,7 +61,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
   preselectedService,
   onBookingCreated,
   onTrackToken,
-  onOpenPayment,
 }) => {
   const { settings } = useSettings();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -189,43 +180,20 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
     return found ? found.label : selectedDate;
   }, [days, selectedDate]);
 
-  // Minimum Service Charge computation
-  // ₹249 onwards for Doorstep, ₹149 onwards for Remote / Online, actual configured price for Service Centre (never invented)
+  // Diagnostic Assessment display
   const serviceChargeDisplay = useMemo(() => {
     if (serviceMode === 'pickup') {
       return {
-        amount: '₹249 onwards',
-        label: 'Minimum Doorstep Diagnostic Charge',
+        amount: 'Quoted upon diagnostic inspection',
+        label: 'Doorstep Diagnostic Assessment',
         badge: 'Doorstep Service',
       };
     }
     if (serviceMode === 'online') {
-      const configuredFee = settings.onlineSupportFee ? `₹${settings.onlineSupportFee} onwards` : '₹149 onwards';
       return {
-        amount: configuredFee,
-        label: 'Remote / Online Diagnostic Fee',
+        amount: 'Quoted upon remote evaluation',
+        label: 'Remote Diagnostic Assessment',
         badge: 'Remote / Online',
-      };
-    }
-    // Walk-in / Service Centre
-    // "Use the actual configured price for Service Centre bookings; never invent one."
-    const matchingService = services.find(
-      (s) =>
-        s.name.toLowerCase() === selectedService.toLowerCase() ||
-        (s as any).slug?.toLowerCase() === selectedService.toLowerCase()
-    );
-    if (matchingService?.price && matchingService.price.trim()) {
-      return {
-        amount: matchingService.price,
-        label: 'Service Centre Inspection Fee',
-        badge: 'Service Centre Desk',
-      };
-    }
-    if ((settings as any).serviceCentreFee) {
-      return {
-        amount: `₹${(settings as any).serviceCentreFee}`,
-        label: 'Service Centre Inspection Fee',
-        badge: 'Service Centre Desk',
       };
     }
     return {
@@ -233,7 +201,7 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
       label: 'Service Centre Assessment',
       badge: 'Service Centre Desk',
     };
-  }, [serviceMode, settings, services, selectedService]);
+  }, [serviceMode]);
 
   // Comprehensive Step 3 validation to control button state and form submission
   const isStep3Valid = useMemo(() => {
@@ -425,7 +393,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
             statusStep: 1,
             assignedTechnician: '',
             technicianPhone: '',
-            estimatedCost: serviceChargeDisplay.amount,
             diagnosticNotes: '',
           };
 
@@ -711,11 +678,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                     <Icon name="contact_support" className="text-[18px] text-blue-600 dark:text-blue-400 shrink-0" />
                     <span>Our technician will contact you on WhatsApp / Phone to initiate the remote diagnostic session.</span>
                   </div>
-                  {settings.onlineSupportFee && (
-                    <div className="font-bold text-[#0059bb] dark:text-blue-400 pt-1">
-                      Online support fee: ₹{settings.onlineSupportFee}
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -1177,31 +1139,6 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-lg mx-auto">
-                {onOpenPayment && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const ref = bookingRef;
-                      const depositAmount = serviceMode === 'online'
-                        ? (Number(settings.onlineSupportFee) || 149)
-                        : (serviceMode === 'pickup' ? 249 : 199);
-                      handleResetAndClose();
-                      onOpenPayment({
-                        refNumber: ref,
-                        amount: depositAmount,
-                        description: `Diagnostic Service Charge (${deviceBrand} ${deviceType}) - ${ref}`,
-                        name: fullName.trim(),
-                        phone: sanitizeIndianPhone(phoneNumber),
-                        email: emailAddress.trim(),
-                      });
-                    }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer"
-                  >
-                    <Icon name="payment" className="text-[18px]" />
-                    <span>Pay Diagnostic Fee Online</span>
-                  </button>
-                )}
-
                 {onTrackToken && (
                   <button
                     type="button"

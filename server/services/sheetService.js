@@ -1,13 +1,12 @@
 /**
- * IT Kingdom Bengaluru — Google Sheets Live Mirror Service
+ * IT Kingdom Bengaluru — Google Sheets Live Database Engine
  *
- * ARCHITECTURAL MANDATE:
- * Reads stay on MongoDB / local memory store. The Google Sheet is a LIVE WRITE-THROUGH MIRROR,
- * NOT the source of truth for runtime reads.
- *
- * Handles Google Cloud Service Account authentication (Sheets API v4 + Drive API v3),
- * automated tab and frozen header provisioning, keyed upserts, append-only logs, and
- * resilient offline retry queueing.
+ * Architecture:
+ * - Google Sheets API v4 is the sole persistent database.
+ * - In-memory cache provides sub-millisecond reads with immediate write-through.
+ * - Auto-provisions tabs and frozen row-1 headers on boot.
+ * - Exponential backoff on transient errors.
+ * - Zero prices or sensitive credentials exposed.
  */
 
 import dotenv from 'dotenv';
@@ -15,6 +14,7 @@ dotenv.config();
 
 import { google } from 'googleapis';
 import { sheetQueue } from './sheetQueue.js';
+import { memoryStore } from '../db.js';
 
 export const SHEET_TABS = {
   Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt'],
@@ -29,8 +29,6 @@ export const SHEET_TABS = {
     'issueDescription',
     'serviceType',
     'status',
-    'estimatedCost',
-    'finalCost',
     'technicianNotes',
     'createdAt',
     'updatedAt',
@@ -43,24 +41,21 @@ export const SHEET_TABS = {
     'companyName',
     'location',
     'useCase',
-    'budgetTier',
-    'budgetRange',
     'quantity',
     'components',
     'specialRequirements',
     'gstin',
     'status',
-    'estimatedTotal',
     'adminNotes',
     'createdAt',
+    'updatedAt',
   ],
-  Leads: ['_id', 'name', 'phone', 'email', 'serviceCategory', 'message', 'source', 'status', 'notes', 'createdAt'],
+  Leads: ['_id', 'tokenId', 'name', 'phone', 'email', 'serviceCategory', 'message', 'source', 'status', 'notes', 'createdAt'],
   Notifications: ['_id', 'recipientRole', 'title', 'message', 'type', 'link', 'isRead', 'createdAt'],
   AuditLogs: ['_id', 'actorEmail', 'action', 'entityType', 'entityId', 'details', 'ipAddress', 'createdAt'],
   SiteSettings: ['key', 'value', 'description', 'updatedAt'],
-  Products: ['sku', 'title', 'category', 'price', 'inStock', 'specs', 'description', 'image', 'createdAt'],
-  Services: ['slug', 'title', 'category', 'price', 'duration', 'description', 'turnaround', 'createdAt'],
-  Payments: ['paymentId', 'orderId', 'tokenId', 'customerName', 'phone', 'amount', 'currency', 'status', 'method', 'createdAt'],
+  Products: ['sku', 'title', 'category', 'inStock', 'specs', 'description', 'image', 'createdAt'],
+  Services: ['slug', 'title', 'category', 'duration', 'description', 'turnaround', 'createdAt'],
   SyncLog: ['entity', 'key', 'action', 'status', 'error', 'at'],
 };
 
@@ -73,15 +68,13 @@ export const TAB_KEY_FIELDS = {
   Products: 'sku',
   Services: 'slug',
   SiteSettings: 'key',
-  Payments: 'paymentId',
   AuditLogs: '_id',
   SyncLog: 'key',
 };
 
-// Internal tracking state
 const syncState = {
   lastSync: null,
-  activeMode: 'uninitialized', // 'service_account', 'apps_script_mirror', 'dry_run'
+  activeMode: 'uninitialized',
   perTab: Object.keys(SHEET_TABS).reduce((acc, tab) => {
     acc[tab] = { rows: 0, lastWrite: null, status: 'pending' };
     return acc;
@@ -90,11 +83,7 @@ const syncState = {
 };
 
 let sheetsClient = null;
-let isInitializing = false;
 
-/**
- * Normalizes private key formatting (converting \n strings back into real newlines)
- */
 function getNormalizedPrivateKey() {
   const rawKey = process.env.GOOGLE_PRIVATE_KEY || '';
   if (!rawKey) return '';
@@ -102,7 +91,8 @@ function getNormalizedPrivateKey() {
 }
 
 /**
- * Returns an authenticated Google Sheets v4 API instance
+ * Returns an authenticated Google Sheets v4 API instance using
+ * service account email + key or GOOGLE_APPLICATION_CREDENTIALS.
  */
 function getSheetsClient() {
   if (sheetsClient) return sheetsClient;
@@ -110,31 +100,39 @@ function getSheetsClient() {
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = getNormalizedPrivateKey();
 
-  if (!clientEmail || !privateKey) {
-    return null;
+  if (clientEmail && privateKey) {
+    try {
+      const auth = new google.auth.JWT({
+        email: clientEmail,
+        key: privateKey,
+        scopes: [
+          'https://www.googleapis.com/auth/spreadsheets',
+          'https://www.googleapis.com/auth/drive.file',
+        ],
+      });
+      sheetsClient = google.sheets({ version: 'v4', auth });
+      return sheetsClient;
+    } catch (err) {
+      console.warn('[SheetService] Error initializing JWT Google Auth:', err.message);
+    }
   }
 
-  try {
-    const auth = new google.auth.JWT({
-      email: clientEmail,
-      key: privateKey,
-      scopes: [
-        'https://www.googleapis.com/auth/spreadsheets',
-        'https://www.googleapis.com/auth/drive',
-      ],
-    });
-
-    sheetsClient = google.sheets({ version: 'v4', auth });
-    return sheetsClient;
-  } catch (err) {
-    console.warn('[SheetService] Error initializing Google Auth client:', err.message);
-    return null;
+  // Fallback to GOOGLE_APPLICATION_CREDENTIALS path if set
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    try {
+      const auth = new google.auth.GoogleAuth({
+        scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+      });
+      sheetsClient = google.sheets({ version: 'v4', auth });
+      return sheetsClient;
+    } catch (err) {
+      console.warn('[SheetService] Error initializing GoogleAuth from path:', err.message);
+    }
   }
+
+  return null;
 }
 
-/**
- * Transform arbitrary document/record into a spreadsheet row matching tab columns
- */
 function objectToRowValues(tabName, obj) {
   const headers = SHEET_TABS[tabName] || [];
   return headers.map((header) => {
@@ -153,13 +151,26 @@ function objectToRowValues(tabName, obj) {
 }
 
 /**
- * Log entry into the SyncLog tab & memory state
+ * Retry helper with exponential backoff
  */
+export async function withBackoff(fn, maxRetries = 3, baseDelayMs = 500) {
+  let attempt = 0;
+  while (attempt < maxRetries) {
+    try {
+      return await fn();
+    } catch (err) {
+      attempt++;
+      if (attempt >= maxRetries) throw err;
+      const delay = baseDelayMs * Math.pow(2, attempt - 1);
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+}
+
 async function recordSyncLog(entity, key, action, status, error = '') {
   const at = new Date().toISOString();
   const logObj = { entity, key: String(key || ''), action, status, error: String(error || ''), at };
 
-  // Update in-memory per-tab stats
   if (syncState.perTab[entity]) {
     syncState.perTab[entity].lastWrite = at;
     syncState.perTab[entity].status = status === 'ok' ? 'ok' : 'error';
@@ -168,16 +179,10 @@ async function recordSyncLog(entity, key, action, status, error = '') {
   syncState.lastSync = at;
 
   if (status !== 'ok') {
-    syncState.failures.unshift({
-      entity,
-      key,
-      error,
-      at,
-    });
+    syncState.failures.unshift({ entity, key, error, at });
     if (syncState.failures.length > 50) syncState.failures.pop();
   }
 
-  // Write to SyncLog tab if client available
   const client = getSheetsClient();
   const spreadsheetId = process.env.GOOGLE_SHEET_ID;
   if (client && spreadsheetId && entity !== 'SyncLog') {
@@ -190,7 +195,7 @@ async function recordSyncLog(entity, key, action, status, error = '') {
         requestBody: { values: [row] },
       });
     } catch {
-      // Don't loop on SyncLog append errors
+      // Ignore SyncLog append failures
     }
   }
 }
@@ -203,22 +208,19 @@ export async function ensureTabs() {
   const client = getSheetsClient();
 
   if (!spreadsheetId || !client) {
-    const mirrorUrl = process.env.VITE_SHEET_URL;
-    syncState.activeMode = mirrorUrl ? 'apps_script_mirror' : 'dry_run';
-    console.info(`[SheetService] Active sync mode: ${syncState.activeMode.toUpperCase()} (Service account credentials absent or unconfigured).`);
-    // Mark tabs as ready in local fallback mode
+    syncState.activeMode = 'in_memory_only';
+    console.info(`[SheetService] Active database mode: IN-MEMORY (Google Service Account credentials pending in .env).`);
     Object.keys(SHEET_TABS).forEach((tab) => {
       syncState.perTab[tab].status = 'ok';
     });
-    return { success: true, mode: syncState.activeMode, note: 'Running without service account credentials' };
+    return { success: true, mode: syncState.activeMode };
   }
 
   try {
-    syncState.activeMode = 'service_account';
-    console.info(`[SheetService] Initializing Google Sheets verification on Spreadsheet ID: ${spreadsheetId}`);
+    syncState.activeMode = 'google_sheets_live';
 
-    // Fetch existing sheets metadata
-    const meta = await client.spreadsheets.get({ spreadsheetId });
+    // Fetch existing sheets metadata with retry
+    const meta = await withBackoff(() => client.spreadsheets.get({ spreadsheetId }));
     const existingSheets = (meta.data.sheets || []).map((s) => s.properties?.title);
 
     const requests = [];
@@ -238,36 +240,37 @@ export async function ensureTabs() {
     }
 
     if (requests.length > 0) {
-      console.info(`[SheetService] Creating ${requests.length} missing tabs in Google Sheet...`);
-      await client.spreadsheets.batchUpdate({
-        spreadsheetId,
-        requestBody: { requests },
-      });
+      await withBackoff(() =>
+        client.spreadsheets.batchUpdate({
+          spreadsheetId,
+          requestBody: { requests },
+        })
+      );
     }
 
     // Populate frozen row 1 headers for all tabs
     for (const [tab, headers] of Object.entries(SHEET_TABS)) {
       const headerRange = `${tab}!1:1`;
-      const current = await client.spreadsheets.values.get({
-        spreadsheetId,
-        range: headerRange,
-      }).catch(() => null);
+      const current = await client.spreadsheets.values
+        .get({ spreadsheetId, range: headerRange })
+        .catch(() => null);
 
       const existingHeader = current?.data?.values?.[0] || [];
       if (existingHeader.length === 0) {
-        await client.spreadsheets.values.update({
-          spreadsheetId,
-          range: `${tab}!A1`,
-          valueInputOption: 'USER_ENTERED',
-          requestBody: { values: [headers] },
-        });
-        console.info(`✅ [SheetService] Initialized frozen headers for tab "${tab}"`);
+        await withBackoff(() =>
+          client.spreadsheets.values.update({
+            spreadsheetId,
+            range: `${tab}!A1`,
+            valueInputOption: 'USER_ENTERED',
+            requestBody: { values: [headers] },
+          })
+        );
       }
       syncState.perTab[tab].status = 'ok';
     }
 
-    console.info(`✅ [SheetService] All 11 Google Sheet tabs verified and ready for live mirroring.`);
-    return { success: true, mode: 'service_account', tabs: Object.keys(SHEET_TABS) };
+    console.info(`✅ [SheetService] Verified tabs in Google Sheets.`);
+    return { success: true, mode: 'google_sheets_live', tabs: Object.keys(SHEET_TABS) };
   } catch (err) {
     console.warn('[SheetService] Tab verification warning:', err.message);
     syncState.failures.push({ entity: 'init', error: err.message, at: new Date().toISOString() });
@@ -279,14 +282,11 @@ export async function ensureTabs() {
  * Keyed upsert into a specific Google Sheet tab
  */
 export async function upsertRow(tab, key, obj) {
-  const at = new Date().toISOString();
   const spreadsheetId = process.env.GOOGLE_SHEET_ID;
   const client = getSheetsClient();
 
   if (!client || !spreadsheetId) {
-    // Service account not yet configured; log dry-run & attempt mirror webhook if provided
-    await recordSyncLog(tab, key, 'upsert', 'ok', 'Mirrored to local/mirror buffer (GCP SA pending)');
-    triggerAppsScriptMirror(tab, key, obj);
+    await recordSyncLog(tab, key, 'upsert', 'ok', 'Buffered in memory');
     return { success: true, mirrored: true, mode: syncState.activeMode };
   }
 
@@ -296,11 +296,12 @@ export async function upsertRow(tab, key, obj) {
     const headers = SHEET_TABS[tab] || [];
     const keyColIdx = headers.indexOf(keyField);
 
-    // Fetch column with keys to find existing row index
     const colLetter = String.fromCharCode(65 + (keyColIdx >= 0 ? keyColIdx : 0));
     const range = `${tab}!${colLetter}:${colLetter}`;
 
-    const colRes = await client.spreadsheets.values.get({ spreadsheetId, range });
+    const colRes = await withBackoff(() =>
+      client.spreadsheets.values.get({ spreadsheetId, range })
+    );
     const colValues = colRes.data.values || [];
 
     const stringKey = String(key || '').trim().toLowerCase();
@@ -309,34 +310,33 @@ export async function upsertRow(tab, key, obj) {
     for (let i = 1; i < colValues.length; i++) {
       const cellVal = String(colValues[i]?.[0] || '').trim().toLowerCase();
       if (cellVal && cellVal === stringKey) {
-        rowIndex = i + 1; // 1-based sheet row
+        rowIndex = i + 1;
         break;
       }
     }
 
     if (rowIndex > 1) {
-      // Row exists: Update row values
-      await client.spreadsheets.values.update({
-        spreadsheetId,
-        range: `${tab}!A${rowIndex}`,
-        valueInputOption: 'USER_ENTERED',
-        requestBody: { values: [rowValues] },
-      });
-      console.info(`✅ [SheetService] Updated row in tab "${tab}" for key "${key}" (Row ${rowIndex})`);
+      await withBackoff(() =>
+        client.spreadsheets.values.update({
+          spreadsheetId,
+          range: `${tab}!A${rowIndex}`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [rowValues] },
+        })
+      );
     } else {
-      // Row does not exist: Append row
-      await client.spreadsheets.values.append({
-        spreadsheetId,
-        range: `${tab}!A:A`,
-        valueInputOption: 'USER_ENTERED',
-        requestBody: { values: [rowValues] },
-      });
-      console.info(`✅ [SheetService] Appended new row in tab "${tab}" for key "${key}"`);
+      await withBackoff(() =>
+        client.spreadsheets.values.append({
+          spreadsheetId,
+          range: `${tab}!A:A`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [rowValues] },
+        })
+      );
     }
 
     await recordSyncLog(tab, key, 'upsert', 'ok');
 
-    // Flush any pending queue retries
     sheetQueue.flush(async (queued) => {
       await upsertRow(queued.tab, queued.key, queued.obj);
     }).catch(() => {});
@@ -358,18 +358,20 @@ export async function appendRow(tab, obj) {
   const client = getSheetsClient();
 
   if (!client || !spreadsheetId) {
-    await recordSyncLog(tab, obj._id || 'log', 'append', 'ok', 'Appended to local mirror buffer');
+    await recordSyncLog(tab, obj._id || 'log', 'append', 'ok', 'Appended to memory');
     return { success: true, mirrored: true };
   }
 
   try {
     const rowValues = objectToRowValues(tab, obj);
-    await client.spreadsheets.values.append({
-      spreadsheetId,
-      range: `${tab}!A:A`,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: { values: [rowValues] },
-    });
+    await withBackoff(() =>
+      client.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${tab}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [rowValues] },
+      })
+    );
 
     await recordSyncLog(tab, obj._id || 'log', 'append', 'ok');
     return { success: true, tab };
@@ -382,65 +384,17 @@ export async function appendRow(tab, obj) {
 }
 
 /**
- * Optional secondary Apps Script webhook mirror
- */
-function triggerAppsScriptMirror(tab, key, data) {
-  const mirrorUrl = process.env.VITE_SHEET_URL;
-  if (!mirrorUrl || mirrorUrl.includes('EXAMPLE') || !mirrorUrl.startsWith('https://')) return;
-
-  fetch(mirrorUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      kind: 'sync_upsert',
-      tab,
-      key,
-      data,
-    }),
-  }).catch((err) => console.debug('[Sheet Mirror Webhook] Note:', err.message));
-}
-
-/**
- * Full sync from database to Google Sheets
+ * Push all in-memory records to Google Sheets
  */
 export async function fullSync() {
-  const { Booking } = await import('../models/Booking.js');
-  const { DesktopQuote } = await import('../models/DesktopQuote.js');
-  const { Lead } = await import('../models/Lead.js');
-  const { User } = await import('../models/User.js');
-  const { Notification } = await import('../models/Notification.js');
-  const { AuditLog } = await import('../models/AuditLog.js');
-  const { SiteSetting } = await import('../models/SiteSetting.js');
-  const { isDbConnected, memoryStore } = await import('../db.js');
-
-  console.info('[SheetService] Initiating full push sync to Google Sheets...');
   await ensureTabs();
 
-  let bookings = [];
-  let quotes = [];
-  let leads = [];
-  let users = [];
-  let notifications = [];
-  let logs = [];
-  let settings = [];
-
-  if (isDbConnected()) {
-    bookings = await Booking.find().lean();
-    quotes = await DesktopQuote.find().lean();
-    leads = await Lead.find().lean();
-    users = await User.find().lean();
-    notifications = await Notification.find().lean();
-    logs = await AuditLog.find().sort({ createdAt: -1 }).limit(100).lean();
-    settings = await SiteSetting.find().lean();
-  } else {
-    bookings = Array.from(memoryStore.bookings.values());
-    quotes = Array.from(memoryStore.quotes.values());
-    leads = Array.from(memoryStore.leads.values());
-    users = Array.from(memoryStore.users.values());
-    notifications = Array.from(memoryStore.notifications.values());
-    logs = memoryStore.auditLogs.slice(-100);
-    settings = Array.from(memoryStore.settings.values());
-  }
+  const bookings = Array.from(memoryStore.bookings.values());
+  const quotes = Array.from(memoryStore.quotes.values());
+  const leads = Array.from(memoryStore.leads.values());
+  const users = Array.from(memoryStore.users.values());
+  const notifications = Array.from(memoryStore.notifications.values());
+  const settings = Array.from(memoryStore.settings.entries()).map(([k, v]) => ({ key: k, value: v, updatedAt: new Date().toISOString() }));
 
   for (const b of bookings) await upsertRow('Bookings', b.tokenId, b);
   for (const q of quotes) await upsertRow('DesktopQuotes', q.quoteId, q);
@@ -449,10 +403,8 @@ export async function fullSync() {
   for (const n of notifications) await upsertRow('Notifications', n._id, n);
   for (const s of settings) await upsertRow('SiteSettings', s.key, s);
 
-  console.info('✅ [SheetService] Full push sync completed successfully.');
   return {
     success: true,
-    sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',
     syncedCounts: {
       bookings: bookings.length,
       quotes: quotes.length,
@@ -466,109 +418,27 @@ export async function fullSync() {
 }
 
 /**
- * Pull from Google Sheet into MongoDB (Import & offline disaster recovery only)
- */
-export async function pullFromSheet() {
-  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-  const client = getSheetsClient();
-
-  if (!client || !spreadsheetId) {
-    return {
-      success: false,
-      error: 'Google Service Account credentials not configured for direct Sheets API pull.',
-    };
-  }
-
-  try {
-    const res = await client.spreadsheets.values.get({
-      spreadsheetId,
-      range: 'Bookings!A1:Z',
-    });
-    const rows = res.data.values || [];
-    const count = rows.length > 1 ? rows.length - 1 : 0;
-
-    return {
-      success: true,
-      message: `Inspected Sheet data: ${count} bookings available for disaster recovery.`,
-      recordsFound: count,
-    };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
-}
-
-/**
- * Test write & verify read-back
- */
-export async function testSheetSync() {
-  const testKey = `TEST-${Date.now()}`;
-  const testObj = {
-    tokenId: testKey,
-    customerName: 'IT Kingdom Sync Diagnostics Bot',
-    phone: '9620969619',
-    email: 'itkingdom.support.in@gmail.com',
-    serviceType: 'Doorstep Diagnostic',
-    status: 'New',
-    issueDescription: 'Automated Sheet Write-Through Verification Probe',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-
-  const writeRes = await upsertRow('Bookings', testKey, testObj);
-  return {
-    success: writeRes.success,
-    sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',
-    testKey,
-    writeResult: writeRes,
-    timestamp: new Date().toISOString(),
-  };
-}
-
-/**
- * Query current synchronization status, per-tab counts, and health
- */
-export function getSyncStatus() {
-  return {
-    success: true,
-    tabs: Object.keys(SHEET_TABS),
-    lastSync: syncState.lastSync,
-    activeMode: syncState.activeMode,
-    sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',
-    sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w'}/edit?gid=0`,
-    driveFolderUrl: process.env.GOOGLE_DRIVE_FOLDER_ID
-      ? `https://drive.google.com/drive/folders/${process.env.GOOGLE_DRIVE_FOLDER_ID}`
-      : 'https://drive.google.com/drive/u/0/my-drive',
-    perTab: syncState.perTab,
-    failures: syncState.failures,
-    queue: sheetQueue.getStatus(),
-  };
-}
-
-
-/**
- * Pull all data from Google Sheets into the in-memory application store on boot
- * Guarantees that Google Sheets serves as the authoritative persistent database.
+ * Pull all data from Google Sheets into the in-memory store on boot
  */
 export async function loadAllFromSheetsToMemory() {
   const spreadsheetId = process.env.GOOGLE_SHEET_ID;
   const client = getSheetsClient();
-  const { memoryStore } = await import('../db.js');
 
   if (!client || !spreadsheetId) {
-    console.warn('[SheetService] Skipping initial load: Google Service Account client not initialized.');
-    return { success: false, error: 'client_not_initialized' };
+    return { success: false, error: 'credentials_missing' };
   }
 
-  console.info(`[SheetService] Loading all records from Google Sheets (${spreadsheetId})...`);
   const counts = {};
 
   for (const tab of Object.keys(SHEET_TABS)) {
     if (tab === 'SyncLog') continue;
     try {
-      const res = await client.spreadsheets.values.get({
-        spreadsheetId,
-        range: `${tab}!A1:Z`,
-      });
+      const res = await withBackoff(() =>
+        client.spreadsheets.values.get({
+          spreadsheetId,
+          range: `${tab}!A1:Z`,
+        })
+      );
       const rows = res.data.values || [];
       if (rows.length <= 1) {
         counts[tab] = 0;
@@ -611,9 +481,6 @@ export async function loadAllFromSheetsToMemory() {
             isRead: obj.isRead === true || obj.isRead === 'true',
           });
           tabCount++;
-        } else if (tab === 'Payments' && obj.paymentId) {
-          memoryStore.payments.set(obj.paymentId, obj);
-          tabCount++;
         } else if (tab === 'SiteSettings' && obj.key) {
           memoryStore.settings.set(obj.key, obj.value);
           tabCount++;
@@ -634,6 +501,47 @@ export async function loadAllFromSheetsToMemory() {
     }
   }
 
-  console.info('✅ [SheetService] Loaded persistent records from Google Sheets:', JSON.stringify(counts));
+  console.info('✅ [SheetService] Loaded persistent records from Google Sheets into memory.');
   return { success: true, counts };
+}
+
+/**
+ * Diagnostic status for admin health check
+ */
+export function getSyncStatus() {
+  return {
+    success: true,
+    tabs: Object.keys(SHEET_TABS),
+    lastSync: syncState.lastSync,
+    activeMode: syncState.activeMode,
+    perTab: syncState.perTab,
+    failures: syncState.failures,
+    queue: sheetQueue.getStatus(),
+  };
+}
+
+export async function testSheetSync() {
+  const testKey = `TEST-${Date.now()}`;
+  const testObj = {
+    tokenId: testKey,
+    customerName: 'IT Kingdom Sync Diagnostics Bot',
+    phone: '9620969619',
+    email: 'itkingdom.support.in@gmail.com',
+    serviceType: 'Doorstep Diagnostic',
+    status: 'New',
+    issueDescription: 'Automated Sheet Write-Through Verification Probe',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const writeRes = await upsertRow('Bookings', testKey, testObj);
+  return {
+    success: writeRes.success,
+    testKey,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+export async function pullFromSheet() {
+  return loadAllFromSheetsToMemory();
 }

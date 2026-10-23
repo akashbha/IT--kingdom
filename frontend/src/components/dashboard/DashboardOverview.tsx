@@ -288,9 +288,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex items-start sm:items-center gap-2.5">
           <Info className="size-4 text-[#0059bb] dark:text-[#38bdf8] shrink-0 mt-0.5 sm:mt-0" />
           <div className="text-slate-700 dark:text-slate-300">
-            <span className="font-bold text-slate-900 dark:text-slate-100">Financial &amp; Revenue Telemetry:</span>{' '}
+            <span className="font-bold text-slate-900 dark:text-slate-100">Operational Integrity:</span>{' '}
             <span>
-              Live financial calculations are strictly derived from verified orders and customer quotations.
+              Telemetry and KPIs reflect verified live customer bookings, repair bench stages, and quotation requests.
               No simulated metrics are shown.
             </span>
           </div>

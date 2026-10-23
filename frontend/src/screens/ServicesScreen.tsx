@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchServices } from '../lib/content';
 import { useSettings } from '../context/SettingsContext';
-import { formatCleanPriceDisplay } from '../lib/utils';
 import { SEO } from '../components/SEO';
 import { SearchInput } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -47,7 +46,6 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
             icon: s.icon || 'build',
             shortDesc: s.short || '',
             fullDesc: s.long || s.short || '',
-            price: s.price ? formatCleanPriceDisplay(s.price) : '',
             turnaround: '',
             warranty: '',
             highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Service Assistance'],

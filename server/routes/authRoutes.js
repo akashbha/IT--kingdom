@@ -2,21 +2,30 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { google } from 'googleapis';
-import { User } from '../models/User.js';
-import { isDbConnected, memoryStore } from '../db.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { memoryStore } from '../db.js';
+import { authenticateToken, JWT_SECRET } from '../middleware/auth.js';
 import { mutationService } from '../services/mutationService.js';
+import { validateBody, LoginSchema } from '../middleware/validate.js';
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'itk-prod-jwt-secret-key-bengaluru-9620969619';
 
-// STRICT ADMIN ALLOWLIST: Exactly only this email may obtain Google access
-export const STRICT_ADMIN_EMAIL = 'itkingdom.support.in@gmail.com';
-export const ADMIN_EMAILS = [STRICT_ADMIN_EMAIL];
+// Parse admin emails from environment allowlist
+export function getAdminEmails() {
+  const envEmails = process.env.ADMIN_EMAILS || 'itkingdom.support.in@gmail.com';
+  return envEmails
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
 
-console.info(`=======================================================`);
-console.info(`🔒 Admin allowlist: ['${STRICT_ADMIN_EMAIL}']`);
-console.info(`=======================================================`);
+// In production, enforce presence of ADMIN_PASSWORD_HASH
+if (process.env.NODE_ENV === 'production') {
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  if (!hash || !hash.startsWith('$2')) {
+    console.error('FATAL: ADMIN_PASSWORD_HASH is missing or invalid in production environment. Use `npm run hash-password` to generate one.');
+    process.exit(1);
+  }
+}
 
 const googleOAuthClient = new google.auth.OAuth2(
   process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
@@ -24,34 +33,35 @@ const googleOAuthClient = new google.auth.OAuth2(
 );
 
 /**
- * Provision default admin account on startup if absent
+ * Provision admin account in memory from ADMIN_PASSWORD_HASH
  */
 export async function seedInitialAdmin() {
-  const targetEmail = STRICT_ADMIN_EMAIL;
-  const defaultPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'ITKingdom@2026';
+  const adminEmails = getAdminEmails();
+  const primaryAdmin = adminEmails[0] || 'itkingdom.support.in@gmail.com';
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH || '';
 
   try {
-    const hash = await bcrypt.hash(defaultPassword, 10);
     await mutationService.upsertUser({
-      email: targetEmail,
-      passwordHash: hash,
+      email: primaryAdmin,
+      passwordHash: passwordHash,
       name: 'IT Kingdom SuperAdmin',
       role: 'superadmin',
       isActive: true,
       lastLogin: new Date(),
     });
-    console.info(`✅ [Admin] Initialized SuperAdmin account for ${targetEmail}`);
+    console.info(`✅ [Admin] Initialized SuperAdmin record for ${primaryAdmin}`);
   } catch (err) {
-    console.warn('⚠️ [Admin] Could not seed admin account:', err.message);
+    console.warn('⚠️ [Admin] Could not seed admin account in memory:', err.message);
   }
 }
 
 /**
- * POST /api/admin/auth/login
+ * POST /api/admin/auth/login (or /api/auth/login)
  * Supports email/password or cryptographically verified Google ID token
  */
-router.post('/login', async (req, res) => {
+router.post('/login', validateBody(LoginSchema), async (req, res) => {
   const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
+  const adminEmails = getAdminEmails();
 
   try {
     const { email, password, googleCredential } = req.body;
@@ -62,7 +72,6 @@ router.post('/login', async (req, res) => {
 
       try {
         const clientId = process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
-        // Verify with Google's JWKS public keys
         const ticket = await googleOAuthClient.verifyIdToken({
           idToken: googleCredential,
           audience: clientId ? clientId : undefined,
@@ -100,35 +109,40 @@ router.post('/login', async (req, res) => {
         return res.status(403).json({ success: false, error: 'not_allowed' });
       }
 
-      // STRICT ALLOWLIST ENFORCEMENT: ONLY itkingdom.support.in@gmail.com
-      if (userEmail !== STRICT_ADMIN_EMAIL) {
-        console.warn(`🚨 [Security] Unauthorized Google login denied for: ${userEmail} (IP: ${clientIp})`);
+      if (!adminEmails.includes(userEmail)) {
         await mutationService.logAudit({
           actorEmail: userEmail,
           action: 'ADMIN_LOGIN_DENIED',
           entityType: 'User',
           entityId: userEmail,
           ipAddress: clientIp,
-          details: {
-            reason: 'unauthorized_email',
-            allowed: STRICT_ADMIN_EMAIL,
-          },
+          details: { reason: 'not_in_admin_allowlist' },
         });
-
-        return res.status(403).json({
-          success: false,
-          error: 'not_allowed',
-          message: `Access denied. Only ${STRICT_ADMIN_EMAIL} is authorized to access the administration console.`,
-        });
+        return res.status(403).json({ success: false, error: 'not_allowed' });
       }
 
-      // Upsert authorized superadmin user document
-      const user = await mutationService.upsertUser({
+      const adminUser = {
         email: userEmail,
-        name: payload.name || 'IT Kingdom SuperAdmin',
+        name: payload.name || 'IT Kingdom Admin',
         role: 'superadmin',
         isActive: true,
         lastLogin: new Date(),
+      };
+
+      await mutationService.upsertUser(adminUser);
+
+      const token = jwt.sign(
+        { email: adminUser.email, role: adminUser.role, name: adminUser.name },
+        JWT_SECRET,
+        { expiresIn: '8h' }
+      );
+
+      // Set httpOnly cookie
+      res.cookie('itk_token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 8 * 3600 * 1000,
       });
 
       await mutationService.logAudit({
@@ -140,60 +154,38 @@ router.post('/login', async (req, res) => {
         details: { method: 'google_oauth' },
       });
 
-      const token = jwt.sign(
-        { email: userEmail, role: 'superadmin', name: payload.name || 'IT Kingdom SuperAdmin' },
-        JWT_SECRET,
-        { expiresIn: '12h' }
-      );
-
       return res.json({
         success: true,
         token,
         user: {
-          email: userEmail,
-          role: 'superadmin',
-          name: payload.name || 'IT Kingdom SuperAdmin',
-          picture: payload.picture || '',
+          email: adminUser.email,
+          name: adminUser.name,
+          role: adminUser.role,
         },
       });
     }
 
-    // 2. Standard Email & Password Login
-    if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Email and password are required' });
-    }
-
-    const cleanEmail = email.toLowerCase().trim();
-
-    // Check allowlist
-    if (cleanEmail !== STRICT_ADMIN_EMAIL) {
+    // 2. Standard Password Login
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!adminEmails.includes(cleanEmail)) {
       await mutationService.logAudit({
-        actorEmail: cleanEmail,
+        actorEmail: cleanEmail || 'unknown',
         action: 'ADMIN_LOGIN_DENIED',
         entityType: 'User',
         entityId: cleanEmail,
         ipAddress: clientIp,
-        details: { reason: 'email_not_on_allowlist' },
+        details: { reason: 'email_not_in_allowlist' },
       });
-      return res.status(403).json({ success: false, error: 'not_allowed' });
+      return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
-    let user = null;
-    if (isDbConnected()) {
-      user = await User.findOne({ email: cleanEmail });
-    } else {
-      user = memoryStore.users.get(cleanEmail);
+    const adminHash = process.env.ADMIN_PASSWORD_HASH;
+    if (!adminHash) {
+      console.error('⚠️ [Auth] ADMIN_PASSWORD_HASH is not set. Run `npm run hash-password` to configure admin password.');
+      return res.status(500).json({ success: false, error: 'Admin authentication not configured' });
     }
 
-    const defaultPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'ITKingdom@2026';
-    let isMatch = false;
-
-    if (user && user.passwordHash) {
-      isMatch = await bcrypt.compare(password, user.passwordHash);
-    } else if (password === defaultPassword) {
-      isMatch = true;
-    }
-
+    const isMatch = await bcrypt.compare(password || '', adminHash);
     if (!isMatch) {
       await mutationService.logAudit({
         actorEmail: cleanEmail,
@@ -201,18 +193,33 @@ router.post('/login', async (req, res) => {
         entityType: 'User',
         entityId: cleanEmail,
         ipAddress: clientIp,
-        details: { reason: 'invalid_password' },
+        details: { reason: 'bad_password' },
       });
-      return res.status(401).json({ success: false, error: 'Invalid email or password' });
+      return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
-    // Update user login
-    await mutationService.upsertUser({
+    const adminUser = {
       email: cleanEmail,
-      name: user?.name || 'IT Kingdom SuperAdmin',
+      name: 'IT Kingdom Admin',
       role: 'superadmin',
       isActive: true,
       lastLogin: new Date(),
+    };
+
+    await mutationService.upsertUser(adminUser);
+
+    const token = jwt.sign(
+      { email: adminUser.email, role: adminUser.role, name: adminUser.name },
+      JWT_SECRET,
+      { expiresIn: '8h' }
+    );
+
+    // Set httpOnly cookie
+    res.cookie('itk_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 8 * 3600 * 1000,
     });
 
     await mutationService.logAudit({
@@ -224,49 +231,37 @@ router.post('/login', async (req, res) => {
       details: { method: 'password' },
     });
 
-    const token = jwt.sign(
-      { email: cleanEmail, role: 'superadmin', name: user?.name || 'IT Kingdom SuperAdmin' },
-      JWT_SECRET,
-      { expiresIn: '12h' }
-    );
-
     return res.json({
       success: true,
       token,
       user: {
-        email: cleanEmail,
-        role: 'superadmin',
-        name: user?.name || 'IT Kingdom SuperAdmin',
+        email: adminUser.email,
+        name: adminUser.name,
+        role: adminUser.role,
       },
     });
   } catch (err) {
     console.error('Login error:', err);
-    res.status(500).json({ success: false, error: 'Authentication failed due to server error' });
+    res.status(500).json({ success: false, error: 'Authentication failed' });
   }
-});
-
-/**
- * GET /api/admin/auth/me
- */
-router.get('/me', authenticateToken, async (req, res) => {
-  res.json({
-    success: true,
-    user: req.user,
-  });
 });
 
 /**
  * POST /api/admin/auth/logout
  */
-router.post('/logout', authenticateToken, async (req, res) => {
-  await mutationService.logAudit({
-    actorEmail: req.user?.email || 'admin',
-    action: 'ADMIN_LOGOUT',
-    entityType: 'User',
-    entityId: req.user?.email || 'admin',
-  }).catch(() => {});
-
+router.post('/logout', (req, res) => {
+  res.clearCookie('itk_token');
   res.json({ success: true, message: 'Logged out successfully' });
+});
+
+/**
+ * GET /api/admin/auth/me
+ */
+router.get('/me', authenticateToken, (req, res) => {
+  res.json({
+    success: true,
+    user: req.user,
+  });
 });
 
 export default router;

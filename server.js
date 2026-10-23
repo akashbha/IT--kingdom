@@ -6,6 +6,18 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import { apiApp } from './server/app.js';
 
+// Production Security Gate
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error('❌ FATAL: JWT_SECRET is missing or weak (< 32 characters) in production.');
+    process.exit(1);
+  }
+  if (!process.env.ADMIN_PASSWORD_HASH || !process.env.ADMIN_PASSWORD_HASH.startsWith('$2')) {
+    console.error('❌ FATAL: ADMIN_PASSWORD_HASH is missing or not a valid bcrypt hash in production. Run `npm run hash-password` to generate.');
+    process.exit(1);
+  }
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 

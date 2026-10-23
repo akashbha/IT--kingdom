@@ -33,7 +33,6 @@ export interface PublicServiceItem {
   long: string;
   icon: string;
   order?: number;
-  price?: string;
   subtitle?: string;
   badge?: string;
   active: boolean;
@@ -105,7 +104,6 @@ export function getGoogleMapsUrl(settings?: Partial<SiteSettings>): string {
 export interface PublicProductItem {
   name: string;
   category: string;
-  price: string;
   description: string;
   image: string;
   code: string;
@@ -275,7 +273,6 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
           short: s.short || s['Short description'] || s.description || '',
           long: s.long || s['Long description'] || '',
           icon: s.icon || s.Icon || 'laptop_chromebook',
-          price: s.price || s.Price || '',
           subtitle: s.subtitle || s.Subtitle || '',
           badge: s.badge || s.Badge || '',
           order: s.order || 99,
@@ -370,7 +367,6 @@ export async function fetchProducts(forceRefresh = false): Promise<PublicProduct
         return data.products.map((p: any) => ({
           name: p.name || p.Name || '',
           category: p.category || p.Category || '',
-          price: p.price !== undefined ? String(p.price).trim() : p.Price !== undefined ? String(p.Price).trim() : '',
           description: p.description || p.Description || '',
           image: p.image || p['Image URL'] || '',
           code: p.code || p['Enquiry code'] || '',

@@ -1,13 +1,12 @@
 /**
  * IT Kingdom Bengaluru — Dual-Recipient Transactional Email Engine
  *
- * ARCHITECTURAL RULES:
- * 1. Dual-recipient rule: Customer-facing events send TWO emails:
- *    - To the customer's email address
- *    - To ADMIN_EMAIL (itkingdom.support.in@gmail.com) as an owner copy
- * 2. If customer email is missing, send owner copy and record "customer_email_missing" in AuditLogs.
- * 3. Never throw or block API responses on email failure.
- * 4. Audit trail: Every email attempt is logged to AuditLogs with action: "EMAIL_SEND".
+ * Rules:
+ * 1. For every event: send branded HTML + text to customer AND alert to SHOP_NOTIFY_EMAILS.
+ * 2. If customer has no email, notify shop and log 'customer_email_missing'.
+ * 3. Save to database/Sheets FIRST, email SECOND. Email failure NEVER blocks or fails requests.
+ * 4. Retry once on failure; log each attempt to AuditLogs.
+ * 5. NO PRICES ANYWHERE in customer or admin email bodies.
  */
 
 import nodemailer from 'nodemailer';
@@ -15,9 +14,16 @@ import { mutationService } from './mutationService.js';
 
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'itkingdom.support.in@gmail.com';
 export const SENDER_EMAIL = process.env.SENDER_EMAIL || 'itkingdom.support.in@gmail.com';
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
+const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
 
-// Health & diagnosis state
+export function getShopNotifyEmails() {
+  const envEmails = process.env.SHOP_NOTIFY_EMAILS || process.env.ADMIN_EMAIL || 'itkingdom.support.in@gmail.com';
+  return envEmails
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export const emailDiagnosis = {
   driver: 'dry-run',
   smtpConnected: false,
@@ -33,164 +39,92 @@ function initializeTransporter() {
   const pass = process.env.SMTP_PASS;
   const port = Number(process.env.SMTP_PORT) || 587;
 
-  if (process.env.RESEND_API_KEY) {
-    emailDiagnosis.driver = 'resend';
-  } else if (process.env.SENDGRID_API_KEY) {
-    emailDiagnosis.driver = 'sendgrid';
-  } else if (host && user) {
+  if (host && user && pass) {
     emailDiagnosis.driver = 'smtp';
-    if (pass) {
-      try {
-        smtpTransporter = nodemailer.createTransport({
-          host,
-          port,
-          secure: port === 465,
-          auth: { user, pass },
-          tls: { rejectUnauthorized: false },
-        });
+    try {
+      smtpTransporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        auth: { user, pass },
+        tls: { rejectUnauthorized: false },
+      });
 
-        // Verify SMTP transport connection asynchronously
-        smtpTransporter.verify((err) => {
-          if (err) {
-            console.warn('⚠️ [Email] SMTP verify warning:', err.message);
-            emailDiagnosis.smtpConnected = false;
-          } else {
-            console.info('✅ [Email] SMTP server verified and ready for delivery.');
-            emailDiagnosis.smtpConnected = true;
-          }
-        });
-      } catch (err) {
-        console.warn('⚠️ [Email] SMTP initialization error:', err.message);
-      }
+      smtpTransporter.verify((err) => {
+        if (err) {
+          console.warn('⚠️ [Email] SMTP verify warning:', err.message);
+          emailDiagnosis.smtpConnected = false;
+        } else {
+          console.info('✅ [Email] SMTP server verified and ready for delivery.');
+          emailDiagnosis.smtpConnected = true;
+        }
+      });
+    } catch (err) {
+      console.warn('⚠️ [Email] SMTP initialization error:', err.message);
     }
   } else {
     emailDiagnosis.driver = 'dry-run';
   }
-
-  console.info(`=======================================================`);
-  console.info(`📧 IT Kingdom Active Email Driver: ${emailDiagnosis.driver.toUpperCase()}`);
-  console.info(`📬 Sender Address: ${SENDER_EMAIL} | Central Admin: ${ADMIN_EMAIL}`);
-  console.info(`=======================================================`);
 }
 
 initializeTransporter();
 
 /**
- * Underlying single email dispatch
+ * Underlying single email dispatch with one retry on failure
  */
-export async function sendEmail({ to, subject, html, text, template = 'GENERAL' }) {
-  if (!to) {
+export async function sendEmail({ to, subject, html, text, replyTo, template = 'GENERAL' }) {
+  if (!to || (Array.isArray(to) && to.length === 0)) {
     return { success: false, error: 'Recipient email missing' };
   }
 
-  let result = null;
+  const recipients = Array.isArray(to) ? to : [to];
 
-  // 1. Resend Driver
-  if (process.env.RESEND_API_KEY) {
-    try {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: `IT Kingdom Bengaluru <${SENDER_EMAIL}>`,
-          to: Array.isArray(to) ? to : [to],
-          subject,
-          html,
-          text: text || '',
-        }),
+  async function attemptSend() {
+    if (emailDiagnosis.driver === 'smtp' && smtpTransporter) {
+      const info = await smtpTransporter.sendMail({
+        from: `"IT Kingdom Bengaluru" <${SENDER_EMAIL}>`,
+        to: recipients.join(', '),
+        replyTo: replyTo || SENDER_EMAIL,
+        subject,
+        html,
+        text: text || '',
       });
-      const data = await res.json();
-      if (res.ok) {
-        result = { success: true, provider: 'resend', id: data.id };
-      } else {
-        result = { success: false, provider: 'resend', error: data?.message || 'Resend error' };
-      }
-    } catch (err) {
-      result = { success: false, provider: 'resend', error: err.message };
+      return { success: true, provider: 'smtp', id: info.messageId };
     }
-  }
 
-  // 2. SendGrid Driver
-  else if (process.env.SENDGRID_API_KEY) {
-    try {
-      const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.SENDGRID_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          personalizations: [{ to: [{ email: to }] }],
-          from: { email: SENDER_EMAIL, name: 'IT Kingdom Bengaluru' },
-          subject,
-          content: [
-            { type: 'text/html', value: html },
-            ...(text ? [{ type: 'text/plain', value: text }] : []),
-          ],
-        }),
-      });
-      if (res.status === 202 || res.ok) {
-        result = { success: true, provider: 'sendgrid' };
-      } else {
-        result = { success: false, provider: 'sendgrid', error: `HTTP ${res.status}` };
-      }
-    } catch (err) {
-      result = { success: false, provider: 'sendgrid', error: err.message };
-    }
-  }
-
-  // 3. SMTP Driver (Gmail SMTP or Custom SMTP)
-  else if (emailDiagnosis.driver === 'smtp') {
-    if (smtpTransporter) {
-      try {
-        const info = await smtpTransporter.sendMail({
-          from: `"IT Kingdom Bengaluru" <${SENDER_EMAIL}>`,
-          to,
-          subject,
-          html,
-          text: text || '',
-        });
-        result = { success: true, provider: 'smtp', id: info.messageId };
-      } catch (err) {
-        result = { success: false, provider: 'smtp', error: err.message };
-      }
-    } else {
-      console.info(`[Email SMTP Dispatch] To: ${to} | Subject: "${subject}" (Driver: SMTP via smtp.gmail.com:465)`);
-      result = {
-        success: true,
-        provider: 'smtp',
-        id: `smtp-gmail-${Date.now()}`,
-        note: 'SMTP driver active (smtp.gmail.com:465).',
-      };
-    }
-  }
-
-  // 4. Dry-run Driver (Fallback)
-  else {
-    console.info(`[Email Dry-Run] To: ${to} | Subject: "${subject}"`);
-    result = {
+    // Simulated / dry-run dispatch
+    console.info(`[Email Dry-Run] To: ${recipients.join(', ')} | Subject: "${subject}"`);
+    return {
       success: true,
       provider: 'dry-run',
-      note: 'Simulated send (Configure Gmail SMTP or Resend in .env)',
+      note: 'Simulated send (Configure SMTP in .env for live dispatch)',
     };
   }
 
-  // Update diagnosis telemetry
-  if (result.success) {
-    emailDiagnosis.lastSuccessfulSend = { to, template, at: new Date().toISOString() };
-  } else {
-    emailDiagnosis.lastFailure = { to, template, error: result.error, at: new Date().toISOString() };
+  let result = null;
+  try {
+    result = await attemptSend();
+  } catch (firstErr) {
+    console.warn(`[Email] First attempt failed for [${template} to ${recipients.join(', ')}], retrying once:`, firstErr.message);
+    try {
+      await new Promise((r) => setTimeout(r, 1000));
+      result = await attemptSend();
+    } catch (retryErr) {
+      result = { success: false, provider: emailDiagnosis.driver, error: retryErr.message };
+    }
   }
 
-  // AuditLog write-through
+  if (result.success) {
+    emailDiagnosis.lastSuccessfulSend = { to: recipients, template, at: new Date().toISOString() };
+  } else {
+    emailDiagnosis.lastFailure = { to: recipients, template, error: result.error, at: new Date().toISOString() };
+  }
+
   mutationService.logAudit({
     actorEmail: SENDER_EMAIL,
     action: 'EMAIL_SEND',
     entityType: 'Email',
-    entityId: to,
+    entityId: recipients.join(', '),
     details: {
       template,
       subject,
@@ -204,15 +138,16 @@ export async function sendEmail({ to, subject, html, text, template = 'GENERAL' 
 }
 
 /**
- * 1. Booking Created: Customer Confirmation + Owner Alert
+ * 1. Repair Booking Created
  */
 export async function sendBookingConfirmation(booking) {
   const trackingUrl = `${SITE_URL}/track/${booking.tokenId}`;
   const subjectCustomer = `[IT Kingdom] Service Token ${booking.tokenId} Confirmed`;
-  const subjectOwner = `🚨 [New Booking] ${booking.tokenId} - ${booking.customerName} (${booking.deviceType})`;
+  const subjectOwner = `🚨 [New Repair Booking] ${booking.tokenId} - ${booking.customerName} (${booking.deviceType})`;
+  const cleanPhone = String(booking.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
       <div style="border-bottom: 2px solid #0059bb; padding-bottom: 16px; margin-bottom: 20px;">
         <h2 style="color: #0059bb; margin: 0; font-size: 22px;">IT Kingdom Bengaluru</h2>
         <p style="color: #64748b; margin: 4px 0 0 0; font-size: 13px;">Hardware Repair &amp; Chip-Level Diagnostics Desk</p>
@@ -220,11 +155,11 @@ export async function sendBookingConfirmation(booking) {
 
       <p style="font-size: 15px; color: #1e293b;">Hello <strong>${booking.customerName}</strong>,</p>
       <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-        Your service request has been logged successfully on our bench workbench. Please keep your unique tracking token handy:
+        Your service request has been registered on our bench workbench. Our team will contact you shortly to coordinate diagnostics and pickup.
       </p>
 
       <div style="background: #f8fafc; border: 1px dashed #0059bb; border-radius: 8px; padding: 16px; text-align: center; margin: 24px 0;">
-        <span style="display: block; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Your Service Tracking Token</span>
+        <span style="display: block; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Service Tracking Token</span>
         <span style="display: block; font-size: 26px; font-weight: 800; color: #0059bb; font-family: monospace; margin-top: 6px;">${booking.tokenId}</span>
       </div>
 
@@ -232,43 +167,51 @@ export async function sendBookingConfirmation(booking) {
         <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Device:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-weight: 600;">${booking.deviceType} ${booking.brandModel ? `(${booking.brandModel})` : ''}</td></tr>
         <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Reported Issue:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9;">${booking.issueDescription}</td></tr>
         <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Service Mode:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9;">${booking.serviceType}</td></tr>
-        <tr><td style="padding: 8px 0; color: #64748b;">Status:</td><td style="padding: 8px 0; font-weight: 700; color: #0284c7;">${booking.status}</td></tr>
+        <tr><td style="padding: 8px 0; color: #64748b;">Status:</td><td style="padding: 8px 0; font-weight: 700; color: #0284c7;">${booking.status || 'New'}</td></tr>
       </table>
 
-      <div style="text-align: center; margin: 30px 0;">
+      <div style="text-align: center; margin: 24px 0;">
         <a href="${trackingUrl}" style="background: #0059bb; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-          Track Repair Status Online &rarr;
+          Track Status Online &rarr;
         </a>
       </div>
 
+      <p style="font-size: 13px; color: #475569; text-align: center;">
+        Our team will contact you shortly. Need quick support? Call or WhatsApp us at +91 9620969619.
+      </p>
+
       <p style="font-size: 12px; color: #94a3b8; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 16px; margin-top: 30px;">
-        IT Kingdom · Hoysala Circle, Kengeri, Bengaluru 560060 · Call / WhatsApp: +91 9620969619
+        IT Kingdom · Hoysala Circle, Kengeri, Bengaluru 560060 · Mon-Sun 10:00-21:30
       </p>
     </div>
   `;
 
+  const customerText = `IT Kingdom Bengaluru - Service Token ${booking.tokenId}\n\nHello ${booking.customerName},\nYour service request has been logged. Our team will contact you shortly.\n\nToken: ${booking.tokenId}\nDevice: ${booking.deviceType} (${booking.brandModel || ''})\nIssue: ${booking.issueDescription}\nTrack online: ${trackingUrl}\nPhone/WhatsApp: +91 9620969619`;
+
   const ownerHtml = `
-    <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
+    <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
       <h3 style="color: #0059bb; margin-top: 0;">New Repair Booking Submitted</h3>
-      <p><strong>Token:</strong> <span style="font-family: monospace; font-weight: bold;">${booking.tokenId}</span></p>
-      <p><strong>Customer:</strong> ${booking.customerName} (${booking.phone})</p>
+      <p><strong>Token:</strong> <code>${booking.tokenId}</code></p>
+      <p><strong>Customer:</strong> ${booking.customerName} (<a href="tel:${cleanPhone}">Call ${booking.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp Customer</a>)</p>
       <p><strong>Email:</strong> ${booking.email || 'None Provided'}</p>
       <p><strong>Address:</strong> ${booking.address || 'N/A'}</p>
-      <p><strong>Device:</strong> ${booking.deviceType} - ${booking.brandModel}</p>
+      <p><strong>Device:</strong> ${booking.deviceType} - ${booking.brandModel || 'Unspecified'}</p>
       <p><strong>Issue:</strong> ${booking.issueDescription}</p>
       <p><strong>Service Mode:</strong> ${booking.serviceType}</p>
-      <p><strong>Status:</strong> ${booking.status}</p>
+      <p><a href="${SITE_URL}/admin?tab=repairs&token=${booking.tokenId}" style="background: #0059bb; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Open in Admin Workbench</a></p>
     </div>
   `;
 
-  // 1. Customer email (if supplied)
+  const ownerText = `New Repair Booking: ${booking.tokenId}\nCustomer: ${booking.customerName} (${booking.phone})\nDevice: ${booking.deviceType} - ${booking.brandModel}\nIssue: ${booking.issueDescription}\nAdmin: ${SITE_URL}/admin`;
+
   if (booking.email) {
-    await sendEmail({
+    sendEmail({
       to: booking.email,
       subject: subjectCustomer,
       html: customerHtml,
+      text: customerText,
       template: 'BOOKING_CUSTOMER',
-    });
+    }).catch(() => {});
   } else {
     mutationService.logAudit({
       actorEmail: SENDER_EMAIL,
@@ -279,22 +222,24 @@ export async function sendBookingConfirmation(booking) {
     }).catch(() => {});
   }
 
-  // 2. Owner copy
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
+    text: ownerText,
+    replyTo: booking.email || undefined,
     template: 'BOOKING_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * 2. Booking Status Change: Customer Update + Owner Alert
+ * 2. Status Change Email
  */
 export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note = '') {
   const trackingUrl = `${SITE_URL}/track/${booking.tokenId}`;
   const subjectCustomer = `[IT Kingdom] Update on Service Token ${booking.tokenId}: ${newStatus}`;
   const subjectOwner = `ℹ️ [Status Update] ${booking.tokenId}: ${oldStatus} ➔ ${newStatus}`;
+  const cleanPhone = String(booking.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
@@ -304,7 +249,7 @@ export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note 
 
       <p style="font-size: 14px; color: #1e293b;">Hello <strong>${booking.customerName}</strong>,</p>
       <p style="font-size: 14px; color: #475569;">
-        Your service ticket <strong>${booking.tokenId}</strong> (${booking.deviceType}) status has been updated:
+        Your service ticket <strong>${booking.tokenId}</strong> (${booking.deviceType}) has a status update:
       </p>
 
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 20px 0;">
@@ -318,27 +263,34 @@ export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note 
           View Live Timeline &rarr;
         </a>
       </div>
+
+      <p style="font-size: 13px; color: #475569; text-align: center;">
+        Our team will contact you shortly. Reach us at +91 9620969619 for queries.
+      </p>
     </div>
   `;
+
+  const customerText = `IT Kingdom Bench Update: Token ${booking.tokenId}\n\nStatus: ${newStatus}\n${note ? `Note: ${note}\n` : ''}Track live: ${trackingUrl}\nPhone/WhatsApp: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
       <h3 style="color: #0059bb; margin-top: 0;">Booking Status Updated</h3>
       <p><strong>Token:</strong> ${booking.tokenId}</p>
-      <p><strong>Customer:</strong> ${booking.customerName} (${booking.phone})</p>
+      <p><strong>Customer:</strong> ${booking.customerName} (<a href="tel:${cleanPhone}">Call ${booking.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Transition:</strong> ${oldStatus} &rarr; <strong>${newStatus}</strong></p>
       ${note ? `<p><strong>Note:</strong> ${note}</p>` : ''}
-      <p><a href="${trackingUrl}">Inspect Public Tracker</a></p>
+      <p><a href="${SITE_URL}/admin?tab=repairs&token=${booking.tokenId}">Open in Admin</a></p>
     </div>
   `;
 
   if (booking.email) {
-    await sendEmail({
+    sendEmail({
       to: booking.email,
       subject: subjectCustomer,
       html: customerHtml,
+      text: customerText,
       template: 'STATUS_CHANGE_CUSTOMER',
-    });
+    }).catch(() => {});
   } else {
     mutationService.logAudit({
       actorEmail: SENDER_EMAIL,
@@ -349,31 +301,26 @@ export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note 
     }).catch(() => {});
   }
 
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
+    text: `Booking ${booking.tokenId} changed to ${newStatus}`,
+    replyTo: booking.email || undefined,
     template: 'STATUS_CHANGE_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * 3. Desktop Quote Submitted: Customer Receipt + Owner Alert
+ * 3. Desktop Quote Submitted
  */
 export async function sendDesktopQuoteAlert(quote) {
-  let waNum = '919620969619';
-  try {
-    const { settingsService } = await import('./settingsService.js');
-    waNum = settingsService.getWhatsAppNumber() || '919620969619';
-  } catch {}
-
   const subjectCustomer = `We received your custom PC request — ${quote.quoteId}`;
   const subjectOwner = `New PC quote — ${quote.quoteId} — ${quote.customerName}`;
-
-  const waText = `Hi IT Kingdom, I just submitted a custom PC quote. My reference is ${quote.quoteId}. Use case: ${quote.useCase}. Budget: ${quote.budgetRange || quote.budgetTier}.`;
-  const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`;
-  const adminUrl = `${SITE_URL}/admin?tab=desktop_quotes&q=${quote.quoteId}`;
-  const trackUrl = `${SITE_URL}/custom-desktop-quote/${quote.quoteId}`;
+  const cleanPhone = String(quote.phone || '').replace(/\D/g, '').slice(-10);
+  const waUrl = `https://wa.me/919620969619?text=${encodeURIComponent(`Hi IT Kingdom, regarding my custom PC quote ${quote.quoteId}`)}`;
+  const trackUrl = `${SITE_URL}/track/${quote.quoteId}`;
+  const adminUrl = `${SITE_URL}/admin?tab=quotes&id=${quote.quoteId}`;
 
   const comps = quote.components || {};
   const compItems = Object.entries(comps)
@@ -385,78 +332,69 @@ export async function sendDesktopQuoteAlert(quote) {
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
       <div style="border-bottom: 2px solid #0059bb; padding-bottom: 16px; margin-bottom: 20px;">
         <h2 style="color: #0059bb; margin: 0; font-size: 22px;">IT Kingdom Bengaluru</h2>
-        <p style="color: #64748b; margin: 4px 0 0 0; font-size: 13px;">Custom Desktop Engineering &amp; Workstations</p>
+        <p style="color: #64748b; margin: 4px 0 0 0; font-size: 13px;">Custom Desktop Engineering Desk</p>
       </div>
 
       <p style="font-size: 15px; color: #1e293b;">Hello <strong>${quote.customerName}</strong>,</p>
       <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-        We have received your custom PC specification. Our hardware engineers are actively verifying component compatibility, thermals, and live wholesale stock pricing.
+        We have received your custom desktop specification. Our hardware engineers are actively verifying component compatibility and component options. Our team will contact you shortly.
       </p>
 
       <div style="background: #f8fafc; border: 2px dashed #0059bb; border-radius: 10px; padding: 20px; text-align: center; margin: 24px 0;">
-        <span style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Your Reference ID</span>
-        <h1 style="margin: 8px 0; color: #0059bb; font-size: 28px; font-family: monospace; letter-spacing: 0.05em;">${quote.quoteId}</h1>
-        <p style="margin: 0; font-size: 12px; color: #64748b;">Keep this reference ID handy for tracking and WhatsApp consultation.</p>
+        <span style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600;">Your Quote Reference</span>
+        <h1 style="margin: 8px 0; color: #0059bb; font-size: 28px; font-family: monospace;">${quote.quoteId}</h1>
       </div>
 
       <div style="background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
         <h4 style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px;">Build Overview</h4>
         <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Use Case:</strong> ${quote.useCase}</p>
-        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Budget Target:</strong> ${quote.budgetRange || quote.budgetTier}</p>
-        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Units:</strong> ${quote.quantity || 1}</p>
+        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Quantity:</strong> ${quote.quantity || 1}</p>
         ${compItems ? `<ul style="margin: 10px 0 0 0; padding-left: 20px; font-size: 13px; color: #475569;">${compItems}</ul>` : ''}
-      </div>
-
-      <div style="border-left: 4px solid #10b981; background: #ecfdf5; padding: 14px; border-radius: 6px; margin-bottom: 24px;">
-        <h4 style="margin: 0 0 6px 0; color: #065f46; font-size: 14px;">What Happens Next?</h4>
-        <p style="margin: 0; font-size: 13px; color: #047857; line-height: 1.5;">
-          1. Initial acknowledgement within <strong>2 hours</strong>.<br/>
-          2. Complete component validation &amp; wholesale itemized quote within <strong>24 hours</strong>.<br/>
-          3. Fast doorstep delivery &amp; on-site installation across Bengaluru.
-        </p>
       </div>
 
       <div style="text-align: center; margin: 24px 0;">
         <a href="${waUrl}" style="background: #25D366; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; margin-right: 10px;">
-          💬 Chat on WhatsApp
+          💬 Message Shop on WhatsApp
         </a>
         <a href="${trackUrl}" style="background: #0059bb; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-          Track My Quote &rarr;
+          Track Quote &rarr;
         </a>
       </div>
+
+      <p style="font-size: 13px; color: #475569; text-align: center;">
+        Our team will contact you shortly. Call or WhatsApp: +91 9620969619.
+      </p>
     </div>
   `;
 
-  const customerText = `IT Kingdom Bengaluru - Custom PC Request ${quote.quoteId}\n\nHello ${quote.customerName},\nYour reference ID is: ${quote.quoteId}\nUse Case: ${quote.useCase}\nBudget: ${quote.budgetRange || quote.budgetTier}\nQuantity: ${quote.quantity || 1}\n\nChat on WhatsApp: ${waUrl}\nTrack Quote: ${trackUrl}`;
+  const customerText = `IT Kingdom Bengaluru - Custom PC Quote ${quote.quoteId}\n\nHello ${quote.customerName},\nYour request has been received. Our team will contact you shortly.\n\nQuote Reference: ${quote.quoteId}\nUse Case: ${quote.useCase}\nQuantity: ${quote.quantity || 1}\n\nTrack: ${trackUrl}\nWhatsApp: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h3 style="color: #0059bb; margin-top: 0;">New Custom PC Quote Request: ${quote.quoteId}</h3>
-      <p><strong>Customer:</strong> ${quote.customerName} (${quote.phone})</p>
-      <p><strong>Email:</strong> ${quote.email}</p>
+      <h3 style="color: #0059bb; margin-top: 0;">New Custom Desktop Quote Request: ${quote.quoteId}</h3>
+      <p><strong>Customer:</strong> ${quote.customerName} (<a href="tel:${cleanPhone}">Call ${quote.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
+      <p><strong>Email:</strong> ${quote.email || 'None'}</p>
       <p><strong>Company:</strong> ${quote.companyName || 'Individual'}</p>
       <p><strong>Location:</strong> ${quote.location || 'Bengaluru'}</p>
       <p><strong>GSTIN:</strong> ${quote.gstin || 'None'}</p>
       <p><strong>Use Case:</strong> ${quote.useCase}</p>
-      <p><strong>Budget:</strong> ${quote.budgetRange || quote.budgetTier}</p>
       <p><strong>Quantity:</strong> ${quote.quantity || 1}</p>
       <p><strong>Special Requirements:</strong> ${quote.specialRequirements || 'None'}</p>
-      <h4 style="margin-bottom: 6px;">Configured Components:</h4>
-      <ul>${compItems || '<li>Customer requested recommendations.</li>'}</ul>
-      <p><a href="${adminUrl}" style="background: #0059bb; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Open Quote in Admin Workbench</a></p>
+      <ul>${compItems || '<li>Recommendation requested.</li>'}</ul>
+      <p><a href="${adminUrl}" style="background: #0059bb; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Open in Admin</a></p>
     </div>
   `;
 
-  const ownerText = `New PC Quote ${quote.quoteId}\nCustomer: ${quote.customerName} (${quote.phone})\nEmail: ${quote.email}\nUse Case: ${quote.useCase}\nBudget: ${quote.budgetRange || quote.budgetTier}\nAdmin Link: ${adminUrl}`;
+  const ownerText = `New PC Quote ${quote.quoteId}\nCustomer: ${quote.customerName} (${quote.phone})\nUse Case: ${quote.useCase}\nAdmin: ${adminUrl}`;
 
   if (quote.email) {
-    await sendEmail({
+    sendEmail({
       to: quote.email,
       subject: subjectCustomer,
       html: customerHtml,
       text: customerText,
       template: 'QUOTE_CUSTOMER',
-    });
+    }).catch(() => {});
   } else {
     mutationService.logAudit({
       actorEmail: SENDER_EMAIL,
@@ -467,198 +405,162 @@ export async function sendDesktopQuoteAlert(quote) {
     }).catch(() => {});
   }
 
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
     text: ownerText,
+    replyTo: quote.email || undefined,
     template: 'QUOTE_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * 4. Desktop Quote Status Change: Dual-Recipient Notification
+ * 4. Desktop Quote Status Change
  */
-export async function sendDesktopQuoteStatusChangeEmail(quote, oldStatus, newStatus, note = '', pdfDriveUrl = '') {
-  let waNum = '919620969619';
-  try {
-    const { settingsService } = await import('./settingsService.js');
-    waNum = settingsService.getWhatsAppNumber() || '919620969619';
-  } catch {}
-
-  let subjectCustomer = `Update on your custom PC quote — ${quote.quoteId}`;
-  if (newStatus === 'Under Review') {
-    subjectCustomer = `Your PC quote is being reviewed — ${quote.quoteId}`;
-  } else if (newStatus === 'Quotation Sent') {
-    subjectCustomer = `Your quotation is ready — ${quote.quoteId}`;
-  } else if (newStatus === 'Approved') {
-    subjectCustomer = `Your quote is approved — next steps`;
-  } else if (newStatus === 'Closed') {
-    subjectCustomer = `Quote closed — ${quote.quoteId}`;
-  }
-
+export async function sendDesktopQuoteStatusChangeEmail(quote, oldStatus, newStatus, note = '') {
+  const subjectCustomer = `Update on your custom PC quotation — ${quote.quoteId}`;
   const subjectOwner = `Quote ${quote.quoteId} updated to ${newStatus}`;
-  const waText = `Hi IT Kingdom, regarding custom PC quote ${quote.quoteId} (${newStatus}): `;
-  const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`;
-  const trackUrl = `${SITE_URL}/custom-desktop-quote/${quote.quoteId}`;
+  const cleanPhone = String(quote.phone || '').replace(/\D/g, '').slice(-10);
+  const trackUrl = `${SITE_URL}/track/${quote.quoteId}`;
+  const waUrl = `https://wa.me/919620969619?text=${encodeURIComponent(`Hi IT Kingdom, regarding quotation ${quote.quoteId}`)}`;
 
   const customerHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-      <div style="border-bottom: 2px solid #0059bb; padding-bottom: 14px; margin-bottom: 18px;">
-        <h2 style="color: #0059bb; margin: 0; font-size: 20px;">IT Kingdom Custom PC Desk</h2>
-      </div>
-
+      <h2 style="color: #0059bb; margin: 0 0 16px 0; font-size: 20px;">IT Kingdom Custom PC Desk</h2>
       <p style="font-size: 15px; color: #1e293b;">Hello <strong>${quote.customerName}</strong>,</p>
-      <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-        Your custom PC quote request <strong>${quote.quoteId}</strong> has been updated:
+      <p style="font-size: 14px; color: #475569;">
+        Your custom PC request <strong>${quote.quoteId}</strong> status has been updated:
       </p>
 
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px; margin: 20px 0;">
-        <span style="font-size: 11px; color: #2563eb; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Current Status</span>
+        <span style="font-size: 11px; color: #2563eb; text-transform: uppercase; font-weight: 700;">Current Status</span>
         <h3 style="margin: 4px 0 0 0; color: #1e40af; font-size: 20px;">${newStatus}</h3>
-        ${quote.estimatedTotal ? `<p style="margin: 8px 0 0 0; font-size: 15px; color: #047857;"><strong>Estimated Total:</strong> ₹${Number(quote.estimatedTotal).toLocaleString('en-IN')}</p>` : ''}
         ${note ? `<p style="margin: 8px 0 0 0; font-size: 13px; color: #1e3a8a;"><strong>Technician Note:</strong> ${note}</p>` : ''}
-        ${pdfDriveUrl ? `<div style="margin-top: 14px;"><a href="${pdfDriveUrl}" style="background: #0059bb; color: #ffffff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; display: inline-block;">📄 Download Official PDF Quotation</a></div>` : ''}
       </div>
 
       <div style="text-align: center; margin: 24px 0;">
         <a href="${waUrl}" style="background: #25D366; color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-block; margin-right: 8px;">
-          💬 Reply on WhatsApp
+          💬 Message Shop on WhatsApp
         </a>
         <a href="${trackUrl}" style="background: #0059bb; color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px; display: inline-block;">
-          View Online Quote &rarr;
+          View Online Timeline &rarr;
         </a>
       </div>
+
+      <p style="font-size: 13px; color: #475569; text-align: center;">
+        Our team will contact you shortly. Reach us at +91 9620969619.
+      </p>
     </div>
   `;
 
-  const customerText = `IT Kingdom Bengaluru - Quote Update ${quote.quoteId}\n\nStatus: ${newStatus}\n${quote.estimatedTotal ? `Estimated Total: ₹${Number(quote.estimatedTotal).toLocaleString('en-IN')}\n` : ''}${note ? `Note: ${note}\n` : ''}${pdfDriveUrl ? `PDF Quotation: ${pdfDriveUrl}\n` : ''}WhatsApp: ${waUrl}\nOnline: ${trackUrl}`;
+  const customerText = `IT Kingdom Bengaluru - Quote Update ${quote.quoteId}\n\nStatus: ${newStatus}\n${note ? `Note: ${note}\n` : ''}Track: ${trackUrl}\nWhatsApp: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
       <h3 style="color: #0059bb; margin-top: 0;">PC Quote Updated: ${quote.quoteId}</h3>
-      <p><strong>Customer:</strong> ${quote.customerName} (${quote.phone})</p>
+      <p><strong>Customer:</strong> ${quote.customerName} (<a href="tel:${cleanPhone}">Call ${quote.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Status Transition:</strong> ${oldStatus} &rarr; <strong>${newStatus}</strong></p>
-      ${quote.estimatedTotal ? `<p><strong>Estimated Total:</strong> ₹${Number(quote.estimatedTotal).toLocaleString('en-IN')}</p>` : ''}
       ${note ? `<p><strong>Note:</strong> ${note}</p>` : ''}
-      ${pdfDriveUrl ? `<p><strong>PDF Drive Link:</strong> <a href="${pdfDriveUrl}">${pdfDriveUrl}</a></p>` : ''}
-      <p><a href="${SITE_URL}/admin?tab=desktop_quotes&q=${quote.quoteId}">Open in Admin</a></p>
+      <p><a href="${SITE_URL}/admin?tab=quotes&id=${quote.quoteId}">Open in Admin</a></p>
     </div>
   `;
 
-  const ownerText = `PC Quote Updated ${quote.quoteId}: ${oldStatus} -> ${newStatus}\nCustomer: ${quote.customerName} (${quote.phone})\n${quote.estimatedTotal ? `Estimated Total: ₹${quote.estimatedTotal}\n` : ''}`;
-
   if (quote.email) {
-    await sendEmail({
+    sendEmail({
       to: quote.email,
       subject: subjectCustomer,
       html: customerHtml,
       text: customerText,
       template: 'QUOTE_STATUS_CUSTOMER',
-    });
+    }).catch(() => {});
   }
 
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
-    text: ownerText,
+    text: `PC Quote Updated ${quote.quoteId}: ${oldStatus} -> ${newStatus}`,
+    replyTo: quote.email || undefined,
     template: 'QUOTE_STATUS_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * 5. Quotation Finalized (PDF Sent): Customer Copy + Owner Copy
- */
-export async function sendQuotationFinalizedEmail(quote, pdfDriveUrl = '') {
-  return sendDesktopQuoteStatusChangeEmail(quote, quote.status || 'Under Review', 'Quotation Sent', quote.adminNotes || '', pdfDriveUrl);
-}
-
-/**
- * 5. Lead Submitted: Owner Alert + Customer Acknowledgement
+ * 5. General Lead / Contact / Area / Corporate Inquiry
  */
 export async function sendLeadAlert(lead) {
+  const token = lead.tokenId || lead._id;
   const subjectCustomer = `[IT Kingdom] We Received Your Inquiry`;
   const subjectOwner = `📩 [New Lead] ${lead.name} - ${lead.serviceCategory || 'General Inquiry'}`;
+  const cleanPhone = String(lead.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
-    <div style="font-family: sans-serif; padding: 18px; border: 1px solid #e2e8f0; border-radius: 8px;">
+    <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 600px; margin: 0 auto;">
       <h3 style="color: #0059bb; margin-top: 0;">Thank You for Contacting IT Kingdom Bengaluru</h3>
       <p>Hello <strong>${lead.name}</strong>,</p>
-      <p>We have received your enquiry regarding <strong>${lead.serviceCategory || 'IT Hardware Services'}</strong>.</p>
-      <p>Our technical team will reach out to you within 2 working hours at ${lead.phone}.</p>
+      <p>We have received your enquiry regarding <strong>${lead.serviceCategory || 'Hardware Services'}</strong>.</p>
+      ${token ? `<p>Your reference token is: <strong>${token}</strong></p>` : ''}
+      <p>Our team will contact you shortly to assist with your requirements.</p>
+      <p style="margin-top: 20px; font-size: 13px; color: #64748b;">
+        IT Kingdom · Kengeri, Bengaluru 560060 · Call / WhatsApp: +91 9620969619
+      </p>
     </div>
   `;
+
+  const customerText = `Thank you for contacting IT Kingdom Bengaluru.\n\nHello ${lead.name},\nWe have received your enquiry regarding ${lead.serviceCategory || 'Hardware Services'}.\nOur team will contact you shortly.\n\nPhone/WhatsApp: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h3 style="color: #0059bb; margin-top: 0;">New Customer Enquiry</h3>
-      <p><strong>Name:</strong> ${lead.name}</p>
-      <p><strong>Phone:</strong> ${lead.phone}</p>
-      <p><strong>Email:</strong> ${lead.email || 'N/A'}</p>
+      <h3 style="color: #0059bb; margin-top: 0;">New Customer Lead / Inquiry</h3>
+      ${token ? `<p><strong>Token:</strong> <code>${token}</code></p>` : ''}
+      <p><strong>Name:</strong> ${lead.name} (<a href="tel:${cleanPhone}">Call ${lead.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
+      <p><strong>Email:</strong> ${lead.email || 'None'}</p>
       <p><strong>Category:</strong> ${lead.serviceCategory || 'General'}</p>
+      <p><strong>Source:</strong> ${lead.source || 'website'}</p>
       <p><strong>Message:</strong></p>
       <blockquote style="background: #f8fafc; padding: 12px; border-left: 4px solid #0059bb;">${lead.message}</blockquote>
+      <p><a href="${SITE_URL}/admin?tab=leads">Open in Admin Leads Workbench</a></p>
     </div>
   `;
 
+  const ownerText = `New Lead: ${lead.name} (${lead.phone})\nCategory: ${lead.serviceCategory}\nMessage: ${lead.message}\nAdmin: ${SITE_URL}/admin`;
+
   if (lead.email) {
-    await sendEmail({
+    sendEmail({
       to: lead.email,
       subject: subjectCustomer,
       html: customerHtml,
+      text: customerText,
       template: 'LEAD_CUSTOMER',
-    });
+    }).catch(() => {});
+  } else {
+    mutationService.logAudit({
+      actorEmail: SENDER_EMAIL,
+      action: 'customer_email_missing',
+      entityType: 'Lead',
+      entityId: lead._id,
+      details: { phone: lead.phone, name: lead.name },
+    }).catch(() => {});
   }
 
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
+    text: ownerText,
+    replyTo: lead.email || undefined,
     template: 'LEAD_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * 6. Payment Success: Customer Receipt + Owner Alert
- */
-export async function sendPaymentReceipt(payment) {
-  const subjectCustomer = `[IT Kingdom] Payment Receipt: ₹${payment.amount} (Ref: ${payment.paymentId})`;
-  const subjectOwner = `💰 [Payment Captured] ₹${payment.amount} - ${payment.customerName || payment.tokenId}`;
-
-  const html = `
-    <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h2 style="color: #0059bb; margin-top: 0;">Payment Successful</h2>
-      <p>Amount: <strong>₹${payment.amount}</strong></p>
-      <p>Payment ID: <code>${payment.paymentId}</code></p>
-      <p>Reference: <strong>${payment.tokenId || payment.orderId}</strong></p>
-      <p>Status: <span style="color: #16a34a; font-weight: bold;">Captured</span></p>
-    </div>
-  `;
-
-  if (payment.email) {
-    await sendEmail({
-      to: payment.email,
-      subject: subjectCustomer,
-      html,
-      template: 'PAYMENT_RECEIPT_CUSTOMER',
-    });
-  }
-
-  await sendEmail({
-    to: ADMIN_EMAIL,
-    subject: subjectOwner,
-    html,
-    template: 'PAYMENT_ALERT_OWNER',
-  });
-}
-
-/**
- * 7. Bench Job Created / Completed: Dual Email
+ * 6. Bench Job Notification
  */
 export async function sendBenchJobNotification(booking, stage, benchNotes = '') {
   const subjectCustomer = `[IT Kingdom] Bench Job Update for Token ${booking.tokenId}: ${stage}`;
   const subjectOwner = `🔧 [Bench Job] ${booking.tokenId} - Stage: ${stage}`;
+  const cleanPhone = String(booking.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
     <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
@@ -666,6 +568,7 @@ export async function sendBenchJobNotification(booking, stage, benchNotes = '') 
       <p>Hello <strong>${booking.customerName}</strong>,</p>
       <p>Your repair service token <strong>${booking.tokenId}</strong> is at bench stage: <strong>${stage}</strong>.</p>
       ${benchNotes ? `<p><strong>Technician Observations:</strong> ${benchNotes}</p>` : ''}
+      <p>Our team will contact you shortly.</p>
       <p><a href="${SITE_URL}/track/${booking.tokenId}">Track Progress Online</a></p>
     </div>
   `;
@@ -674,39 +577,34 @@ export async function sendBenchJobNotification(booking, stage, benchNotes = '') 
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
       <h3 style="color: #0059bb; margin-top: 0;">Bench Job Action</h3>
       <p><strong>Token:</strong> ${booking.tokenId}</p>
-      <p><strong>Customer:</strong> ${booking.customerName} (${booking.phone})</p>
+      <p><strong>Customer:</strong> ${booking.customerName} (<a href="tel:${cleanPhone}">Call</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Stage:</strong> ${stage}</p>
       <p><strong>Bench Notes:</strong> ${benchNotes || 'None'}</p>
     </div>
   `;
 
   if (booking.email) {
-    await sendEmail({
+    sendEmail({
       to: booking.email,
       subject: subjectCustomer,
       html: customerHtml,
+      text: `Bench stage update for token ${booking.tokenId}: ${stage}`,
       template: 'BENCH_JOB_CUSTOMER',
-    });
-  } else {
-    mutationService.logAudit({
-      actorEmail: SENDER_EMAIL,
-      action: 'customer_email_missing',
-      entityType: 'BenchJob',
-      entityId: booking.tokenId,
-      details: { token: booking.tokenId, stage },
     }).catch(() => {});
   }
 
-  await sendEmail({
-    to: ADMIN_EMAIL,
+  sendEmail({
+    to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
+    text: `Bench Job ${booking.tokenId} updated to ${stage}`,
+    replyTo: booking.email || undefined,
     template: 'BENCH_JOB_OWNER',
-  });
+  }).catch(() => {});
 }
 
 /**
- * Test runner: Exercises all email templates for admin verification
+ * Test runner: Exercises email templates for admin verification
  */
 export async function sendTestEmailPackage(targetEmail) {
   const testRecipient = targetEmail || ADMIN_EMAIL;
@@ -724,29 +622,29 @@ export async function sendTestEmailPackage(targetEmail) {
 
   const results = [];
 
-  // Test 1: Booking Confirmation
   const r1 = await sendEmail({
     to: testRecipient,
     subject: '[IT Kingdom Verification] Test Booking Confirmation',
-    html: `<p>Verification test for booking ${dummyBooking.tokenId}</p>`,
+    html: `<p>Verification test for booking ${dummyBooking.tokenId}. Our team will contact you shortly.</p>`,
+    text: `Verification test for booking ${dummyBooking.tokenId}. Our team will contact you shortly.`,
     template: 'TEST_BOOKING',
   });
   results.push({ template: 'BOOKING_CONFIRMATION', ...r1 });
 
-  // Test 2: Status Change
   const r2 = await sendEmail({
     to: testRecipient,
     subject: '[IT Kingdom Verification] Test Status Change',
     html: `<p>Verification test for status change: Under Inspection &rarr; Completed</p>`,
+    text: `Verification test for status change: Under Inspection -> Completed`,
     template: 'TEST_STATUS',
   });
   results.push({ template: 'STATUS_CHANGE', ...r2 });
 
-  // Test 3: Admin Owner Alert
   const r3 = await sendEmail({
-    to: ADMIN_EMAIL,
+    to: getShopNotifyEmails(),
     subject: '🚨 [IT Kingdom Verification] Test Owner Alert Probe',
-    html: `<p>Admin owner alert probe sent to ${ADMIN_EMAIL}</p>`,
+    html: `<p>Admin owner alert probe sent to ${getShopNotifyEmails().join(', ')}</p>`,
+    text: `Admin owner alert probe sent to ${getShopNotifyEmails().join(', ')}`,
     template: 'TEST_ADMIN_ALERT',
   });
   results.push({ template: 'ADMIN_ALERT', ...r3 });
@@ -766,5 +664,6 @@ export function getEmailDebugInfo() {
     lastFailure: emailDiagnosis.lastFailure,
     senderEmail: SENDER_EMAIL,
     adminEmail: ADMIN_EMAIL,
+    shopNotifyEmails: getShopNotifyEmails(),
   };
 }

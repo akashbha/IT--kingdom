@@ -91,7 +91,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
       id: 'startup',
       tag: 'For Fast-Growing Teams',
       title: 'Startup IT Support',
-      price: 'Contact us for a quote',
+      quoteDisplay: 'Contact us for a quote',
       desc: 'Covers routine OS troubleshooting, hardware upgrades, and on-site support for team laptops and desktops.',
       features: [
         { label: 'On-Site Visits', bold: true },
@@ -105,7 +105,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
       id: 'growth',
       tag: 'For Established Operations',
       title: 'Growth Business Suite',
-      price: 'Contact us for a quote',
+      quoteDisplay: 'Contact us for a quote',
       desc: 'Coverage for computer fleets, office routers, switches, firewalls, and security CCTV setups.',
       features: [
         { label: 'Dedicated Technician Visits', bold: true },
@@ -120,7 +120,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
       id: 'enterprise',
       tag: 'Multi-Floor / Campus',
       title: 'Enterprise Campus',
-      price: 'Contact us for a quote',
+      quoteDisplay: 'Contact us for a quote',
       desc: 'Tailored for multi-seat facilities requiring structured support, server rack maintenance, and local network management.',
       features: [
         { label: 'Comprehensive IT AMC', bold: true },
@@ -258,7 +258,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                     </div>
                     <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100 mb-2">{plan.title}</h3>
                     <div className="text-xl font-headline font-bold text-[#0059bb] dark:text-blue-400 mb-4">
-                      {plan.price}
+                      {plan.quoteDisplay}
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
                       {plan.desc}

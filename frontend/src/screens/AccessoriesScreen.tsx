@@ -173,13 +173,13 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
   );
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategoryParam);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearchParam);
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'availability' | 'name'>('featured');
+  const [sortBy, setSortBy] = useState<'featured' | 'availability' | 'name'>('featured');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
   const itemsPerPage = 12;
 
   // Enquiry Modal State
-  const [enquiryItem, setEnquiryItem] = useState<{ name: string; specs?: string; code?: string; price?: number } | null>(null);
+  const [enquiryItem, setEnquiryItem] = useState<{ name: string; specs?: string; code?: string } | null>(null);
   const [enqName, setEnqName] = useState('');
   const [enqPhone, setEnqPhone] = useState('');
   const [enqEmail, setEnqEmail] = useState('');
@@ -293,12 +293,6 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
         return searchTarget.includes(q);
       })
       .sort((a, b) => {
-        if (sortBy === 'price-asc') {
-          return (Number(a.price) || 0) - (Number(b.price) || 0);
-        }
-        if (sortBy === 'price-desc') {
-          return (Number(b.price) || 0) - (Number(a.price) || 0);
-        }
         if (sortBy === 'availability') {
           if (a.inStock && !b.inStock) return -1;
           if (!a.inStock && b.inStock) return 1;
@@ -320,16 +314,15 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
 
   // Modal Handlers
   const handleOpenProductEnquiry = (prod: ProductItem) => {
-    trackProductInteraction('enquire', prod.name, prod.price, prod.category);
+    trackProductInteraction('enquire', prod.name, '', prod.category);
     setEnquiryItem({
       name: prod.name,
       specs: (prod.specs || []).join(', '),
       code: prod.id,
-      price: prod.price,
     });
     setEnqSubmitted(false);
     setEnqError('');
-    setEnqMessage(`Inquiring about availability, GST price and procurement for: ${prod.name}`);
+    setEnqMessage(`Inquiring about availability, specifications and procurement for: ${prod.name}`);
   };
 
   const handleOpenCategoryEnquiry = (category: AccessoryCategoryInfo) => {
@@ -363,7 +356,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
     setIsSubmittingEnq(true);
 
     const fullMessage = enquiryItem
-      ? `Accessories & Spares Inquiry: ${enquiryItem.name} ${enquiryItem.code ? `(Code: ${enquiryItem.code})` : ''} ${enquiryItem.price ? `(Price: ₹${enquiryItem.price})` : ''}. Specs/Requirements: ${enqMessage}`
+      ? `Accessories & Spares Inquiry: ${enquiryItem.name} ${enquiryItem.code ? `(Code: ${enquiryItem.code})` : ''}. Specs/Requirements: ${enqMessage}`
       : `Accessories & Spares Quote: ${enqMessage}`;
 
     try {
@@ -544,8 +537,6 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 >
                   <option value="featured">Featured Categories</option>
                   <option value="availability">In-Stock First</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
                   <option value="name">Alphabetical (A–Z)</option>
                 </select>
               </div>

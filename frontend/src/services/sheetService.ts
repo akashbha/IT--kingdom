@@ -451,8 +451,7 @@ export async function submitDesktopQuote(
         companyName: payload.company || '',
         location: payload.location || '',
         useCase: payload.primaryUsage || '',
-        budgetTier: payload.configPref || '',
-        budgetRange: payload.budget || '',
+        workloadTier: payload.workloadTier || '',
         quantity: payload.quantity || 1,
         components: {
           cpu: [payload.cpuBrand, payload.cpuModel].filter(Boolean).join(' ') || '',
@@ -587,8 +586,6 @@ export interface TrackResult {
   deviceType?: string;
   brandModel?: string;
   serviceType?: string;
-  estimatedCost?: number;
-  finalCost?: number;
   technicianNotes?: string;
   history?: Array<{ status: string; timestamp: string | Date; note?: string }>;
   updatedAt?: string | Date;
@@ -630,8 +627,6 @@ export async function trackRepair(ref: string, phone?: string): Promise<TrackRes
           deviceType: d.deviceType || 'Laptop',
           brandModel: d.brandModel || '',
           serviceType: d.serviceType || 'Doorstep Diagnostic',
-          estimatedCost: d.estimatedCost || 0,
-          finalCost: d.finalCost || 0,
           technicianNotes: d.technicianNotes || '',
           history: d.history || [],
           updatedAt: d.updatedAt,
@@ -677,7 +672,6 @@ export interface SheetProduct {
   active?: boolean;
   name: string;
   category: string;
-  price: number | string;
   description: string;
   image?: string;
   code?: string;
@@ -716,7 +710,6 @@ export async function fetchProducts(): Promise<SheetProduct[]> {
         active: true,
         name: String(p.name || p.Name || '').trim(),
         category: String(p.category || p.Category || 'Hardware').trim(),
-        price: String(p.price || p.Price || '0').trim(),
         description: String(p.description || p.Description || '').trim(),
         image: String(p.image || p['Image URL'] || p.Image || '').trim(),
         code: String(p.code || p['Enquiry code'] || p.Code || '').trim(),
@@ -1002,10 +995,7 @@ export async function adminList(session: string): Promise<AdminListResponse> {
           area: q.location || 'Bengaluru',
           useCase: q.useCase || '',
           primaryUsage: q.useCase || '',
-          tier: q.budgetTier || '',
-          budgetTier: q.budgetTier || '',
-          budget: q.budgetRange || '',
-          budgetRange: q.budgetRange || '',
+          workloadTier: q.workloadTier || '',
           quantity: q.quantity || 1,
           qty: String(q.quantity || 1),
           cpu: q.components?.cpu || '',
@@ -1036,7 +1026,6 @@ export async function adminList(session: string): Promise<AdminListResponse> {
           specialRequirements: q.specialRequirements || '',
           gst: q.gstin || '',
           gstin: q.gstin || '',
-          estimatedTotal: q.estimatedTotal !== undefined ? q.estimatedTotal : null,
           adminNotes: q.adminNotes || '',
           pdfDriveUrl: q.pdfDriveUrl || '',
           history: q.history || [],
@@ -1229,7 +1218,6 @@ export async function adminUpdateDesktopQuote(
   quoteRef: string,
   updates: {
     status?: string;
-    estimatedTotal?: number | null;
     adminNotes?: string;
     pdfDriveUrl?: string;
     notify?: boolean;
@@ -1547,7 +1535,6 @@ export interface AdminContentProduct {
   active: boolean;
   name: string;
   category: string;
-  price: string;
   description: string;
   image: string;
   code: string;
@@ -1634,7 +1621,6 @@ export async function adminContentList(session: string): Promise<AdminContentLis
       active: p.isPublished !== false && p.active !== false,
       name: p.name || '',
       category: p.category || '',
-      price: p.price || '',
       description: p.description || '',
       image: p.image || '',
       code: p.code || '',
@@ -1758,7 +1744,6 @@ export async function adminSaveProduct(
     active: boolean;
     name: string;
     category: string;
-    price: string;
     description: string;
     image: string;
     code: string;

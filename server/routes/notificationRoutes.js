@@ -1,42 +1,39 @@
 import express from 'express';
-import { Notification } from '../models/Notification.js';
-import { isDbConnected, memoryStore } from '../db.js';
+import { memoryStore } from '../db.js';
 import { authenticateToken } from '../middleware/auth.js';
+import { mutationService } from '../services/mutationService.js';
 
 const router = express.Router();
 
 /**
- * GET /api/notifications
- * Protected: Fetch recent notifications for admin with unread counter
+ * GET /api/notifications/admin
+ * Protected: List notifications with pagination
  */
-router.get('/', authenticateToken, async (req, res) => {
+router.get('/admin', authenticateToken, async (req, res) => {
   try {
-    if (isDbConnected()) {
-      const items = await Notification.find({
-        recipientRole: { $in: ['admin', 'all'] },
-      })
-        .sort({ createdAt: -1 })
-        .limit(50);
+    const { unreadOnly, page = 1, limit = 50 } = req.query;
+    let list = Array.from(memoryStore.notifications.values());
 
-      const unreadCount = await Notification.countDocuments({
-        recipientRole: { $in: ['admin', 'all'] },
-        isRead: false,
-      });
-
-      return res.json({
-        success: true,
-        items,
-        unreadCount,
-      });
-    } else {
-      const items = Array.from(memoryStore.notifications.values()).reverse();
-      const unreadCount = items.filter((n) => !n.isRead).length;
-      return res.json({
-        success: true,
-        items,
-        unreadCount,
-      });
+    if (unreadOnly === 'true') {
+      list = list.filter((n) => !n.isRead);
     }
+
+    list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    const total = list.length;
+    const pageNum = Number(page);
+    const limitNum = Number(limit);
+    const startIndex = (pageNum - 1) * limitNum;
+    const items = list.slice(startIndex, startIndex + limitNum);
+
+    res.json({
+      success: true,
+      items,
+      total,
+      unreadCount: list.filter((n) => !n.isRead).length,
+      page: pageNum,
+      totalPages: Math.ceil(total / limitNum) || 1,
+    });
   } catch (err) {
     console.error('Fetch notifications error:', err);
     res.status(500).json({ success: false, error: 'Failed to fetch notifications' });
@@ -44,48 +41,35 @@ router.get('/', authenticateToken, async (req, res) => {
 });
 
 /**
- * PATCH /api/notifications/:id/read
- * Protected: Mark a single notification as read
+ * PATCH /api/notifications/admin/:id/read
+ * Protected: Mark single notification as read
  */
-router.patch('/:id/read', authenticateToken, async (req, res) => {
+router.patch('/admin/:id/read', authenticateToken, async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (isDbConnected()) {
-      await Notification.findByIdAndUpdate(id, { $set: { isRead: true } });
-    } else {
-      const notif = memoryStore.notifications.get(id);
-      if (notif) notif.isRead = true;
+    const updated = await mutationService.markNotificationRead(req.params.id);
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Notification not found' });
     }
-
-    return res.json({ success: true, message: 'Notification marked as read' });
+    res.json({ success: true, notification: updated });
   } catch (err) {
-    console.error('Mark notification read error:', err);
-    res.status(500).json({ success: false, error: 'Failed to update notification' });
+    res.status(500).json({ success: false, error: 'Failed to mark notification as read' });
   }
 });
 
 /**
- * POST /api/notifications/mark-all-read
+ * POST /api/notifications/admin/mark-all-read
  * Protected: Mark all notifications as read
  */
-router.post('/mark-all-read', authenticateToken, async (req, res) => {
+router.post('/admin/mark-all-read', authenticateToken, async (req, res) => {
   try {
-    if (isDbConnected()) {
-      await Notification.updateMany(
-        { recipientRole: { $in: ['admin', 'all'] }, isRead: false },
-        { $set: { isRead: true } }
-      );
-    } else {
-      for (const notif of memoryStore.notifications.values()) {
-        notif.isRead = true;
+    for (const [id, notif] of memoryStore.notifications.entries()) {
+      if (!notif.isRead) {
+        await mutationService.markNotificationRead(id);
       }
     }
-
-    return res.json({ success: true, message: 'All notifications marked as read' });
+    res.json({ success: true, message: 'All notifications marked as read' });
   } catch (err) {
-    console.error('Mark all notifications read error:', err);
-    res.status(500).json({ success: false, error: 'Failed to mark all read' });
+    res.status(500).json({ success: false, error: 'Failed to mark all notifications as read' });
   }
 });
 

@@ -119,7 +119,7 @@ export const trackEmailContactClick = (location: TrackingLocation) => trackEvent
 export const trackServiceEnquirySubmit = (details: Record<string, any>) => trackBookingSubmit(details);
 export const trackCorporateLeadSubmit = (details: Record<string, any>) => trackLeadSubmit({ type: 'corporate_b2b', ...details });
 export const trackQuoteRequestSubmit = (details: Record<string, any>) => trackLeadSubmit({ type: 'quote_request', ...details });
-export const trackProductInteraction = (action: string, productTitle: string, priceOrMeta?: any, category?: string) => trackEvent('product_interaction', { action, product: productTitle, price: typeof priceOrMeta === 'number' ? priceOrMeta : undefined, category, ...(typeof priceOrMeta === 'object' ? priceOrMeta : {}) });
+export const trackProductInteraction = (action: string, productTitle: string, itemMeta?: any, category?: string) => trackEvent('product_interaction', { action, product: productTitle, category, ...(typeof itemMeta === 'object' ? itemMeta : {}) });
 export const trackServiceInteraction = (action: string, serviceTitle: string) => trackEvent('service_interaction', { action, service: serviceTitle });
 export const trackServiceAreaCheck = (pincodeOrArea: string, found: boolean) => trackEvent('service_area_check', { query: pincodeOrArea, found });
 export const trackArticleConversionClick = (actionOrSlug: string, articleOrType: string, targetName?: string) =>

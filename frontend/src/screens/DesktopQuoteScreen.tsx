@@ -52,8 +52,8 @@ export const DesktopQuoteScreen: React.FC = () => {
 
   // Form State
   const [primaryUsage, setPrimaryUsage] = useState<string>('Office / Business');
-  const [configPref, setConfigPref] = useState<string>('Recommend a complete build for my budget');
-  const [budget, setBudget] = useState<string>('₹30,000–₹45,000');
+  const [configPref, setConfigPref] = useState<string>('Recommend a complete build for my workload');
+  const [workloadTier, setWorkloadTier] = useState<string>('Standard Productivity / Multitasking');
 
   const [cpuBrand, setCpuBrand] = useState<string>('Recommend the best option');
   const [cpuModel, setCpuModel] = useState<string>('');
@@ -92,7 +92,7 @@ export const DesktopQuoteScreen: React.FC = () => {
   const [honeypot, setHoneypot] = useState<string>('');
 
   // UI Flow & Wizard Step (1 to 5)
-  // Step 1: Usage & Budget
+  // Step 1: Usage & Performance Tier
   // Step 2: CPU, Board, RAM & Storage
   // Step 3: Graphics, Power, Cooling & Peripherals
   // Step 4: Delivery, Warranty & Customer Contact
@@ -108,11 +108,11 @@ export const DesktopQuoteScreen: React.FC = () => {
   const [submittedQuoteData, setSubmittedQuoteData] = useState<QuotePdfData | null>(null);
   const [showPdfView, setShowPdfView] = useState<boolean>(false);
 
-  // Sync category, usage, budget & model from URL query if present (e.g. ?category=gaming or ?model=...)
+  // Sync category, usage, tier & model from URL query if present (e.g. ?category=gaming or ?model=...)
   useEffect(() => {
     const cat = searchParams.get('category')?.toLowerCase();
     const usage = searchParams.get('usage');
-    const budgetParam = searchParams.get('budget');
+    const tierParam = searchParams.get('tier') || searchParams.get('workload');
     const model = searchParams.get('model');
 
     if (cat) {
@@ -130,8 +130,8 @@ export const DesktopQuoteScreen: React.FC = () => {
     if (usage) {
       setPrimaryUsage(usage);
     }
-    if (budgetParam) {
-      setBudget(budgetParam);
+    if (tierParam) {
+      setWorkloadTier(tierParam);
     }
     if (model) {
       setAdditionalNotes((prev) =>
@@ -146,7 +146,7 @@ export const DesktopQuoteScreen: React.FC = () => {
     switch (categoryName) {
       case 'Office & Business PCs':
         setPrimaryUsage('Office / Business');
-        setBudget('₹30,000–₹45,000');
+        setWorkloadTier('Standard Productivity / Multitasking');
         setGpuRequirement('Integrated graphics');
         setRamCapacity('16GB');
         setPrimaryStorage('512GB NVMe SSD');
@@ -155,7 +155,7 @@ export const DesktopQuoteScreen: React.FC = () => {
         break;
       case 'Gaming PCs':
         setPrimaryUsage('Gaming');
-        setBudget('₹60,000–₹1,00,000');
+        setWorkloadTier('Performance Gaming / 1080p & 1440p');
         setGpuRequirement('Mid-range gaming graphics card');
         setRamCapacity('16GB');
         setPrimaryStorage('1TB NVMe SSD');
@@ -165,7 +165,7 @@ export const DesktopQuoteScreen: React.FC = () => {
         break;
       case 'Design & Workstations':
         setPrimaryUsage('CAD / Engineering / 3D Rendering');
-        setBudget('Above ₹1,00,000');
+        setWorkloadTier('Content Creation / 3D & 4K Rendering');
         setGpuRequirement('Professional workstation graphics card');
         setRamCapacity('32GB');
         setPrimaryStorage('1TB NVMe SSD');
@@ -175,7 +175,7 @@ export const DesktopQuoteScreen: React.FC = () => {
         break;
       case 'Bulk Corporate Orders':
         setPrimaryUsage('Corporate bulk order');
-        setBudget('₹30,000–₹45,000');
+        setWorkloadTier('Standard Productivity / Multitasking');
         setQuantity(5);
         setDelivery('Delivery and installation enquiry');
         setGpuRequirement('Integrated graphics');
@@ -195,7 +195,7 @@ export const DesktopQuoteScreen: React.FC = () => {
 
     if (stepNumber === 1) {
       if (!primaryUsage) errs.primaryUsage = 'Please select your primary desktop usage.';
-      if (!budget) errs.budget = 'Please select your preferred budget per desktop.';
+      if (!workloadTier) errs.workloadTier = 'Please select your target performance tier.';
     }
 
     if (stepNumber === 4) {
@@ -259,7 +259,7 @@ export const DesktopQuoteScreen: React.FC = () => {
       kind: 'desktop_quote',
       primaryUsage,
       configPref,
-      budget,
+      workloadTier,
       cpuBrand,
       cpuModel: cpuModel.trim() || undefined,
       motherboard: motherboard.trim() || undefined,
@@ -312,7 +312,7 @@ export const DesktopQuoteScreen: React.FC = () => {
         location: payload.location,
         primaryUsage: payload.primaryUsage,
         configPref: payload.configPref,
-        budget: payload.budget,
+        workloadTier: payload.workloadTier,
         quantity: payload.quantity,
         cpu: `${payload.cpuBrand}${payload.cpuModel ? ` (${payload.cpuModel})` : ''}`,
         motherboard: payload.motherboard || 'Recommend compatible motherboard',
@@ -357,11 +357,11 @@ export const DesktopQuoteScreen: React.FC = () => {
   const whatsappUrl = quoteRef
     ? getWhatsAppFallbackUrl(
         whatsappPhone,
-        `Hi IT Kingdom, I have submitted a custom desktop quote request (Reference: ${quoteRef}). Please provide availability, verified component pricing, and quotation details.`
+        `Hi IT Kingdom, I have submitted a custom desktop quote request (Reference: ${quoteRef}). Please provide availability, verified component specifications, and quotation details.`
       )
     : getWhatsAppFallbackUrl(
         whatsappPhone,
-        `Hi IT Kingdom, I would like to inquire about a custom assembled desktop PC build for my budget.`
+        `Hi IT Kingdom, I would like to inquire about a custom assembled desktop PC build.`
       );
 
   // If user requested to view printable PDF view directly
@@ -379,7 +379,7 @@ export const DesktopQuoteScreen: React.FC = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <SEO
         title="Build Your Desktop | Custom PC Quotation Form | IT Kingdom Bengaluru"
-        description="Build your custom desktop PC tailored to your budget and performance needs. Get clear component and warranty quotations for Gaming, Office, Workstation, and Corporate bulk orders from IT Kingdom Bengaluru."
+        description="Build your custom desktop PC tailored to your workflow and performance needs. Get clear component and warranty quotations for Gaming, Office, Workstation, and Corporate bulk orders from IT Kingdom Bengaluru."
         canonicalPath="/assembled-desktop-quote"
       />
 
@@ -400,7 +400,7 @@ export const DesktopQuoteScreen: React.FC = () => {
           </h1>
 
           <p className="max-w-3xl mx-auto text-base sm:text-lg text-slate-300 leading-relaxed mb-8">
-            Get a custom-built desktop PC tailored to your budget, performance needs, and preferred
+            Get a custom-built desktop PC tailored to your performance needs and preferred
             components. Individual builds and high-volume corporate fleets delivered with verified
             component compatibility and official GST tax invoices.
           </p>
@@ -409,7 +409,7 @@ export const DesktopQuoteScreen: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto mb-10 text-xs text-slate-300 font-medium">
             <div className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs">
               <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
-              <span>Customized to your budget</span>
+              <span>Tailored to your requirements</span>
             </div>
             <div className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs">
               <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
@@ -689,8 +689,8 @@ export const DesktopQuoteScreen: React.FC = () => {
                 <span className="font-medium text-slate-800 dark:text-slate-200">{submittedQuoteData.primaryUsage}</span>
               </div>
               <div className="flex items-center justify-between text-xs py-1">
-                <span className="text-slate-500 dark:text-slate-400">Target Budget</span>
-                <span className="font-bold text-[#0059bb] dark:text-blue-400">{submittedQuoteData.budget}</span>
+                <span className="text-slate-500 dark:text-slate-400">Performance Tier</span>
+                <span className="font-bold text-[#0059bb] dark:text-blue-400">{submittedQuoteData.workloadTier}</span>
               </div>
               <div className="flex items-center justify-between text-xs py-1">
                 <span className="text-slate-500 dark:text-slate-400">Quantity</span>
@@ -704,13 +704,15 @@ export const DesktopQuoteScreen: React.FC = () => {
 
             {/* Actions for Customer */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to={`/pay/quote/${quoteRef}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] text-white px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
               >
-                <CreditCard className="size-4" />
-                <span>Pay Token Advance (₹999)</span>
-              </Link>
+                <MessageSquare className="size-4" />
+                <span>Message Shop on WhatsApp</span>
+              </a>
 
               <button
                 type="button"
@@ -750,7 +752,7 @@ export const DesktopQuoteScreen: React.FC = () => {
                   Step {currentStep} of 5
                 </span>
                 <span className="text-xs font-semibold text-[#0059bb] dark:text-blue-400">
-                  {currentStep === 1 && 'Usage & Budget'}
+                  {currentStep === 1 && 'Usage & Performance Tier'}
                   {currentStep === 2 && 'CPU & Memory'}
                   {currentStep === 3 && 'Graphics & Cooling'}
                   {currentStep === 4 && 'Delivery & Contact'}
@@ -788,12 +790,12 @@ export const DesktopQuoteScreen: React.FC = () => {
                 </div>
               )}
 
-              {/* STEP 1: Requirement & Budget */}
+              {/* STEP 1: Requirement & Performance Tier */}
               {currentStep === 1 && (
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
-                      Section 1 — Requirement and Budget
+                      Section 1 — Requirement &amp; Performance Tier
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Specify your expected workload and approximate investment per desktop.
@@ -849,8 +851,8 @@ export const DesktopQuoteScreen: React.FC = () => {
                     <div className="space-y-2">
                       {[
                         {
-                          val: 'Recommend a complete build for my budget',
-                          desc: 'Our engineers configure balanced processor, RAM, and graphics to maximize speed within your budget.',
+                          val: 'Recommend a complete build for my workload',
+                          desc: 'Our engineers configure balanced processor, RAM, and graphics to maximize speed and longevity.',
                         },
                         {
                           val: 'I want to select individual components',
@@ -886,44 +888,44 @@ export const DesktopQuoteScreen: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Budget per desktop (Required) */}
+                  {/* Target Performance Tier (Required) */}
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-                      Budget Per Desktop (including selected peripherals) <span className="text-red-500">*</span>
+                      Target Performance Tier <span className="text-red-500">*</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {[
-                        'Under ₹25,000',
-                        '₹25,000–₹30,000',
-                        '₹30,000–₹45,000',
-                        '₹45,000–₹60,000',
-                        '₹60,000–₹1,00,000',
-                        'Above ₹1,00,000',
-                        'Flexible — recommend the best value',
+                        'Entry-Level / Essential Office',
+                        'Standard Productivity / Multitasking',
+                        'Performance Gaming / 1080p & 1440p',
+                        'High-End Gaming & Streaming',
+                        'Content Creation / 3D & 4K Rendering',
+                        'Extreme Workstation / Machine Learning',
+                        'Flexible — recommend the optimal configuration',
                       ].map((b) => (
                         <label
                           key={b}
                           className={`flex items-center gap-3 p-3 rounded-xl border text-xs cursor-pointer transition-all ${
-                            budget === b
+                            workloadTier === b
                               ? 'bg-blue-50/70 dark:bg-blue-950/40 border-[#0059bb] dark:border-blue-500 text-[#0059bb] dark:text-blue-400 font-bold shadow-xs'
                               : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                           }`}
                         >
                           <input
                             type="radio"
-                            name="budget"
+                            name="workloadTier"
                             value={b}
-                            checked={budget === b}
-                            onChange={() => setBudget(b)}
+                            checked={workloadTier === b}
+                            onChange={() => setWorkloadTier(b)}
                             className="text-[#0059bb] focus:ring-[#0059bb]"
                           />
                           <span>{b}</span>
                         </label>
                       ))}
                     </div>
-                    {errors.budget && <p className="text-[11px] text-red-600 dark:text-red-400 mt-1">{errors.budget}</p>}
+                    {errors.workloadTier && <p className="text-[11px] text-red-600 dark:text-red-400 mt-1">{errors.workloadTier}</p>}
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                      * Explanatory note: The budget is a preference. The final quotation depends on component availability, specific brand tiers, and confirmed technical requirements.
+                      * Explanatory note: Our technical engineers configure balanced processors, RAM, and graphics to maximize speed and longevity for your workload.
                     </p>
                   </div>
                 </div>
@@ -1527,8 +1529,8 @@ export const DesktopQuoteScreen: React.FC = () => {
                         <span className="font-bold text-slate-900 dark:text-slate-100">{primaryUsage}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 dark:text-slate-500 font-semibold block">Target Budget</span>
-                        <span className="font-bold text-[#0059bb] dark:text-blue-400">{budget}</span>
+                        <span className="text-slate-400 dark:text-slate-500 font-semibold block">Performance Tier</span>
+                        <span className="font-bold text-[#0059bb] dark:text-blue-400">{workloadTier}</span>
                       </div>
                       <div>
                         <span className="text-slate-400 dark:text-slate-500 font-semibold block">Quantity</span>

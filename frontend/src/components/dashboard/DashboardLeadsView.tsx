@@ -511,7 +511,7 @@ export const DashboardLeadsView: React.FC<DashboardLeadsViewProps> = ({
                     rows={3}
                     value={newLeadForm.message}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, message: e.target.value })}
-                    placeholder="Enter customer device specifications, budget, or timeline requirements..."
+                    placeholder="Enter customer device specifications, scope, or timeline requirements..."
                     className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#ea580c]"
                   />
                 </div>

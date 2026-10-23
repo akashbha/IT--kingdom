@@ -60,7 +60,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   );
   const [selectedCondition, setSelectedCondition] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
+  const [sortBy, setSortBy] = useState<'featured' | 'name-asc' | 'name-desc'>('featured');
   const [showGstBreakdown, setShowGstBreakdown] = useState(true);
 
   useEffect(() => {
@@ -178,19 +178,17 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       return matchesCat && matchesCond && matchesSearch;
     })
     .sort((a, b) => {
-      const priceA = Number(a.price) || 0;
-      const priceB = Number(b.price) || 0;
-      if (sortBy === 'price-asc') return priceA - priceB;
-      if (sortBy === 'price-desc') return priceB - priceA;
+      if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
+      if (sortBy === 'name-desc') return b.name.localeCompare(a.name);
       return 0;
     });
 
   const handleOpenEnquiry = (prod: ProductItem) => {
-    trackProductInteraction('enquire', prod.name, prod.price, prod.category);
+    trackProductInteraction('enquire', prod.name, 'quote', prod.category);
     setEnquiryProduct(prod);
     setEnqSubmitted(false);
     setEnqError('');
-    setEnqMessage(`Inquiring about availability, GST pricing and bulk procurement for: ${prod.name}`);
+    setEnqMessage(`Inquiring about availability, specifications and quotation for: ${prod.name}`);
   };
 
   const handleCloseEnquiry = () => {
@@ -200,7 +198,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   };
 
   const handleQuickEnquiry = (topic: string) => {
-    setEnqMessage(`Inquiry regarding ${topic}: Please provide availability, configuration options, and pricing.`);
+    setEnqMessage(`Inquiry regarding ${topic}: Please provide availability, configuration options, and quotation.`);
     const el = document.getElementById('hardware-quote-form');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -224,7 +222,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
     setIsSubmittingEnq(true);
 
     const fullMessage = enquiryProduct
-      ? `Product Inquiry: ${enquiryProduct.name} (Code: ${enquiryProduct.id}, Price: ₹${enquiryProduct.price}). Brand: ${enquiryProduct.brand}. Hub: ${enquiryProduct.hubLocation}. Note: ${enqMessage}`
+      ? `Product Inquiry: ${enquiryProduct.name} (Code: ${enquiryProduct.id}). Brand: ${enquiryProduct.brand}. Hub: ${enquiryProduct.hubLocation}. Note: ${enqMessage}`
       : `Hardware Procurement Inquiry: ${enqMessage || 'Commercial IT hardware quote request'}`;
 
     try {
@@ -650,7 +648,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Hardware Requirements / Message</label>
                       <textarea
                         rows={3}
-                        placeholder="Specify laptop models, SSD/RAM specs, custom PC budget & use-case, or accessories needed..."
+                        placeholder="Specify laptop models, SSD/RAM specs, custom PC requirements & use-case, or accessories needed..."
                         value={enqMessage}
                         onChange={(e) => setEnqMessage(e.target.value)}
                         className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -772,8 +770,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none"
                   >
                     <option value="featured">Featured Inventory</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A to Z</option>
+                    <option value="name-desc">Name: Z to A</option>
                   </select>
                 </div>
 
@@ -826,7 +824,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Individual &amp; Corporate Orders</span>
                     </div>
                     <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mt-1">
-                      Build Your Custom Desktop Tailored to Your Workload &amp; Budget
+                      Build Your Custom Desktop Tailored to Your Workload &amp; Requirements
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
                       Choose processors, graphics, RAM &amp; storage. Receive an itemized specification quotation with PDF confirmation &amp; 18% GST tax invoice.

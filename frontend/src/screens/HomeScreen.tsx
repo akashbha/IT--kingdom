@@ -88,10 +88,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       icon: s.icon || 'build',
       description: short,
       shortDesc: short,
-      price: s.price && String(s.price).trim() !== ''
-        ? formatCleanPriceDisplay(s.price)
-        : 'Contact us for a quote',
-      priceDisplay: s.priceDisplay ? formatCleanPriceDisplay(s.priceDisplay) : '',
+      quoteText: 'Contact us for a quote',
     };
   };
 
@@ -443,10 +440,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: 'Screen Cracked / Flickering', price: 'Diagnostic Inspection', icon: 'laptop' },
-                    { label: 'Liquid Damage / Dead Board', price: 'Board Diagnostics', icon: 'chip' },
-                    { label: 'Battery Swollen / Fast Drain', price: 'Battery Inspection', icon: 'battery' },
-                    { label: 'Thermal Throttling / Fan Noise', price: 'Thermal Servicing', icon: 'fan' },
+                    { label: 'Screen Cracked / Flickering', assessment: 'Diagnostic Inspection', icon: 'laptop' },
+                    { label: 'Liquid Damage / Dead Board', assessment: 'Board Diagnostics', icon: 'chip' },
+                    { label: 'Battery Swollen / Fast Drain', assessment: 'Battery Inspection', icon: 'battery' },
+                    { label: 'Thermal Throttling / Fan Noise', assessment: 'Thermal Servicing', icon: 'fan' },
                   ].map((issue) => (
                     <motion.button
                       key={issue.label}
@@ -463,7 +460,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <Icon3D name={issue.icon} size={20} interactive={false} alt={issue.label} />
                       <span>{issue.label}</span>
                       <span className="text-[10px] text-[#a73400] dark:text-orange-400 font-bold bg-[#fff0eb] dark:bg-orange-950/60 px-1.5 py-0.5 rounded">
-                        {issue.price}
+                        {issue.assessment}
                       </span>
                     </motion.button>
                   ))}

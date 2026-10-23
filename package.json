@@ -11,17 +11,21 @@
     "start": "node server.js",
     "dev": "npm run dev --prefix frontend",
     "dev:frontend": "npm run dev --prefix frontend",
-    "build": "npm run build --prefix frontend",
+    "build": "node scripts/check-no-price.mjs && npm run build --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
-    "lint": "npm run lint --prefix frontend",
+    "lint": "node scripts/check-no-price.mjs && npm run lint --prefix frontend",
     "build:seo": "npm run build:seo --prefix frontend",
     "preview": "npm run preview --prefix frontend",
     "clean": "npm run clean:frontend",
     "clean:frontend": "npm run clean --prefix frontend",
+    "hash-password": "node scripts/hash-password.mjs",
+    "check:no-price": "node scripts/check-no-price.mjs",
+    "test": "node --test tests/*.test.mjs",
     "install:all": "npm install --include=dev && npm install --prefix frontend --include=dev"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
@@ -30,13 +34,15 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
-    "firebase": "^13.1.0",
+    "express-rate-limit": "^8.7.1",
     "googleapis": "^188.0.0",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.3",
-    "nodemailer": "^10.2.1"
+    "nodemailer": "^10.2.1",
+    "zod": "^4.6.7"
   }
 }

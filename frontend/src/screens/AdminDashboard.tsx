@@ -750,7 +750,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     active: boolean;
     name: string;
     category: string;
-    price: string;
     description: string;
     image: string;
     code: string;
@@ -771,7 +770,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           active: draft.active,
           name: draft.name,
           category: draft.category,
-          price: draft.price,
           description: draft.description,
           image: draft.image,
           code: draft.code,

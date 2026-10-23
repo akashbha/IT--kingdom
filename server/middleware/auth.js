@@ -1,10 +1,29 @@
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'itk-dev-secret-key-bengaluru-production';
+export const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'itk-dev-secret-key-bengaluru-9620969619-supersecret');
 
+// Validate security requirements on startup
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error('FATAL: JWT_SECRET is missing or too short (<32 chars) in production environment.');
+    process.exit(1);
+  }
+}
+
+/**
+ * Authenticates request using either:
+ * 1. Bearer token in Authorization header
+ * 2. httpOnly cookie named 'itk_token'
+ */
 export function authenticateToken(req, res, next) {
+  let token = null;
+
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.cookies && req.cookies.itk_token) {
+    token = req.cookies.itk_token;
+  }
 
   if (!token) {
     return res.status(401).json({ success: false, error: 'Unauthorized: Access token is missing' });
@@ -29,34 +48,6 @@ export function requireRole(...allowedRoles) {
       return res.status(403).json({
         success: false,
         error: `Forbidden: Requires one of [${allowedRoles.join(', ')}] role`,
-      });
-    }
-
-    next();
-  };
-}
-
-// Simple in-memory rate limiter for public submissions
-const ipRequestCounts = new Map();
-export function rateLimiter({ maxRequests = 10, windowMs = 60000 }) {
-  return (req, res, next) => {
-    const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
-    const now = Date.now();
-    const clientData = ipRequestCounts.get(ip) || { count: 0, resetTime: now + windowMs };
-
-    if (now > clientData.resetTime) {
-      clientData.count = 1;
-      clientData.resetTime = now + windowMs;
-    } else {
-      clientData.count += 1;
-    }
-
-    ipRequestCounts.set(ip, clientData);
-
-    if (clientData.count > maxRequests) {
-      return res.status(429).json({
-        success: false,
-        error: 'Too many requests. Please wait a moment before trying again.',
       });
     }
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchServices, fetchSettings, SiteSettings, PublicServiceItem } from '../lib/content';
-import { formatCleanPriceDisplay } from '../lib/utils';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/ui/button';
@@ -28,8 +27,7 @@ interface DisplayService {
   title: string;
   shortDesc: string;
   fullDesc: string;
-  price?: string;
-  priceDisplay: string;
+  quoteText: string;
   icon?: string;
 }
 
@@ -65,9 +63,6 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
 
         const allServices: DisplayService[] = (sheetServices || []).map((s: PublicServiceItem) => {
           const serviceSlug = s.slug || s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          const priceDisplay = s.price && s.price.trim() !== ''
-            ? formatCleanPriceDisplay(s.price)
-            : 'Contact us for a quote';
 
           return {
             id: serviceSlug,
@@ -75,8 +70,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
             title: s.name,
             shortDesc: s.short || '',
             fullDesc: s.long || s.short || '',
-            price: s.price,
-            priceDisplay,
+            quoteText: 'Contact us for a quote',
             icon: s.icon || 'build',
           };
         });
@@ -235,13 +229,13 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
               </div>
             </div>
 
-            {/* Price Pill */}
+            {/* Quote Pill */}
             <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-850 border border-slate-200 dark:border-slate-700 px-4 py-3 rounded-2xl text-left md:text-right shrink-0 shadow-2xs">
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                Estimated Price
+                Quotation
               </span>
               <div className="font-headline font-bold text-xl text-[#0059bb] dark:text-blue-400">
-                {service.priceDisplay}
+                {service.quoteText}
               </div>
             </div>
           </div>
@@ -338,7 +332,7 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
                   </div>
                   <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <span className="font-headline font-bold text-xs text-[#0059bb] dark:text-blue-400">
-                      {s.priceDisplay}
+                      {s.quoteText}
                     </span>
                     <Link
                       to={`/services/${s.slug}`}

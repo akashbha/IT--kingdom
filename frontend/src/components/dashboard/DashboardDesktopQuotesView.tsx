@@ -29,7 +29,6 @@ import {
   Calendar,
   Send,
   Eye,
-  IndianRupee,
   Save,
   Check,
   X,
@@ -70,7 +69,6 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
 
   // Drawer edit state
   const [drawerStatus, setDrawerStatus] = useState<string>('New');
-  const [drawerEstimatedTotal, setDrawerEstimatedTotal] = useState<string>('');
   const [drawerAdminNotes, setDrawerAdminNotes] = useState<string>('');
   const [drawerPdfDriveUrl, setDrawerPdfDriveUrl] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -100,11 +98,6 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
   useEffect(() => {
     if (inspectingQuote) {
       setDrawerStatus(inspectingQuote.status || 'New');
-      setDrawerEstimatedTotal(
-        inspectingQuote.estimatedTotal !== undefined && inspectingQuote.estimatedTotal !== null
-          ? String(inspectingQuote.estimatedTotal)
-          : ''
-      );
       setDrawerAdminNotes(inspectingQuote.adminNotes || '');
       setDrawerPdfDriveUrl(inspectingQuote.pdfDriveUrl || '');
       setShowWhatsAppTemplates(false);
@@ -159,10 +152,8 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
 
     setIsSaving(true);
     try {
-      const totalNum = drawerEstimatedTotal.trim() !== '' ? Number(drawerEstimatedTotal) : null;
       const res = await adminUpdateDesktopQuote(sessionToken, targetRef, {
         status: drawerStatus,
-        estimatedTotal: totalNum,
         adminNotes: drawerAdminNotes,
         pdfDriveUrl: drawerPdfDriveUrl,
         notify,
@@ -181,7 +172,6 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
             ? {
                 ...prev,
                 status: drawerStatus,
-                estimatedTotal: totalNum,
                 adminNotes: drawerAdminNotes,
                 pdfDriveUrl: drawerPdfDriveUrl,
               }
@@ -228,7 +218,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
       location: q.location || q.area,
       primaryUsage: q.useCase || q.primaryUsage,
       configPref: q.configPref || 'Custom Component Specification',
-      budget: q.budgetRange || q.budget,
+      workloadTier: q.workloadTier || q.targetTier || 'Standard Productivity',
       quantity: q.quantity || q.qty,
       cpu: q.cpu || 'Recommend best option',
       motherboard: q.motherboard || q.mobo || 'Recommend compatible chipset',
@@ -251,23 +241,22 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
     };
   };
 
-  // WhatsApp Follow-up Message Templates
+  // WhatsApp Follow-up Message Templates (Zero prices, zero payment references)
   const getWhatsAppTemplates = (q: AdminDesktopQuote) => {
     const name = q.customerName || q.name || 'Customer';
     const ref = q.quoteId || q.ref;
-    const est = drawerEstimatedTotal || (q.estimatedTotal ? String(q.estimatedTotal) : q.budgetRange || q.budget);
     const trackUrl = `${window.location.origin}/custom-desktop-quote/track/${ref}`;
 
     return [
       {
         id: 'clarification',
         label: '1. Ask for Clarification',
-        text: `Hi ${name}, this is IT Kingdom Bengaluru regarding your custom desktop quote request (${ref}). We would like to clarify a couple of details on your component preferences to give you the most accurate pricing and compatibility check. Could we speak for a few minutes?`,
+        text: `Hi ${name}, this is IT Kingdom Bengaluru regarding your custom desktop quote request (${ref}). We would like to clarify a couple of details on your component preferences to give you the most accurate build specification and compatibility check. Could we speak for a few minutes?`,
       },
       {
         id: 'revised',
-        label: '2. Send Revised Quote',
-        text: `Hi ${name}, your revised custom desktop quotation (${ref}) from IT Kingdom Bengaluru is ready! Total estimate: ₹${est}. You can review your build specifications and track live progress here: ${trackUrl}`,
+        label: '2. Send Quotation Ready',
+        text: `Hi ${name}, your custom desktop quotation (${ref}) from IT Kingdom Bengaluru is ready! You can review your build specifications and track live progress here: ${trackUrl}. Please call or WhatsApp us to review.`,
       },
       {
         id: 'approval',
@@ -276,8 +265,8 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
       },
       {
         id: 'reminder',
-        label: '4. Payment Reminder',
-        text: `Hi ${name}, this is a gentle follow-up regarding your custom desktop order ${ref} from IT Kingdom Bengaluru. Please let us know if you need any adjustments or if you are ready to proceed with payment and build dispatch.`,
+        label: '4. Build Review Follow-up',
+        text: `Hi ${name}, this is a gentle follow-up regarding your custom desktop quote ${ref} from IT Kingdom Bengaluru. Please let us know if you need any adjustments or if you are ready to proceed with assembly.`,
       },
     ];
   };
@@ -449,7 +438,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         </div>
       </div>
 
-      {/* Aligned Quotes Table: quoteId, customerName, phone, useCase, budgetRange, status, updatedAt */}
+      {/* Aligned Quotes Table: quoteId, customerName, phone, useCase, tier, status, updatedAt */}
       <div className="rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -459,7 +448,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                 <th className="py-3.5 px-4">Customer Name</th>
                 <th className="py-3.5 px-4">Phone</th>
                 <th className="py-3.5 px-4">Use Case</th>
-                <th className="py-3.5 px-4">Budget Range</th>
+                <th className="py-3.5 px-4">Performance Tier</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4">Updated At</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
@@ -483,7 +472,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                   const qId = q.quoteId || q.ref;
                   const cName = q.customerName || q.name;
                   const uCase = q.useCase || q.primaryUsage;
-                  const bRange = q.budgetRange || q.budget;
+                  const bRange = q.workloadTier || q.targetTier || q.configPref || 'Standard';
                   const upAt = q.updatedAt || q.received || q.time || '—';
 
                   const cleanPhone = (q.phone || '').replace(/\D/g, '').slice(-10);
@@ -535,16 +524,11 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                         )}
                       </td>
 
-                      {/* Budget Range */}
+                      {/* Workload / Tier */}
                       <td className="py-3.5 px-4">
                         <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                           {bRange}
                         </span>
-                        {q.estimatedTotal ? (
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
-                            Est: ₹{Number(q.estimatedTotal).toLocaleString('en-IN')}
-                          </span>
-                        ) : null}
                       </td>
 
                       {/* Status */}
@@ -643,7 +627,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                   <span>Step 1: Customer &amp; Build Requirement</span>
                 </span>
                 <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
-                  Budget: {inspectingQuote.budgetRange || inspectingQuote.budget} · Qty: {inspectingQuote.quantity || inspectingQuote.qty || 1}
+                  Tier: {inspectingQuote.workloadTier || inspectingQuote.targetTier || inspectingQuote.configPref || 'Standard'} · Qty: {inspectingQuote.quantity || inspectingQuote.qty || 1}
                 </span>
               </div>
 
@@ -760,23 +744,6 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                       </option>
                     ))}
                   </select>
-                </div>
-
-                {/* Estimated Total */}
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                    Final Estimated Total (₹)
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="number"
-                      value={drawerEstimatedTotal}
-                      onChange={(e) => setDrawerEstimatedTotal(e.target.value)}
-                      placeholder="e.g. 78500"
-                      className="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
                 </div>
               </div>
 

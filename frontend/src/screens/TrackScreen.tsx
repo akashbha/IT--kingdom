@@ -348,12 +348,10 @@ export const TrackScreen: React.FC<TrackScreenProps> = ({ onOpenBooking }) => {
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                   <Receipt className="w-4 h-4 text-[#0059bb]" />
-                  <span>Estimated Cost</span>
+                  <span>Quotation Status</span>
                 </div>
                 <div className="font-bold text-slate-900 dark:text-white">
-                  {Number(trackData.estimatedCost) > 0
-                    ? `₹${Number(trackData.estimatedCost).toLocaleString('en-IN')}`
-                    : 'Pending Diagnostic'}
+                  Quoted upon inspection
                 </div>
               </div>
 

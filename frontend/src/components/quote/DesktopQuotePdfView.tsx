@@ -14,7 +14,7 @@ export interface QuotePdfData {
   location: string;
   primaryUsage: string;
   configPref: string;
-  budget: string;
+  workloadTier: string;
   quantity: number | string;
   cpu: string;
   motherboard: string;
@@ -153,7 +153,7 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
                 Quantity: <strong className="text-slate-900 text-sm">{quote.quantity} Desktop Unit(s)</strong>
               </p>
               <p className="text-slate-700">
-                Target Budget: <strong className="text-[#0059bb]">{quote.budget}</strong>
+                Performance Tier: <strong className="text-[#0059bb]">{quote.workloadTier}</strong>
               </p>
               <p className="text-slate-700">
                 Primary Usage: <strong className="text-slate-900">{quote.primaryUsage}</strong>
@@ -167,7 +167,7 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
           {/* Section 1 */}
           <div>
             <h3 className="text-xs font-bold text-[#1e3a8a] uppercase tracking-wider border-b border-slate-200 pb-2 mb-3">
-              1. Requirement & Budget Profile
+              1. Requirement & Workload Profile
             </h3>
             <table className="w-full text-xs">
               <tbody>
@@ -176,15 +176,15 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
                   <td className="py-2 text-slate-900 font-bold">{quote.primaryUsage}</td>
                 </tr>
                 <tr className="border-b border-slate-100">
-                  <td className="py-2 text-slate-500 font-medium">Configuration Preference</td>
+                  <td className="w-1/3 py-2 text-slate-500 font-medium">Configuration Preference</td>
                   <td className="py-2 text-slate-800">{quote.configPref}</td>
                 </tr>
                 <tr className="border-b border-slate-100">
-                  <td className="py-2 text-slate-500 font-medium">Target Budget (Per Desktop)</td>
-                  <td className="py-2 text-[#0059bb] font-bold">{quote.budget}</td>
+                  <td className="w-1/3 py-2 text-slate-500 font-medium">Performance Tier</td>
+                  <td className="py-2 text-[#0059bb] font-bold">{quote.workloadTier}</td>
                 </tr>
                 <tr className="border-b border-slate-100">
-                  <td className="py-2 text-slate-500 font-medium">Quantity</td>
+                  <td className="w-1/3 py-2 text-slate-500 font-medium">Quantity</td>
                   <td className="py-2 text-slate-900 font-semibold">{quote.quantity} Desktop(s)</td>
                 </tr>
               </tbody>

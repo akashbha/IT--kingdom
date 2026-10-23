@@ -1,97 +1,126 @@
 import express from 'express';
-import { Booking } from '../models/Booking.js';
-import { DesktopQuote } from '../models/DesktopQuote.js';
-import { Lead } from '../models/Lead.js';
-import { Notification } from '../models/Notification.js';
-import { AuditLog } from '../models/AuditLog.js';
-import { isDbConnected, memoryStore } from '../db.js';
+import { memoryStore } from '../db.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { noCacheAdmin } from '../middleware/noCacheAdmin.js';
 import { settingsService } from '../services/settingsService.js';
 import { catalogService } from '../services/catalogService.js';
 
 const router = express.Router();
-
 router.use(noCacheAdmin);
 
-async function aggregateMetrics() {
-  const isLiveDb = isDbConnected();
+function aggregateMetrics() {
+  const bookings = Array.from(memoryStore.bookings.values());
+  const quotes = Array.from(memoryStore.quotes.values());
+  const leads = Array.from(memoryStore.leads.values());
+  const notifs = Array.from(memoryStore.notifications.values());
 
-  if (isLiveDb) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const oneWeekAgo = new Date(now.getTime() - 7 * 86400000);
 
-    const [
-      totalBookings,
-      activeBookings,
-      todayBookings,
-      totalQuotes,
-      pendingQuotes,
-      totalLeads,
-      newLeads,
-      unreadNotifs,
-      recentLogs,
-    ] = await Promise.all([
-      Booking.countDocuments(),
-      Booking.countDocuments({ status: { $in: ['New', 'Under Inspection', 'Estimate Ready', 'In Progress'] } }),
-      Booking.countDocuments({ createdAt: { $gte: today } }),
-      DesktopQuote.countDocuments(),
-      DesktopQuote.countDocuments({ status: { $in: ['New', 'Under Review'] } }),
-      Lead.countDocuments(),
-      Lead.countDocuments({ status: 'New' }),
-      Notification.countDocuments({ recipientRole: { $in: ['admin', 'all'] }, isRead: false }),
-      AuditLog.find().sort({ createdAt: -1 }).limit(10),
-    ]);
+  // Requirement 6 Overview KPIs:
+  // new today, open, awaiting customer, completed this week
+  const allRequests = [
+    ...bookings.map((b) => ({ ...b, itemType: 'repair' })),
+    ...quotes.map((q) => ({ ...q, itemType: 'quote' })),
+    ...leads.map((l) => ({ ...l, itemType: 'lead' })),
+  ];
 
-    return {
-      isDbConnected: true,
-      totalBookings,
-      activeBookings,
-      todayBookings,
-      totalQuotes,
-      pendingQuotes,
-      totalLeads,
-      newLeads,
-      unreadNotifs,
-      recentLogs,
-      settingsRevision: settingsService.revision,
-      settingsUpdatedAt: settingsService.updatedAt,
-      productsCount: catalogService.products.length,
-      servicesCount: catalogService.services.length,
-      postsCount: catalogService.posts.length,
-    };
-  } else {
-    const bookings = Array.from(memoryStore.bookings.values());
-    const quotes = Array.from(memoryStore.quotes.values());
-    const leads = Array.from(memoryStore.leads.values());
-    const notifs = Array.from(memoryStore.notifications.values());
+  const newToday = allRequests.filter((r) => {
+    const d = new Date(r.createdAt || 0);
+    return d >= startOfToday;
+  }).length;
 
-    return {
-      isDbConnected: false,
-      totalBookings: bookings.length,
-      activeBookings: bookings.filter((b) => !['Delivered', 'Cancelled'].includes(b.status)).length,
-      todayBookings: bookings.length,
-      totalQuotes: quotes.length,
-      pendingQuotes: quotes.filter((q) => ['New', 'Under Review'].includes(q.status)).length,
-      totalLeads: leads.length,
-      newLeads: leads.filter((l) => l.status === 'New').length,
-      unreadNotifs: notifs.filter((n) => !n.isRead).length,
-      recentLogs: memoryStore.auditLogs.slice(-10),
-      settingsRevision: settingsService.revision,
-      settingsUpdatedAt: settingsService.updatedAt,
-      productsCount: catalogService.products.length,
-      servicesCount: catalogService.services.length,
-      postsCount: catalogService.posts.length,
-    };
+  const openRequests = allRequests.filter((r) => {
+    const s = String(r.status || '').toLowerCase();
+    return !['completed', 'delivered', 'closed', 'cancelled'].includes(s);
+  }).length;
+
+  const awaitingCustomer = allRequests.filter((r) => {
+    const s = String(r.status || '').toLowerCase();
+    return s.includes('estimate') || s.includes('quotation sent') || s.includes('awaiting');
+  }).length;
+
+  const completedThisWeek = allRequests.filter((r) => {
+    const s = String(r.status || '').toLowerCase();
+    const d = new Date(r.updatedAt || r.createdAt || 0);
+    return ['completed', 'delivered', 'closed'].includes(s) && d >= oneWeekAgo;
+  }).length;
+
+  // Breakdown by request type
+  const breakdownByType = {
+    repairs: bookings.length,
+    desktopQuotes: quotes.length,
+    generalLeads: leads.length,
+  };
+
+  // Breakdown by locality
+  const localityMap = {};
+  for (const b of bookings) {
+    const addr = (b.address || 'Kengeri').toLowerCase();
+    let loc = 'Other';
+    if (addr.includes('kengeri')) loc = 'Kengeri';
+    else if (addr.includes('rr nagar') || addr.includes('rajarajeshwari')) loc = 'RR Nagar';
+    else if (addr.includes('ullal')) loc = 'Ullal';
+    else if (addr.includes('nagarbhavi') || addr.includes('nagarabhavi')) loc = 'Nagarabhavi';
+    else if (addr.includes('vijayanagar')) loc = 'Vijayanagar';
+    localityMap[loc] = (localityMap[loc] || 0) + 1;
   }
+
+  // Requests over time (last 7 days)
+  const timeline = [];
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date(now.getTime() - i * 86400000);
+    const dayStr = day.toISOString().split('T')[0];
+    const count = allRequests.filter((r) => (r.createdAt || '').startsWith(dayStr)).length;
+    timeline.push({ date: dayStr, count });
+  }
+
+  // Recent activity table (combined sorted list)
+  const recentTable = allRequests
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 15)
+    .map((r) => ({
+      id: r.tokenId || r.quoteId || r._id,
+      name: r.customerName || r.name || 'Customer',
+      phone: r.phone,
+      type: r.itemType,
+      status: r.status,
+      date: r.createdAt,
+    }));
+
+  return {
+    kpis: {
+      newToday,
+      open: openRequests,
+      awaitingCustomer,
+      completedThisWeek,
+    },
+    // Backwards-compatible fields for existing dashboard cards
+    totalBookings: bookings.length,
+    activeBookings: bookings.filter((b) => !['Delivered', 'Cancelled', 'Completed'].includes(b.status)).length,
+    todayBookings: bookings.filter((b) => new Date(b.createdAt || 0) >= startOfToday).length,
+    totalQuotes: quotes.length,
+    pendingQuotes: quotes.filter((q) => ['New', 'Under Review'].includes(q.status)).length,
+    totalLeads: leads.length,
+    newLeads: leads.filter((l) => l.status === 'New').length,
+    unreadNotifs: notifs.filter((n) => !n.isRead).length,
+    breakdownByType,
+    breakdownByLocality: localityMap,
+    requestsOverTime: timeline,
+    recentTable,
+    recentLogs: memoryStore.auditLogs.slice(-10),
+    settingsRevision: settingsService.revision,
+    settingsUpdatedAt: settingsService.updatedAt,
+    productsCount: catalogService.products.length,
+    servicesCount: catalogService.services.length,
+    postsCount: catalogService.posts.length,
+  };
 }
 
-/**
- * GET /api/admin/metrics & POST /api/admin/metrics
- */
-router.get('/', authenticateToken, async (req, res) => {
+router.get('/', authenticateToken, (req, res) => {
   try {
-    const metrics = await aggregateMetrics();
+    const metrics = aggregateMetrics();
     res.json({ success: true, metrics });
   } catch (err) {
     console.error('Metrics aggregation error:', err);
@@ -99,41 +128,12 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-router.post('/', authenticateToken, async (req, res) => {
+router.post('/', authenticateToken, (req, res) => {
   try {
-    const metrics = await aggregateMetrics();
+    const metrics = aggregateMetrics();
     res.json({ success: true, metrics });
   } catch (err) {
-    console.error('Metrics aggregation error:', err);
     res.status(500).json({ success: false, error: 'Failed to aggregate admin metrics' });
-  }
-});
-
-/**
- * GET /api/admin/metrics/debug or /api/health/debug
- * Admin-JWT protected debug ground truth endpoint
- */
-router.get('/debug', authenticateToken, async (req, res) => {
-  try {
-    const metrics = await aggregateMetrics();
-    res.json({
-      success: true,
-      mongoConnected: isDbConnected(),
-      settingsRevision: settingsService.revision,
-      settingsUpdatedAt: settingsService.updatedAt,
-      counts: {
-        bookings: metrics.totalBookings,
-        quotes: metrics.totalQuotes,
-        leads: metrics.totalLeads,
-        unreadNotifications: metrics.unreadNotifs,
-        products: metrics.productsCount,
-        services: metrics.servicesCount,
-        posts: metrics.postsCount,
-      },
-      lastSync: new Date().toISOString(),
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
   }
 });
 

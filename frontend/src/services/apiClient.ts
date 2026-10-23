@@ -94,8 +94,7 @@ export async function submitDesktopQuote(payload: {
   companyName?: string;
   location?: string;
   useCase?: string;
-  budgetTier?: string;
-  budgetRange?: string;
+  workloadTier?: string;
   quantity?: number;
   components?: Record<string, string>;
   specialRequirements?: string;
@@ -174,8 +173,6 @@ export async function updateAdminBooking(
   id: string,
   updates: {
     status?: string;
-    estimatedCost?: number;
-    finalCost?: number;
     technicianNotes?: string;
     note?: string;
   }
@@ -211,7 +208,6 @@ export async function updateAdminQuote(
   id: string,
   updates: {
     status?: string;
-    estimatedTotal?: number;
     adminNotes?: string;
   }
 ) {
