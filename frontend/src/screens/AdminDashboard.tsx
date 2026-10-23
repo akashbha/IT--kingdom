@@ -192,8 +192,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
   // Derive initial tab from URL
   const parseCurrentTab = useCallback((): TabType => {
-    const rawPath = location.pathname.replace(/^\/admin\/?/, '').toLowerCase();
-    const hash = window.location.hash.replace(/^#\/admin\/?/, '').toLowerCase();
+    const rawPath = location.pathname.replace(/^\/(admin|dashboard)\/?/, '').toLowerCase();
+    const hash = window.location.hash.replace(/^#\/(admin|dashboard)\/?/, '').toLowerCase();
     const target = rawPath || hash;
 
     if (target === 'login') return 'login';

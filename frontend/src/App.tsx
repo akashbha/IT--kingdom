@@ -36,6 +36,8 @@ const PayScreen = React.lazy(() => import('./screens/PayScreen').then((m) => ({ 
 const TrackScreen = React.lazy(() => import('./screens/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
+import { mapSheetToProduct } from './lib/productUtils';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import type { BlogPost } from './types';
 
 // Code-split admin bundle: loads only when navigating to /admin or #/admin
@@ -46,7 +48,7 @@ export default function App() {
   const navigate = useNavigate();
 
   // Admin Route state (path /admin/* or hash #/admin/*)
-  const isAdminRoute = location.pathname.startsWith('/admin') || window.location.hash.startsWith('#/admin');
+  const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/dashboard') || window.location.hash.startsWith('#/admin') || window.location.hash.startsWith('#/dashboard');
 
   useEffect(() => {
     // Requirement: Admin route must have <meta name="robots" content="noindex,nofollow">
@@ -92,7 +94,9 @@ export default function App() {
       }).catch((e) => console.debug('Posts fetch note:', e));
 
       fetchProducts(forceRefresh).then((prods) => {
-        if (prods && prods.length > 0) setProducts(prods);
+        if (prods && prods.length > 0) {
+          setProducts(prods.map((p, idx) => mapSheetToProduct(p, idx)));
+        }
       }).catch((e) => console.debug('Products fetch note:', e));
     };
 
@@ -163,8 +167,8 @@ export default function App() {
   // If visiting the secret hash route #/admin, render the isolated AdminDashboard
   if (isAdminRoute) {
     return (
-      <React.Suspense
-        fallback={
+      <ErrorBoundary fallbackTitle="Control Hub Error">
+      <React.Suspense fallback={
           <div className="min-h-screen bg-[#071324] flex items-center justify-center text-white font-sans">
             <div className="flex flex-col items-center gap-3">
               <div className="w-10 h-10 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
@@ -183,6 +187,7 @@ export default function App() {
           }}
         />
       </React.Suspense>
+      </ErrorBoundary>
     );
   }
 
@@ -202,6 +207,7 @@ export default function App() {
 
       {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
       <main className="flex-1 pt-32 sm:pt-[8.125rem] pb-20 md:pb-0">
+        <ErrorBoundary fallbackTitle="Section View Error">
         <Suspense
           fallback={
             <div className="min-h-[50vh] flex items-center justify-center py-16">
@@ -356,6 +362,7 @@ export default function App() {
             />
           </Routes>
         </Suspense>
+      </ErrorBoundary>
       </main>
 
       {/* Global Footer */}

@@ -41,15 +41,13 @@ router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
 
     const savedLead = await mutationService.saveLead(leadData);
 
-    if (isDbConnected()) {
-      await Notification.create({
-        recipientRole: 'admin',
-        title: `New Lead: ${finalName}`,
-        message: `${leadData.serviceCategory} enquiry from ${leadData.source}.`,
-        type: 'lead',
-        link: `/admin?tab=leads&id=${savedLead._id}`,
-      }).catch(() => {});
-    }
+    await mutationService.saveNotification({
+      recipientRole: 'admin',
+      title: `New Lead: ${finalName}`,
+      message: `${leadData.serviceCategory} enquiry from ${leadData.source}.`,
+      type: 'lead',
+      link: `/admin?tab=leads&id=${savedLead._id}`,
+    }).catch(() => {});
 
     // Dual email dispatch (Owner copy + optional customer acknowledgement)
     sendLeadAlert(savedLead).catch((err) =>

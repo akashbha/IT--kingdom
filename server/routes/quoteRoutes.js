@@ -185,15 +185,13 @@ router.post('/', rateLimiter({ maxRequests: 20 }), async (req, res) => {
     const savedQuote = await mutationService.saveQuote(quoteData);
 
     // 5. Create persistent in-app admin alert
-    if (isDbConnected()) {
-      await Notification.create({
-        recipientRole: 'admin',
-        title: `New PC Quote: ${quoteId}`,
-        message: `${finalName} requested custom build (${quoteData.useCase} · ${quoteData.budgetRange}).`,
-        type: 'quote',
-        link: `/admin?tab=desktop_quotes&q=${quoteId}`,
-      }).catch(() => {});
-    }
+    await mutationService.saveNotification({
+      recipientRole: 'admin',
+      title: `New PC Quote: ${quoteId}`,
+      message: `${finalName} requested custom build (${quoteData.useCase} · ${quoteData.budgetRange}).`,
+      type: 'quote',
+      link: `/admin?tab=desktop_quotes&q=${quoteId}`,
+    }).catch(() => {});
 
     // 6. Dual email alert (Customer receipt + Owner copy)
     sendDesktopQuoteAlert(savedQuote).catch((err) =>

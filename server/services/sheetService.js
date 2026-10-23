@@ -543,3 +543,97 @@ export function getSyncStatus() {
     queue: sheetQueue.getStatus(),
   };
 }
+
+
+/**
+ * Pull all data from Google Sheets into the in-memory application store on boot
+ * Guarantees that Google Sheets serves as the authoritative persistent database.
+ */
+export async function loadAllFromSheetsToMemory() {
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const client = getSheetsClient();
+  const { memoryStore } = await import('../db.js');
+
+  if (!client || !spreadsheetId) {
+    console.warn('[SheetService] Skipping initial load: Google Service Account client not initialized.');
+    return { success: false, error: 'client_not_initialized' };
+  }
+
+  console.info(`[SheetService] Loading all records from Google Sheets (${spreadsheetId})...`);
+  const counts = {};
+
+  for (const tab of Object.keys(SHEET_TABS)) {
+    if (tab === 'SyncLog') continue;
+    try {
+      const res = await client.spreadsheets.values.get({
+        spreadsheetId,
+        range: `${tab}!A1:Z`,
+      });
+      const rows = res.data.values || [];
+      if (rows.length <= 1) {
+        counts[tab] = 0;
+        continue;
+      }
+
+      const headers = rows[0].map((h) => String(h || '').trim());
+      let tabCount = 0;
+
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0 || !row[0]) continue;
+
+        const obj = {};
+        headers.forEach((h, colIdx) => {
+          let val = row[colIdx] !== undefined ? row[colIdx] : '';
+          if (typeof val === 'string' && (val.startsWith('{') || val.startsWith('['))) {
+            try {
+              val = JSON.parse(val);
+            } catch {}
+          }
+          obj[h] = val;
+        });
+
+        if (tab === 'Bookings' && obj.tokenId) {
+          memoryStore.bookings.set(obj.tokenId, obj);
+          tabCount++;
+        } else if (tab === 'DesktopQuotes' && obj.quoteId) {
+          memoryStore.quotes.set(obj.quoteId, obj);
+          tabCount++;
+        } else if (tab === 'Leads' && obj._id) {
+          memoryStore.leads.set(obj._id, obj);
+          tabCount++;
+        } else if (tab === 'Users' && obj.email) {
+          memoryStore.users.set(obj.email.toLowerCase().trim(), obj);
+          tabCount++;
+        } else if (tab === 'Notifications' && obj._id) {
+          memoryStore.notifications.set(obj._id, {
+            ...obj,
+            isRead: obj.isRead === true || obj.isRead === 'true',
+          });
+          tabCount++;
+        } else if (tab === 'Payments' && obj.paymentId) {
+          memoryStore.payments.set(obj.paymentId, obj);
+          tabCount++;
+        } else if (tab === 'SiteSettings' && obj.key) {
+          memoryStore.settings.set(obj.key, obj.value);
+          tabCount++;
+        } else if (tab === 'AuditLogs' && obj._id) {
+          memoryStore.auditLogs.push(obj);
+          tabCount++;
+        }
+      }
+
+      counts[tab] = tabCount;
+      if (syncState.perTab[tab]) {
+        syncState.perTab[tab].rows = tabCount;
+        syncState.perTab[tab].status = 'ok';
+      }
+    } catch (err) {
+      console.warn(`[SheetService] Notice loading tab ${tab}:`, err.message);
+      counts[tab] = 0;
+    }
+  }
+
+  console.info('✅ [SheetService] Loaded persistent records from Google Sheets:', JSON.stringify(counts));
+  return { success: true, counts };
+}

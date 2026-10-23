@@ -2,7 +2,7 @@
  * IT Kingdom Bengaluru — Central Mutation Service
  *
  * ARCHITECTURAL MANDATE:
- * All MongoDB mutations flow through this single orchestrator to guarantee
+ * All mutations flow through this single orchestrator to guarantee
  * transactional write-through mirroring to Google Sheets (and queue on failure).
  */
 
@@ -170,11 +170,36 @@ class MutationService {
       saved = await Payment.create(payload);
     } else {
       saved = { ...payload, _id: `mem-pay-${Date.now()}` };
+      memoryStore.payments.set(paymentId, saved);
     }
 
     const plain = saved.toObject ? saved.toObject() : saved;
     upsertRow('Payments', paymentId, plain).catch(() => {});
     return saved;
+  }
+
+  /**
+   * Save a Notification and write-through to Notifications sheet
+   */
+  async saveNotification(notifData) {
+    const _id = notifData._id || `notif-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+    const notif = {
+      _id,
+      recipientRole: notifData.recipientRole || 'admin',
+      title: notifData.title || '',
+      message: notifData.message || '',
+      type: notifData.type || 'info',
+      link: notifData.link || '',
+      isRead: Boolean(notifData.isRead),
+      createdAt: notifData.createdAt || new Date(),
+    };
+
+    if (isDbConnected()) {
+      await Notification.create(notif).catch(() => {});
+    }
+    memoryStore.notifications.set(_id, notif);
+    upsertRow('Notifications', _id, notif).catch(() => {});
+    return notif;
   }
 
   /**

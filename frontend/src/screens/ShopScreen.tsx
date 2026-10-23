@@ -46,7 +46,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 }) => {
   const { settings } = useSettings();
   const [products, setProducts] = useState<ProductItem[]>(
-    initialProducts && initialProducts.length > 0 ? initialProducts : []
+    initialProducts && initialProducts.length > 0
+      ? initialProducts.map((p, idx) => mapSheetToProduct(p, idx))
+      : []
   );
   const [isLoading, setIsLoading] = useState(
     !(initialProducts && initialProducts.length > 0)
@@ -105,7 +107,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       try {
         if (initialProducts && initialProducts.length > 0) {
           if (isMounted) {
-            setProducts(initialProducts);
+            setProducts(initialProducts.map((p, idx) => mapSheetToProduct(p, idx)));
             setIsLoading(false);
           }
           return;
@@ -162,7 +164,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       const matchesCond =
         selectedCondition === 'All' ||
         (selectedCondition === 'Brand New' && p.condition === 'Brand New') ||
-        (selectedCondition === 'Refurbished' && p.condition.includes('Refurbished'));
+        (selectedCondition === 'Refurbished' && Boolean(p.condition && p.condition.includes('Refurbished')));
 
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =

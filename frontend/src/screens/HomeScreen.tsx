@@ -375,7 +375,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </h2>
 
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-                {settings.heroDescription || 'Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.'}
+                {settings.heroDescription || 'Expert chip-level laptop repair and genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, growing offices, and enterprises across Bengaluru.'}
               </p>
 
               {/* Primary Service and Booking CTAs */}
@@ -398,7 +398,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   leftIcon={<Icon name="build" className="text-[20px]" />}
                   className="px-6 py-3.5 text-sm font-bold shadow-md hover:shadow-lg active:scale-95 transition-all"
                 >
-                  {settings.heroCtaText || 'Book a Repair / Diagnostic Visit'}
+                  {settings.heroCtaText || 'Book a Laptop Repair'}
                 </Button>
                 <Button
                   variant="secondary"

@@ -2,159 +2,140 @@
 
 [![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Database](https://img.shields.io/badge/Database-Google%20Sheets%20API%20v4-34A853?logo=googlesheets&logoColor=white)](https://developers.google.com/sheets/api)
 [![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Supported-5A0FC8?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 
-A full-stack, enterprise-grade IT hardware sales and chip-level laptop repair platform built for **IT Kingdom Bengaluru**. Features live repair tracking tokens, inventory procurement, doorstep booking workflows, and an administrative owner portal.
+A full-stack, enterprise-grade IT hardware sales and chip-level laptop repair platform built for **IT Kingdom**, based in Kengeri, Bengaluru, Karnataka. Features real-time repair tracking tokens, custom desktop quotation builder, genuine spares & hardware catalog, and an administrative owner workbench.
 
 ---
 
-## ✨ Features
+## 📍 Business Information
 
-- 🛠️ **Chip-Level Repair Booking**: Interactive booking workflow with doorstep pickup/bench drop-off scheduling.
-- 🔍 **Live Token Tracker**: Real-time status lookup (e.g. `ITK-BLR-84920`) for diagnostics, quotes, parts approval, and repairs.
-- 🛒 **Hardware Store & Quotes**: Browse genuine IT components, laptops, and networking gear with a cart and quote request system.
-- 🛡️ **Owner / Admin Portal**: Secure portal to manage repair tickets, update bench notes, manage product inventory, and publish tech blogs.
-- 📱 **Progressive Web App (PWA)**: Installable on mobile and desktop devices with offline resiliency.
-- ⚡ **Decoupled Monorepo Architecture**: Cleanly separated React frontend and Express backend, fully typed with TypeScript.
+- **Business Name**: IT Kingdom
+- **Address**: 4, 12th Cross, Kengeri Ring Road, near Hoysala Circle, Bengaluru, Karnataka 560060, India
+- **Phone**: [+91 9620969619](tel:9620969619)
+- **WhatsApp**: [+91 9620969619](https://wa.me/919620969619)
+- **Service Coverage Areas**: Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnanabharathi, Kumbalgodu, Bidadi (Bengaluru West & nearby hubs).
 
 ---
 
-## 📁 Project Structure
+## ✨ Key Features
 
-> **Note**: The standalone Node.js / Express backend code is preserved in git history (commit `b9d7d15` and earlier). The application uses the Google Apps Script Sheet backend for live public and admin data.
+- 🛠️ **Chip-Level Laptop Repair**: Doorstep pickup & bench drop-off booking workflow with dynamic reference token generation (`ITK-`).
+- 🔍 **Live Token Tracker**: Instant status lookup for diagnostics, quotes, parts approval, and repairs.
+- 🖥️ **Custom Desktop Quotation Builder (`/assembled-desktop-quote`)**: Step-by-step interactive configurator (Processor, GPU, Motherboard, RAM, Storage, Case/Cooler) generating atomic reference codes (`PCQ-`).
+- 🛒 **Hardware Shop & Enquiries**: Curated catalog covering:
+  - Assembled Desktop
+  - Refurbished
+  - IT Accessories
+  - Branded Laptop/Desktop
+- 📊 **Google Sheets Primary Database**: Completely persistent database powered by Google Sheets API v4 across 11 synchronized tabs (`Users`, `Bookings`, `DesktopQuotes`, `Leads`, `Notifications`, `AuditLogs`, `SiteSettings`, `Products`, `Services`, `Payments`, `Diagnostics`), backed by an in-memory cache for sub-millisecond query performance.
+- 🛡️ **Owner / Admin Console (`/admin`)**: Strict allowlist security restricting administrative control to `itkingdom.support.in@gmail.com`. Manage repair tickets, review quotations, handle leads, and inspect audit logs.
+- 📱 **Progressive Web App (PWA)**: Full offline resiliency and mobile install capability.
+
+---
+
+## 📁 Repository Structure
 
 ```text
-it-kingdom/
-├── frontend/                 # React 19 + TypeScript + Vite + Tailwind CSS + PWA
-│   ├── public/               # Manifest, logos, and static assets
-│   ├── src/
-│   │   ├── components/       # Modals, Navbar, Cart, Tracking, and Portal UI
-│   │   ├── screens/          # Home, Services, Shop, Coverage, Blog, Contact
-│   │   ├── services/         # Typed Sheet API service & auth
-│   │   ├── hooks/            # PWA install & network status hooks
-│   │   ├── App.tsx           # Main application view controller
-│   │   └── main.tsx          # Client entrypoint
-│   └── vite.config.ts        # Vite configuration & prerender tooling
-└── package.json              # Workspace orchestrator
+IT--kingdom/
+├── frontend/                   # React 19 + TypeScript + Vite + Tailwind CSS
+│   ├── public/                 # Static assets, manifests, icons
+│   └── src/
+│       ├── components/         # Navbar, TrackingModal, BookingModal, Admin UI
+│       ├── data/               # Fallback services and catalog data
+│       ├── screens/            # HomeScreen, ShopScreen, ServicesScreen, AdminDashboard, etc.
+│       └── services/           # API clients & auth adapters
+├── server/                     # Express.js backend application
+│   ├── routes/                 # Booking, Quote, Lead, Auth, Product routes
+│   ├── services/               # sheetService (Google Sheets), mutationService, emailService
+│   ├── data/                   # Fallback catalog & settings JSON files
+│   ├── app.js                  # Express API configuration & middleware
+│   └── db.js                   # Google Sheets persistent database engine & memory store
+├── server.js                   # Unified production entrypoint (Express API + static React SPA)
+├── DEPLOYMENT.md               # Detailed Hostinger (hPanel Node.js & VPS) deployment guide
+└── package.json                # Root package configuration
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick Start (Local Development)
 
-### Prerequisites
+### 1. Prerequisites
+- **Node.js** (v20.x or v22.x LTS recommended)
+- **npm** (v9.x or higher)
+- **Google Cloud Service Account** (`service-account.json` with Google Sheets API v4 enabled)
 
-- **Node.js** (v18.0.0 or higher recommended)
-- **npm** (v9.0.0 or higher)
-- **Git**
-
-### 1. Clone the Repository
-
+### 2. Setup Environment
 ```bash
+# Clone the repository
 git clone https://github.com/Tinexit/IT-Kingdom.git
 cd IT-Kingdom
+
+# Copy example environment variables
+cp .env.example .env
 ```
 
-### 2. Install Dependencies
+Ensure your `.env` contains:
+```env
+PORT=3000
+GOOGLE_SHEET_ID=12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w
+GOOGLE_APPLICATION_CREDENTIALS=./service-account.json
+JWT_SECRET=your_jwt_secret_here
+ADMIN_EMAILS=itkingdom.support.in@gmail.com
+ADMIN_DEFAULT_PASSWORD=ITKingdom@2026
+```
 
-Install dependencies across the root, frontend, and backend with a single command:
-
+### 3. Install Dependencies
 ```bash
 npm run install:all
 ```
 
-*(Alternatively, install inside each directory: `cd frontend && npm install` and `cd ../backend && npm install`)*
-
----
-
-### 3. Environment Configuration
-
-Copy the example environment files:
-
+### 4. Build & Run
 ```bash
-# Frontend
-cp frontend/.env.example frontend/.env
-
-# Backend
-cp backend/.env.example backend/.env
-```
-
-Configure your port and API URL in `frontend/.env` and `backend/.env` as needed.
-
----
-
-### 4. Run Development Server
-
-#### Option A: Run Both (Recommended)
-```bash
-npm run dev
-```
-- **Frontend**: [http://localhost:3000](http://localhost:3000)
-- **Backend API**: [http://localhost:5000](http://localhost:5000)
-
-#### Option B: Windows One-Click
-- Double-click `run-local.bat` or execute `.\run-local.ps1` in PowerShell.
-
-#### Option C: Run Separately
-```bash
-# Terminal 1 (Backend)
-cd backend
-npm run dev
-
-# Terminal 2 (Frontend)
-cd frontend
-npm run dev
-```
-
----
-
-## 📦 Building for Production
-
-Build both the frontend and backend into their respective `dist/` folders:
-
-```bash
+# Build frontend
 npm run build
-```
 
-Or build individually:
-
-```bash
-npm run build:frontend   # Outputs to frontend/dist/
-npm run build:backend    # Outputs to backend/dist/
+# Start unified production server
+npm start
 ```
-
-To clean previous builds:
-```bash
-npm run clean
-```
+Server runs on `http://localhost:3000` with API at `http://localhost:3000/api`.
 
 ---
 
-## 🔌 API Endpoints Overview
+## 🔌 Core API Endpoints
 
 | Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | Service health and uptime |
-| `GET` / `POST` | `/api/bookings` | List all tokens / Submit new repair ticket |
-| `GET` / `PATCH` | `/api/bookings/:id` | Fetch ticket status / Update ticket workflow |
-| `GET` / `POST` | `/api/products` | Retrieve catalog / Add hardware inventory |
-| `GET` / `POST` | `/api/blogs` | View tech articles / Publish new blog post |
-| `GET` | `/api/services` | Service repair categories and diagnostic rates |
-| `GET` | `/api/coverage` | Service hubs and Bengaluru pincode dispatch SLAs |
-| `POST` | `/api/orders` | Submit cart orders & procurement requests |
-| `POST` | `/api/auth/login` | Administrator / Owner login |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health, Google Sheets sync status, spreadsheet ID |
+| `GET` / `POST` | `/api/bookings` | List all bookings / Submit new repair ticket |
+| `GET` / `PATCH` | `/api/bookings/:id` | Fetch booking by token / Update repair workflow |
+| `POST` | `/api/desktop-quotes` | Submit custom desktop quote specification |
+| `POST` | `/api/leads` | Submit general or product enquiry |
+| `GET` | `/api/products` | Fetch catalog categories and hardware products |
+| `GET` | `/api/services` | Fetch service categories and repair workflows |
+| `POST` | `/api/auth/login` | Administrator authentication (email/password) |
+| `POST` | `/api/auth/google` | Google OAuth2 token verification (restricted to allowlist) |
+
+---
+
+## 🌐 Production Deployment (Hostinger)
+
+See [DEPLOYMENT.md](file:///c:/Users/Rachateshwar/IT--kingdom/DEPLOYMENT.md) for full instructions covering:
+1. **Hostinger hPanel Node.js Application**: Deploying via GitHub Git deployment, setting environment variables, building with `npm run build`, and running `server.js`.
+2. **Hostinger VPS**: Ubuntu LTS setup with Nginx reverse proxy, PM2 process management, and free Let's Encrypt SSL.
 
 ---
 
 ## 🔒 Security & Admin Access
 
-- Admin credentials and sensitive secrets should be configured in your `backend/.env` file.
-- Never commit active production `.env` files or credentials into version control.
+- Only authorized emails listed in `ADMIN_EMAILS` (`itkingdom.support.in@gmail.com`) can access `/admin`.
+- Sensitive service account credentials (`service-account.json`) and `.env` files are strictly excluded from version control via `.gitignore`.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is proprietary to **IT Kingdom Bengaluru**. All rights reserved.

@@ -76,53 +76,69 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Top Announcement Banner (Dismissible, only renders when non-empty) */}
       <AnnouncementBanner />
 
-      {/* Top Utility Bar — Option B: Customer-Support Focused */}
+      {/* Top Utility Bar — Service Coverage, Direct Phone & WhatsApp */}
       <div className="w-full bg-[#1B2A3D] dark:bg-[#070b13] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#2C3E55]/60 dark:border-slate-800">
         <div className="max-w-7xl mx-auto min-h-[48px] h-12 sm:h-[50px] flex items-center justify-between gap-3 text-xs">
-          {/* Left Group: Location & Timings */}
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            {/* Map-pin + Headquarters Address (Clickable to Exact Google Maps Location) */}
-            <a
-              href={getGoogleMapsUrl(settings)}
-              target="_blank"
-              rel="noopener noreferrer"
+          {/* Left Group: Service Areas Coverage & HQ Address */}
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            {/* Clickable Service Area */}
+            <Link
+              to="/service-areas"
               className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] transition-colors group cursor-pointer"
-              title="Open IT Kingdom Location on Google Maps (4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru)"
+              title="Coverage: Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi"
             >
               <Icon name="location_on" className="text-[15px] text-[#8BA8CC] group-hover:text-[#ff9871] group-hover:scale-110 transition-transform" />
-              <span className="font-medium whitespace-nowrap group-hover:underline underline-offset-2">
-                {settings.streetAddress ? `HQ: ${settings.streetAddress}` : 'HQ: Kengeri Ring Rd, Bengaluru'}
+              <span className="font-medium whitespace-nowrap">
+                <span className="text-[#8BA8CC] hidden md:inline">Coverage: </span>Kengeri · Ullal · RR Nagar · Nagarbhavi · Bengaluru West
               </span>
+            </Link>
+
+            {/* Subtle Divider */}
+            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
+
+            {/* Clickable Phone Number */}
+            <a
+              href="tel:9620969619"
+              onClick={() => trackPhoneContactClick('9620969619', 'navbar_top_utility')}
+              className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] font-semibold transition-colors group cursor-pointer"
+              title="Call IT Kingdom Support: 9620969619"
+            >
+              <Icon name="call" className="text-[14px] text-[#8BA8CC] group-hover:text-[#ff9871]" />
+              <span className="font-bold tracking-wide">9620969619</span>
             </a>
 
             {/* Subtle Divider */}
             <span className="hidden md:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
 
-            {/* Clock + Mon–Sun · 10:00 AM–9:30 PM */}
-            <div className="hidden md:flex items-center gap-1.5 text-[#D3E2F5] shrink-0">
-              <Icon name="schedule" className="text-[15px] text-[#8BA8CC]" />
-              <span className="font-normal whitespace-nowrap">
-                {settings.hours && settings.hours.includes('10:00') ? 'Mon–Sun · 10:00 AM–9:30 PM' : (settings.hours || 'Mon–Sun · 10:00 AM–9:30 PM')}
-              </span>
-            </div>
+            {/* WhatsApp Contact Link (International format wa.me/919620969619) */}
+            <a
+              href="https://wa.me/919620969619?text=Hello%20IT%20Kingdom%2C%20I%20have%20an%20enquiry%20regarding%20laptop%20repairs%20and%20hardware"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex items-center gap-1.5 shrink-0 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors cursor-pointer group"
+              title="Chat with IT Kingdom on WhatsApp (+91 9620969619)"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>WhatsApp</span>
+            </a>
           </div>
 
           {/* Right Group: Customer-Support Actions */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Green "Install App" Button (Desktop / Tablet) */}
-            <div className="hidden md:block">
-              <PWAInstallButton variant="utilityBar" />
-            </div>
-
-            {/* Outlined "Track Token" Button (Tablet / Desktop) */}
+            {/* Outlined "Track Token" Button */}
             <button
               onClick={onOpenTrackToken}
-              className="h-7.5 px-2.5 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] dark:hover:bg-slate-800 text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2A3D]"
+              className="h-7.5 px-2.5 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] dark:hover:bg-slate-800 text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]"
               title="Track your repair status using Token ID"
             >
               <Icon name="manage_search" className="text-[16px] text-[#A6C3E8]" />
               <span className="whitespace-nowrap">Track Token</span>
             </button>
+
+            {/* Green "Install App" Button (Desktop / Tablet) */}
+            <div className="hidden lg:block">
+              <PWAInstallButton variant="utilityBar" />
+            </div>
 
             {/* Theme Toggle (Utility Bar) */}
             <div className="hidden sm:block pl-1">
@@ -141,8 +157,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         } px-4 lg:px-8`}
       >
         <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-4">
-          {/* Brand Logo & Wordmark */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Brand Logo & Wordmark + Admin Quick Entry */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <Link
               to="/"
               onClick={() => handleNavClick('home')}
@@ -155,6 +171,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 animated={true}
                 alt="IT KINGDOM"
               />
+            </Link>
+
+            {/* Admin Desk Entry Point near Logo */}
+            <Link
+              to="/admin"
+              title="Administrator Console"
+              aria-label="Administrator Console"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-[#0059bb] dark:hover:text-blue-400 hover:bg-[#eff4ff] dark:hover:bg-slate-800/80 transition-colors cursor-pointer group"
+            >
+              <Icon name="admin_panel_settings" className="text-[18px] group-hover:scale-110 transition-transform" />
             </Link>
           </div>
 
@@ -340,7 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={onOpenBooking}
                 className="text-xs md:text-sm font-semibold shadow-md active:scale-95"
               >
-                Book a Repair / Diagnostic Visit
+                Book a Laptop Repair
               </Button>
             </div>
 

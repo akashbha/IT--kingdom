@@ -15,3 +15,6 @@ data/db.json
 frontend/dev-dist/
 services-seed*.csv
 *.csv
+service-account*.json
+client_secret*.json
+IT-Kingdom/

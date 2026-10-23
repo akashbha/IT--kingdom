@@ -29,49 +29,54 @@ export interface PublicServiceItem {
 
 export const FALLBACK_SERVICES: PublicServiceItem[] = [
   {
-    name: 'Laptop Screen Repair',
-    slug: 'laptop-screen-repair',
-    icon: 'laptop_chromebook',
-    confirmed: false,
-    short: 'Cracked OLED/FHD screens, flickering, dead vertical lines, or dim backlight. Quality replacement panels installed with care.',
-    long: `## Display Replacement & Diagnostics
+    name: 'Laptop Repairs',
+    slug: 'laptop-repairs',
+    icon: 'build',
+    subtitle: 'Diagnostic & Chip-Level Service',
+    badge: 'Diagnostic Service',
+    confirmed: true,
+    short: 'Comprehensive hardware troubleshooting, charging faults, display defects, OS diagnostics, and performance servicing for all major laptop brands.',
+    long: `## Laptop Diagnostics & Hardware Repair
 
-We provide display replacements for Dell, Lenovo ThinkPad, HP, ASUS, and Acer laptops.
+We provide chip-level repair and hardware troubleshooting for Dell, HP, Lenovo, ASUS, Acer, and custom laptops.
 
 ### What We Do:
-- **Display Inspection:** Screen crack inspection, dead pixel checks, and digitizer assessment.
-- **Fitting & Assembly:** Hinge torque adjustment, chassis re-alignment, and clean bezel resealing.
-- **Display Testing:** Color verification and brightness checks across multiple test backgrounds.
+- **Comprehensive Hardware Diagnostics:** Full motherboard power rail assessment, diagnostic multimeter checks, and RAM/SSD testing.
+- **Display & Hinge Realignment:** Crack checks, panel replacement, torque calibration, and clean bezel seating.
+- **Power & Charging Repair:** DC jack replacement, charging IC micro-soldering, and power adapter testing.
 
 ### Service Details
-Tell us your laptop model and issue, and we will advise on compatible panel options and turnaround time.`
+Submit your laptop brand, model, and symptoms to book an on-site visit or workshop diagnostic.`
   },
   {
-    name: 'Battery & Power Replacement',
-    slug: 'laptop-battery-replacement',
-    icon: 'battery_charging_full',
-    confirmed: false,
-    short: 'Battery replacements for swollen cells, rapid battery drain, degraded cycle counts, and charging diagnosis.',
-    long: `## Battery Swaps & Charging Circuit Diagnostics
+    name: 'Laptop Spares',
+    slug: 'laptop-spares',
+    icon: 'inventory_2',
+    subtitle: 'Genuine Replacement Spares',
+    badge: 'Genuine Spares',
+    confirmed: true,
+    short: 'Genuine replacement batteries, FHD/OLED display panels, power adapters, internal cooling fans, hinges, keyboards, and connection cables.',
+    long: `## Genuine Replacement Laptop Spares & Hardware
 
-Degraded or swollen lithium-polymer batteries can impair trackpad movement or warp aluminum chassis. We test internal charge behavior and replace degraded cells with compatible battery packs.
+We supply model-verified replacement laptop spare parts for Dell, Lenovo, HP, Acer, ASUS, and enterprise laptops.
 
-### Key Diagnostics:
-- Battery health status and runtime verification.
-- Power adapter and charging port inspection.
-- Safe removal and eco-friendly disposal of swollen cells.
+### Available Spares:
+- **Laptop Batteries:** Grade-A replacement battery packs with certified charge cycle longevity.
+- **Display Screens:** High-grade Full HD, IPS, and OLED panels tested for zero dead pixels.
+- **Power Adapters:** High-efficiency regulated laptop chargers with surge protection.
+- **Internal Cooling Fans & Heatsinks:** OEM replacement cooling units for thermal stability.
 
 ### Service Details
-Tell us your device brand and model for battery availability and replacement estimates.`
+Tell us your laptop model for stock verification and instant spare quotation.`
   },
   {
-    name: 'Motherboard / Liquid Damage Repair',
+    name: 'Motherboard and Liquid Damage Repair — Chip-Level Repair',
     slug: 'motherboard-repair',
     icon: 'memory',
     subtitle: 'Professional Chip-Level Repair',
-    badge: 'Professional Chip-Level Repair',
+    badge: 'Chip-Level Repair',
     confirmed: true,
-    short: 'Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.',
+    short: 'Specialized micro-soldering, short-circuit trace repair on 19V power rails, ultrasonic liquid spill cleaning, PWM controller, and BGA rework.',
     long: `## Professional Chip-Level Motherboard & Liquid Damage Repair
 
 Our diagnostic bench features multimeters, optical inspection, and thermal diagnostic tools. We identify shorted capacitors, blown power ICs, and corroded traces to restore board operation.
@@ -86,13 +91,13 @@ Our diagnostic bench features multimeters, optical inspection, and thermal diagn
 Diagnosis and repair of motherboard faults, liquid damage, power issues, and other complex laptop hardware problems.`
   },
   {
-    name: 'Keyboard / Body Panel Replacement',
+    name: 'Keyboard and Body Panel Replacement — Quick Service',
     slug: 'laptop-keyboard-repair',
     icon: 'keyboard',
     subtitle: 'Quick Service',
     badge: 'Quick Service',
     confirmed: true,
-    short: 'Laptop keyboard replacement and body-panel repair or replacement, subject to model and spare-part availability.',
+    short: 'Laptop keyboard replacement, broken hinge reconstruction, top palmrest, base chassis, and body panel replacement subject to spare availability.',
     long: `## Keyboard & Body Panel Replacement
 
 Replacement keyboard assemblies, top upper cases, hinges, and body-panel repair or replacement, subject to model and spare-part availability.

@@ -201,15 +201,13 @@ router.post('/', rateLimiter({ maxRequests: 20 }), async (req, res) => {
     const savedBooking = await mutationService.saveBooking(bookingData);
 
     // Create persistent in-app notification
-    if (isDbConnected()) {
-      await Notification.create({
-        recipientRole: 'admin',
-        title: `New Repair Booking: ${tokenId}`,
-        message: `${finalName} booked ${bookingData.deviceType} service (${bookingData.serviceType}).`,
-        type: 'booking',
-        link: `/admin?tab=bookings&token=${tokenId}`,
-      }).catch(() => {});
-    }
+    await mutationService.saveNotification({
+      recipientRole: 'admin',
+      title: `New Repair Booking: ${tokenId}`,
+      message: `${finalName} booked ${bookingData.deviceType} service (${bookingData.serviceType}).`,
+      type: 'booking',
+      link: `/admin?tab=bookings&token=${tokenId}`,
+    }).catch(() => {});
 
     // Trigger dual email delivery asynchronously
     sendBookingConfirmation(savedBooking).catch((err) =>

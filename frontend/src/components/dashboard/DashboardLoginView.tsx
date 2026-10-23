@@ -121,7 +121,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
   // Initialize Google Identity Services
   useEffect(() => {
-    const defaultClientId = '645058859914-r1nbuclop92qh0pqs98nmrv4a43uq0bq.apps.googleusercontent.com';
+    const defaultClientId = '249391218695-d5d0rasj7hus822qpd5tcm20l2uobmdi.apps.googleusercontent.com';
     const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || defaultClientId;
     const clientId = rawClientId ? String(rawClientId).trim().replace(/^[\"\']|[\"\']$/g, '') : defaultClientId;
 

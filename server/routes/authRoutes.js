@@ -18,7 +18,10 @@ console.info(`=======================================================`);
 console.info(`🔒 Admin allowlist: ['${STRICT_ADMIN_EMAIL}']`);
 console.info(`=======================================================`);
 
-const googleOAuthClient = new google.auth.OAuth2(process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '');
+const googleOAuthClient = new google.auth.OAuth2(
+  process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
+  process.env.GOOGLE_CLIENT_SECRET || ''
+);
 
 /**
  * Provision default admin account on startup if absent

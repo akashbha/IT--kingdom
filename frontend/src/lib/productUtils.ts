@@ -71,7 +71,7 @@ export function mapSheetToProduct(
     brand: String(p.brand || cat).trim(),
     price: priceNum,
     mrp: p.mrp ? Number(p.mrp) || priceNum : priceNum,
-    condition: String(p.condition || 'Brand New'),
+    condition: String(p.condition || (/refurb/i.test(`${cat} ${name}`) ? 'Refurbished' : 'Brand New')),
     warranty: String(p.warranty || 'Warranty Included'),
     inStock: p.inStock !== undefined ? Boolean(p.inStock) : true,
     hubLocation: String(p.hubLocation || 'Bengaluru Central'),

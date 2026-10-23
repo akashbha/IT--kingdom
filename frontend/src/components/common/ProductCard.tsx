@@ -47,7 +47,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     !isAssembledDesktop &&
     (/refurb|refurbished/i.test(`${product.category || ''} ${product.condition || ''}`) ||
       (/laptop|monitor|ultrabook/i.test(`${product.category || ''} ${product.name || ''}`) &&
-        product.condition.includes('Refurbished')));
+        Boolean(product.condition && product.condition.includes('Refurbished'))));
   const shopAvailable = isShopConfigured();
   const externalShopUrl = buildShopUrl(
     `/products?search=${encodeURIComponent(product.name)}`,
@@ -73,10 +73,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             size="sm"
             className="text-[10px] font-bold shadow-2xs"
           >
-            {product.condition}
+            {product.condition || 'Brand New'}
           </Badge>
           <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 shadow-2xs">
-            {product.brand}
+            {product.brand || product.category || 'IT Kingdom'}
           </span>
         </div>
 
