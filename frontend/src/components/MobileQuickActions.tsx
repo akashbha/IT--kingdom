@@ -18,7 +18,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
-  const cleanWhatsApp = (settings.whatsapp || '').replace(/\D/g, '');
+  const cleanWhatsApp = (settings.whatsappNumber || settings.whatsapp || '').replace(/\D/g, '');
   const displayPhone = settings.phone || '';
 
   return (

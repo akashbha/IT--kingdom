@@ -23,6 +23,7 @@ if (!fs.existsSync(DATA_DIR)) {
 export const DEFAULT_SITE_SETTINGS = {
   phone: '9620969619',
   whatsapp: '9620969619',
+  whatsappNumber: '919620969619',
   hours: 'Mon–Sun · 10:00 AM–9:30 PM',
   address: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
   email: 'itkingdom.support.in@gmail.com',
@@ -75,6 +76,13 @@ class SettingsService {
     } catch (err) {
       console.warn('[SettingsService] Could not read fallback file from disk:', err.message);
     }
+  }
+
+  getWhatsAppNumber() {
+    const raw = this.cache.whatsappNumber || this.cache.whatsapp || '';
+    const clean = String(raw).replace(/\D/g, '');
+    if (!clean) return '';
+    return clean.startsWith('91') && clean.length === 12 ? clean : clean.length === 10 ? `91${clean}` : clean;
   }
 
   saveToDisk() {
@@ -176,3 +184,8 @@ class SettingsService {
 }
 
 export const settingsService = new SettingsService();
+
+export function getWhatsAppNumber() {
+  const num = settingsService.cache?.whatsappNumber || settingsService.cache?.whatsapp || '919620969619';
+  return String(num).replace(/\D/g, '');
+}

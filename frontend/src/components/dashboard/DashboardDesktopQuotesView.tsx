@@ -1,11 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import type { AdminDesktopQuote, DesktopQuoteStatus } from '../../types';
-import { adminSetDesktopQuoteStatus } from '../../services/sheetService';
+import { adminUpdateDesktopQuote } from '../../services/sheetService';
 import { DesktopQuotePdfView, QuotePdfData } from '../quote/DesktopQuotePdfView';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { SearchInput } from '../ui/input';
 import { Dialog, DialogHeader } from '../ui/dialog';
+import { useSettings } from '../../context/SettingsContext';
+import { resolveWhatsAppNumber, buildWhatsAppUrl } from '../../lib/content';
 import {
   Monitor,
   Search,
@@ -27,6 +29,11 @@ import {
   Calendar,
   Send,
   Eye,
+  IndianRupee,
+  Save,
+  Check,
+  X,
+  Share2,
 } from 'lucide-react';
 
 interface DashboardDesktopQuotesViewProps {
@@ -39,7 +46,6 @@ interface DashboardDesktopQuotesViewProps {
 const DESKTOP_QUOTE_STATUSES: DesktopQuoteStatus[] = [
   'New',
   'Under Review',
-  'Clarification Required',
   'Quotation Sent',
   'Approved',
   'Closed',
@@ -51,29 +57,69 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
   onRefresh,
   isRefreshing = false,
 }) => {
+  const { settings } = useSettings();
+  const configuredWhatsApp = resolveWhatsAppNumber(settings);
+
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string>('All');
   const [selectedUsage, setSelectedUsage] = useState<string>('All');
 
-  // Modal / Drawer state for viewing full specifications
+  // Modal / Drawer state
   const [inspectingQuote, setInspectingQuote] = useState<AdminDesktopQuote | null>(null);
   const [inspectingPdfMode, setInspectingPdfMode] = useState<boolean>(false);
 
-  // Status updating state
-  const [updatingRow, setUpdatingRow] = useState<number | null>(null);
-  const [notifyCustomerOnStatus, setNotifyCustomerOnStatus] = useState<boolean>(true);
-  const [actionSuccessMsg, setActionSuccessMsg] = useState<string>('');
-  const [actionErrorMsg, setActionErrorMsg] = useState<string>('');
+  // Drawer edit state
+  const [drawerStatus, setDrawerStatus] = useState<string>('New');
+  const [drawerEstimatedTotal, setDrawerEstimatedTotal] = useState<string>('');
+  const [drawerAdminNotes, setDrawerAdminNotes] = useState<string>('');
+  const [drawerPdfDriveUrl, setDrawerPdfDriveUrl] = useState<string>('');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [showWhatsAppTemplates, setShowWhatsAppTemplates] = useState<boolean>(false);
+
+  // 5.5-second status toast state
+  const [toastMessage, setToastMessage] = useState<string>('');
+  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const triggerToast = (message: string, type: 'success' | 'error' = 'success') => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    setToastMessage(message);
+    setToastType(type);
+    toastTimeoutRef.current = setTimeout(() => {
+      setToastMessage('');
+    }, 5500); // exactly 5.5 seconds
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
+
+  // Sync drawer state when inspecting quote changes
+  useEffect(() => {
+    if (inspectingQuote) {
+      setDrawerStatus(inspectingQuote.status || 'New');
+      setDrawerEstimatedTotal(
+        inspectingQuote.estimatedTotal !== undefined && inspectingQuote.estimatedTotal !== null
+          ? String(inspectingQuote.estimatedTotal)
+          : ''
+      );
+      setDrawerAdminNotes(inspectingQuote.adminNotes || '');
+      setDrawerPdfDriveUrl(inspectingQuote.pdfDriveUrl || '');
+      setShowWhatsAppTemplates(false);
+    }
+  }, [inspectingQuote]);
 
   // Filtered quotes
   const filteredQuotes = useMemo(() => {
     return quotes.filter((q) => {
-      const qRef = (q.ref || '').toLowerCase();
-      const qName = (q.name || '').toLowerCase();
+      const qRef = (q.quoteId || q.ref || '').toLowerCase();
+      const qName = (q.customerName || q.name || '').toLowerCase();
       const qPhone = (q.phone || '').toLowerCase();
       const qEmail = (q.email || '').toLowerCase();
-      const qCompany = (q.company || '').toLowerCase();
-      const qLoc = (q.location || '').toLowerCase();
+      const qCompany = (q.companyName || q.company || '').toLowerCase();
+      const qLoc = (q.location || q.area || '').toLowerCase();
       const query = searchQuery.toLowerCase().trim();
 
       const matchesSearch =
@@ -91,7 +137,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
 
       const matchesUsage =
         selectedUsage === 'All' ||
-        (q.primaryUsage || '').toLowerCase().includes(selectedUsage.toLowerCase());
+        (q.useCase || q.primaryUsage || '').toLowerCase().includes(selectedUsage.toLowerCase());
 
       return matchesSearch && matchesStatus && matchesUsage;
     });
@@ -103,46 +149,52 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
     const newCount = quotes.filter((q) => (q.status || 'New') === 'New').length;
     const reviewCount = quotes.filter((q) => q.status === 'Under Review').length;
     const sentCount = quotes.filter((q) => q.status === 'Quotation Sent').length;
-    const totalUnits = quotes.reduce((acc, q) => acc + (Number(q.quantity) || 1), 0);
+    const totalUnits = quotes.reduce((acc, q) => acc + (Number(q.quantity || q.qty) || 1), 0);
     return { total, newCount, reviewCount, sentCount, totalUnits };
   }, [quotes]);
 
-  const handleUpdateStatus = async (
-    quote: AdminDesktopQuote,
-    newStatus: string,
-    notify: boolean = notifyCustomerOnStatus
-  ) => {
-    if (!sessionToken || !quote.row) return;
+  const handleSaveDrawer = async (notify: boolean) => {
+    if (!inspectingQuote) return;
+    const targetRef = inspectingQuote.quoteId || inspectingQuote.ref || inspectingQuote.phone;
 
-    setUpdatingRow(quote.row);
-    setActionSuccessMsg('');
-    setActionErrorMsg('');
-
+    setIsSaving(true);
     try {
-      const res = await adminSetDesktopQuoteStatus(
-        sessionToken,
-        quote.row,
-        quote.phone,
-        newStatus,
-        notify
-      );
+      const totalNum = drawerEstimatedTotal.trim() !== '' ? Number(drawerEstimatedTotal) : null;
+      const res = await adminUpdateDesktopQuote(sessionToken, targetRef, {
+        status: drawerStatus,
+        estimatedTotal: totalNum,
+        adminNotes: drawerAdminNotes,
+        pdfDriveUrl: drawerPdfDriveUrl,
+        notify,
+      });
 
       if (res.ok) {
-        setActionSuccessMsg(
-          `Status for ${quote.ref} updated to "${newStatus}"${res.emailed ? ' and customer notified via email.' : '.'}`
-        );
+        const msg = notify
+          ? `Quote #${targetRef} updated to '${drawerStatus}' — customer notified`
+          : `Quote #${targetRef} updated as draft`;
+        triggerToast(msg, 'success');
         onRefresh();
-        if (inspectingQuote && inspectingQuote.row === quote.row) {
-          setInspectingQuote({ ...inspectingQuote, status: newStatus });
-        }
+
+        // Update local inspecting object
+        setInspectingQuote((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: drawerStatus,
+                estimatedTotal: totalNum,
+                adminNotes: drawerAdminNotes,
+                pdfDriveUrl: drawerPdfDriveUrl,
+              }
+            : null
+        );
       } else {
-        setActionErrorMsg(res.error || 'Failed to update quote status in Google Sheets.');
+        triggerToast(res.error || 'Failed to update quotation.', 'error');
       }
     } catch (err: any) {
-      console.error('Status update failed:', err);
-      setActionErrorMsg('Network error while persisting status update.');
+      console.error('Save quote error:', err);
+      triggerToast('Network error while saving quote.', 'error');
     } finally {
-      setUpdatingRow(null);
+      setIsSaving(false);
     }
   };
 
@@ -152,8 +204,6 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         return 'bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30';
       case 'Under Review':
         return 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
-      case 'Clarification Required':
-        return 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30';
       case 'Quotation Sent':
         return 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
       case 'Approved':
@@ -168,37 +218,75 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
   // Convert AdminDesktopQuote to printable QuotePdfData
   const getPdfData = (q: AdminDesktopQuote): QuotePdfData => {
     return {
-      ref: q.ref,
-      received: q.received,
+      ref: q.quoteId || q.ref,
+      received: q.received || q.time,
       status: q.status || 'New',
-      name: q.name,
+      name: q.customerName || q.name,
       phone: q.phone,
       email: q.email,
-      company: q.company,
-      location: q.location,
-      primaryUsage: q.primaryUsage,
-      configPref: q.configPref,
-      budget: q.budget,
-      quantity: q.quantity,
+      company: q.companyName || q.company,
+      location: q.location || q.area,
+      primaryUsage: q.useCase || q.primaryUsage,
+      configPref: q.configPref || 'Custom Component Specification',
+      budget: q.budgetRange || q.budget,
+      quantity: q.quantity || q.qty,
       cpu: q.cpu || 'Recommend best option',
-      motherboard: q.motherboard || 'Recommend compatible chipset',
+      motherboard: q.motherboard || q.mobo || 'Recommend compatible chipset',
       ram: q.ram,
-      primaryStorage: q.primaryStorage,
-      secondaryStorage: q.secondaryStorage,
+      primaryStorage: q.primaryStorage || q.ssd,
+      secondaryStorage: q.secondaryStorage || q.hdd,
       gpu: q.gpu,
       psu: q.psu,
-      cabinet: q.cabinet,
-      cooling: q.cooling,
+      cabinet: q.cabinet || q.case,
+      cooling: q.cooling || q.cooler,
       monitor: q.monitor,
       peripherals: q.peripherals,
-      connectivity: q.connectivity,
+      connectivity: q.connectivity || q.wifi,
       osSoftware: q.os,
       warranty: q.warranty,
       delivery: q.delivery,
-      requiredDate: q.requiredDate,
-      additionalNotes: q.additionalNotes,
-      gst: q.gst,
+      requiredDate: q.requiredDate || '',
+      additionalNotes: q.adminNotes ? `${q.additionalNotes || ''}\n\n[Technician Notes]: ${q.adminNotes}` : q.additionalNotes,
+      gst: q.gstin || q.gst,
     };
+  };
+
+  // WhatsApp Follow-up Message Templates
+  const getWhatsAppTemplates = (q: AdminDesktopQuote) => {
+    const name = q.customerName || q.name || 'Customer';
+    const ref = q.quoteId || q.ref;
+    const est = drawerEstimatedTotal || (q.estimatedTotal ? String(q.estimatedTotal) : q.budgetRange || q.budget);
+    const trackUrl = `${window.location.origin}/custom-desktop-quote/track/${ref}`;
+
+    return [
+      {
+        id: 'clarification',
+        label: '1. Ask for Clarification',
+        text: `Hi ${name}, this is IT Kingdom Bengaluru regarding your custom desktop quote request (${ref}). We would like to clarify a couple of details on your component preferences to give you the most accurate pricing and compatibility check. Could we speak for a few minutes?`,
+      },
+      {
+        id: 'revised',
+        label: '2. Send Revised Quote',
+        text: `Hi ${name}, your revised custom desktop quotation (${ref}) from IT Kingdom Bengaluru is ready! Total estimate: ₹${est}. You can review your build specifications and track live progress here: ${trackUrl}`,
+      },
+      {
+        id: 'approval',
+        label: '3. Ready for Approval',
+        text: `Hi ${name}, your custom desktop build specification (${ref}) has been finalized and is ready for your approval! Please review and confirm to begin assembly: ${trackUrl}`,
+      },
+      {
+        id: 'reminder',
+        label: '4. Payment Reminder',
+        text: `Hi ${name}, this is a gentle follow-up regarding your custom desktop order ${ref} from IT Kingdom Bengaluru. Please let us know if you need any adjustments or if you are ready to proceed with payment and build dispatch.`,
+      },
+    ];
+  };
+
+  const handleLaunchWhatsAppTemplate = (phone: string, text: string) => {
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+    const url = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setShowWhatsAppTemplates(false);
   };
 
   // If viewing printable PDF mode
@@ -216,18 +304,48 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
 
   return (
     <div className="space-y-6">
+      {/* 5.5-Second Persistent Toast Banner */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`p-4 rounded-xl border flex items-center justify-between gap-3 shadow-md transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${
+            toastType === 'success'
+              ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-200 dark:border-emerald-600/40 text-emerald-800 dark:text-emerald-200'
+              : 'bg-rose-50 dark:bg-rose-950/80 border-rose-200 dark:border-rose-600/40 text-rose-800 dark:text-rose-200'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            {toastType === 'success' ? (
+              <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <AlertCircle className="size-5 shrink-0 text-rose-600 dark:text-rose-400" />
+            )}
+            <span className="text-xs font-semibold">{toastMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage('')}
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 text-xs font-medium cursor-pointer"
+            aria-label="Dismiss toast"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+
       {/* Top Title & Refresh Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Monitor className="size-6 text-[#0059bb] dark:text-blue-400" />
-            <span>Assembled Desktop Quotes</span>
+            <span>Custom PC Quotes Workbench</span>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/20 text-[#0059bb] dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 font-mono font-bold">
               {quotes.length} Total
             </span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Customer-submitted PC specifications, custom rig enquiries, and bulk corporate fleets.
+            "Build Your Desktop" customer inquiries, atomic reference numbers, hardware specs, and pricing reviews.
           </p>
         </div>
 
@@ -261,7 +379,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
             New / Unreviewed
           </span>
           <span className="text-2xl font-bold font-mono text-[#0059bb] dark:text-blue-400">{stats.newCount}</span>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">Requires engineering review</span>
+          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">Requires parts checking</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] shadow-2xs space-y-1">
@@ -269,7 +387,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
             Under Review
           </span>
           <span className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">{stats.reviewCount}</span>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">Parts checking in progress</span>
+          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">Pricing &amp; quote in prep</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] shadow-2xs space-y-1">
@@ -281,46 +399,13 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         </div>
       </div>
 
-      {/* Action Banners */}
-      {actionSuccessMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <span>{actionSuccessMsg}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionSuccessMsg('')}
-            className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-white cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {actionErrorMsg && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
-            <span>{actionErrorMsg}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionErrorMsg('')}
-            className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-white cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
       {/* Filters & Search Toolbar */}
       <div className="p-4 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="w-full sm:w-80">
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by ref, customer, phone, company..."
+            placeholder="Search by quoteId, customer, phone..."
             className="bg-white dark:bg-[#071324] border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
           />
         </div>
@@ -351,36 +436,39 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
               onChange={(e) => setSelectedUsage(e.target.value)}
               className="bg-white dark:bg-[#071324] border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
             >
-              <option value="All" className="dark:bg-[#071324]">All Categories</option>
-              <option value="Office" className="dark:bg-[#071324]">Office &amp; Business</option>
+              <option value="All" className="dark:bg-[#071324]">All Use Cases</option>
               <option value="Gaming" className="dark:bg-[#071324]">Gaming</option>
-              <option value="CAD" className="dark:bg-[#071324]">CAD / Engineering / 3D</option>
-              <option value="Corporate" className="dark:bg-[#071324]">Corporate Bulk</option>
-              <option value="Programming" className="dark:bg-[#071324]">Programming</option>
+              <option value="4K Editing" className="dark:bg-[#071324]">4K Editing / Color Grading</option>
+              <option value="CAD" className="dark:bg-[#071324]">CAD / Revit / Engineering</option>
+              <option value="3D" className="dark:bg-[#071324]">3D Rendering / Blender</option>
+              <option value="Office" className="dark:bg-[#071324]">Office / Accounting</option>
+              <option value="AI" className="dark:bg-[#071324]">AI / Machine Learning</option>
+              <option value="Streaming" className="dark:bg-[#071324]">Streaming / Content Creation</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Quotes Table */}
+      {/* Aligned Quotes Table: quoteId, customerName, phone, useCase, budgetRange, status, updatedAt */}
       <div className="rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-[#071324] text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200/80 dark:border-[#1e2d42] uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-3.5 px-4">Quote Ref / Date</th>
-                <th className="py-3.5 px-4">Customer &amp; Contact</th>
-                <th className="py-3.5 px-4">Usage &amp; Budget</th>
-                <th className="py-3.5 px-4">Core Components</th>
-                <th className="py-3.5 px-4">Qty</th>
+                <th className="py-3.5 px-4">Quote ID</th>
+                <th className="py-3.5 px-4">Customer Name</th>
+                <th className="py-3.5 px-4">Phone</th>
+                <th className="py-3.5 px-4">Use Case</th>
+                <th className="py-3.5 px-4">Budget Range</th>
                 <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4">Updated At</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-[#1e2d42] text-slate-700 dark:text-slate-300">
               {filteredQuotes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 dark:text-slate-500">
                     <Monitor className="size-8 mx-auto mb-2 opacity-30" />
                     <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No desktop quote requests found</p>
                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
@@ -392,95 +480,100 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                 </tr>
               ) : (
                 filteredQuotes.map((q, idx) => {
-                  const isUpdating = updatingRow === q.row;
-                  const waUrl = `https://wa.me/91${(q.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
-                    `Hi ${q.name}, this is IT Kingdom Bengaluru regarding your custom desktop quote request (${q.ref}).`
+                  const qId = q.quoteId || q.ref;
+                  const cName = q.customerName || q.name;
+                  const uCase = q.useCase || q.primaryUsage;
+                  const bRange = q.budgetRange || q.budget;
+                  const upAt = q.updatedAt || q.received || q.time || '—';
+
+                  const cleanPhone = (q.phone || '').replace(/\D/g, '').slice(-10);
+                  const waUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(
+                    `Hi ${cName}, this is IT Kingdom Bengaluru regarding your custom desktop quote request (${qId}).`
                   )}`;
 
                   return (
                     <tr
-                      key={q.ref || idx}
+                      key={qId || idx}
                       className="hover:bg-slate-50/75 dark:hover:bg-slate-800/40 transition-colors group"
                     >
-                      {/* Ref & Date */}
+                      {/* Quote ID */}
                       <td className="py-3.5 px-4">
-                        <span className="font-mono font-bold text-[#0059bb] dark:text-blue-400 block">{q.ref}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                          <Clock className="size-3" />
-                          <span>{q.received}</span>
+                        <button
+                          type="button"
+                          onClick={() => setInspectingQuote(q)}
+                          className="font-mono font-bold text-[#0059bb] dark:text-blue-400 hover:underline cursor-pointer block"
+                        >
+                          {qId}
+                        </button>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          Qty: {q.quantity || q.qty || 1}
                         </span>
                       </td>
 
-                      {/* Customer */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-bold text-slate-900 dark:text-white block">{q.name}</span>
-                        <span className="text-slate-600 dark:text-slate-400 block">{q.phone}</span>
-                        {q.company ? (
-                          <span className="text-[11px] text-amber-700 dark:text-amber-300 font-medium flex items-center gap-1">
-                            <Building2 className="size-3" />
-                            <span>{q.company}</span>
+                      {/* Customer Name */}
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
+                        <span>{cName}</span>
+                        {(q.companyName || q.company) && (
+                          <span className="text-[10px] text-amber-700 dark:text-amber-400 block font-normal">
+                            {q.companyName || q.company}
                           </span>
-                        ) : (
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500">{q.location}</span>
                         )}
                       </td>
 
-                      {/* Usage & Budget */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200 block">{q.primaryUsage}</span>
-                        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                          {q.budget}
-                        </span>
+                      {/* Phone */}
+                      <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-300">
+                        {q.phone}
                       </td>
 
-                      {/* Components brief */}
-                      <td className="py-3.5 px-4 max-w-[200px] truncate">
-                        <span className="text-slate-800 dark:text-slate-300 font-medium block truncate">
-                          {q.cpu || 'CPU not specified'}
-                        </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                          {q.ram} | {q.primaryStorage}
-                        </span>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate">
-                          {q.gpu || 'Standard Graphics'}
-                        </span>
+                      {/* Use Case */}
+                      <td className="py-3.5 px-4">
+                        <span className="font-medium text-slate-800 dark:text-slate-200 block">{uCase}</span>
+                        {q.cpu && (
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate max-w-[150px]">
+                            {q.cpu}
+                          </span>
+                        )}
                       </td>
 
-                      {/* Quantity */}
+                      {/* Budget Range */}
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 font-mono font-bold text-xs">
-                          {q.quantity || 1}
+                        <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                          {bRange}
                         </span>
+                        {q.estimatedTotal ? (
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
+                            Est: ₹{Number(q.estimatedTotal).toLocaleString('en-IN')}
+                          </span>
+                        ) : null}
                       </td>
 
-                      {/* Status Dropdown */}
+                      {/* Status */}
                       <td className="py-3.5 px-4">
-                        <div className="relative inline-block">
-                          <select
-                            disabled={isUpdating}
-                            value={q.status || 'New'}
-                            onChange={(e) => handleUpdateStatus(q, e.target.value)}
-                            className={`text-[11px] font-bold rounded-lg px-2.5 py-1 border appearance-none pr-6 cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 ${getStatusBadgeVariant(
-                              q.status || 'New'
-                            )}`}
-                          >
-                            {DESKTOP_QUOTE_STATUSES.map((st) => (
-                              <option key={st} value={st} className="bg-white dark:bg-[#0b1c30] text-slate-800 dark:text-slate-200">
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="size-3 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
-                        </div>
+                        <Badge
+                          variant="surface"
+                          size="sm"
+                          className={`font-semibold cursor-pointer ${getStatusBadgeVariant(q.status || 'New')}`}
+                          onClick={() => setInspectingQuote(q)}
+                        >
+                          {q.status || 'New'}
+                        </Badge>
+                      </td>
+
+                      {/* Updated At */}
+                      <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                        <span className="flex items-center gap-1">
+                          <Clock className="size-3" />
+                          <span>{upAt}</span>
+                        </span>
                       </td>
 
                       {/* Actions */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* Inspect Full Specs Button */}
+                          {/* Inspect / Edit Drawer */}
                           <button
                             type="button"
-                            title="View Full Specifications"
+                            title="Open Workbench Drawer"
                             onClick={() => setInspectingQuote(q)}
                             className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:hover:bg-blue-600 text-slate-600 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
                           >
@@ -505,7 +598,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                             href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            title="Chat on WhatsApp"
+                            title="Quick WhatsApp message"
                             className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 dark:hover:text-white transition-colors cursor-pointer border border-emerald-200 dark:border-slate-700"
                           >
                             <MessageSquare className="size-3.5" />
@@ -530,208 +623,274 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         </div>
       </div>
 
-      {/* Detail Specification Inspection Modal */}
+      {/* ≤3-Step Detail & Action Drawer (Dialog) */}
       {inspectingQuote && !inspectingPdfMode && (
-        <Dialog isOpen={Boolean(inspectingQuote)} onClose={() => setInspectingQuote(null)} maxWidth="lg">
+        <Dialog isOpen={Boolean(inspectingQuote)} onClose={() => setInspectingQuote(null)} maxWidth="xl">
           <DialogHeader
             theme="navy"
-            title={`Desktop Quote — ${inspectingQuote.ref}`}
-            subtitle={`Submitted on ${inspectingQuote.received}`}
+            title={`Quote Workbench — ${inspectingQuote.quoteId || inspectingQuote.ref}`}
+            subtitle={`Customer: ${inspectingQuote.customerName || inspectingQuote.name} · Submitted: ${inspectingQuote.received || inspectingQuote.time}`}
             icon={<Cpu className="size-5 text-blue-400" />}
             onClose={() => setInspectingQuote(null)}
           />
 
           <div className="p-6 space-y-6 text-xs text-slate-700 dark:text-slate-300 max-h-[75vh] overflow-y-auto">
-            {/* Top Customer Info */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                  Customer
+            {/* Step 1: Customer & Hardware Overview */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <User className="size-3.5 text-blue-500" />
+                  <span>Step 1: Customer &amp; Build Requirement</span>
                 </span>
-                <span className="text-base font-bold text-slate-900 dark:text-white block">{inspectingQuote.name}</span>
-                <span className="text-slate-600 dark:text-slate-400">
-                  {inspectingQuote.phone} &nbsp;|&nbsp; {inspectingQuote.email || 'No email provided'}
+                <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                  Budget: {inspectingQuote.budgetRange || inspectingQuote.budget} · Qty: {inspectingQuote.quantity || inspectingQuote.qty || 1}
                 </span>
-                {inspectingQuote.company && (
-                  <p className="text-amber-700 dark:text-amber-300 font-medium mt-0.5">Company: {inspectingQuote.company}</p>
-                )}
-                <p className="text-slate-500 dark:text-slate-400 mt-0.5">Location: {inspectingQuote.location}</p>
-                {inspectingQuote.gst && (
-                  <p className="text-slate-500 dark:text-slate-400">GSTIN / Billing: {inspectingQuote.gst}</p>
-                )}
               </div>
 
-              <div className="sm:text-right">
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                  Current Status
-                </span>
-                <Badge
-                  variant="surface"
-                  size="default"
-                  className={`font-bold mt-1 ${getStatusBadgeVariant(inspectingQuote.status || 'New')}`}
-                >
-                  {inspectingQuote.status || 'New'}
-                </Badge>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2 font-mono">
-                  Units: <strong className="text-slate-900 dark:text-white">{inspectingQuote.quantity || 1}</strong>
-                </p>
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">
-                  Budget: {inspectingQuote.budget}
-                </p>
-              </div>
-            </div>
-
-            {/* Specification Grid */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 pb-2">
-                Hardware Specifications
-              </h4>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Primary Usage</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-bold">{inspectingQuote.primaryUsage}</span>
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-slate-500 font-medium">Customer:</span>{' '}
+                  <strong className="text-slate-900 dark:text-white">{inspectingQuote.customerName || inspectingQuote.name}</strong>
                 </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Config Preference</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.configPref}</span>
+                <div>
+                  <span className="text-slate-500 font-medium">Phone:</span>{' '}
+                  <strong className="font-mono text-slate-900 dark:text-white">{inspectingQuote.phone}</strong>
                 </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Processor (CPU)</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-bold">{inspectingQuote.cpu || 'Not specified'}</span>
+                <div>
+                  <span className="text-slate-500 font-medium">Email:</span>{' '}
+                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.email || '—'}</span>
                 </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Motherboard</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.motherboard || 'Recommend compatible'}</span>
+                <div>
+                  <span className="text-slate-500 font-medium">Location:</span>{' '}
+                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.location || inspectingQuote.area || 'Bengaluru'}</span>
                 </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">RAM (Memory)</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-bold">{inspectingQuote.ram}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Primary Storage</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-bold">{inspectingQuote.primaryStorage}</span>
-                </div>
-
-                {inspectingQuote.secondaryStorage && inspectingQuote.secondaryStorage !== 'None' && (
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                    <span className="text-slate-500 font-semibold block text-[11px]">Secondary Storage</span>
-                    <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.secondaryStorage}</span>
+                {(inspectingQuote.companyName || inspectingQuote.company) && (
+                  <div>
+                    <span className="text-slate-500 font-medium">Company:</span>{' '}
+                    <span className="text-amber-700 dark:text-amber-300">{inspectingQuote.companyName || inspectingQuote.company}</span>
                   </div>
                 )}
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Graphics (GPU)</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-bold">{inspectingQuote.gpu}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Power Supply (PSU)</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.psu}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Cabinet / Chassis</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.cabinet}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">CPU Cooling</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.cooling}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Monitor</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.monitor}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Peripherals</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.peripherals}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Connectivity</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.connectivity}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Operating System</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.os}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Warranty &amp; Delivery</span>
-                  <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.warranty} | {inspectingQuote.delivery}</span>
-                </div>
+                {(inspectingQuote.gstin || inspectingQuote.gst) && (
+                  <div>
+                    <span className="text-slate-500 font-medium">GSTIN:</span>{' '}
+                    <span className="font-mono text-slate-800 dark:text-slate-200">{inspectingQuote.gstin || inspectingQuote.gst}</span>
+                  </div>
+                )}
               </div>
 
-              {inspectingQuote.additionalNotes && (
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                  <span className="text-slate-500 font-semibold block text-[11px]">Additional Notes / BOM</span>
-                  <p className="text-slate-800 dark:text-slate-200 mt-1 whitespace-pre-wrap">{inspectingQuote.additionalNotes}</p>
+              {/* Hardware Spec Grid */}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold block">
+                  Requested Hardware Specification
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <span className="text-slate-500 block">Use Case</span>
+                    <strong className="text-slate-900 dark:text-white">{inspectingQuote.useCase || inspectingQuote.primaryUsage}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">CPU</span>
+                    <strong className="text-slate-900 dark:text-white">{inspectingQuote.cpu || 'Not specified'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Motherboard</span>
+                    <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.motherboard || inspectingQuote.mobo || 'Recommended'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">RAM</span>
+                    <strong className="text-slate-900 dark:text-white">{inspectingQuote.ram || 'Not specified'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Storage</span>
+                    <strong className="text-slate-900 dark:text-white">{inspectingQuote.primaryStorage || inspectingQuote.ssd || 'Not specified'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">GPU</span>
+                    <strong className="text-slate-900 dark:text-white">{inspectingQuote.gpu || 'Standard / Integrated'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">PSU</span>
+                    <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.psu || 'Recommended wattage'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Cabinet</span>
+                    <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.cabinet || inspectingQuote.case || 'Recommended'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Cooler</span>
+                    <span className="text-slate-800 dark:text-slate-200">{inspectingQuote.cooling || inspectingQuote.cooler || 'Stock / Air'}</span>
+                  </div>
                 </div>
-              )}
+
+                {(inspectingQuote.specialRequirements || inspectingQuote.additionalNotes || inspectingQuote.notes) && (
+                  <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px]">
+                    <span className="text-slate-500 block">Customer Special Requirements:</span>
+                    <p className="text-slate-800 dark:text-slate-200 italic mt-0.5">
+                      "{inspectingQuote.specialRequirements || inspectingQuote.additionalNotes || inspectingQuote.notes}"
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Quick Status Updater */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-              <span className="text-xs font-bold text-slate-900 dark:text-white block">Update Quotation Status</span>
-              <div className="flex flex-wrap items-center gap-2">
-                {DESKTOP_QUOTE_STATUSES.map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    disabled={updatingRow === inspectingQuote.row || inspectingQuote.status === st}
-                    onClick={() => handleUpdateStatus(inspectingQuote, st)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      inspectingQuote.status === st
-                        ? 'bg-[#0059bb] text-white shadow-xs'
-                        : 'bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
+            {/* Step 2: Workbench Editor (Status, Estimated Total, Admin Notes, PDF URL) */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <FileText className="size-3.5 text-blue-500" />
+                  <span>Step 2: Quotation Review &amp; Pricing Update</span>
+                </span>
+                <span className="text-[11px] text-slate-400">Underlying state auto-syncs to Sheets &amp; MongoDB</span>
               </div>
 
-              <label className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={notifyCustomerOnStatus}
-                  onChange={(e) => setNotifyCustomerOnStatus(e.target.checked)}
-                  className="rounded text-blue-500 cursor-pointer"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Status Selector */}
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Quotation Status
+                  </label>
+                  <select
+                    value={drawerStatus}
+                    onChange={(e) => setDrawerStatus(e.target.value)}
+                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  >
+                    {DESKTOP_QUOTE_STATUSES.map((st) => (
+                      <option key={st} value={st} className="dark:bg-[#071324]">
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Estimated Total */}
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Final Estimated Total (₹)
+                  </label>
+                  <div className="relative">
+                    <IndianRupee className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="number"
+                      value={drawerEstimatedTotal}
+                      onChange={(e) => setDrawerEstimatedTotal(e.target.value)}
+                      placeholder="e.g. 78500"
+                      className="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Technician / Admin Notes */}
+              <div>
+                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                  Technician / Engineer Notes &amp; BOM Adjustments
+                </label>
+                <textarea
+                  rows={3}
+                  value={drawerAdminNotes}
+                  onChange={(e) => setDrawerAdminNotes(e.target.value)}
+                  placeholder="Notes explaining compatibility check, recommended upgrades, warranty coverage, or delivery timeline..."
+                  className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <span>Send automated customer notification email on status change</span>
-              </label>
+              </div>
+
+              {/* PDF Drive URL (Optional) */}
+              <div>
+                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                  Quotation PDF Drive Link (Optional)
+                </label>
+                <input
+                  type="url"
+                  value={drawerPdfDriveUrl}
+                  onChange={(e) => setDrawerPdfDriveUrl(e.target.value)}
+                  placeholder="https://drive.google.com/file/d/..."
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Step 3: Dual Actions & WhatsApp Follow-up */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <Send className="size-3.5 text-blue-500" />
+                  <span>Step 3: Save &amp; Dispatch or WhatsApp Follow-up</span>
+                </span>
+              </div>
+
+              {/* WhatsApp Quick Follow-up Section */}
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-600/30 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <MessageSquare className="size-4" />
+                    <span>Contact Customer on WhatsApp</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowWhatsAppTemplates(!showWhatsAppTemplates)}
+                    className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <span>{showWhatsAppTemplates ? 'Hide Templates' : 'Choose 4 Quick Templates'}</span>
+                    <ChevronDown className={`size-3.5 transition-transform ${showWhatsAppTemplates ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
+
+                {showWhatsAppTemplates && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-emerald-200 dark:border-emerald-700/50">
+                    {getWhatsAppTemplates(inspectingQuote).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => handleLaunchWhatsAppTemplate(inspectingQuote.phone, t.text)}
+                        className="text-left p-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-100/50 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 text-xs transition-colors cursor-pointer"
+                      >
+                        <span className="font-bold text-emerald-800 dark:text-emerald-300 block mb-1">{t.label}</span>
+                        <p className="text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2">{t.text}</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Modal Footer */}
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setInspectingPdfMode(true)}
-              className="inline-flex items-center gap-1.5 bg-[#0059bb] hover:bg-[#004799] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-            >
-              <Printer className="size-3.5" />
-              <span>Print / Download PDF</span>
-            </button>
+          {/* Modal / Drawer Footer with Save Actions & Dynamic WhatsApp Number */}
+          <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Resolved WhatsApp Number from Settings */}
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span className="font-medium">Store WhatsApp:</span>
+              <strong className="font-mono text-emerald-600 dark:text-emerald-400">
+                +{configuredWhatsApp || 'Not configured'}
+              </strong>
+              <span className="text-[10px] text-slate-400">(SiteSettings)</span>
+            </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setInspectingQuote(null)}
-              className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              Close
-            </Button>
+            {/* Save Buttons */}
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isSaving}
+                onClick={() => handleSaveDrawer(false)}
+                className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              >
+                <Save className="size-3.5" />
+                <span>Save as Draft</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                disabled={isSaving}
+                onClick={() => handleSaveDrawer(true)}
+                className="flex items-center gap-1.5 bg-[#0059bb] hover:bg-[#004799] text-white shadow-xs cursor-pointer font-bold"
+              >
+                <Send className="size-3.5" />
+                <span>{isSaving ? 'Saving...' : 'Save & Notify Customer'}</span>
+              </Button>
+            </div>
           </div>
         </Dialog>
       )}

@@ -43,6 +43,7 @@ export interface PublicServiceItem {
 export interface SiteSettings {
   phone: string;
   whatsapp: string;
+  whatsappNumber?: string;
   hours: string;
   address: string;
   email: string;
@@ -113,6 +114,7 @@ export interface PublicProductItem {
 export const EMPTY_SETTINGS: SiteSettings = {
   phone: '9620969619',
   whatsapp: '9620969619',
+  whatsappNumber: '919620969619',
   hours: 'Mon–Sun · 10:00 AM–9:30 PM',
   address: '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
   email: 'itkingdom.support.in@gmail.com',
@@ -148,6 +150,27 @@ export const EMPTY_SETTINGS: SiteSettings = {
 };
 
 export const FALLBACK_SETTINGS: SiteSettings = { ...EMPTY_SETTINGS };
+
+export function resolveWhatsAppNumber(settings?: Partial<SiteSettings> | null): string {
+  if (!settings) return '';
+  const raw = settings.whatsappNumber || settings.whatsapp || '';
+  const clean = String(raw).replace(/\D/g, '');
+  if (!clean) return '';
+  if (clean.length === 10) return `91${clean}`;
+  return clean;
+}
+
+export function buildWhatsAppUrl(numberOrSettings?: string | Partial<SiteSettings> | null, prefilledText = ''): string {
+  let num = '';
+  if (typeof numberOrSettings === 'string') {
+    num = numberOrSettings.replace(/\D/g, '');
+    if (num.length === 10) num = `91${num}`;
+  } else {
+    num = resolveWhatsAppNumber(numberOrSettings);
+  }
+  if (!num) return '';
+  return `https://wa.me/${num}?text=${encodeURIComponent(prefilledText || '')}`;
+}
 
 export function getSheetUrl(): string {
   const url = import.meta.env.VITE_SHEET_URL;

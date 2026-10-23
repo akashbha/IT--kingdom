@@ -95,11 +95,12 @@ To send transactional emails from `itkingdom.support.in@gmail.com`:
 8. Paste into your `.env` without spaces:
    ```bash
    SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=587
+   SMTP_PORT=465
    SMTP_USER=itkingdom.support.in@gmail.com
    SMTP_PASS=abcdefghijklmnop
    SENDER_EMAIL=itkingdom.support.in@gmail.com
    ADMIN_EMAIL=itkingdom.support.in@gmail.com
+   # Note: SMTP_PORT=465 (SSL) is recommended for Gmail; 587 (TLS) is also supported.
    ```
 
 ### 4.2 Dual-Recipient Rule
@@ -138,3 +139,65 @@ If you want a secondary Apps Script webhook mirror:
 4. Set **Execute as**: `Me` and **Who has access**: `Anyone`.
 5. Copy the Web App URL and set in `.env` as `VITE_SHEET_URL`.
 The backend primarily writes via the Google Cloud Service Account; Apps Script serves as a secondary mirror.
+
+---
+
+## 7. Custom Desktop Configurator ("Build Your Desktop. Get the Right Quote.")
+
+### 7.1 Architecture & Flow
+1. **Frontend Wizard** (`/custom-desktop-quote`):
+   - 4-step progressive wizard (Step 1: About you, Step 2: Use case & budget, Step 3: Components [skippable], Step 4: Special notes & review).
+   - Form state managed in a pure reducer with automatic draft persistence to `sessionStorage` (`itk_desktop_quote_draft`).
+   - Clears `sessionStorage` automatically on successful submission.
+   - On submission, navigates to `/custom-desktop-quote/:quoteId` (with alias `/custom-desktop-quote/track/:quoteId`).
+2. **Sequential Reference Generation**:
+   - Strictly monotonic format: `PCQ-YYYYMM-XXXX` (e.g. `PCQ-202610-1001`).
+   - Managed via MongoDB / Memory atomic counters (`server/models/Counter.js`).
+3. **60-Second Idempotency / Deduplication**:
+   - Submissions matching the same customer phone and use case within 60 seconds return `200 OK` with `deduplicated: true` and the existing document, preventing accidental double-clicking or double emails.
+4. **Public Tracking & Confirmation**:
+   - `GET /api/desktop-quotes/track/:quoteId` is public (case-insensitive) and exposes full specifications, technician notes, pricing, and live status timeline.
+5. **Dual Transactional Email Alerts**:
+   - Customer receives build confirmation with clickable reference card and deep link.
+   - Central owner receives copy with customer details, component breakdown, and direct admin workbench link.
+6. **Admin Workbench**:
+   - Located in `/admin?tab=desktop-quotes`.
+   - Table aligned: `quoteId`, `customerName`, `phone`, `useCase`, `budgetRange`, `status`, `updatedAt`.
+   - Inspection drawer supports reviewing full hardware BOM, updating status, setting `estimatedTotal`, typing technician notes, persisting `pdfDriveUrl`, and choosing between **"Save & Notify Customer"** and **"Save as Draft"**.
+   - Triggers a 5.5-second confirmation toast on update.
+
+---
+
+## 8. Dynamic WhatsApp Integration (`whatsappNumber`)
+
+### 8.1 Configuration in SiteSettings
+The WhatsApp number is stored in `SiteSettings` under the key `whatsappNumber` (E.164 format, e.g. `919620969619`).
+- **Dynamic updates**: When the admin changes the number in `/admin?tab=settings`, all 8 frontend touchpoints update immediately without redeploying code.
+- **Clean suppression**: If `whatsappNumber` is empty, WhatsApp buttons and deep links hide cleanly without breaking UI layout.
+
+### 8.2 Deep Link Structure
+All WhatsApp touchpoints generate deep links using standard format:
+```
+https://wa.me/<E.164-clean-number>?text=<URL-encoded-message>
+```
+
+### 8.3 The 8 WhatsApp Touchpoints
+1. **Floating WhatsApp Button**: Global floating button bottom-right (hidden on `/admin` and hidden if number empty).
+2. **Desktop Quote Confirmation Screen**: Primary CTA "Chat with Assembly Team on WhatsApp".
+3. **Reference Card One-Click Action**: "Copy ID & Open WhatsApp".
+4. **Transactional Email CTAs**: "Reply on WhatsApp" deep link button in quote receipts and status update emails.
+5. **Public Tracker Help Banner**: "Need help or parts consultation? Chat on WhatsApp".
+6. **Admin Workbench Drawer**: "Contact Customer on WhatsApp" with 4 quick templates.
+7. **Contact Screen & Error Fallback**: Direct WhatsApp support card and error recovery action.
+8. **Footer Helpline**: Store WhatsApp contact link.
+
+### 8.4 Admin 4 Quick Follow-Up Templates
+The admin workbench provides 4 one-click WhatsApp message templates:
+1. **Ask for Clarification**:
+   `Hi {customerName}, this is IT Kingdom Bengaluru regarding your custom desktop quote request ({quoteId}). We would like to clarify a couple of details on your component preferences to give you the most accurate pricing and compatibility check. Could we speak for a few minutes?`
+2. **Send Revised Quote**:
+   `Hi {customerName}, your revised custom desktop quotation ({quoteId}) from IT Kingdom Bengaluru is ready! Total estimate: ₹{estimatedTotal}. You can review your build specifications and track live progress here: https://itkingdom.in/custom-desktop-quote/track/{quoteId}`
+3. **Ready for Approval**:
+   `Hi {customerName}, your custom desktop build specification ({quoteId}) has been finalized and is ready for your approval! Please review and confirm to begin assembly: https://itkingdom.in/custom-desktop-quote/track/{quoteId}`
+4. **Payment Reminder**:
+   `Hi {customerName}, this is a gentle follow-up regarding your custom desktop order {quoteId} from IT Kingdom Bengaluru. Please let us know if you need any adjustments or if you are ready to proceed with payment and build dispatch.`

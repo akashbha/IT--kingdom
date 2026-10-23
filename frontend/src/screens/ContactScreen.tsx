@@ -21,7 +21,7 @@ import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Phone, MessageCircle, Send, CheckCircle2, AlertCircle, Building2, MapPin, ArrowRight } from 'lucide-react';
 import { Icon3D } from '../components/icons3d';
-import { getGoogleMapsUrl } from '../lib/content';
+import { getGoogleMapsUrl, resolveWhatsAppNumber } from '../lib/content';
 import { TextEffect } from '../components/ui/text-effect';
 import { AnimatedGroup } from '../components/ui/animated-group';
 import { InView } from '../components/ui/in-view';
@@ -34,6 +34,7 @@ interface ContactScreenProps {
 
 export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) => {
   const { settings } = useSettings();
+  const whatsappNumber = resolveWhatsAppNumber(settings);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -226,7 +227,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             </Spotlight>
           )}
 
-          {settings.whatsapp && (
+          {whatsappNumber && (
             <Spotlight
               fill="#0059bb"
               size={180}
@@ -242,16 +243,16 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 </div>
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                   <a
-                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                       'Hi IT Kingdom, I need assistance with a repair / enquiry.'
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick('contact_screen_top_card')}
-                    className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1.5 bg-[#25D366] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-600 transition-colors shadow-xs min-h-[44px]"
                   >
                     <MessageCircle className="size-4" />
-                    <span>Chat: {settings.whatsapp}</span>
+                    <span>Chat: +{whatsappNumber}</span>
                   </a>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Fast Response Under 10 Mins</div>
                 </div>
@@ -326,15 +327,15 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                   Your message has been dispatched to our tech desk. An engineer will call {phone} shortly.
                 </p>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
-                  {settings.whatsapp && (
+                  {whatsappNumber && (
                     <a
-                      href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                         `Hi IT Kingdom, I have submitted an inquiry with reference ${leadRef} regarding ${inquiryType}.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackWhatsAppClick('contact_form_success', leadRef)}
-                      className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-xs min-h-[44px]"
                     >
                       <MessageCircle className="size-4" />
                       <span>Connect on WhatsApp Now</span>
@@ -377,18 +378,18 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                           <AlertCircle className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
                           <span>{errorMessage}</span>
                         </div>
-                        {settings.whatsapp && (
+                        {whatsappNumber && (
                           <div>
                             <a
-                              href={getWhatsAppFallbackUrl(
+                              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                                 `Hi IT Kingdom, I had an error submitting inquiry (${name}, ${phone}): ${errorMessage}`
-                              )}
+                              )}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
+                              className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold min-h-[44px]"
                             >
                               <MessageCircle className="size-3.5" />
-                              <span>Send to WhatsApp ({settings.whatsapp}) instead →</span>
+                              <span>Send to WhatsApp (+{whatsappNumber}) instead →</span>
                             </a>
                           </div>
                         )}

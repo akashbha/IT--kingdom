@@ -37,15 +37,18 @@ const DesktopQuoteSchema = new mongoose.Schema(
     },
     useCase: {
       type: String,
-      default: '',
+      default: 'General Office & Multitasking',
+      trim: true,
     },
     budgetTier: {
       type: String,
       default: '',
+      trim: true,
     },
     budgetRange: {
       type: String,
       default: '',
+      trim: true,
     },
     quantity: {
       type: Number,
@@ -72,10 +75,12 @@ const DesktopQuoteSchema = new mongoose.Schema(
     specialRequirements: {
       type: String,
       default: '',
+      trim: true,
     },
     gstin: {
       type: String,
       default: '',
+      trim: true,
     },
     status: {
       type: String,
@@ -85,14 +90,30 @@ const DesktopQuoteSchema = new mongoose.Schema(
     },
     estimatedTotal: {
       type: Number,
-      default: 0,
+      default: null,
     },
     adminNotes: {
       type: String,
       default: '',
+      trim: true,
     },
+    pdfDriveUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    history: [
+      {
+        status: { type: String, required: true },
+        at: { type: Date, default: Date.now },
+        by: { type: String, default: 'customer' },
+        note: { type: String, default: '' },
+      },
+    ],
   },
   { timestamps: true }
 );
+
+DesktopQuoteSchema.index({ phone: 1, createdAt: -1 });
 
 export const DesktopQuote = mongoose.models.DesktopQuote || mongoose.model('DesktopQuote', DesktopQuoteSchema);

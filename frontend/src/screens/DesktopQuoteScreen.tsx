@@ -295,13 +295,9 @@ export const DesktopQuoteScreen: React.FC = () => {
     try {
       let refNumber = `PCQ-${new Date().getDate().toString().padStart(2, '0')}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      if (isSheetConnected()) {
-        const res = await submitDesktopQuote(payload);
-        if (res.ok) {
-          if (res.ref) refNumber = res.ref;
-        } else {
-          console.warn('Backend returned non-ok result:', res.error);
-        }
+      const res = await submitDesktopQuote(payload);
+      if (res.ok && res.ref) {
+        refNumber = res.ref;
       }
 
       setQuoteRef(refNumber);
@@ -357,7 +353,7 @@ export const DesktopQuoteScreen: React.FC = () => {
     setQuoteRef('');
   };
 
-  const whatsappPhone = settings.whatsapp || '919620969619';
+  const whatsappPhone = (settings.whatsappNumber || settings.whatsapp || '919620969619').replace(/\D/g, '');
   const whatsappUrl = quoteRef
     ? getWhatsAppFallbackUrl(
         whatsappPhone,

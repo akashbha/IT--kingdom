@@ -10,6 +10,9 @@
  * resilient offline retry queueing.
  */
 
+import dotenv from 'dotenv';
+dotenv.config();
+
 import { google } from 'googleapis';
 import { sheetQueue } from './sheetQueue.js';
 
@@ -449,6 +452,7 @@ export async function fullSync() {
   console.info('✅ [SheetService] Full push sync completed successfully.');
   return {
     success: true,
+    sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',
     syncedCounts: {
       bookings: bookings.length,
       quotes: quotes.length,
@@ -513,6 +517,7 @@ export async function testSheetSync() {
   const writeRes = await upsertRow('Bookings', testKey, testObj);
   return {
     success: writeRes.success,
+    sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',
     testKey,
     writeResult: writeRes,
     timestamp: new Date().toISOString(),
@@ -525,6 +530,7 @@ export async function testSheetSync() {
 export function getSyncStatus() {
   return {
     success: true,
+    tabs: Object.keys(SHEET_TABS),
     lastSync: syncState.lastSync,
     activeMode: syncState.activeMode,
     sheetId: process.env.GOOGLE_SHEET_ID || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w',

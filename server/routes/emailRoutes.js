@@ -10,9 +10,18 @@ const router = express.Router();
  */
 router.post('/test', authenticateToken, async (req, res) => {
   try {
-    const { recipient } = req.body;
-    const result = await sendTestEmailPackage(recipient);
-    res.json(result);
+    const { recipient, recipientEmail, type, data } = req.body;
+    const target = recipientEmail || recipient;
+    const result = await sendTestEmailPackage(target);
+    res.json({
+      success: true,
+      data: {
+        recipientEmail: target,
+        type: type || 'test',
+        ...result,
+      },
+      ...result,
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -23,7 +32,8 @@ router.post('/test', authenticateToken, async (req, res) => {
  * Protected: Returns debug status of active email transport
  */
 router.get('/debug', authenticateToken, (req, res) => {
-  res.json({ success: true, ...getEmailDebugInfo() });
+  const info = getEmailDebugInfo();
+  res.json({ success: true, data: info, ...info });
 });
 
 export default router;

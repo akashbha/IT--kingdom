@@ -445,6 +445,23 @@ export interface AdminDesktopQuote {
   pdfStatus?: string;
   adminNotified?: string;
   customerNotified?: string;
+
+  // Extended schema alignment
+  quoteId?: string;
+  customerName?: string;
+  companyName?: string;
+  useCase?: string;
+  budgetTier?: string;
+  budgetRange?: string;
+  specialRequirements?: string;
+  gstin?: string;
+  estimatedTotal?: number | null;
+  adminNotes?: string;
+  pdfDriveUrl?: string;
+  updatedAt?: string;
+  createdAt?: string;
+  history?: Array<{ status: string; at: string | Date; by: string; note?: string }>;
+  components?: Record<string, string>;
 }
 
 export type { SiteSettings } from '../lib/content';

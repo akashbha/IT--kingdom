@@ -349,6 +349,7 @@ router.patch('/admin/:id', authenticateToken, async (req, res) => {
     return res.json({
       success: true,
       booking: updatedBooking,
+      data: updatedBooking,
     });
   } catch (err) {
     console.error('Update booking error:', err);
@@ -362,38 +363,78 @@ router.patch('/admin/:id', authenticateToken, async (req, res) => {
  */
 router.post('/bench-jobs', authenticateToken, async (req, res) => {
   try {
-    const { bookingId, technicianEmail, benchNotes, stage } = req.body;
+    const {
+      bookingId,
+      technicianEmail,
+      benchNotes,
+      stage,
+      customerName,
+      phone,
+      deviceType,
+      brandModel,
+      problemDescription,
+      serviceTier,
+      estimatedCost,
+      technician,
+    } = req.body;
 
-    if (!bookingId) {
-      return res.status(400).json({ success: false, error: 'bookingId is required' });
-    }
-
-    const cleanId = String(bookingId).trim();
+    const cleanId = bookingId ? String(bookingId).trim() : '';
     let booking = null;
 
-    if (isDbConnected()) {
-      if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
-        booking = await Booking.findById(cleanId);
-      }
-      if (!booking) {
-        booking = await Booking.findOne({
-          $or: [
-            { tokenId: cleanId.toUpperCase() },
-            { phone: cleanId },
-          ],
-        });
-      }
-    } else {
-      for (const [k, v] of memoryStore.bookings.entries()) {
-        if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId || v.phone === cleanId) {
-          booking = v;
-          break;
+    if (cleanId) {
+      if (isDbConnected()) {
+        if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
+          booking = await Booking.findById(cleanId);
+        }
+        if (!booking) {
+          booking = await Booking.findOne({
+            $or: [
+              { tokenId: cleanId.toUpperCase() },
+              { phone: cleanId },
+            ],
+          });
+        }
+      } else {
+        for (const [k, v] of memoryStore.bookings.entries()) {
+          if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId || v.phone === cleanId) {
+            booking = v;
+            break;
+          }
         }
       }
     }
 
     if (!booking) {
-      return res.status(404).json({ success: false, error: `Booking ${cleanId} not found` });
+      const generatedToken = await generateTokenId();
+      booking = await mutationService.saveBooking({
+        tokenId: generatedToken,
+        customerName: customerName || 'Walk-in Customer',
+        phone: phone || '9999999999',
+        email: req.body.email || 'itkingdom.support.in@gmail.com',
+        deviceType: deviceType || 'Laptop',
+        brandModel: brandModel || 'Custom Device',
+        serviceType: serviceTier || 'Workshop Drop-off',
+        issueDescription: problemDescription || 'Bench Diagnostic',
+        estimatedCost: estimatedCost || 0,
+        technicianNotes: benchNotes || '',
+        status: stage || 'Under Inspection',
+        history: [{
+          status: stage || 'Under Inspection',
+          timestamp: new Date(),
+          updatedBy: technician || technicianEmail || req.user?.email || 'Bench Technician',
+          note: benchNotes || 'Bench intake registered'
+        }],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      return res.status(201).json({
+        ok: true,
+        success: true,
+        data: booking,
+        booking,
+        ref: booking.tokenId,
+        stage: booking.status,
+      });
     }
 
     const oldStatus = booking.status;
@@ -455,7 +496,7 @@ router.get('/bench-jobs', authenticateToken, async (req, res) => {
       history: b.history || [],
     }));
 
-    res.json({ success: true, ok: true, jobs });
+    res.json({ success: true, ok: true, jobs, data: jobs });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

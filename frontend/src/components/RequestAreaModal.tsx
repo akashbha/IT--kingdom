@@ -14,7 +14,8 @@ import {
   Home,
   MessageSquare,
 } from 'lucide-react';
-import { fetchServices } from '../lib/content';
+import { fetchServices, resolveWhatsAppNumber } from '../lib/content';
+import { useSettings } from '../context/SettingsContext';
 import {
   isValidIndianMobile,
   submitServiceAreaRequest,
@@ -72,6 +73,8 @@ export const RequestAreaModal: React.FC<RequestAreaModalProps> = ({
   onClose,
   defaultArea = '',
 }) => {
+  const { settings } = useSettings();
+  const whatsappNumber = resolveWhatsAppNumber(settings);
   const formId = useId();
 
   // Form fields
@@ -287,17 +290,19 @@ export const RequestAreaModal: React.FC<RequestAreaModalProps> = ({
               >
                 Close
               </button>
-              <a
-                href={`https://wa.me/919620969619?text=${encodeURIComponent(
-                  `Hello IT Kingdom, I submitted a service area request for ${submittedData?.area || 'my area'} (PIN: ${submittedData?.pincode || ''}). Could you check technician availability?`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <MessageSquare className="size-4" />
-                <span>Message on WhatsApp</span>
-              </a>
+              {whatsappNumber && (
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                    `Hello IT Kingdom, I submitted a service area request for ${submittedData?.area || 'my area'} (PIN: ${submittedData?.pincode || ''}). Could you check technician availability?`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px]"
+                >
+                  <MessageSquare className="size-4" />
+                  <span>Message on WhatsApp</span>
+                </a>
+              )}
             </div>
           </div>
         ) : (

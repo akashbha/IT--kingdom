@@ -14,6 +14,7 @@ export const memoryStore = {
   leads: new Map(),
   notifications: new Map(),
   settings: new Map(),
+  counters: new Map(),
   auditLogs: [],
 };
 

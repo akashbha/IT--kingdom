@@ -965,40 +965,84 @@ export async function adminList(session: string): Promise<AdminListResponse> {
         problem: b.issueDescription || '',
       }));
 
-      const desktopQuotes: AdminDesktopQuote[] = (qData.items || []).map((q: any, idx: number) => ({
-        row: idx + 2,
-        time: new Date(q.createdAt).toLocaleDateString('en-IN'),
-        status: q.status || 'New',
-        ref: q.quoteId,
-        name: q.customerName,
-        phone: q.phone,
-        email: q.email,
-        company: q.companyName || '',
-        area: q.location || '',
-        useCase: q.useCase || '',
-        tier: q.budgetTier || '',
-        budget: q.budgetRange || '',
-        qty: String(q.quantity || 1),
-        cpu: q.components?.cpu || '',
-        mobo: q.components?.motherboard || '',
-        ram: q.components?.ram || '',
-        ssd: q.components?.storage || '',
-        hdd: q.components?.secondaryStorage || '',
-        gpu: q.components?.gpu || '',
-        psu: q.components?.psu || '',
-        case: q.components?.cabinet || '',
-        cooler: q.components?.cooler || '',
-        monitor: q.components?.monitor || '',
-        peripherals: q.components?.peripherals || '',
-        wifi: q.components?.networking || '',
-        os: q.components?.os || '',
-        office: q.components?.productivity || '',
-        warranty: q.components?.warrantyCare || '',
-        delivery: q.components?.fulfillment || '',
-        targetDate: '',
-        notes: q.specialRequirements || '',
-        gst: q.gstin || '',
-      }));
+      const desktopQuotes: AdminDesktopQuote[] = (qData.items || []).map((q: any, idx: number) => {
+        const receivedFormatted = q.createdAt
+          ? new Date(q.createdAt).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            })
+          : '';
+        const updatedFormatted = q.updatedAt
+          ? new Date(q.updatedAt).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : receivedFormatted;
+
+        return {
+          row: idx + 2,
+          ref: q.quoteId || `PCQ-${idx}`,
+          quoteId: q.quoteId || `PCQ-${idx}`,
+          received: receivedFormatted,
+          time: receivedFormatted,
+          updatedAt: updatedFormatted,
+          createdAt: q.createdAt || '',
+          status: q.status || 'New',
+          name: q.customerName || '',
+          customerName: q.customerName || '',
+          phone: q.phone || '',
+          email: q.email || '',
+          company: q.companyName || '',
+          companyName: q.companyName || '',
+          location: q.location || 'Bengaluru',
+          area: q.location || 'Bengaluru',
+          useCase: q.useCase || '',
+          primaryUsage: q.useCase || '',
+          tier: q.budgetTier || '',
+          budgetTier: q.budgetTier || '',
+          budget: q.budgetRange || '',
+          budgetRange: q.budgetRange || '',
+          quantity: q.quantity || 1,
+          qty: String(q.quantity || 1),
+          cpu: q.components?.cpu || '',
+          motherboard: q.components?.motherboard || '',
+          mobo: q.components?.motherboard || '',
+          ram: q.components?.ram || '',
+          primaryStorage: q.components?.storage || '',
+          ssd: q.components?.storage || '',
+          secondaryStorage: q.components?.secondaryStorage || '',
+          hdd: q.components?.secondaryStorage || '',
+          gpu: q.components?.gpu || '',
+          psu: q.components?.psu || '',
+          cabinet: q.components?.cabinet || '',
+          case: q.components?.cabinet || '',
+          cooling: q.components?.cooler || '',
+          cooler: q.components?.cooler || '',
+          monitor: q.components?.monitor || '',
+          peripherals: q.components?.peripherals || '',
+          connectivity: q.components?.networking || '',
+          wifi: q.components?.networking || '',
+          os: q.components?.os || '',
+          office: q.components?.productivity || '',
+          warranty: q.components?.warrantyCare || '',
+          delivery: q.components?.fulfillment || '',
+          requiredDate: '',
+          additionalNotes: q.specialRequirements || '',
+          notes: q.specialRequirements || '',
+          specialRequirements: q.specialRequirements || '',
+          gst: q.gstin || '',
+          gstin: q.gstin || '',
+          estimatedTotal: q.estimatedTotal !== undefined ? q.estimatedTotal : null,
+          adminNotes: q.adminNotes || '',
+          pdfDriveUrl: q.pdfDriveUrl || '',
+          history: q.history || [],
+          components: q.components || {},
+        };
+      });
 
       const leads: AdminLead[] = (lData.items || []).map((l: any, idx: number) => ({
         row: idx + 2,
@@ -1180,14 +1224,57 @@ export async function adminSetOrderStatus(
 }
 
 
+export async function adminUpdateDesktopQuote(
+  session: string,
+  quoteRef: string,
+  updates: {
+    status?: string;
+    estimatedTotal?: number | null;
+    adminNotes?: string;
+    pdfDriveUrl?: string;
+    notify?: boolean;
+  }
+): Promise<{ ok: boolean; data?: any; error?: string }> {
+  try {
+    const res = await fetch(`/api/desktop-quotes/admin/${encodeURIComponent(quoteRef)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session}`,
+      },
+      body: JSON.stringify(updates),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      return { ok: true, data: data.data || data.quote };
+    }
+    return { ok: false, error: data.error || 'Failed to update desktop quote' };
+  } catch (err: any) {
+    return { ok: false, error: err.message || 'Network error updating desktop quote' };
+  }
+}
+
 export async function adminSetDesktopQuoteStatus(
   session: string,
-  row: number,
+  rowOrRef: number | string,
   phone: string,
   status: string,
   notify = false
 ): Promise<{ ok: boolean; emailed?: boolean; reason?: string; error?: string }> {
-  return adminSetStatus(session, 'Desktop Quotes', row, phone, status, notify);
+  const quoteRef = typeof rowOrRef === 'string' ? rowOrRef : phone;
+  const directRes = await adminUpdateDesktopQuote(session, quoteRef, { status, notify });
+  if (directRes.ok) {
+    return { ok: true, emailed: notify };
+  }
+  return adminSetStatus(
+    session,
+    'Desktop Quotes',
+    typeof rowOrRef === 'number' ? rowOrRef : 2,
+    phone,
+    status,
+    notify,
+    typeof rowOrRef === 'string' ? rowOrRef : undefined
+  );
 }
 
 export async function adminSeedDemoDesktopProducts(

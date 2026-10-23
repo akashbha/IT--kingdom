@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { trackRepair, TrackResult } from '../services/sheetService';
+import { useSettings } from '../context/SettingsContext';
+import { resolveWhatsAppNumber } from '../lib/content';
 
 interface TrackScreenProps {
   onOpenBooking?: () => void;
 }
 
 export const TrackScreen: React.FC<TrackScreenProps> = ({ onOpenBooking }) => {
+  const { settings } = useSettings();
+  const whatsappNumber = resolveWhatsAppNumber(settings);
   const { tokenId: urlTokenId } = useParams<{ tokenId?: string }>();
   const navigate = useNavigate();
 
@@ -410,18 +414,20 @@ export const TrackScreen: React.FC<TrackScreenProps> = ({ onOpenBooking }) => {
             </div>
 
             {/* Assistance Footer */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-              <span>Need help or parts consultation? WhatsApp us at +91 9620969619</span>
-              <a
-                href={`https://wa.me/919620969619?text=${encodeURIComponent(`Hi IT Kingdom, regarding repair token ${trackData.tokenId}:`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0059bb] dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1"
-              >
-                <span>Chat with Bench Technician</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
+            {whatsappNumber && (
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+                <span>Need help or parts consultation? WhatsApp us at +{whatsappNumber}</span>
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi IT Kingdom, regarding repair token ${trackData.tokenId}:`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0059bb] dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1 min-h-[44px]"
+                >
+                  <span>Chat with Bench Technician</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
           </div>
         )}
       </div>

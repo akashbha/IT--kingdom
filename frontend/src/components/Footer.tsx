@@ -9,7 +9,7 @@ import {
 } from '../lib/analytics';
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
-import { fetchServices, getGoogleMapsUrl } from '../lib/content';
+import { fetchServices, getGoogleMapsUrl, resolveWhatsAppNumber } from '../lib/content';
 import { Facebook, Instagram, Linkedin, Youtube, Twitter } from 'lucide-react';
 
 interface FooterProps {
@@ -72,22 +72,26 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                   </a>
                 </div>
               )}
-              {settings.whatsapp && (
-                <div className="flex items-start gap-2 group">
-                  <Icon name="chat" className="text-[18px] text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
-                  <a
-                    className="hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
-                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      'Hi IT Kingdom, I have a repair/quotation query.'
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick('footer_contact_list')}
-                  >
-                    WhatsApp: {settings.whatsapp}
-                  </a>
-                </div>
-              )}
+              {(() => {
+                const whatsappNumber = resolveWhatsAppNumber(settings);
+                if (!whatsappNumber) return null;
+                return (
+                  <div className="flex items-start gap-2 group">
+                    <Icon name="chat" className="text-[18px] text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                    <a
+                      className="hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors inline-flex items-center min-h-[44px]"
+                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                        'Hi IT Kingdom, I have a repair/quotation query.'
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackWhatsAppClick('footer_contact_list')}
+                    >
+                      WhatsApp: +{whatsappNumber}
+                    </a>
+                  </div>
+                );
+              })()}
               {settings.email && (
                 <div className="flex items-start gap-2 group">
                   <Icon name="mail" className="text-[18px] text-[#0059bb] dark:text-blue-400 shrink-0 group-hover:scale-110 transition-transform" />
