@@ -93,12 +93,28 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
   // Local enriched metadata if available
   const localEnrichment = null;
 
-  // Extract Table of Contents from body markdown
+  // Extract Table of Contents from body markdown or html
   const tableOfContents = useMemo(() => {
     if (!post?.body) return [];
-    const lines = post.body.split('\n');
     const headings: { id: string; text: string; level: number }[] = [];
 
+    // Check if body contains HTML tags
+    if (/<[a-z][\s\S]*>/i.test(post.body)) {
+      const regex = /<h([23])(?:\s+id=["']([^"']+)["'])?[^>]*>(.*?)<\/h\1>/gi;
+      let match;
+      while ((match = regex.exec(post.body)) !== null) {
+        const level = parseInt(match[1], 10);
+        const text = match[3].replace(/<[^>]+>/g, '').trim();
+        const id = match[2] || text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+        if (text) {
+          headings.push({ id, text, level });
+        }
+      }
+      if (headings.length > 0) return headings;
+    }
+
+    // Otherwise Markdown lines
+    const lines = post.body.split('\n');
     lines.forEach((line) => {
       const match = line.match(/^(#{2,3})\s+(.*)$/);
       if (match) {
@@ -243,28 +259,28 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#f8f9ff] py-16 px-4">
-        <div className="w-10 h-10 border-4 border-blue-500/20 border-t-[#0059bb] rounded-full animate-spin mb-4" />
-        <p className="text-sm text-slate-500 font-medium">Loading technical guide...</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 py-16 px-4 transition-colors duration-200">
+        <div className="w-10 h-10 border-4 border-blue-500/20 border-t-[#0059bb] dark:border-t-blue-500 rounded-full animate-spin mb-4" />
+        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading technical guide...</p>
       </div>
     );
   }
 
   if (isNotFound || !post) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#f8f9ff] py-20 px-4 text-center">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 py-20 px-4 text-center transition-colors duration-200">
         <SEO
           title="Guide Not Found | IT Kingdom"
           description="The requested hardware diagnostic manual or guide does not exist or has been archived."
           noIndex={true}
         />
-        <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center mb-4 border border-amber-200 dark:border-amber-900/50">
           <BookOpen className="size-8" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0b1c30] mb-2 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mb-2 tracking-tight">
           Guide Not Found
         </h1>
-        <p className="text-sm text-[#414754] max-w-md mb-6 leading-relaxed">
+        <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
           The hardware troubleshooting manual or diagnostic guide you are looking for might have been moved or updated.
         </p>
         <Link
@@ -336,13 +352,13 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
   };
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10">
+    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 transition-colors duration-200">
       <SEO
-        title={post.title}
-        description={post.summary}
+        title={post.seoTitle ? post.seoTitle : `${post.title} | IT Kingdom Bengaluru`}
+        description={post.metaDescription || post.summary}
         canonicalPath={`/blog/${post.slug}`}
         ogType="article"
-        ogImage={post.image}
+        ogImage={post.socialImage || post.image}
         publishedTime={post.date}
         modifiedTime={post.updated || post.date}
         schema={[articleSchema, breadcrumbSchema]}
@@ -350,16 +366,16 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#717786] font-medium">
-          <Link to="/" className="hover:text-[#0059bb] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
             Home
           </Link>
           <span>/</span>
-          <Link to="/blog" className="hover:text-[#0059bb] transition-colors">
+          <Link to="/blog" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
             Diagnostic Guides
           </Link>
           <span>/</span>
-          <span className="text-[#0b1c30] font-bold truncate max-w-xs">{post.title}</span>
+          <span className="text-slate-900 dark:text-slate-100 font-bold truncate max-w-xs">{post.title}</span>
         </nav>
 
         {/* Article Header */}
@@ -370,13 +386,13 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
                 {post.category}
               </Badge>
             )}
-            <span className="text-xs text-[#717786] font-medium flex items-center gap-1">
-              <Calendar className="size-3.5 text-[#0059bb]" />
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+              <Calendar className="size-3.5 text-[#0059bb] dark:text-blue-400" />
               <span>Published: {post.date || 'Recent'}</span>
             </span>
             {localEnrichment?.readTime && (
-              <span className="text-xs text-[#717786] font-medium flex items-center gap-1">
-                <Clock className="size-3.5 text-[#0059bb]" />
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+                <Clock className="size-3.5 text-[#0059bb] dark:text-blue-400" />
                 <span>{localEnrichment.readTime}</span>
               </span>
             )}
@@ -386,37 +402,37 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
             as="h1"
             preset="blur"
             per="word"
-            className="font-headline font-extrabold text-2xl sm:text-4xl text-[#0b1c30] tracking-tight leading-tight"
+            className="font-headline font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-slate-100 tracking-tight leading-tight"
           >
             {post.title}
           </TextEffect>
 
           {post.summary && (
-            <p className="text-sm sm:text-base text-[#414754] leading-relaxed font-normal">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
               {post.summary}
             </p>
           )}
 
           {/* Author Attribution */}
-          <div className="flex items-center gap-3 pt-3 border-t border-[#e5eeff]">
-            <div className="w-10 h-10 rounded-full bg-[#d8e2ff] text-[#001a41] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="flex items-center gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-slate-800 text-[#0059bb] dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0 border border-blue-200 dark:border-slate-700">
               ITK
             </div>
             <div>
-              <div className="text-xs font-bold text-[#0b1c30] flex items-center gap-1.5">
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <span>{authorName}</span>
-                <span className="text-[10px] text-[#0059bb] bg-[#eff4ff] px-2 py-0.5 rounded font-semibold border border-[#dce9ff]">
+                <span className="text-[10px] text-[#0059bb] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded font-semibold border border-blue-200 dark:border-blue-900/50">
                   Bengaluru Diagnostic Bench
                 </span>
               </div>
-              <div className="text-[11px] text-[#414754]">{authorRole} · IT Kingdom Bengaluru</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">{authorRole} · IT Kingdom Bengaluru</div>
             </div>
           </div>
         </header>
 
         {/* Cover Image */}
         {post.image && (
-          <figure className="w-full rounded-3xl overflow-hidden shadow-md bg-slate-100 max-h-[460px] border border-[#e5eeff]">
+          <figure className="w-full rounded-3xl overflow-hidden shadow-md bg-slate-100 dark:bg-slate-800 max-h-[460px] border border-slate-200 dark:border-slate-800">
             <img
               src={post.image}
               alt={post.title}
@@ -433,20 +449,20 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         {tableOfContents.length > 1 && (
           <nav
             aria-label="Table of contents"
-            className="bg-[#eff4ff] rounded-2xl p-5 sm:p-6 border border-[#dce9ff] space-y-3"
+            className="bg-blue-50/70 dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-blue-100 dark:border-slate-800 space-y-3"
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-[#0059bb] uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#0059bb] dark:text-blue-400 uppercase tracking-wider">
               <List className="size-4" />
               <span>Table of Contents</span>
             </div>
-            <ul className="space-y-1.5 text-xs text-[#0b1c30]">
+            <ul className="space-y-1.5 text-xs text-slate-900 dark:text-slate-200">
               {tableOfContents.map((h, idx) => (
                 <li key={idx} className={h.level === 3 ? 'pl-4' : ''}>
                   <a
                     href={`#${h.id}`}
-                    className="hover:text-[#0059bb] hover:underline flex items-center gap-1.5 transition-colors"
+                    className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline flex items-center gap-1.5 transition-colors"
                   >
-                    <ChevronRight className="size-3 text-[#0059bb] shrink-0" />
+                    <ChevronRight className="size-3 text-blue-600 dark:text-blue-400 shrink-0" />
                     <span>{h.text}</span>
                   </a>
                 </li>
@@ -456,18 +472,18 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         )}
 
         {/* Main Body Content rendered via SafeMarkdown */}
-        <article className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e5eeff] shadow-xs max-w-prose mx-auto lg:max-w-none">
+        <article className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-xs max-w-prose mx-auto lg:max-w-none text-slate-800 dark:text-slate-200">
           <SafeMarkdown content={post.body} />
         </article>
 
         {/* Practical Conclusion & Actionable Next Steps */}
         {localEnrichment?.keyTakeaways && localEnrichment.keyTakeaways.length > 0 && (
-          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e5eeff] shadow-xs space-y-4">
+          <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200 dark:border-emerald-800">
                 <FileCheck className="size-4" />
               </div>
-              <h2 className="font-headline font-bold text-base sm:text-lg text-[#0b1c30]">
+              <h2 className="font-headline font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
                 Diagnostic Takeaways &amp; Preventative Checklist
               </h2>
             </div>
@@ -475,9 +491,9 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
               {localEnrichment.keyTakeaways.map((takeaway, idx) => (
                 <div
                   key={idx}
-                  className="p-4 bg-[#f8f9ff] rounded-2xl border border-[#e5eeff] text-xs text-[#414754] space-y-1"
+                  className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 space-y-1"
                 >
-                  <div className="font-bold text-[#0059bb]">Step {idx + 1}</div>
+                  <div className="font-bold text-[#0059bb] dark:text-blue-400">Step {idx + 1}</div>
                   <p className="leading-relaxed">{takeaway}</p>
                 </div>
               ))}
@@ -486,7 +502,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
         )}
 
         {/* Contextual Related Service / Product Connection Card */}
-        <section aria-label="Recommended Service Connection" className="bg-gradient-to-r from-[#213145] via-[#162744] to-[#0a2540] text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-6">
+        <section aria-label="Recommended Service Connection" className="bg-gradient-to-r from-slate-900 via-slate-850 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
             <Badge variant="orange" size="sm" className="font-bold">
               BENGALURU IT SERVICE CONNECTION
@@ -494,7 +510,7 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
             <h3 className="font-headline font-bold text-lg sm:text-xl text-white">
               {contextualService.cta}
             </h3>
-            <p className="text-xs sm:text-sm text-[#c1c6d7] max-w-lg font-normal">
+            <p className="text-xs sm:text-sm text-slate-300 max-w-lg font-normal">
               {contextualService.desc}
             </p>
           </div>
@@ -523,17 +539,17 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
 
         {/* Contextual Hardware Recommendations from Catalog */}
         {recommendedProducts.length > 0 && (
-          <section aria-label="Related Hardware Components" className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e5eeff] shadow-xs space-y-4">
+          <section aria-label="Related Hardware Components" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[#0059bb] text-[10px] font-bold uppercase tracking-wider block">
+                <span className="text-[#0059bb] dark:text-blue-400 text-[10px] font-bold uppercase tracking-wider block">
                   HARDWARE COMPONENTS &amp; SPARES
                 </span>
-                <h3 className="font-headline font-bold text-base sm:text-lg text-[#0b1c30]">
+                <h3 className="font-headline font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
                   Hardware Mentioned &amp; Compatible Upgrades
                 </h3>
               </div>
-              <Link to="/shop" className="text-xs text-[#0059bb] font-bold hover:underline">
+              <Link to="/shop" className="text-xs text-[#0059bb] dark:text-blue-400 font-bold hover:underline">
                 View All Hardware →
               </Link>
             </div>
@@ -542,17 +558,17 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
               {recommendedProducts.map((prod) => (
                 <div
                   key={prod.id}
-                  className="bg-[#f8f9ff] border border-[#e5eeff] rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-[#0059bb]/30 transition-colors"
+                  className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-blue-500/30 transition-colors"
                 >
                   <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-[#49607e] uppercase bg-white px-2 py-0.5 rounded border border-[#e5eeff]">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase bg-white dark:bg-slate-700 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-600">
                       {prod.brand}
                     </span>
-                    <h4 className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30] mt-1.5 truncate">
+                    <h4 className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 mt-1.5 truncate">
                       {prod.name}
                     </h4>
-                    <div className="font-headline font-bold text-sm text-[#0059bb] mt-0.5">
-                      ₹{prod.price.toLocaleString('en-IN')} <span className="text-[10px] font-normal text-[#717786]">(+18% GST Credit)</span>
+                    <div className="font-headline font-bold text-sm text-[#0059bb] dark:text-blue-400 mt-0.5">
+                      ₹{prod.price.toLocaleString('en-IN')}
                     </div>
                   </div>
                   <Link
@@ -570,12 +586,12 @@ export const BlogPostScreen: React.FC<BlogPostScreenProps> = ({ onOpenBooking })
 
         {/* Related Articles Section */}
         {relatedPosts.length > 0 && (
-          <section className="space-y-4 pt-4 border-t border-[#e5eeff]">
+          <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between">
-              <h2 className="font-headline font-bold text-lg text-[#0b1c30]">
+              <h2 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
                 Related Diagnostic &amp; Maintenance Guides
               </h2>
-              <Link to="/blog" className="text-xs text-[#0059bb] font-bold hover:underline">
+              <Link to="/blog" className="text-xs text-[#0059bb] dark:text-blue-400 font-bold hover:underline">
                 View All Guides →
               </Link>
             </div>

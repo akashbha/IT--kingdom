@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-headline: "Manrope", sans-serif;
   --font-body: "Hanken Grotesk", sans-serif;
@@ -70,7 +72,39 @@
   --spacing-gutter-mobile: 1rem;
 }
 
+:root {
+  --canvas-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-subtle-bg: #f8faff;
+  --card-border: #e2e8f0;
+  --card-border-hover: #cbd5e1;
+  --text-main: #0b1c30;
+  --text-sub: #475569;
+  --text-mute: #64748b;
+  --primary-accent: #0059bb;
+  --primary-accent-hover: #004493;
+}
+
+.dark {
+  --canvas-bg: #0b111e;
+  --card-bg: #111a2c;
+  --card-subtle-bg: #162238;
+  --card-border: #1e2d42;
+  --card-border-hover: #293d5a;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-mute: #94a3b8;
+  --primary-accent: #38bdf8;
+  --primary-accent-hover: #0284c7;
+}
+
 @layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   html, body {
     margin: 0;
     padding: 0;
@@ -78,11 +112,16 @@
     background-color: #f8f9ff;
     color: #0b1c30;
     scroll-behavior: smooth;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  html.dark,
+  .dark body {
+    background-color: #0b111e;
+    color: #f8fafc;
   }
 }
 
-
-/* Typography helper utilities matching design */
+/* Typography helper utilities */
 .font-headline-xl {
   font-family: var(--font-headline);
   font-size: 44px;
@@ -186,7 +225,7 @@
   animation: marquee var(--duration, 40s) linear infinite;
 }
 
-/* Cinematic Spatial & Motion Utilities (OneTake & Hardware Cleanroom Inspired) */
+/* Cinematic Spatial & Motion Utilities */
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -203,38 +242,62 @@
   backface-visibility: hidden;
 }
 
-/* Glassmorphism Panels */
+/* Glassmorphism Panels — Light and Dark */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(216, 226, 255, 0.7);
 }
 
+.dark .glass-panel {
+  background: rgba(14, 23, 38, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(34, 51, 78, 0.75);
+}
+
 .glass-panel-dark {
-  background: rgba(11, 28, 48, 0.85);
+  background: rgba(11, 19, 32, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .glass-card-interactive {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 249, 255, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 249, 255, 0.92) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(229, 238, 255, 0.9);
-  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .glass-card-interactive {
+  background: linear-gradient(135deg, rgba(17, 26, 44, 0.95) 0%, rgba(13, 20, 35, 0.92) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(33, 49, 74, 0.85);
 }
 
 .glass-card-interactive:hover {
   border-color: rgba(0, 89, 187, 0.45);
-  box-shadow: 0 20px 40px -15px rgba(0, 89, 187, 0.15), 0 0 0 1px rgba(0, 89, 187, 0.1);
-  transform: translateY(-3px) scale(1.005);
+  box-shadow: 0 16px 36px -12px rgba(0, 89, 187, 0.15), 0 0 0 1px rgba(0, 89, 187, 0.1);
+  transform: translateY(-2px);
+}
+
+.dark .glass-card-interactive:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 16px 36px -12px rgba(56, 189, 248, 0.12), 0 0 0 1px rgba(56, 189, 248, 0.15);
+  transform: translateY(-2px);
 }
 
 /* Ambient Radial Glows */
 .glow-cobalt {
   box-shadow: 0 0 45px -8px rgba(0, 89, 187, 0.25);
+}
+
+.dark .glow-cobalt {
+  box-shadow: 0 0 45px -8px rgba(56, 189, 248, 0.2);
 }
 
 .glow-amber {
@@ -243,12 +306,13 @@
 
 /* Hardware Cleanroom Micro-Grid */
 .bg-cleanroom-grid {
-  background-image: radial-gradient(rgba(0, 89, 187, 0.12) 1px, transparent 0);
+  background-image: radial-gradient(rgba(0, 89, 187, 0.1) 1px, transparent 0);
   background-size: 24px 24px;
 }
 
+.dark .bg-cleanroom-grid,
 .bg-cleanroom-grid-dark {
-  background-image: radial-gradient(rgba(216, 226, 255, 0.08) 1px, transparent 0);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 0);
   background-size: 24px 24px;
 }
 
@@ -325,4 +389,174 @@
   outline-offset: 2px;
 }
 
+.dark :focus-visible {
+  outline-color: #38bdf8;
+}
 
+/* ========================================================
+   Tiptap Rich-Text Blog Editor Styles (Light & Dark)
+   ======================================================== */
+.tiptap.ProseMirror {
+  outline: none;
+  min-height: 280px;
+  color: #0b1c30;
+  font-family: inherit;
+  line-height: 1.7;
+}
+
+.dark .tiptap.ProseMirror {
+  color: #f1f5f9;
+}
+
+.tiptap.ProseMirror p {
+  margin-bottom: 0.85rem;
+}
+
+.tiptap.ProseMirror p:last-child {
+  margin-bottom: 0;
+}
+
+.tiptap.ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0b1c30;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.25;
+}
+
+.dark .tiptap.ProseMirror h1 {
+  color: #f8fafc;
+}
+
+.tiptap.ProseMirror h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0b1c30;
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.35rem;
+  line-height: 1.3;
+}
+
+.dark .tiptap.ProseMirror h2 {
+  color: #f8fafc;
+  border-bottom-color: #334155;
+}
+
+.tiptap.ProseMirror h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0b1c30;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.35;
+}
+
+.dark .tiptap.ProseMirror h3 {
+  color: #f1f5f9;
+}
+
+.tiptap.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tiptap.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tiptap.ProseMirror li {
+  margin-bottom: 0.35rem;
+}
+
+.tiptap.ProseMirror blockquote {
+  border-left: 4px solid #0059bb;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  padding: 0.65rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1rem 0;
+  font-style: italic;
+}
+
+.dark .tiptap.ProseMirror blockquote {
+  border-left-color: #38bdf8;
+  background-color: #0e1e33;
+  color: #93c5fd;
+}
+
+.tiptap.ProseMirror hr {
+  border: none;
+  border-top: 1px solid #cbd5e1;
+  margin: 1.5rem 0;
+}
+
+.dark .tiptap.ProseMirror hr {
+  border-top-color: #334155;
+}
+
+.tiptap.ProseMirror a {
+  color: #0059bb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.dark .tiptap.ProseMirror a {
+  color: #38bdf8;
+}
+
+.tiptap.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+  border: 1px solid #e2e8f0;
+  display: block;
+}
+
+.dark .tiptap.ProseMirror img {
+  border-color: #334155;
+}
+
+.tiptap.ProseMirror img[data-align="left"],
+.tiptap.ProseMirror img.align-left {
+  float: left;
+  margin-right: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.tiptap.ProseMirror img[data-align="right"],
+.tiptap.ProseMirror img.align-right {
+  float: right;
+  margin-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.tiptap.ProseMirror img[data-align="center"],
+.tiptap.ProseMirror img.align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tiptap.ProseMirror mark {
+  padding: 0.15rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+.tiptap.ProseMirror p.is-editor-empty:first-child::before {
+  color: #94a3b8;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.dark .tiptap.ProseMirror p.is-editor-empty:first-child::before {
+  color: #64748b;
+}

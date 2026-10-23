@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BrandLogo } from '../common/BrandLogo';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 declare global {
   interface Window {
@@ -101,7 +102,6 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         setIsLoading(true);
       }
       try {
-        // Direct pass-through without browser decoding
         const res = await onGoogleLogin(response.credential);
         if (!res.success && isMounted) {
           const errKey = res.error || 'unauthorized';
@@ -120,72 +120,54 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
     };
 
     const setupGoogleButton = () => {
-      if (!window.google?.accounts?.id || !googleBtnContainerRef.current) return;
+      if (typeof window.google === 'undefined' || !window.google.accounts?.id) {
+        return;
+      }
 
       try {
-        // Guard initialize() so React double-effects or re-renders never call it more than once
         if (!window.__itk_gsi_initialized) {
           window.google.accounts.id.initialize({
             client_id: clientId,
-            callback: (res: { credential?: string }) => {
-              if (window.__itk_gsi_callback) {
-                window.__itk_gsi_callback(res);
+            callback: (resp: any) => {
+              if (typeof window.__itk_gsi_callback === 'function') {
+                window.__itk_gsi_callback(resp);
               }
             },
-            error_callback: (err: any) => {
-              console.error('Google Identity Services error_callback:', err);
-              if (isMounted) {
-                const type = String(err?.type || err?.error || '').toLowerCase();
-                if (type.includes('invalid_client')) {
-                  setError(ERROR_DESCRIPTIONS['oauth_client_not_found']);
-                } else if (type.includes('origin_mismatch')) {
-                  setError(ERROR_DESCRIPTIONS['origin_mismatch']);
-                } else if (type && ERROR_DESCRIPTIONS[type]) {
-                  setError(ERROR_DESCRIPTIONS[type]);
-                } else {
-                  setError(`Google Sign-In error: ${err?.type || err?.error || 'Authentication error'}`);
-                }
-              }
-            },
+            auto_select: false,
+            cancel_on_tap_outside: true,
           });
           window.__itk_gsi_initialized = true;
         }
 
-        // Render the button only once
-        if (!buttonRenderedRef.current || googleBtnContainerRef.current.children.length === 0) {
+        if (googleBtnContainerRef.current && !buttonRenderedRef.current) {
           googleBtnContainerRef.current.innerHTML = '';
           window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-            theme: 'filled_black',
-            size: 'large',
             type: 'standard',
+            theme: 'filled_blue',
+            size: 'large',
             text: 'signin_with',
             shape: 'pill',
             logo_alignment: 'left',
             width: 280,
           });
           buttonRenderedRef.current = true;
+          if (isMounted) setGsiInitialized(true);
         }
-
-        if (isMounted) {
-          setGsiInitialized(true);
-        }
-      } catch (err) {
-        console.error('GIS initialization error:', err);
-        if (isMounted) {
-          setError(ERROR_DESCRIPTIONS['oauth_client_not_found'] || 'Google Sign-In initialization failed.');
-        }
+      } catch (e: any) {
+        console.warn('GSI Render Warning:', e);
       }
     };
 
     if (window.google?.accounts?.id) {
       setupGoogleButton();
     } else {
-      const existingScript = document.getElementById('google-gsi-client');
+      const existingScript = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
       if (existingScript) {
-        existingScript.addEventListener('load', setupGoogleButton);
+        existingScript.addEventListener('load', () => {
+          if (isMounted) setupGoogleButton();
+        });
       } else {
         const script = document.createElement('script');
-        script.id = 'google-gsi-client';
         script.src = 'https://accounts.google.com/gsi/client';
         script.async = true;
         script.defer = true;
@@ -205,28 +187,30 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
   }, [onGoogleLogin]);
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-[#071324] font-sans selection:bg-blue-500 selection:text-white">
-      {/* Background Graphic Asset (Haikei Backdrop) */}
+    <div className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-slate-100 dark:bg-[#071324] font-sans selection:bg-blue-500 selection:text-white transition-colors duration-200">
+      {/* Background Graphic Asset */}
       <div
-        className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-85"
+        className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-40 dark:opacity-85 transition-opacity"
         style={{ backgroundImage: `url('/assets/admin/login-backdrop.svg')` }}
       />
 
       {/* Ambient Gradient Mesh */}
-      <div className="absolute inset-0 z-0 bg-radial-gradient from-blue-900/10 via-transparent to-black/60 pointer-events-none" />
+      <div className="absolute inset-0 z-0 bg-radial-gradient from-blue-500/10 dark:from-blue-900/10 via-transparent to-transparent dark:to-black/60 pointer-events-none" />
 
-      {/* Top Bar for Quick Return */}
-      <div className="absolute top-6 left-6 z-10 flex items-center gap-3">
-        {onBackToSite && (
+      {/* Top Bar for Quick Return & Theme Toggle */}
+      <div className="absolute top-6 left-6 right-6 z-10 flex items-center justify-between">
+        {onBackToSite ? (
           <button
             type="button"
             onClick={onBackToSite}
-            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white bg-[#0b1c30]/80 hover:bg-[#132c4a] px-3.5 py-2 rounded-xl border border-slate-700/60 backdrop-blur-md transition-all cursor-pointer shadow-sm hover:border-slate-500"
+            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-white/85 hover:bg-white dark:bg-[#0b1c30]/80 dark:hover:bg-[#132c4a] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700/60 backdrop-blur-md transition-all cursor-pointer shadow-xs hover:border-slate-400 dark:hover:border-slate-500"
           >
-            <ArrowLeft className="size-3.5 text-blue-400" />
+            <ArrowLeft className="size-3.5 text-[#0059bb] dark:text-blue-400" />
             <span>Return to Public Site</span>
           </button>
-        )}
+        ) : <div />}
+
+        <ThemeToggle variant="button" size="md" />
       </div>
 
       {/* Central Login Card */}
@@ -234,17 +218,20 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-[460px] bg-[#0b1c30]/95 border border-[#1b2d47] rounded-3xl p-7 sm:p-9 shadow-2xl backdrop-blur-xl shadow-black/80"
+        className="relative z-10 w-full max-w-[460px] bg-white/95 dark:bg-[#0b1c30]/95 border border-slate-200/90 dark:border-[#1b2d47] rounded-3xl p-7 sm:p-9 shadow-2xl backdrop-blur-xl dark:shadow-black/80 transition-colors"
       >
         {/* Subtle Brand Header */}
         <div className="text-center mb-8 flex flex-col items-center">
           <div className="mb-4">
-            <BrandLogo variant="dark" size="login" animated={true} />
+            <BrandLogo variant="auto" size="login" animated={true} />
           </div>
 
-          <h1 className="text-xl font-bold text-white tracking-tight">
-            Admin sign-in
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Control Hub Sign-In
           </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Authorized Owner & Service Administrator Portal
+          </p>
         </div>
 
         {/* Error Feedback Banner */}
@@ -252,9 +239,9 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mb-6 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-600/40 text-rose-200 text-xs flex items-start gap-2.5"
+            className="mb-6 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-600/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2.5"
           >
-            <AlertCircle className="size-4 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="size-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="flex-1 leading-relaxed">{error}</div>
           </motion.div>
         )}
@@ -262,18 +249,18 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         {/* Google Identity Services Sign-In Only */}
         <div className="flex flex-col items-center justify-center space-y-4 my-4">
           <div className="text-center">
-            <p className="text-xs text-slate-300 font-medium mb-1">
-              Sign in with your Google account
+            <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
+              Sign in with your authorized Google account
             </p>
-            <p className="text-[11px] text-slate-400">
-              Only email addresses approved by the owner can open this dashboard
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Access is restricted to authorized personnel
             </p>
           </div>
 
           {/* Google Button Container */}
           <div className="relative min-h-[48px] flex items-center justify-center w-full pt-2">
             {isLoading && (
-              <div className="flex items-center justify-center gap-2.5 py-2.5 px-6 rounded-full bg-[#131314] border border-[#303134] text-white text-xs font-semibold shadow-md">
+              <div className="flex items-center justify-center gap-2.5 py-2.5 px-6 rounded-full bg-slate-900 dark:bg-[#131314] border border-slate-700 dark:border-[#303134] text-white text-xs font-semibold shadow-md">
                 <Loader2 className="size-4 animate-spin text-blue-400" />
                 <span>Verifying credentials with Google Apps Script...</span>
               </div>
@@ -287,7 +274,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           </div>
 
           {!gsiInitialized && !isLoading && !error && (
-            <div className="flex items-center gap-2 text-xs text-slate-500 mt-2">
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-2">
               <Loader2 className="size-3.5 animate-spin text-slate-400" />
               <span>Connecting to Google Identity Services...</span>
             </div>

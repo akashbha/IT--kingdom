@@ -2,15 +2,23 @@
  * useRazorpay — Custom hook for loading and invoking Razorpay Checkout.js
  *
  * Security rules enforced:
- * - Only the public Key ID (VITE_RAZORPAY_KEY_ID) is used in the frontend.
- * - The secret key must never appear here.
- * - Amount integrity: the amount should be server-originated in a real flow.
- *   Since IT Kingdom has no backend order-creation endpoint, the customer-entered
- *   amount is used directly and displayed clearly to the customer before payment.
- * - No card data, CVV, or sensitive credentials are stored in state.
+ * - Only the active public Key ID (from Google Apps Script payment configuration or fallback env)
+ *   is used in the frontend.
+ * - The secret key must NEVER appear or be transmitted to the frontend.
+ * - Amount integrity: orders are created through trusted backend endpoints with Razorpay Orders API.
+ * - Payment success is finalized only after server-side HMAC-SHA256 signature verification.
+ * - No card data, CVV, or sensitive credentials are ever stored in frontend state.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  fetchPublicPaymentConfig,
+  type PublicPaymentConfig,
+  createPaymentOrder,
+  verifyPaymentOnBackend,
+  type CreateOrderRequest,
+  type VerifyPaymentRequest,
+} from '../services/sheetService';
 
 /** Razorpay options accepted by Checkout.js */
 export interface RazorpayOptions {
@@ -19,7 +27,7 @@ export interface RazorpayOptions {
   currency?: string;         // default: 'INR'
   name?: string;
   description?: string;
-  order_id?: string;         // from server (not available in current integration)
+  order_id?: string;         // from backend Razorpay Orders API
   prefill?: {
     name?: string;
     email?: string;
@@ -45,7 +53,7 @@ declare global {
   interface Window {
     Razorpay?: new (options: RazorpayOptions) => {
       open: () => void;
-      on: (event: string, handler: () => void) => void;
+      on: (event: string, handler: (data?: any) => void) => void;
     };
   }
 }
@@ -55,7 +63,7 @@ type ScriptStatus = 'idle' | 'loading' | 'ready' | 'error';
 const RAZORPAY_CHECKOUT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
 
 /**
- * Returns the Razorpay public Key ID from environment variables.
+ * Fallback helper returning the Razorpay public Key ID from environment variables.
  * Never exposes a secret key.
  */
 export function getRazorpayKeyId(): string {
@@ -64,15 +72,31 @@ export function getRazorpayKeyId(): string {
 }
 
 /**
- * Loads the Razorpay Checkout.js script on demand.
- * Returns script readiness state and an open() function.
+ * Loads the Razorpay Checkout.js script and manages dynamic backend gateway configuration.
  */
 export function useRazorpay() {
   const [scriptStatus, setScriptStatus] = useState<ScriptStatus>('idle');
+  const [paymentConfig, setPaymentConfig] = useState<PublicPaymentConfig | null>(null);
+  const [isConfigLoading, setIsConfigLoading] = useState(true);
   const loadingRef = useRef(false);
 
+  // Load gateway configuration from Google Apps Script
+  const loadConfig = useCallback(async (forceRefresh = false) => {
+    setIsConfigLoading(true);
+    try {
+      const cfg = await fetchPublicPaymentConfig(forceRefresh);
+      setPaymentConfig(cfg);
+      return cfg;
+    } catch (e) {
+      console.warn('Could not load payment configuration:', e);
+      return null;
+    } finally {
+      setIsConfigLoading(false);
+    }
+  }, []);
+
   const loadScript = useCallback(() => {
-    // Already loaded or loading
+    if (typeof window === 'undefined') return;
     if (window.Razorpay) {
       setScriptStatus('ready');
       return;
@@ -81,7 +105,6 @@ export function useRazorpay() {
     loadingRef.current = true;
     setScriptStatus('loading');
 
-    // Check if script tag already exists
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${RAZORPAY_CHECKOUT_URL}"]`
     );
@@ -100,16 +123,21 @@ export function useRazorpay() {
     document.head.appendChild(script);
   }, []);
 
-  // Preload when hook mounts if key is configured
   useEffect(() => {
-    if (getRazorpayKeyId()) {
+    loadConfig();
+  }, [loadConfig]);
+
+  // Preload checkout script if a key is configured
+  useEffect(() => {
+    const activeKey = paymentConfig?.keyId || getRazorpayKeyId();
+    if (activeKey) {
       loadScript();
     }
-  }, [loadScript]);
+  }, [paymentConfig, loadScript]);
 
   /**
    * Opens Razorpay Checkout with the given options.
-   * Calls loadScript first if not already loaded.
+   * Loads script dynamically if not yet ready.
    */
   const openCheckout = useCallback(
     (options: RazorpayOptions): Promise<RazorpaySuccessResponse> => {
@@ -120,9 +148,20 @@ export function useRazorpay() {
             return;
           }
           try {
-            const rzp = new window.Razorpay(options);
-            rzp.on('payment.failed', () => {
-              reject(new Error('PAYMENT_FAILED'));
+            const rzp = new window.Razorpay({
+              ...options,
+              handler: (res) => {
+                try {
+                  options.handler(res);
+                } catch (e) {
+                  console.error('Error in payment handler:', e);
+                }
+                resolve(res);
+              },
+            });
+            rzp.on('payment.failed', (response: any) => {
+              const desc = response?.error?.description || 'PAYMENT_FAILED';
+              reject(new Error(desc));
             });
             rzp.open();
           } catch (err: any) {
@@ -133,7 +172,6 @@ export function useRazorpay() {
         if (window.Razorpay) {
           attemptOpen();
         } else {
-          // Script not loaded yet — load then retry
           loadScript();
           const poll = setInterval(() => {
             if (window.Razorpay) {
@@ -153,5 +191,18 @@ export function useRazorpay() {
     [loadScript]
   );
 
-  return { scriptStatus, loadScript, openCheckout };
+  return {
+    scriptStatus,
+    loadScript,
+    openCheckout,
+    paymentConfig,
+    isConfigLoading,
+    refreshConfig: () => loadConfig(true),
+    isGatewayEnabled: Boolean(paymentConfig?.enabled),
+    activeKeyId: paymentConfig?.keyId || getRazorpayKeyId(),
+    currency: paymentConfig?.currency || 'INR',
+    env: paymentConfig?.env || 'test',
+    createOrder: createPaymentOrder,
+    verifyPayment: verifyPaymentOnBackend,
+  };
 }

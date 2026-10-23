@@ -38,30 +38,30 @@ export const CookieConsent: React.FC = () => {
     <aside
       role="region"
       aria-label="Cookie and Privacy Consent"
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-[#dce9ff] text-[#0b1c30] transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 bg-white/95 dark:bg-[#111a2c]/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-[#eff4ff] text-[#0059bb] flex items-center justify-center shrink-0 mt-0.5">
+        <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
           <Cookie className="size-5" />
         </div>
         <div className="space-y-2 flex-1">
           <div className="flex items-center justify-between">
-            <h4 className="font-headline font-bold text-sm text-[#0b1c30]">
+            <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100">
               Privacy &amp; Cookie Preferences
             </h4>
             <button
               onClick={handleAcceptEssential}
-              className="text-slate-400 hover:text-slate-600 p-1 rounded-md cursor-pointer transition-colors"
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md cursor-pointer transition-colors"
               aria-label="Close cookie consent notice"
             >
               <X className="size-4" />
             </button>
           </div>
-          <p className="text-xs text-[#414754] leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             We use essential cookies to maintain session states and anonymous measurement data to improve our hardware diagnostic guides. Third-party advertising partners like Google may also set cookies to serve relevant technical ads. Read our{' '}
             <Link
               to="/privacy-policy"
-              className="text-[#0059bb] underline hover:text-[#004797] font-semibold"
+              className="text-[#0059bb] dark:text-blue-400 underline hover:text-[#004797] dark:hover:text-blue-300 font-semibold"
             >
               Privacy Policy
             </Link>.
@@ -75,7 +75,7 @@ export const CookieConsent: React.FC = () => {
             </button>
             <button
               onClick={handleAcceptEssential}
-              className="flex-1 bg-[#eff4ff] hover:bg-[#e0ecff] text-[#0059bb] text-xs font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer border border-[#dce9ff]"
+              className="flex-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               Essential Only
             </button>

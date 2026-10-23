@@ -133,7 +133,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
           whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className={`w-12 h-12 rounded-full shadow-2xl flex items-center justify-center text-white transition-colors cursor-pointer ${
-            isOpen ? 'bg-[#0b1c30]' : 'bg-[#25D366]'
+            isOpen ? 'bg-[#0b1c30] dark:bg-slate-700' : 'bg-[#25D366]'
           }`}
           title="Quick Contact & Support"
         >

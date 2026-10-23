@@ -23,6 +23,7 @@ const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => (
 const ServicesScreen = React.lazy(() => import('./screens/ServicesScreen').then((m) => ({ default: m.ServicesScreen })));
 const ServiceDetailScreen = React.lazy(() => import('./screens/ServiceDetailScreen').then((m) => ({ default: m.ServiceDetailScreen })));
 const ShopScreen = React.lazy(() => import('./screens/ShopScreen').then((m) => ({ default: m.ShopScreen })));
+const DesktopQuoteScreen = React.lazy(() => import('./screens/DesktopQuoteScreen').then((m) => ({ default: m.DesktopQuoteScreen })));
 const AccessoriesScreen = React.lazy(() => import('./screens/AccessoriesScreen').then((m) => ({ default: m.AccessoriesScreen })));
 const CorporateScreen = React.lazy(() => import('./screens/CorporateScreen').then((m) => ({ default: m.CorporateScreen })));
 const CoverageScreen = React.lazy(() => import('./screens/CoverageScreen').then((m) => ({ default: m.CoverageScreen })));
@@ -68,6 +69,7 @@ export default function App() {
   const currentScreen = useMemo(() => {
     const p = location.pathname;
     if (p.startsWith('/services')) return 'services';
+    if (p.startsWith('/assembled-desktop-quote')) return 'assembled-desktop-quote';
     if (p.startsWith('/shop')) return 'shop';
     if (p.startsWith('/corporate-b2b')) return 'corporate-b2b';
     if (p.startsWith('/service-areas')) return 'service-areas';
@@ -118,6 +120,8 @@ export default function App() {
     name?: string;
     phone?: string;
     email?: string;
+    amount?: number;
+    refNumber?: string;
   }>({});
 
   const handleOpenPayment = (prefill?: {
@@ -125,6 +129,8 @@ export default function App() {
     name?: string;
     phone?: string;
     email?: string;
+    amount?: number;
+    refNumber?: string;
   }) => {
     setPaymentPrefill(prefill || {});
     setIsPaymentOpen(true);
@@ -236,6 +242,18 @@ export default function App() {
               }
             />
             <Route
+              path="/assembled-desktop-quote"
+              element={<DesktopQuoteScreen />}
+            />
+            <Route
+              path="/assembled-desktop-quote/"
+              element={<DesktopQuoteScreen />}
+            />
+            <Route
+              path="/shop/assembled-desktop-quote"
+              element={<Navigate to="/assembled-desktop-quote" replace />}
+            />
+            <Route
               path="/shop/accessories"
               element={
                 <AccessoriesScreen
@@ -315,6 +333,7 @@ export default function App() {
             onClose={() => setIsBookingOpen(false)}
             preselectedService={preselectedService}
             onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
+            onOpenPayment={(prefill) => handleOpenPayment(prefill)}
           />
         </Suspense>
       )}
@@ -325,6 +344,7 @@ export default function App() {
             isOpen={isTrackTokenOpen}
             onClose={() => setIsTrackTokenOpen(false)}
             initialTokenId={trackedTokenId}
+            onOpenPayment={(prefill) => handleOpenPayment(prefill)}
           />
         </Suspense>
       )}
@@ -349,6 +369,8 @@ export default function App() {
             prefillName={paymentPrefill.name}
             prefillPhone={paymentPrefill.phone}
             prefillEmail={paymentPrefill.email}
+            prefillAmount={paymentPrefill.amount}
+            refNumber={paymentPrefill.refNumber}
           />
         </Suspense>
       )}

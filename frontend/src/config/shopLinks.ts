@@ -9,7 +9,9 @@ declare global {
   }
 }
 
-const RAW_SHOP_URL = (import.meta.env.VITE_SHOP_URL || '').trim();
+export const REFURBISHED_STORE_URL = 'https://www.refurblaptops.in/';
+
+const RAW_SHOP_URL = (import.meta.env.VITE_SHOP_URL || 'https://www.refurblaptops.in').trim();
 
 /**
  * Validates if the shop URL is properly set up with an HTTPS protocol.

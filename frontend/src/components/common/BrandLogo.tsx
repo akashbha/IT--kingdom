@@ -74,7 +74,7 @@ const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, { full: string; 
     icon: 'size-7 sm:size-8',
   },
   sidebar: {
-    full: 'h-7 w-auto max-w-[185px]',
+    full: 'h-6 w-auto max-w-[142px]',
     icon: 'size-7',
   },
   'sidebar-collapsed': {
@@ -120,18 +120,39 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const shouldAnimate = (animated || revealOnMount) && !prefersReducedMotion;
 
   const isDark = variant === 'dark';
+  const isAuto = variant === 'auto';
   const isIcon = iconOnly || size === 'sidebar-collapsed' || size === 'icon';
 
   const sizeStyle = SIZE_CLASSES[size] || SIZE_CLASSES.header;
   const currentSizeClass = isIcon ? sizeStyle.icon : sizeStyle.full;
 
-  const src = isIcon
-    ? (isDark ? '/assets/brand/it-kingdom-icon-dark.svg' : '/assets/brand/it-kingdom-icon.svg')
-    : (isDark ? '/assets/brand/it-kingdom-logo-dark.svg' : '/assets/brand/it-kingdom-logo.svg');
+  const lightSrc = isIcon ? '/assets/brand/it-kingdom-icon.svg' : '/assets/brand/it-kingdom-logo.svg';
+  const darkSrc = isIcon ? '/assets/brand/it-kingdom-icon-dark.svg' : '/assets/brand/it-kingdom-logo-dark.svg';
 
-  const content = (
+  const content = isAuto ? (
+    <>
+      <img
+        src={lightSrc}
+        alt={alt}
+        width={isIcon ? 134 : 956}
+        height={isIcon ? 134 : 129}
+        className="w-full h-full object-contain select-none pointer-events-none block dark:hidden"
+        loading="eager"
+        decoding="async"
+      />
+      <img
+        src={darkSrc}
+        alt={alt}
+        width={isIcon ? 134 : 956}
+        height={isIcon ? 134 : 129}
+        className="w-full h-full object-contain select-none pointer-events-none hidden dark:block"
+        loading="eager"
+        decoding="async"
+      />
+    </>
+  ) : (
     <img
-      src={src}
+      src={isDark ? darkSrc : lightSrc}
       alt={alt}
       width={isIcon ? 134 : 956}
       height={isIcon ? 134 : 129}

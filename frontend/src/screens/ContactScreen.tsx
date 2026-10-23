@@ -167,7 +167,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
   }
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10">
+    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 transition-colors duration-200">
       <SEO
         title="Contact Us for Laptop Repair | IT Kingdom Bengaluru"
         description="Get in touch with IT Kingdom in Bengaluru for laptop diagnostics, computer repair quotes, office IT support, or CCTV installation inquiries."
@@ -185,11 +185,11 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             as="h1"
             preset="blur"
             per="word"
-            className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight"
+            className="font-headline font-extrabold text-3xl md:text-4xl text-slate-900 dark:text-slate-100 tracking-tight"
           >
             Contact IT Kingdom in Bengaluru
           </TextEffect>
-          <p className="text-base text-[#414754] mt-2 leading-relaxed">
+          <p className="text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Reach our service desk via direct phone, WhatsApp, or service request across Bengaluru.
           </p>
         </div>
@@ -200,26 +200,26 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             <Spotlight
               fill="#0059bb"
               size={180}
-              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+              className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-blue-500/30 transition-all relative overflow-hidden group h-full"
             >
               <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
                 <div>
-                  <div className="w-13 h-13 rounded-2xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+                  <div className="w-13 h-13 rounded-2xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
                     <Icon3D name="phone" size={36} glow={true} glowColor="#0059bb" alt="Direct Phone Line" />
                   </div>
-                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">Direct Phone Line</h3>
-                  <p className="text-xs text-[#414754] mt-1">Speak with our technical team directly.</p>
+                  <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Direct Phone Line</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Speak with our technical team directly.</p>
                 </div>
-                <div className="pt-2 border-t border-[#eff4ff]">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                   <a
                     href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                     onClick={() => trackPhoneContactClick(settings.phone, 'contact_screen_top_card')}
-                    className="font-headline font-bold text-lg text-[#0059bb] hover:underline"
+                    className="font-headline font-bold text-lg text-[#0059bb] dark:text-blue-400 hover:underline"
                   >
                     {settings.phone}
                   </a>
                   {settings.hours && (
-                    <div className="text-[11px] text-[#717786] mt-0.5">{settings.hours}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{settings.hours}</div>
                   )}
                 </div>
               </div>
@@ -230,17 +230,17 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             <Spotlight
               fill="#0059bb"
               size={180}
-              className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+              className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-blue-500/30 transition-all relative overflow-hidden group h-full"
             >
               <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
                 <div>
-                  <div className="w-13 h-13 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-3 shadow-2xs">
+                  <div className="w-13 h-13 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mb-3 shadow-2xs">
                     <Icon3D name="whatsapp" size={36} glow={true} glowColor="#25D366" alt="WhatsApp Support" />
                   </div>
-                  <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">WhatsApp Support</h3>
-                  <p className="text-xs text-[#414754] mt-1">Share device photos, error codes, and get quick answers.</p>
+                  <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">WhatsApp Support</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Share device photos, error codes, and get quick answers.</p>
                 </div>
-                <div className="pt-2 border-t border-[#eff4ff]">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                   <a
                     href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
                       'Hi IT Kingdom, I need assistance with a repair / enquiry.'
@@ -253,7 +253,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                     <MessageCircle className="size-4" />
                     <span>Chat: {settings.whatsapp}</span>
                   </a>
-                  <div className="text-[11px] text-[#717786] mt-0.5">Fast Response Under 10 Mins</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Fast Response Under 10 Mins</div>
                 </div>
               </div>
             </Spotlight>
@@ -262,27 +262,27 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
           <Spotlight
             fill="#0059bb"
             size={180}
-            className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-md hover:border-[#0059bb]/30 transition-all relative overflow-hidden group h-full"
+            className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-blue-500/30 transition-all relative overflow-hidden group h-full"
           >
             <div className="relative z-10 space-y-3 flex flex-col justify-between h-full">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-[#ffdbd0] text-[#a73400] flex items-center justify-center group-hover:bg-[#cd4811] group-hover:text-white transition-colors mb-3">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors mb-3 border border-orange-200 dark:border-orange-900/50">
                   <Building2 className="size-6" />
                 </div>
-                <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors">IT Kingdom — Main Headquarters</h3>
-                <p className="text-xs text-[#414754] mt-1">Walk-in diagnostics &amp; hardware hub.</p>
+                <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">IT Kingdom — Main Headquarters</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Walk-in diagnostics &amp; hardware hub.</p>
               </div>
-              <div className="space-y-1.5 text-xs pt-2 border-t border-[#eff4ff]">
-                <p className="text-[#0b1c30] font-semibold">
+              <div className="space-y-1.5 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-slate-900 dark:text-slate-100 font-semibold">
                   {settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}
                 </p>
                 <a
                   href={getGoogleMapsUrl(settings)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-bold text-[#0059bb] hover:underline cursor-pointer group/link"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#0059bb] dark:text-blue-400 hover:underline cursor-pointer group/link"
                 >
-                  <MapPin className="size-3.5 text-[#0059bb]" />
+                  <MapPin className="size-3.5 text-[#0059bb] dark:text-blue-400" />
                   <span>Get Directions on Google Maps</span>
                   <ArrowRight className="size-3.5 group-hover/link:translate-x-0.5 transition-transform" />
                 </a>
@@ -295,15 +295,15 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
         <InView preset="slide-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Inquiry Form (Lead Box) */}
-          <div className="lg:col-span-7 bg-white p-6 md:p-8 rounded-2xl border border-[#e5eeff] shadow-xs space-y-6">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
             <div>
               <Badge variant="primary" size="sm" className="mb-2">
                 ONLINE SERVICE DESK
               </Badge>
-              <h2 className="font-headline font-bold text-xl text-[#0b1c30]">
+              <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100">
                 Send an Inquiry or Request Callback
               </h2>
-              <p className="text-xs text-[#414754] mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Our team responds to all digital tickets within 15 to 30 minutes during operating hours.
               </p>
             </div>
@@ -313,16 +313,16 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ type: 'spring', damping: 22, stiffness: 260 }}
-                className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-3 text-emerald-900"
+                className="p-6 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-center space-y-3 text-emerald-900 dark:text-emerald-200"
               >
-                <CheckCircle2 className="size-8 text-emerald-600 mx-auto" />
+                <CheckCircle2 className="size-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
                 <div className="font-bold text-base">Thank You, {name}!</div>
                 {leadRef && (
-                  <div className="text-xs font-mono font-bold text-emerald-800 bg-white/70 py-1 px-3 rounded-md inline-block border border-emerald-200 shadow-2xs">
+                  <div className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-white/70 dark:bg-slate-900/80 py-1 px-3 rounded-md inline-block border border-emerald-200 dark:border-emerald-800 shadow-2xs">
                     Reference Number: {leadRef}
                   </div>
                 )}
-                <p className="text-xs text-[#414754]">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Your message has been dispatched to our tech desk. An engineer will call {phone} shortly.
                 </p>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
@@ -372,9 +372,9 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
+                      <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-300 text-xs space-y-1.5 shadow-2xs">
                         <div className="flex items-center gap-2 font-bold">
-                          <AlertCircle className="size-4 text-rose-600 shrink-0" />
+                          <AlertCircle className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
                           <span>{errorMessage}</span>
                         </div>
                         {settings.whatsapp && (
@@ -399,7 +399,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
                       Your Name *
                     </label>
                     <Input
@@ -411,7 +411,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
                       Phone Number *
                     </label>
                     <Input
@@ -425,7 +425,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
                     Email Address (Optional)
                   </label>
                   <Input
@@ -437,13 +437,13 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
                     Inquiry Topic
                   </label>
                   <select
                     value={inquiryType}
                     onChange={(e) => setInquiryType(e.target.value)}
-                    className="flex h-10 w-full rounded-lg border border-[#c1c6d7] bg-white px-3 py-2 text-sm text-[#0b1c30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-1 focus-visible:border-transparent focus-visible:shadow-[0_0_0_3px_rgba(0,89,187,0.14)] transition-all duration-200 ease-out cursor-pointer"
+                    className="flex h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] transition-all duration-200 ease-out cursor-pointer"
                   >
                     <option value="Laptop / Device Repair">Laptop / Device Repair &amp; Component Diagnostics</option>
                     <option value="Hardware Purchase / Quotation">Hardware Purchase / Commercial Quotation</option>
@@ -454,7 +454,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
                     Message / Device Details *
                   </label>
                   <textarea
@@ -463,7 +463,7 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                     placeholder="Describe your issue or hardware request..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="flex w-full rounded-lg border border-[#c1c6d7] bg-white px-3 py-2 text-sm text-[#0b1c30] placeholder:text-[#717786]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-1 focus-visible:border-transparent focus-visible:shadow-[0_0_0_3px_rgba(0,89,187,0.14)] transition-all duration-200 ease-out"
+                    className="flex w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] transition-all duration-200 ease-out"
                   />
                 </div>
 
@@ -486,12 +486,12 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
           {/* Locations & Operating Hours */}
           <div className="lg:col-span-5 space-y-6">
             {/* Direct Google Maps Location Card */}
-            <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-[#0059bb]">
-                <MapPin className="size-5 text-[#cd4811]" />
-                <h3 className="font-headline font-bold text-base text-[#0b1c30]">Service Center Location</h3>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+              <div className="flex items-center gap-2 text-[#0059bb] dark:text-blue-400">
+                <MapPin className="size-5 text-[#cd4811] dark:text-orange-400" />
+                <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">Service Center Location</h3>
               </div>
-              <p className="text-xs text-[#414754] leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {settings.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060'}
               </p>
               <div className="pt-1">
@@ -499,9 +499,9 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
                   href={getGoogleMapsUrl(settings)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb] px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-2xs cursor-pointer group"
+                  className="inline-flex items-center gap-1.5 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 text-[#0059bb] dark:text-blue-400 px-4 py-2 rounded-lg text-xs font-bold transition-colors shadow-2xs cursor-pointer group border border-blue-100 dark:border-slate-700"
                 >
-                  <MapPin className="size-3.5 text-[#0059bb]" />
+                  <MapPin className="size-3.5 text-[#0059bb] dark:text-blue-400" />
                   <span>Open in Google Maps</span>
                   <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </a>
@@ -509,24 +509,24 @@ export const ContactScreen: React.FC<ContactScreenProps> = ({ onOpenBooking }) =
             </div>
 
             {settings.hours && (
-              <div className="bg-white p-6 rounded-2xl border border-[#e5eeff] shadow-xs space-y-4">
-                <h3 className="font-headline font-bold text-base text-[#0b1c30]">Operating Schedule</h3>
-                <div className="space-y-2 text-xs text-[#414754]">
-                  <div className="flex justify-between pb-1.5 border-b border-slate-100">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">Operating Schedule</h3>
+                <div className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                  <div className="flex justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
                     <span className="font-semibold">Business Hours:</span>
-                    <span className="font-mono text-[#0059bb]">{settings.hours}</span>
+                    <span className="font-mono text-[#0059bb] dark:text-blue-400">{settings.hours}</span>
                   </div>
                 </div>
               </div>
             )}
 
             {settings.phone && (
-              <div className="bg-[#213145] text-white p-6 rounded-2xl shadow-sm space-y-3">
+              <div className="bg-slate-900 dark:bg-slate-850 text-white p-6 rounded-2xl shadow-sm space-y-3 border border-slate-800">
                 <Badge variant="orange" size="sm" hasPing>
                   HARDWARE &amp; IT SUPPORT
                 </Badge>
                 <h3 className="font-headline font-bold text-base">Direct Technical Support</h3>
-                <p className="text-xs text-[#d8e2ff] leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Have an urgent requirement or hardware question? Call our team directly for prioritized intake.
                 </p>
                 <div className="pt-1">

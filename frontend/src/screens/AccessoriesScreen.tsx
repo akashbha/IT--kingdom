@@ -427,7 +427,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10 min-h-screen">
+    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 min-h-screen transition-colors duration-200">
       <SEO
         title="Computer Accessories & Spares in Bengaluru | IT Kingdom"
         description="Source SSDs, RAM, laptop chargers, batteries, pen drives, cables and replacement computer spares in Bengaluru with official GST invoices."
@@ -438,28 +438,28 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#5B6B82]">
-          <Link to="/" className="hover:text-[#075CC8] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
             Home
           </Link>
-          <ChevronRight className="size-3 text-slate-400" />
-          <Link to="/shop" className="hover:text-[#075CC8] transition-colors">
+          <ChevronRight className="size-3 text-slate-400 dark:text-slate-600" />
+          <Link to="/shop" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
             Shop
           </Link>
-          <ChevronRight className="size-3 text-slate-400" />
-          <span className="font-semibold text-[#0B1C30]">Accessories &amp; Spares</span>
+          <ChevronRight className="size-3 text-slate-400 dark:text-slate-600" />
+          <span className="font-semibold text-slate-900 dark:text-slate-100">Accessories &amp; Spares</span>
         </nav>
 
         {/* Header Lockup */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2 border-b border-[#E5EEFF]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2 border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-3xl space-y-2">
-            <span className="text-[#075CC8] text-[11px] font-bold tracking-widest uppercase block">
+            <span className="text-blue-600 dark:text-blue-400 text-[11px] font-bold tracking-widest uppercase block">
               BENGALURU IT HARDWARE &amp; UPGRADES
             </span>
-            <h1 className="font-headline font-extrabold text-3xl md:text-4xl lg:text-5xl text-[#0B1C30] tracking-tight leading-tight">
+            <h1 className="font-headline font-extrabold text-3xl md:text-4xl lg:text-5xl text-slate-900 dark:text-slate-100 tracking-tight leading-tight">
               Computer Accessories &amp; Spares in Bengaluru
             </h1>
-            <p className="text-sm md:text-base text-[#414754] font-normal leading-relaxed pt-1">
+            <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 font-normal leading-relaxed pt-1">
               Source solid-state drives, RAM memory, original laptop chargers, batteries, pen drives, cables, and compatible spares for commercial and home systems across Bengaluru.
             </p>
           </div>
@@ -467,7 +467,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#C4DCFF] bg-white text-[#075CC8] hover:bg-[#EEF4FF] text-xs font-semibold transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors shadow-2xs"
             >
               <RotateCcw className="size-3.5" />
               <span>All Shop Pathways</span>
@@ -490,26 +490,26 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
         </div>
 
         {/* Trust Badges Ribbon */}
-        <div className="w-full bg-[#EEF4FF] text-[#001c37] p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-[#C4DCFF] shadow-2xs">
+        <div className="w-full bg-blue-50/70 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-blue-100 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="size-5 text-[#075CC8]" />
+            <ShieldCheck className="size-5 text-blue-600 dark:text-blue-400" />
             <span className="text-xs sm:text-sm font-bold">100% Official GST Tax Invoices (18% ITC)</span>
           </div>
-          <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#A8C2E6]" />
+          <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
           <div className="flex items-center gap-2.5">
-            <Zap className="size-5 text-[#075CC8]" />
+            <Zap className="size-5 text-blue-600 dark:text-blue-400" />
             <span className="text-xs sm:text-sm font-bold">Same-Day Diagnostic Verification in Bengaluru</span>
           </div>
-          <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#A8C2E6]" />
+          <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
           <div className="flex items-center gap-2.5">
-            <Cpu className="size-5 text-[#075CC8]" />
+            <Cpu className="size-5 text-blue-600 dark:text-blue-400" />
             <span className="text-xs sm:text-sm font-bold">OEM Compatibility &amp; Lab-Tested Hardware</span>
           </div>
         </div>
 
         {/* Search, Filter Chips & Sort Toolbar */}
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-[#E5EEFF] shadow-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
             <div className="w-full sm:w-96">
               <SearchInput
                 placeholder="Search by SSD, RAM, charger, model or part..."
@@ -524,23 +524,23 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFilterDrawerOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#C4DCFF] bg-[#EEF4FF] text-[#075CC8] text-xs font-semibold cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold cursor-pointer"
               >
                 <Filter className="size-3.5" />
                 <span>Categories</span>
                 {selectedCategory !== 'All' && (
-                  <span className="w-2 h-2 rounded-full bg-[#075CC8]" />
+                  <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400" />
                 )}
               </button>
 
               {/* Sort Selector */}
-              <div className="flex items-center gap-1.5 text-xs text-[#414754]">
-                <SlidersHorizontal className="size-3.5 text-[#5B6B82]" />
+              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <SlidersHorizontal className="size-3.5 text-slate-500" />
                 <span className="hidden sm:inline">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-[#F5F8FC] border border-[#DCE8FC] rounded-lg px-2.5 py-1.5 text-xs text-[#0B1C30] font-medium focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                  className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="featured">Featured Categories</option>
                   <option value="availability">In-Stock First</option>
@@ -551,7 +551,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
               </div>
 
               {products.length > 0 && (
-                <span className="text-xs font-mono font-bold text-[#075CC8] pl-1">
+                <span className="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 pl-1">
                   {filteredProducts.length} items
                 </span>
               )}
@@ -565,8 +565,8 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
               onClick={() => handleSelectCategory('All')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer shrink-0 ${
                 selectedCategory === 'All'
-                  ? 'bg-[#075CC8] text-white shadow-xs'
-                  : 'bg-white text-[#414754] border border-[#E5EEFF] hover:bg-[#F5F8FC]'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               All Categories
@@ -578,8 +578,8 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 onClick={() => handleSelectCategory(cat.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer shrink-0 ${
                   selectedCategory === cat.id
-                    ? 'bg-[#075CC8] text-white shadow-xs'
-                    : 'bg-white text-[#414754] border border-[#E5EEFF] hover:bg-[#F5F8FC]'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <Icon3D name={cat.icon3dName || cat.iconName} size={16} interactive={false} alt={cat.shortLabel} />
@@ -590,7 +590,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
 
           {/* Active Filter Indicator */}
           {selectedCategory !== 'All' && (
-            <div className="flex items-center justify-between bg-blue-50/70 border border-blue-100 rounded-xl px-4 py-2.5 text-xs text-[#075CC8]">
+            <div className="flex items-center justify-between bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-blue-700 dark:text-blue-300">
               <div className="flex items-center gap-2">
                 <span className="font-semibold">Filtered by:</span>
                 <span className="font-bold underline">{activeCategoryInfo?.name || selectedCategory}</span>
@@ -609,9 +609,9 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
 
         {/* CATALOGUE CONTENT STATE HANDLING */}
         {isLoading ? (
-          <div className="text-center py-20 space-y-3 bg-white rounded-3xl border border-[#E5EEFF]">
-            <div className="w-10 h-10 border-4 border-blue-500/20 border-t-[#075CC8] rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-[#414754] font-medium">Checking live accessories &amp; spares inventory...</p>
+          <div className="text-center py-20 space-y-3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <div className="w-10 h-10 border-4 border-blue-500/20 border-t-blue-600 rounded-full animate-spin mx-auto" />
+            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">Checking live accessories &amp; spares inventory...</p>
           </div>
         ) : products.length > 0 && filteredProducts.length > 0 ? (
           /* When products exist in the database and match the search */
@@ -639,7 +639,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 >
                   Previous
                 </Button>
-                <span className="text-xs text-[#5B6B82] font-mono px-3">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono px-3">
                   Page {currentPage} of {totalPages}
                 </span>
                 <Button
@@ -656,16 +656,16 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
           </div>
         ) : products.length > 0 && filteredProducts.length === 0 ? (
           /* When products exist but current search/filter yields zero */
-          <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-[#E5EEFF] shadow-xs space-y-4 max-w-xl mx-auto">
-            <div className="w-14 h-14 rounded-2xl bg-[#EEF4FF] text-[#075CC8] flex items-center justify-center mx-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 text-center border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 max-w-xl mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
               <AlertCircle className="size-7" />
             </div>
-            <h3 className="font-headline font-bold text-lg text-[#0B1C30]">
+            <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
               No matching accessories found
             </h3>
-            <p className="text-xs text-[#5B6B82] leading-relaxed">
-              We couldn't find any products matching &quot;<strong className="text-[#0B1C30]">{searchQuery}</strong>&quot; under{' '}
-              <strong>{activeCategoryInfo?.name || 'the selected filter'}</strong>.
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              We couldn't find any products matching &quot;<strong className="text-slate-900 dark:text-slate-100">{searchQuery}</strong>&quot; under{' '}
+              <strong className="text-slate-800 dark:text-slate-200">{activeCategoryInfo?.name || 'the selected filter'}</strong>.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Button
@@ -704,7 +704,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
         ) : (
           /* When Sheet has zero active products: Render Category Directory & Direct Sourcing Matrix */
           <div className="space-y-8">
-            <div className="bg-gradient-to-r from-[#1B2A3D] to-[#075CC8] text-white p-6 sm:p-8 rounded-3xl shadow-sm space-y-3">
+            <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 text-white p-6 sm:p-8 rounded-3xl shadow-sm space-y-3 border border-slate-700/50">
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>Daily Sourcing &amp; Procurement Active in Bengaluru</span>
@@ -712,7 +712,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
               <h2 className="font-headline font-bold text-xl sm:text-2xl text-white">
                 Direct Hardware Sourcing Across 9 Core Categories
               </h2>
-              <p className="text-xs sm:text-sm text-[#D8E6FC] leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
                 We maintain active daily procurement channels with tier-1 component distributors in Bengaluru. Select a category below or submit your requirements for itemized GST quotations.
               </p>
             </div>
@@ -725,41 +725,41 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
               }).map((category) => (
                 <div
                   key={category.id}
-                  className="bg-white rounded-3xl p-6 border border-[#E5EEFF] shadow-xs hover:border-[#075CC8]/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
+                  className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-blue-500/40 dark:hover:border-blue-500/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#eff4ff] to-[#dce9ff] border border-[#d8e2ff] flex items-center justify-center p-1 group-hover:scale-105 transition-transform shadow-2xs">
+                      <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 dark:from-slate-800 dark:to-slate-800/60 border border-blue-200 dark:border-slate-700 flex items-center justify-center p-1 group-hover:scale-105 transition-transform shadow-2xs">
                         <Icon3D name={category.icon3dName || category.iconName} size={38} glow={true} alt={category.name} />
                       </div>
-                      <Badge variant="surface" size="sm" className="bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200/60">
+                      <Badge variant="surface" size="sm" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold text-[10px] border border-emerald-200/60 dark:border-emerald-800/40">
                         AVAILABLE TO SOURCE
                       </Badge>
                     </div>
 
                     <div>
-                      <h3 className="font-headline font-bold text-base text-[#0B1C30] group-hover:text-[#075CC8] transition-colors">
+                      <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {category.name}
                       </h3>
-                      <p className="text-xs text-[#5B6B82] leading-relaxed mt-1">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
                         {category.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#F0F4FA] space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#717786] block">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                         Common Specifications:
                       </span>
                       {category.examples.map((ex, i) => (
-                        <div key={i} className="flex items-center gap-2 text-xs text-[#314865]">
-                          <CheckCircle2 className="size-3 text-[#075CC8] shrink-0" />
+                        <div key={i} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                          <CheckCircle2 className="size-3 text-blue-600 dark:text-blue-400 shrink-0" />
                           <span>{ex}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-5 mt-4 border-t border-[#F0F4FA]">
+                  <div className="grid grid-cols-2 gap-2 pt-5 mt-4 border-t border-slate-100 dark:border-slate-800">
                     <Button
                       variant="outline"
                       size="sm"
@@ -799,21 +799,21 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
 
         {/* Embedded Quotation & Contact Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-[#E5EEFF] shadow-xs space-y-4">
-            <span className="text-[#075CC8] text-[10px] font-bold tracking-widest uppercase block">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+            <span className="text-blue-600 dark:text-blue-400 text-[10px] font-bold tracking-widest uppercase block">
               HARDWARE COMPATIBILITY SUPPORT
             </span>
-            <h3 className="font-headline font-bold text-xl text-[#0B1C30]">
+            <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100">
               Not Sure Which Specification You Need?
             </h3>
-            <p className="text-xs text-[#5B6B82] leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Our Bengaluru lab engineers can check your laptop or desktop motherboard model, verify RAM generation (DDR4 vs DDR5), pin counts, or confirm NVMe slot compatibility before you purchase.
             </p>
             <div className="pt-2 space-y-2.5">
               {settings.phone && (
                 <a
                   href={`tel:${settings.phone}`}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EEF4FF] hover:bg-[#DCE8FC] text-[#075CC8] px-4 py-2.5 rounded-xl text-xs font-bold transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 text-blue-600 dark:text-blue-400 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors"
                 >
                   <Phone className="size-4" />
                   <span>Call Hardware Desk: {settings.phone}</span>
@@ -823,7 +823,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#CD4811] hover:bg-[#A73400] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-xs"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-xs"
                 >
                   <span>Book Lab Inspection / Installation</span>
                   <ArrowRight className="size-4" />
@@ -832,26 +832,26 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#E5EEFF] shadow-xs space-y-4">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <div>
-              <span className="text-[#CD4811] text-[10px] font-bold tracking-widest uppercase block mb-1">
+              <span className="text-amber-600 dark:text-amber-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
                 INSTANT HARDWARE ENQUIRY
               </span>
-              <h3 className="font-headline font-bold text-lg text-[#0B1C30]">
+              <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
                 Request Itemized GST Quotation
               </h3>
-              <p className="text-xs text-[#717786]">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Provide your part requirement or laptop model number. We respond with current Bengaluru inventory pricing.
               </p>
             </div>
 
             {enqSubmitted ? (
-              <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <div className="p-6 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-center space-y-2">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="size-5" />
                 </div>
-                <h4 className="font-headline font-bold text-sm text-emerald-950">Quote Request Logged</h4>
-                <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
+                <h4 className="font-headline font-bold text-sm text-emerald-950 dark:text-emerald-200">Quote Request Logged</h4>
+                <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed max-w-md mx-auto">
                   Thank you! Reference code: <strong className="font-mono">{enqRef}</strong>. Our hardware desk will verify availability and reach out with itemized pricing.
                 </p>
               </div>
@@ -868,67 +868,67 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 />
 
                 {enqError && (
-                  <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+                  <div className="p-2.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs rounded-xl">
                     {enqError}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">Your Name *</label>
+                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Your Name *</label>
                     <input
                       type="text"
                       required
                       placeholder="Your name"
                       value={enqName}
                       onChange={(e) => setEnqName(e.target.value)}
-                      className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">Mobile Number *</label>
+                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Mobile Number *</label>
                     <input
                       type="tel"
                       required
                       placeholder="10-digit mobile number"
                       value={enqPhone}
                       onChange={(e) => setEnqPhone(e.target.value)}
-                      className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">Email Address</label>
+                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Email Address</label>
                     <input
                       type="email"
                       placeholder="name@company.com"
                       value={enqEmail}
                       onChange={(e) => setEnqEmail(e.target.value)}
-                      className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">Company / Organization</label>
+                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Company / Organization</label>
                     <input
                       type="text"
                       placeholder="Company name (optional)"
                       value={enqCompany}
                       onChange={(e) => setEnqCompany(e.target.value)}
-                      className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">Component / Part Specifications</label>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">Component / Part Specifications</label>
                   <textarea
                     rows={3}
                     placeholder="Specify part model (e.g. Crucial 1TB NVMe, Dell 65W Type-C adapter, 16GB DDR4 3200MHz RAM)..."
                     value={enqMessage}
                     onChange={(e) => setEnqMessage(e.target.value)}
-                    className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -952,18 +952,18 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
       {/* Mobile Category Drawer */}
       {isFilterDrawerOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs lg:hidden animate-fade-in">
-          <div className="w-full max-h-[80vh] bg-white rounded-t-3xl p-5 overflow-y-auto space-y-4 text-left shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5EEFF]">
+          <div className="w-full max-h-[80vh] bg-white dark:bg-slate-900 rounded-t-3xl p-5 overflow-y-auto space-y-4 text-left shadow-2xl border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Filter className="size-4 text-[#075CC8]" />
-                <h3 className="font-headline font-bold text-sm text-[#0B1C30]">
+                <Filter className="size-4 text-blue-600 dark:text-blue-400" />
+                <h3 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100">
                   Filter Accessories by Category
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFilterDrawerOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="size-5" />
               </button>
@@ -975,12 +975,12 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                 onClick={() => handleSelectCategory('All')}
                 className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
                   selectedCategory === 'All'
-                    ? 'bg-[#EEF4FF] text-[#075CC8] font-bold'
-                    : 'text-[#414754] hover:bg-[#F5F8FC]'
+                    ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <span>All Categories</span>
-                {selectedCategory === 'All' && <CheckCircle2 className="size-4 text-[#075CC8]" />}
+                {selectedCategory === 'All' && <CheckCircle2 className="size-4 text-blue-600 dark:text-blue-400" />}
               </button>
 
               {ACCESSORY_CATEGORIES.map((cat) => (
@@ -990,15 +990,15 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                   onClick={() => handleSelectCategory(cat.id)}
                   className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between ${
                     selectedCategory === cat.id
-                      ? 'bg-[#EEF4FF] text-[#075CC8] font-bold'
-                      : 'text-[#414754] hover:bg-[#F5F8FC]'
+                      ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <Icon3D name={cat.icon3dName || cat.iconName} size={20} interactive={false} alt={cat.name} />
                     <span>{cat.name}</span>
                   </div>
-                  {selectedCategory === cat.id && <CheckCircle2 className="size-4 text-[#075CC8]" />}
+                  {selectedCategory === cat.id && <CheckCircle2 className="size-4 text-blue-600 dark:text-blue-400" />}
                 </button>
               ))}
             </div>
@@ -1023,13 +1023,13 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
             <div className="p-6">
               {enqSubmitted ? (
                 <div className="py-8 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="size-6" />
                   </div>
-                  <h3 className="font-headline font-bold text-lg text-emerald-950">
+                  <h3 className="font-headline font-bold text-lg text-emerald-950 dark:text-emerald-200">
                     Quote Request Received!
                   </h3>
-                  <p className="text-xs text-emerald-800 max-w-sm mx-auto leading-relaxed">
+                  <p className="text-xs text-emerald-800 dark:text-emerald-300 max-w-sm mx-auto leading-relaxed">
                     Thank you! Reference code is <strong className="font-mono">{enqRef}</strong>. Our hardware procurement team will get back to you shortly.
                   </p>
                   <div className="pt-3">
@@ -1051,14 +1051,14 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                   />
 
                   {enqError && (
-                    <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+                    <div className="p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs rounded-xl">
                       {enqError}
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">
+                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">
                         Your Name *
                       </label>
                       <input
@@ -1067,11 +1067,11 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                         placeholder="Full name"
                         value={enqName}
                         onChange={(e) => setEnqName(e.target.value)}
-                        className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">
+                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">
                         Mobile Number *
                       </label>
                       <input
@@ -1080,14 +1080,14 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                         placeholder="10-digit mobile"
                         value={enqPhone}
                         onChange={(e) => setEnqPhone(e.target.value)}
-                        className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">
+                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">
                         Email Address
                       </label>
                       <input
@@ -1095,11 +1095,11 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                         placeholder="email@example.com"
                         value={enqEmail}
                         onChange={(e) => setEnqEmail(e.target.value)}
-                        className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">
+                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">
                         Company Name (Optional)
                       </label>
                       <input
@@ -1107,13 +1107,13 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                         placeholder="Organization or firm"
                         value={enqCompany}
                         onChange={(e) => setEnqCompany(e.target.value)}
-                        className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1C30] uppercase mb-1">
+                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase mb-1">
                       Specifications &amp; Quantities
                     </label>
                     <textarea
@@ -1121,7 +1121,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                       value={enqMessage}
                       onChange={(e) => setEnqMessage(e.target.value)}
                       placeholder="Specify required capacity, laptop model, connector type or quantities needed..."
-                      className="w-full bg-[#F5F8FC] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0B1C30] focus:outline-none focus:ring-2 focus:ring-[#075CC8]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
@@ -1134,7 +1134,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-emerald-600 font-bold hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
                       >
                         <MessageCircle className="size-4" />
                         <span>Or send via WhatsApp</span>

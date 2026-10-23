@@ -11,14 +11,14 @@ export const AnnouncementBanner: React.FC = () => {
   const mapsUrl = getGoogleMapsUrl(settings);
 
   const defaultAreaText = 'Bengaluru — Kengeri, Ullal, RR Nagar, Gnana Bharathi, Nagarbhavi, Vijayanagar, Kumbalgodu, Bidadi';
-  const areaContent = settings.announcement && !settings.announcement.includes('Service Area:')
-    ? settings.announcement
+  const areaContent = settings.announcement?.trim()
+    ? settings.announcement.replace(/^Service Area:\s*/i, '')
     : defaultAreaText;
 
   return (
     <aside
       aria-label="Service Area and Contact Announcement"
-      className="w-full bg-[#0d1b2a] text-[#e3edf8] text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-[#1e2f44] relative z-50 select-none shadow-xs"
+      className="w-full bg-[#0d1b2a] dark:bg-[#070c16] text-[#e3edf8] dark:text-slate-200 text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-[#1e2f44] dark:border-slate-800 relative z-50 select-none shadow-xs"
     >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-center sm:text-left">
         {/* Service Area Notice (Clickable to Exact Google Maps Location) */}

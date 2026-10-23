@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'primary' | 'orange' | 'navy' | 'outline' | 'success' | 'warning' | 'surface';
+  variant?: 'default' | 'primary' | 'orange' | 'navy' | 'outline' | 'success' | 'warning' | 'surface' | 'destructive';
   hasPing?: boolean;
   pingColor?: string;
   size?: 'sm' | 'default';
@@ -10,36 +10,40 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const variantStyles: Record<NonNullable<BadgeProps['variant']>, { container: string; dot: string }> = {
   default: {
-    container: 'bg-[#dce9ff] text-[#0059bb] border-transparent',
-    dot: 'bg-[#0059bb]',
+    container: 'bg-[#dce9ff] text-[#0059bb] border-transparent dark:bg-[#162844] dark:text-[#60a5fa]',
+    dot: 'bg-[#0059bb] dark:bg-[#60a5fa]',
   },
   primary: {
-    container: 'bg-[#0059bb]/10 text-[#0059bb] border-[#0059bb]/20',
-    dot: 'bg-[#0059bb]',
+    container: 'bg-blue-50 text-[#0059bb] border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60',
+    dot: 'bg-[#0059bb] dark:bg-[#38bdf8]',
   },
   orange: {
-    container: 'bg-[#ffdbd0] text-[#a73400] border-transparent',
-    dot: 'bg-[#cd4811]',
+    container: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/60',
+    dot: 'bg-[#ea580c] dark:bg-[#fb923c]',
   },
   navy: {
-    container: 'bg-[#213145] text-white border-transparent',
+    container: 'bg-slate-800 text-white border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-800',
     dot: 'bg-emerald-400',
   },
   outline: {
-    container: 'bg-white text-[#414754] border-[#c1c6d7]',
-    dot: 'bg-[#414754]',
+    container: 'bg-white text-slate-700 border-slate-300 dark:bg-[#111a2c] dark:text-slate-300 dark:border-[#223552]',
+    dot: 'bg-slate-400',
   },
   success: {
-    container: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    container: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
     dot: 'bg-emerald-500',
   },
   warning: {
-    container: 'bg-amber-50 text-amber-700 border-amber-200',
+    container: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
     dot: 'bg-amber-500',
   },
   surface: {
-    container: 'bg-[#eff4ff] text-[#49617f] border-[#dce9ff]',
-    dot: 'bg-[#0059bb]',
+    container: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#16233a] dark:text-slate-300 dark:border-[#203450]',
+    dot: 'bg-[#0059bb] dark:bg-[#38bdf8]',
+  },
+  destructive: {
+    container: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60',
+    dot: 'bg-rose-500',
   },
 };
 

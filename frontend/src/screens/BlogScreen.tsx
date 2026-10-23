@@ -174,7 +174,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
   };
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10">
+    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 transition-colors duration-200">
       <SEO
         title="IT Guides & Tech Troubleshooting | IT Kingdom Bengaluru"
         description="Practical guides, computer troubleshooting advice, and hardware maintenance tips for laptop owners and office IT teams in Bengaluru."
@@ -185,17 +185,17 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-10">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#717786] font-medium">
-          <Link to="/" className="hover:text-[#0059bb] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
             Home
           </Link>
           <span>/</span>
-          <span className="text-[#0b1c30] font-bold">Diagnostic Guides &amp; Blog</span>
+          <span className="text-slate-900 dark:text-slate-100 font-bold">Diagnostic Guides &amp; Blog</span>
         </nav>
 
         {/* Editorial Header */}
         <div className="max-w-3xl space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#ffede6] text-[#a73400] text-xs font-bold border border-[#ffd5c4]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 text-xs font-bold border border-orange-200 dark:border-orange-900/50">
             <Sparkles className="size-3.5" />
             <span>HARDWARE BENCH INSIGHTS</span>
           </div>
@@ -203,20 +203,20 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
             as="h1"
             preset="blur"
             per="word"
-            className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
+            className="font-headline font-extrabold text-3xl md:text-5xl text-slate-900 dark:text-slate-100 tracking-tight leading-tight"
           >
             IT Guides &amp; Hardware Troubleshooting
           </TextEffect>
-          <p className="text-sm md:text-base text-[#414754] leading-relaxed font-normal pt-1">
+          <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed font-normal pt-1">
             Practical diagnostics, component-level failure analysis, enterprise networking blueprints, and safe hardware maintenance guides authored by the IT Kingdom Technical Team in Bengaluru.
           </p>
         </div>
 
         {/* Featured Guide Spotlight (Shown on default "All" view without search query) */}
         {!isLoading && featuredPost && selectedTag === 'All' && !search.trim() && (
-          <div className="bg-white rounded-3xl overflow-hidden border border-[#e5eeff] shadow-sm hover:shadow-md transition-shadow">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-              <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-slate-100">
+              <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <img
                   src={featuredPost.image}
                   alt={featuredPost.title}
@@ -233,35 +233,35 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
               </div>
               <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2.5 text-xs text-[#717786]">
-                    <span className="font-semibold text-[#0059bb]">{featuredPost.category}</span>
+                  <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-blue-600 dark:text-blue-400">{featuredPost.category}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Clock className="size-3 text-[#0059bb]" />
+                      <Clock className="size-3 text-blue-600 dark:text-blue-400" />
                       <span>{featuredPost.readTime || '6 Min Read'}</span>
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3 text-[#0059bb]" />
+                      <Calendar className="size-3 text-blue-600 dark:text-blue-400" />
                       <span>{featuredPost.date}</span>
                     </span>
                   </div>
-                  <h2 className="font-headline font-extrabold text-xl sm:text-2xl text-[#0b1c30] leading-snug">
+                  <h2 className="font-headline font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-slate-100 leading-snug">
                     <Link
                       to={`/blog/${featuredPost.slug}`}
-                      className="hover:text-[#0059bb] transition-colors"
+                      className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
                       {featuredPost.title}
                     </Link>
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#414754] leading-relaxed line-clamp-3">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
                     {featuredPost.summary}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#f0f4fa] flex items-center justify-between">
-                  <div className="text-xs text-[#717786]">
-                    <span className="block font-medium text-[#0b1c30]">{featuredPost.author}</span>
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="block font-medium text-slate-900 dark:text-slate-100">{featuredPost.author}</span>
                     <span className="text-[11px]">Technical Staff</span>
                   </div>
                   <Link
@@ -287,7 +287,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
                   selectedTag === tag
                     ? 'bg-[#0059bb] text-white shadow-xs'
-                    : 'bg-white text-[#414754] border border-[#e5eeff] hover:bg-[#eff4ff]'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <span>{tag}</span>
@@ -306,7 +306,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
         </div>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between text-xs text-[#717786] px-1">
+        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
           <span>
             Showing <strong>{filteredPosts.length}</strong> technical publication
             {filteredPosts.length === 1 ? '' : 's'}
@@ -318,7 +318,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
                 setSelectedTag('All');
                 setSearch('');
               }}
-              className="text-[#0059bb] hover:underline font-semibold cursor-pointer"
+              className="text-[#0059bb] dark:text-blue-400 hover:underline font-semibold cursor-pointer"
             >
               Reset Filters
             </button>
@@ -332,14 +332,14 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
             <p className="text-xs text-slate-500 font-medium">Loading published diagnostic guides...</p>
           </div>
         ) : filteredPosts.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-[#e5eeff] text-slate-500 max-w-md mx-auto space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800 text-slate-500 max-w-md mx-auto space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
               <BookOpen className="size-6" />
             </div>
-            <p className="text-sm font-semibold text-[#0b1c30]">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {search ? `No diagnostic guides found matching "${search}".` : 'Articles Coming Soon'}
             </p>
-            <p className="text-xs text-[#717786]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {search
                 ? 'Try searching with different keywords like "battery", "overheating", "SSD", or "cabling".'
                 : 'Our technical team is preparing comprehensive laptop troubleshooting guides and hardware maintenance articles. Check back soon.'}
@@ -379,7 +379,7 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
         )}
 
         {/* Diagnostic FAQ Section */}
-        <div className="bg-white rounded-3xl p-6 md:p-10 border border-[#e5eeff] shadow-xs space-y-6">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-10 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
           <SectionHeading
             badge="ENGINEERING BENCH QA"
             badgeVariant="orange"
@@ -389,38 +389,38 @@ export const BlogScreen: React.FC<BlogScreenProps> = ({ onOpenBooking }) => {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 bg-[#eff4ff] rounded-2xl space-y-2 border border-[#dce9ff]">
-              <div className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30]">
+            <div className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 border border-slate-200 dark:border-slate-700">
+              <div className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
                 Can a liquid-damaged laptop motherboard be fixed without replacement?
               </div>
-              <p className="text-xs text-[#414754] leading-relaxed font-normal">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                 Many laptop service inquiries involve motherboard-level faults rather than complete unit failure. Component-level diagnostics, cleaning, and replacing damaged power rail capacitors or chips can often resolve the fault without replacing the entire board.
               </p>
             </div>
 
-            <div className="p-5 bg-[#eff4ff] rounded-2xl space-y-2 border border-[#dce9ff]">
-              <div className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30]">
+            <div className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 border border-slate-200 dark:border-slate-700">
+              <div className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
                 How does IT Kingdom protect customer confidential data?
               </div>
-              <p className="text-xs text-[#414754] leading-relaxed font-normal">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                 We operate strict Non-Disclosure Protocols. Hard drives and NVMe storage units are physically disconnected or air-gapped during screen, battery, hinge, and logic board rework.
               </p>
             </div>
 
-            <div className="p-5 bg-[#eff4ff] rounded-2xl space-y-2 border border-[#dce9ff]">
-              <div className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30]">
+            <div className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 border border-slate-200 dark:border-slate-700">
+              <div className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
                 What is the turnaround time for screen and battery replacements?
               </div>
-              <p className="text-xs text-[#414754] leading-relaxed font-normal">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                 Standard laptop screen and battery replacements depend on part availability for your specific laptop model. Our technical team diagnoses the machine and provides an accurate timeline upon inspection.
               </p>
             </div>
 
-            <div className="p-5 bg-[#eff4ff] rounded-2xl space-y-2 border border-[#dce9ff]">
-              <div className="font-headline font-bold text-xs sm:text-sm text-[#0b1c30]">
+            <div className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 border border-slate-200 dark:border-slate-700">
+              <div className="font-headline font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
                 Do you provide GST tax invoices for IT hardware purchases?
               </div>
-              <p className="text-xs text-[#414754] leading-relaxed font-normal">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                 Yes, all product sales and commercial IT services include official GST invoices with HSN/SAC codes for complete 18% input tax credit reimbursement.
               </p>
             </div>

@@ -20,6 +20,12 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Order, OrderItem, ProductItem } from '../../types';
+import {
+  SimpleOrderStatus,
+  SIMPLE_ORDER_STATUSES,
+  toSimpleOrderStatus,
+  toBackendFulfillmentStatus,
+} from '../../types';
 
 export interface DashboardSalesViewProps {
   orders: Order[];
@@ -42,7 +48,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [paymentFilter, setPaymentFilter] = useState('All');
-  const [fulfillmentFilter, setFulfillmentFilter] = useState('All');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'All' | SimpleOrderStatus>('All');
 
   // Selected Order for Invoice Print View
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
@@ -50,7 +56,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
   // Status Edit Modal
   const [statusModalOrder, setStatusModalOrder] = useState<Order | null>(null);
   const [newPaymentStatus, setNewPaymentStatus] = useState<Order['paymentStatus']>('UNPAID');
-  const [newFulfillmentStatus, setNewFulfillmentStatus] = useState<Order['fulfillmentStatus']>('PENDING_CONFIRMATION');
+  const [newOrderStatus, setNewOrderStatus] = useState<SimpleOrderStatus>('Order Received');
   const [statusNotes, setStatusNotes] = useState('');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
@@ -64,7 +70,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [manualPrice, setManualPrice] = useState(products[0]?.price || 0);
   const [salePayment, setSalePayment] = useState<Order['paymentStatus']>('PAID_UPI');
-  const [saleFulfillment, setSaleFulfillment] = useState<Order['fulfillmentStatus']>('DELIVERED');
+  const [saleOrderStatus, setSaleOrderStatus] = useState<SimpleOrderStatus>('Delivered');
   const [saleNotes, setSaleNotes] = useState('');
   const [isSubmittingSale, setIsSubmittingSale] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -117,17 +123,18 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
         (paymentFilter === 'PAID' && o.paymentStatus?.startsWith('PAID')) ||
         o.paymentStatus === paymentFilter;
 
+      const simple = toSimpleOrderStatus(o.orderStatus || o.fulfillmentStatus || o.status);
       const matchFulfillment =
-        fulfillmentFilter === 'All' || o.fulfillmentStatus === fulfillmentFilter;
+        orderStatusFilter === 'All' || simple === orderStatusFilter;
 
       return matchSearch && matchPayment && matchFulfillment;
     });
-  }, [orders, searchQuery, paymentFilter, fulfillmentFilter]);
+  }, [orders, searchQuery, paymentFilter, orderStatusFilter]);
 
   const handleOpenStatusModal = (order: Order) => {
     setStatusModalOrder(order);
     setNewPaymentStatus(order.paymentStatus || 'UNPAID');
-    setNewFulfillmentStatus(order.fulfillmentStatus || 'PENDING_CONFIRMATION');
+    setNewOrderStatus(toSimpleOrderStatus(order.orderStatus || order.fulfillmentStatus || order.status));
     setStatusNotes(order.notes || '');
   };
 
@@ -138,7 +145,9 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
     try {
       const res = await onUpdateSale(statusModalOrder.id, {
         paymentStatus: newPaymentStatus,
-        fulfillmentStatus: newFulfillmentStatus,
+        fulfillmentStatus: toBackendFulfillmentStatus(newOrderStatus),
+        orderStatus: newOrderStatus,
+        status: newOrderStatus,
         notes: statusNotes,
       });
       if (res.success) {
@@ -189,7 +198,9 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
         gstAmount: gst,
         totalAmount: tot,
         paymentStatus: salePayment,
-        fulfillmentStatus: saleFulfillment,
+        fulfillmentStatus: toBackendFulfillmentStatus(saleOrderStatus),
+        orderStatus: saleOrderStatus,
+        status: saleOrderStatus,
         notes: saleNotes,
       });
 
@@ -327,16 +338,16 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
             </select>
 
             <select
-              value={fulfillmentFilter}
-              onChange={(e) => setFulfillmentFilter(e.target.value)}
-              className="text-xs bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-[#0b1c30] focus:outline-none focus:border-blue-500"
+              value={orderStatusFilter}
+              onChange={(e) => setOrderStatusFilter(e.target.value as any)}
+              className="text-xs bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-[#0b1c30] font-semibold focus:outline-none focus:border-blue-500"
             >
-              <option value="All">All Fulfillment</option>
-              <option value="PENDING_CONFIRMATION">Pending Confirmation</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="DISPATCHED">Dispatched</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="All">All Order Statuses</option>
+              {SIMPLE_ORDER_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -349,7 +360,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                 <th className="py-3 px-4">Order ID</th>
                 <th className="py-3 px-4">Customer Details</th>
                 <th className="py-3 px-4">Purchased Items</th>
-                <th className="py-3 px-4 text-right">Total (Inc GST)</th>
+                <th className="py-3 px-4 text-right">Total</th>
                 <th className="py-3 px-4">Payment</th>
                 <th className="py-3 px-4">Fulfillment</th>
                 <th className="py-3 px-4">Date</th>
@@ -398,19 +409,24 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                            isDelivered
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : o.fulfillmentStatus === 'DISPATCHED'
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                              : o.fulfillmentStatus === 'CANCELLED'
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : 'bg-slate-100 text-slate-700 border border-slate-300'
-                          }`}
-                        >
-                          {o.fulfillmentStatus || 'PENDING'}
-                        </span>
+                        {(() => {
+                          const simpleOrder = toSimpleOrderStatus(
+                            o.orderStatus || o.fulfillmentStatus || o.status
+                          );
+                          return (
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                                simpleOrder === 'Delivered'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : simpleOrder === 'Processing / Ready for Delivery'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-slate-100 text-slate-700 border border-slate-300'
+                              }`}
+                            >
+                              {simpleOrder}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap text-[11px]">
                         {new Date(o.createdAt).toLocaleDateString([], {
@@ -432,9 +448,9 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleOpenStatusModal(o)}
-                            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer transition-all"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer transition-all"
                           >
-                            Status
+                            Update Status
                           </button>
                         </div>
                       </td>
@@ -486,24 +502,24 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Fulfillment & Logistics Status
+                  Order Status
                 </label>
                 <select
-                  value={newFulfillmentStatus}
-                  onChange={(e) => setNewFulfillmentStatus(e.target.value as Order['fulfillmentStatus'])}
+                  value={newOrderStatus}
+                  onChange={(e) => setNewOrderStatus(e.target.value as SimpleOrderStatus)}
                   className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[#0b1c30] focus:outline-none focus:border-blue-500 font-semibold"
                 >
-                  <option value="PENDING_CONFIRMATION">PENDING CONFIRMATION</option>
-                  <option value="PROCESSING">PROCESSING (Bench QA & Packing)</option>
-                  <option value="DISPATCHED">DISPATCHED (Out with Courier / Hub Van)</option>
-                  <option value="DELIVERED">DELIVERED & Signed Handover</option>
-                  <option value="CANCELLED">CANCELLED</option>
+                  {SIMPLE_ORDER_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Settlement & Tracking Notes
+                  Settlement &amp; Tracking Notes
                 </label>
                 <input
                   type="text"
@@ -527,7 +543,7 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                   disabled={isUpdatingStatus}
                   className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
                 >
-                  {isUpdatingStatus ? 'Saving...' : 'Update Status'}
+                  {isUpdatingStatus ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
@@ -654,16 +670,18 @@ export const DashboardSalesView: React.FC<DashboardSalesViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Fulfillment Status
+                    Order Status
                   </label>
                   <select
-                    value={saleFulfillment}
-                    onChange={(e) => setSaleFulfillment(e.target.value as Order['fulfillmentStatus'])}
+                    value={saleOrderStatus}
+                    onChange={(e) => setSaleOrderStatus(e.target.value as SimpleOrderStatus)}
                     className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[#0b1c30] focus:outline-none focus:border-blue-500 font-semibold"
                   >
-                    <option value="DELIVERED">Immediate Handover</option>
-                    <option value="PROCESSING">Processing / Cleanroom Prep</option>
-                    <option value="DISPATCHED">Dispatched for Doorstep Delivery</option>
+                    {SIMPLE_ORDER_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

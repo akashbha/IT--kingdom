@@ -11,12 +11,20 @@ import {
   adminGetPost,
   adminSavePost,
   adminSaveService,
+  adminDeleteService,
   adminSaveProduct,
   adminDeleteProduct,
+  adminSeedDemoProducts,
+  adminRemoveDemoProducts,
+  adminSeedAllDemoData,
+  adminRemoveAllDemoData,
+  adminDeletePost,
   adminSaveSetting,
   AdminBooking,
   AdminLead,
+  AdminDesktopQuote,
   AdminJob,
+  AdminLogItem,
   AdminStatuses,
   AdminContentPost,
   AdminContentService,
@@ -30,14 +38,17 @@ import { DashboardSearchDialog } from '../components/dashboard/DashboardSearchDi
 import { DashboardOverview } from '../components/dashboard/DashboardOverview';
 import { DashboardBookingsView } from '../components/dashboard/DashboardBookingsView';
 import { DashboardLeadsView } from '../components/dashboard/DashboardLeadsView';
+import { DashboardDesktopQuotesView } from '../components/dashboard/DashboardDesktopQuotesView';
 import { DashboardJobsView, JobEditDraft } from '../components/dashboard/DashboardJobsView';
 import { DashboardProductsView } from '../components/dashboard/DashboardProductsView';
 import { DashboardServicesView } from '../components/dashboard/DashboardServicesView';
 import { DashboardBlogView } from '../components/dashboard/DashboardBlogView';
+import { GoogleReviewsManager } from '../components/dashboard/GoogleReviewsManager';
+import { DashboardAuditLogsView } from '../components/dashboard/DashboardAuditLogsView';
 import { DashboardSettingsView } from '../components/dashboard/DashboardSettingsView';
 import { DashboardLoginView } from '../components/dashboard/DashboardLoginView';
 import { SEO } from '../components/SEO';
-import { invalidateContentCache } from '../lib/content';
+import { invalidateContentCache, EMPTY_SETTINGS } from '../lib/content';
 import { useSettings } from '../context/SettingsContext';
 
 export interface AdminDashboardProps {
@@ -48,11 +59,15 @@ export type TabType =
   | 'overview'
   | 'bookings'
   | 'leads'
+  | 'desktop-quotes'
   | 'jobs'
   | 'products'
   | 'services'
   | 'blog'
+  | 'reviews'
+  | 'audit'
   | 'settings'
+  | 'payment'
   | 'login';
 
 export const AVAILABLE_SERVICE_ICONS = [
@@ -112,16 +127,24 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Customer Repair Bookings';
     case 'leads':
       return 'Service Requests & Inquiries';
+    case 'desktop-quotes':
+      return 'Assembled Desktop Quotes';
     case 'jobs':
       return 'Repair Tracker (Jobs)';
+    case 'audit':
+      return 'Audit & Security Logs';
     case 'products':
       return 'Hardware Products Catalog';
     case 'services':
       return 'Service Offerings';
     case 'blog':
-      return 'Technical Guides & Knowledge Base';
+      return 'Blog Manager';
+    case 'reviews':
+      return 'Google Reviews & Customer Testimonials';
     case 'settings':
       return 'Settings & Website Configuration';
+    case 'payment':
+      return 'Payment Gateway (Razorpay)';
     default:
       return 'Control Hub';
   }
@@ -132,13 +155,17 @@ function getActiveTabCategory(tab: TabType): string {
     case 'overview':
     case 'bookings':
     case 'leads':
+    case 'desktop-quotes':
     case 'jobs':
+    case 'audit':
       return 'Core Operations';
     case 'products':
     case 'services':
     case 'blog':
-      return 'Catalog & Content';
+    case 'reviews':
+      return 'Content Management';
     case 'settings':
+    case 'payment':
       return 'Configuration';
     default:
       return 'System';
@@ -167,9 +194,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     if (target === 'products') return 'products';
     if (target === 'bookings') return 'bookings';
     if (target === 'leads') return 'leads';
+    if (target === 'desktop-quotes' || target === 'quotes' || target === 'desktop-quote') return 'desktop-quotes';
     if (target === 'jobs') return 'jobs';
+    if (target === 'audit' || target === 'logs') return 'audit';
     if (target === 'blog') return 'blog';
     if (target === 'settings') return 'settings';
+    if (target === 'payment' || target === 'razorpay') return 'payment';
 
     return 'overview';
   }, [location.pathname]);
@@ -193,7 +223,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   // Google Sheet Data States
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [leads, setLeads] = useState<AdminLead[]>([]);
+  const [desktopQuotes, setDesktopQuotes] = useState<AdminDesktopQuote[]>([]);
   const [jobs, setJobs] = useState<AdminJob[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AdminLogItem[]>([]);
   const [products, setProducts] = useState<AdminContentProduct[]>([]);
   const [services, setServices] = useState<AdminContentService[]>([]);
   const [posts, setPosts] = useState<AdminContentPost[]>([]);
@@ -231,15 +263,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     body: string;
     status: string;
     date: string;
+    author?: string;
+    authorRole?: string;
+    seoTitle?: string;
+    metaDescription?: string;
+    socialImage?: string;
+    tags?: string;
   }>({
     title: '',
     slug: '',
-    category: 'Hardware Repair',
+    category: 'Laptop Repair',
     summary: '',
     image: '',
     body: '',
     status: 'Draft',
     date: '',
+    author: 'IT Kingdom Technical Team',
+    authorRole: 'Hardware Support Staff',
+    seoTitle: '',
+    metaDescription: '',
+    socialImage: '',
+    tags: '',
   });
 
   // Handle Session Expiry
@@ -278,7 +322,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         if (listRes.ok) {
           if (listRes.bookings) setBookings(listRes.bookings);
           if (listRes.leads) setLeads(listRes.leads);
+          if (listRes.desktopQuotes) setDesktopQuotes(listRes.desktopQuotes);
           if (listRes.jobs) setJobs(listRes.jobs);
+          if (listRes.logs) setAuditLogs(listRes.logs);
           if (listRes.statuses) {
             setStatuses({
               lead: listRes.statuses.lead || ['New', 'Contacted', 'Won', 'Lost'],
@@ -299,6 +345,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             contentRes.settings.forEach((s) => {
               formMap[s.name] = s.value;
             });
+            if (!formMap.servicesTitle) formMap.servicesTitle = EMPTY_SETTINGS.servicesTitle || '';
+            if (!formMap.servicesDescription) formMap.servicesDescription = EMPTY_SETTINGS.servicesDescription || '';
             setSettingsForm(formMap);
           }
         } else {
@@ -714,6 +762,102 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     });
   };
 
+  const handleSeedDemoProducts = async () => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    setActionInProgress((prev) => ({ ...prev, 'seed-demo-products': true }));
+    setErrorBanner('');
+    try {
+      const res = await adminSeedDemoProducts(currentSession);
+      if (!res.ok) {
+        setErrorBanner(`Failed to seed demo products: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Seeded ${res.added ?? 5} demo products into inventory!`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error seeding demo products: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'seed-demo-products': false }));
+    }
+  };
+
+  const handleRemoveDemoProducts = async () => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    setActionInProgress((prev) => ({ ...prev, 'remove-demo-products': true }));
+    setErrorBanner('');
+    try {
+      const res = await adminRemoveDemoProducts(currentSession);
+      if (!res.ok) {
+        setErrorBanner(`Failed to remove demo products: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Removed ${res.removed ?? 0} demo products from inventory.`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error removing demo products: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'remove-demo-products': false }));
+    }
+  };
+
+  const handleSeedAllDemoData = async () => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    setActionInProgress((prev) => ({ ...prev, 'seed-all-demo': true }));
+    setErrorBanner('');
+    try {
+      const res = await adminSeedAllDemoData(currentSession);
+      if (!res.ok) {
+        setErrorBanner(`Failed to seed demo dataset: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Successfully seeded 5 demo records across all applicable categories!`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error seeding demo dataset: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'seed-all-demo': false }));
+    }
+  };
+
+  const handleRemoveAllDemoData = async () => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    setActionInProgress((prev) => ({ ...prev, 'remove-all-demo': true }));
+    setErrorBanner('');
+    try {
+      const res = await adminRemoveAllDemoData(currentSession);
+      if (!res.ok) {
+        setErrorBanner(`Failed to remove demo dataset: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Safely removed all demo records. Real business records preserved.`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error removing demo dataset: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'remove-all-demo': false }));
+    }
+  };
+
   // 6. Service Save & Toggle
   const handleSaveService = async (draft: {
     row?: number;
@@ -789,17 +933,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     });
   };
 
+  const handleDeleteService = async (service: AdminContentService) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+
+    setActionInProgress((prev) => ({ ...prev, 'delete-service': true }));
+    setErrorBanner('');
+
+    try {
+      const res = await adminDeleteService(currentSession, service.row, service.slug);
+      if (!res.ok) {
+        if (res.error === 'session_expired') {
+          handleSessionExpired();
+          return;
+        }
+        if (res.error === 'stale') {
+          setErrorBanner('Service row was modified on the Sheet. Please reload the dashboard.');
+          return;
+        }
+        setErrorBanner(`Failed to delete service: ${res.error || 'Server error'}`);
+        return;
+      }
+
+      setSuccessBanner(`Service "${service.name}" deleted from Google Sheets!`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error deleting service: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-service': false }));
+    }
+  };
+
   // 7. Blog Post Edit & Save
   const handleOpenNewPost = () => {
     setPostDraft({
       title: '',
       slug: '',
-      category: 'Hardware Repair',
+      category: 'Laptop Repair',
       summary: '',
       image: '',
       body: '',
       status: 'Draft',
       date: new Date().toISOString().slice(0, 10),
+      author: 'IT Kingdom Technical Team',
+      authorRole: 'Hardware Support Staff',
+      seoTitle: '',
+      metaDescription: '',
+      socialImage: '',
+      tags: 'laptop repair, motherboard diagnostics, bengaluru',
     });
     setIsEditingPost(true);
   };
@@ -829,6 +1014,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         body: fullBody,
         status: p.status,
         date: p.date,
+        author: p.author || 'IT Kingdom Technical Team',
+        authorRole: p.authorRole || 'Hardware Support Staff',
+        seoTitle: p.seoTitle || '',
+        metaDescription: p.metaDescription || p.summary || '',
+        socialImage: p.socialImage || p.image || '',
+        tags: Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || ''),
       });
     } catch (err) {
       console.warn('Could not fetch full post body:', err);
@@ -863,6 +1054,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           body: draft.body,
           status: finalStatus,
           date: draft.date,
+          author: draft.author,
+          tags: draft.tags,
+          seoTitle: draft.seoTitle,
+          metaDescription: draft.metaDescription,
+          socialImage: draft.socialImage,
         },
         draft.row,
         draft.expect || draft.slug
@@ -908,6 +1104,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       status
     );
   };
+
+  const handleDeletePost = async (post: AdminContentPost) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+
+    setActionInProgress((prev) => ({ ...prev, 'delete-post': true }));
+    setErrorBanner('');
+
+    try {
+      const res = await adminDeletePost(currentSession, post.row, post.slug);
+      if (!res.ok) {
+        if (res.error === 'session_expired') {
+          handleSessionExpired();
+          return;
+        }
+        if (res.error === 'stale') {
+          setErrorBanner('Blog post was modified on the Sheet. Please reload the dashboard.');
+          return;
+        }
+        setErrorBanner(`Failed to delete post: ${res.error || 'Server error'}`);
+        return;
+      }
+
+      setSuccessBanner(`Article "${post.title}" deleted from Google Sheets!`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error deleting post: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'delete-post': false }));
+    }
+  };
+
+  const mappedAuditLogs = useMemo(() => {
+    return auditLogs.map((l, idx) => ({
+      id: `log-${l.row || idx + 1}`,
+      timestamp: l.time || new Date().toISOString(),
+      adminEmail: l.admin || 'admin',
+      action: (l.action ? l.action.toUpperCase() : 'UPDATE') as any,
+      entityType: 'SETTINGS' as any,
+      entityId: String(l.row || idx + 1),
+      details: l.detail || l.action || 'Admin mutation executed',
+    }));
+  }, [auditLogs]);
 
   // 8. Settings Save (Using field `name`, not `key`)
   const handleSaveSetting = async (fieldName: string) => {
@@ -987,7 +1230,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   // Authenticated Dashboard Layout
   // ----------------------------------------------------
   return (
-    <div className="min-h-screen bg-[#071324] text-slate-100 font-sans flex overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0b111e] text-slate-900 dark:text-slate-100 font-sans flex overflow-hidden transition-colors duration-200">
       <SEO
         title="Control Hub Administration"
         description="Internal administrative portal for IT Kingdom control hub."
@@ -1009,16 +1252,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         counts={{
           bookings: bookings.filter((b) => b.status === 'New').length,
           leads: leads.filter((l) => l.status === 'New').length,
+          desktopQuotes: desktopQuotes.filter((q) => (q.status || 'New') === 'New').length,
+          jobs: jobs.length,
           products: products.length,
           services: services.length,
           posts: posts.length,
+          logs: auditLogs.length,
         }}
         onBackToSite={onBackToSite}
         onLogout={handleLogout}
       />
 
       {/* 2. Main Workspace Body */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#f8f9ff]">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-slate-50 dark:bg-[#0b111e] transition-colors duration-200">
         {/* Compact Top Header */}
         <DashboardHeader
           activeTab={activeTab}
@@ -1040,7 +1286,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
         {/* Feedback Banners */}
         {successBanner && (
-          <div className="bg-emerald-600 text-white px-6 py-2 text-xs font-semibold flex items-center justify-between shadow-xs">
+          <div className="bg-emerald-600 text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-xs">
             <span>{successBanner}</span>
             <button
               type="button"
@@ -1053,7 +1299,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         )}
 
         {errorBanner && (
-          <div className="bg-rose-600 text-white px-6 py-2 text-xs font-semibold flex items-center justify-between shadow-xs">
+          <div className="bg-rose-600 text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-xs">
             <span>{errorBanner}</span>
             <button
               type="button"
@@ -1066,7 +1312,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         )}
 
         {/* Scrollable View Canvas */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-slate-50 dark:bg-[#0b111e] text-slate-900 dark:text-slate-100">
           {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === 'overview' && (
             <DashboardOverview
@@ -1074,6 +1320,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               leads={leads}
               jobs={jobs}
               products={products}
+              postsCount={posts.length}
               currentWorkspace={currentWorkspace}
               onNavigateTab={handleSelectTab}
               lastRefreshedAt={lastRefreshedAt}
@@ -1084,7 +1331,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           {activeTab === 'bookings' && (
             <DashboardBookingsView
               bookings={bookings}
-              statuses={statuses.booking || ['New', 'Confirmed', 'Done', 'Cancelled']}
+              statuses={['Started', 'Completed']}
               onSetStatus={handleBookingStatusChange}
               onStartTracking={handleStartTrackingBooking}
               actionInProgress={actionInProgress}
@@ -1108,13 +1355,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             />
           )}
 
+          {/* TAB: ASSEMBLED DESKTOP QUOTES */}
+          {activeTab === 'desktop-quotes' && (
+            <DashboardDesktopQuotesView
+              quotes={desktopQuotes}
+              sessionToken={sessionToken || getStoredSession() || ''}
+              onRefresh={() => loadDashboardData(true)}
+              isRefreshing={isRefreshing}
+            />
+          )}
+
 
 
           {/* TAB 5: BENCH DIAGNOSTICS / JOBS */}
           {activeTab === 'jobs' && (
             <DashboardJobsView
               jobs={jobs}
-              statuses={statuses.job || ['Received', 'Diagnosed', 'Repair', 'Handover']}
+              statuses={['Started', 'Completed']}
               jobEdits={jobEdits}
               setJobEdits={setJobEdits}
               onSaveJob={handleSaveJob}
@@ -1127,7 +1384,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             <DashboardProductsView
               products={products}
               onSaveProduct={handleSaveProduct}
+              onDeleteProduct={handleDeleteProduct}
               onTogglePublish={handleToggleProductPublish}
+              onSeedDemoProducts={handleSeedDemoProducts}
+              onRemoveDemoProducts={handleRemoveDemoProducts}
               actionInProgress={actionInProgress}
             />
           )}
@@ -1137,9 +1397,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             <DashboardServicesView
               services={services}
               onSaveService={handleSaveService}
+              onDeleteService={handleDeleteService}
               onTogglePublish={handleToggleServicePublish}
               actionInProgress={actionInProgress}
               availableIcons={AVAILABLE_SERVICE_ICONS}
+              settingsForm={settingsForm}
+              setSettingsForm={setSettingsForm}
+              onSaveSetting={handleSaveSetting}
+              settingStatusMsg={settingStatusMsg}
             />
           )}
 
@@ -1154,9 +1419,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               postDraft={postDraft}
               setPostDraft={setPostDraft}
               onSavePost={handleSavePost}
+              onDeletePost={handleDeletePost}
               onToggleStatus={handleTogglePostStatus}
               actionInProgress={actionInProgress}
               isLoadingFullPost={isLoadingPost}
+            />
+          )}
+
+          {/* TAB: GOOGLE REVIEWS MANAGER */}
+          {activeTab === 'reviews' && (
+            <GoogleReviewsManager
+              sessionToken={sessionToken || getStoredSession() || ''}
+              onErrorBanner={(msg) => setErrorBanner(msg)}
+              onSuccessBanner={(msg) => setSuccessBanner(msg)}
+            />
+          )}
+
+          {/* TAB: AUDIT & SECURITY LOGS */}
+          {activeTab === 'audit' && (
+            <DashboardAuditLogsView
+              logs={mappedAuditLogs}
+              onRefresh={() => loadDashboardData()}
+              isRefreshing={isRefreshing}
             />
           )}
 
@@ -1168,6 +1452,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               onSaveSetting={handleSaveSetting}
               settingStatusMsg={settingStatusMsg}
               actionInProgress={actionInProgress}
+              sessionToken={sessionToken || getStoredSession() || ''}
+              onErrorBanner={(msg) => setErrorBanner(msg)}
+              onSuccessBanner={(msg) => setSuccessBanner(msg)}
+            />
+          )}
+
+          {/* TAB 10: PAYMENT GATEWAY (RAZORPAY) */}
+          {activeTab === 'payment' && (
+            <DashboardSettingsView
+              settingsForm={settingsForm}
+              setSettingsForm={setSettingsForm}
+              onSaveSetting={handleSaveSetting}
+              settingStatusMsg={settingStatusMsg}
+              actionInProgress={actionInProgress}
+              sessionToken={sessionToken || getStoredSession() || ''}
+              initialCategory="payment"
+              onErrorBanner={(msg) => setErrorBanner(msg)}
+              onSuccessBanner={(msg) => setSuccessBanner(msg)}
             />
           )}
 

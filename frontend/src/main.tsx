@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { ThemeProvider } from './context/ThemeContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { initializeGTM } from './lib/tracking';
 import App from './App';
@@ -12,9 +13,11 @@ initializeGTM();
 createRoot(document.getElementById('root')!).render(
   <HelmetProvider>
     <BrowserRouter>
-      <SettingsProvider>
-        <App />
-      </SettingsProvider>
+      <ThemeProvider>
+        <SettingsProvider>
+          <App />
+        </SettingsProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </HelmetProvider>
 );

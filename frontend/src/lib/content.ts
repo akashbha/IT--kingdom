@@ -14,11 +14,16 @@ export interface PostItem {
   summary: string;
   image: string;
   date: string;
+  author?: string;
+  tags?: string;
 }
 
 export interface PostDetail extends PostItem {
   body: string;
   updated?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  socialImage?: string;
 }
 
 export interface PublicServiceItem {
@@ -60,6 +65,27 @@ export interface SiteSettings {
   googleReviewsUrl?: string;
   /** Optional: Direct Google Maps URL */
   googleMapsUrl?: string;
+  /** Homepage Hero Content */
+  heroTitle?: string;
+  heroSubtitle?: string;
+  heroDescription?: string;
+  heroCtaText?: string;
+  heroCtaLink?: string;
+  heroSecondaryCtaText?: string;
+  heroSecondaryCtaLink?: string;
+  /** Services Section Content */
+  servicesTitle?: string;
+  servicesDescription?: string;
+  /** Social Media Links */
+  facebookUrl?: string;
+  instagramUrl?: string;
+  linkedinUrl?: string;
+  youtubeUrl?: string;
+  twitterUrl?: string;
+  /** Operational Settings */
+  notifyEmail?: string;
+  shopCategories?: string;
+  desktopQuoteGoogleFormUrl?: string;
 }
 
 export const GOOGLE_MAPS_LOCATION_URL =
@@ -102,6 +128,23 @@ export const EMPTY_SETTINGS: SiteSettings = {
   googleBusinessUrl: GOOGLE_MAPS_LOCATION_URL,
   googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
   googleReviewsUrl: '',
+  heroTitle: 'Laptop Repairs, Laptop Spares & Enterprise Hardware',
+  heroSubtitle: 'Handled by Bengaluru’s Trusted IT Partner',
+  heroDescription: 'Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.',
+  heroCtaText: 'Book a Repair / Diagnostic Visit',
+  heroCtaLink: '',
+  heroSecondaryCtaText: 'Spares & Hardware Shop',
+  heroSecondaryCtaLink: '/shop',
+  servicesTitle: 'IT Services & Computer Repairs in Bengaluru',
+  servicesDescription: 'Professional laptop and desktop repairs, chip-level motherboard diagnostics, genuine spare parts, and enterprise IT hardware solutions. Get clear estimates before repair, transparent service communication, and confidential handling of personal and business devices across Bengaluru West.',
+  facebookUrl: '',
+  instagramUrl: '',
+  linkedinUrl: '',
+  youtubeUrl: '',
+  twitterUrl: '',
+  notifyEmail: '',
+  shopCategories: 'Assembled Desktop, Refurbished, IT Accessories, Branded Laptop/Desktop',
+  desktopQuoteGoogleFormUrl: '',
 };
 
 export const FALLBACK_SETTINGS: SiteSettings = { ...EMPTY_SETTINGS };
@@ -188,6 +231,8 @@ export async function fetchPosts(forceRefresh = false): Promise<PostItem[]> {
       summary: p.Summary || p.summary || '',
       image: p['Cover image URL'] || p.image || '',
       date: p['Published date'] || p.date || '',
+      author: p.Author || p.author,
+      tags: p.Tags || p.tags,
     }));
 
   return livePublished;
@@ -221,6 +266,11 @@ export async function fetchPost(
         date: p['Published date'] || p.date || '',
         body: p.Body || p.body || '',
         updated: p.Updated || p.updated,
+        author: p.Author || p.author,
+        tags: p.Tags || p.tags,
+        seoTitle: p['SEO Title'] || p.seoTitle,
+        metaDescription: p['Meta Description'] || p.metaDescription,
+        socialImage: p['Social Image'] || p.socialImage,
       },
     };
   }
@@ -320,6 +370,23 @@ export async function fetchSettings(forceRefresh = false): Promise<SiteSettings>
     longitude: parsed.longitude || '',
     googleBusinessUrl: parsed.googleBusinessUrl || '',
     googleReviewsUrl: parsed.googleReviewsUrl || '',
+    googleMapsUrl: parsed.googleMapsUrl || '',
+    heroTitle: parsed.heroTitle || FALLBACK_SETTINGS.heroTitle,
+    heroSubtitle: parsed.heroSubtitle || FALLBACK_SETTINGS.heroSubtitle,
+    heroDescription: parsed.heroDescription || FALLBACK_SETTINGS.heroDescription,
+    heroCtaText: parsed.heroCtaText || FALLBACK_SETTINGS.heroCtaText,
+    heroCtaLink: parsed.heroCtaLink || FALLBACK_SETTINGS.heroCtaLink,
+    heroSecondaryCtaText: parsed.heroSecondaryCtaText || FALLBACK_SETTINGS.heroSecondaryCtaText,
+    heroSecondaryCtaLink: parsed.heroSecondaryCtaLink || FALLBACK_SETTINGS.heroSecondaryCtaLink,
+    servicesTitle: parsed.servicesTitle || FALLBACK_SETTINGS.servicesTitle,
+    servicesDescription: parsed.servicesDescription || FALLBACK_SETTINGS.servicesDescription,
+    facebookUrl: parsed.facebookUrl || '',
+    instagramUrl: parsed.instagramUrl || '',
+    linkedinUrl: parsed.linkedinUrl || '',
+    youtubeUrl: parsed.youtubeUrl || '',
+    twitterUrl: parsed.twitterUrl || '',
+    notifyEmail: parsed.notifyEmail || '',
+    shopCategories: parsed.shopCategories || '',
   };
 }
 

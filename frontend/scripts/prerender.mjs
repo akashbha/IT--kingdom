@@ -197,6 +197,7 @@ async function main() {
     '/',
     '/services',
     '/shop',
+    '/assembled-desktop-quote',
     '/shop/accessories',
     '/corporate-b2b',
     '/service-areas',

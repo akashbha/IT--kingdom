@@ -188,7 +188,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
   };
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10">
+    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 transition-colors duration-200">
       <SEO
         title="Office IT Support & Maintenance | IT Kingdom Bengaluru"
         description="Office IT support, workstation maintenance, CCTV security setup, and structured network cabling for businesses, institutions, and startups across Bengaluru."
@@ -197,18 +197,18 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
       <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-12">
         {/* Header */}
         <div className="max-w-3xl">
-          <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
+          <span className="text-amber-600 dark:text-amber-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
             BUSINESS IT INFRASTRUCTURE &amp; FLEET MANAGEMENT
           </span>
           <TextEffect
             as="h1"
             preset="blur"
             per="word"
-            className="font-headline font-extrabold text-3xl md:text-4xl text-[#0b1c30] tracking-tight"
+            className="font-headline font-extrabold text-3xl md:text-4xl text-slate-900 dark:text-slate-100 tracking-tight"
           >
             Office IT Support &amp; Maintenance in Bengaluru
           </TextEffect>
-          <p className="text-base text-[#414754] mt-2 leading-relaxed">
+          <p className="text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Support workforce uptime with on-site technician visits, preventive maintenance, structured networking, and GST compliant tax invoices.
           </p>
         </div>
@@ -234,15 +234,15 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   tabIndex={0}
                   className={`specular-shine rounded-2xl p-6 border flex flex-col justify-between relative h-full transition-all duration-300 outline-none select-none cursor-pointer transform-gpu ${
                     isActive
-                      ? 'bg-white border-[#0059bb] shadow-xl ring-2 ring-[#0059bb]/30 -translate-y-1'
-                      : 'bg-white/95 border-[#e5eeff] shadow-sm hover:shadow-lg hover:-translate-y-0.5'
+                      ? 'bg-white dark:bg-slate-900 border-[#0059bb] dark:border-blue-500 shadow-xl ring-2 ring-[#0059bb]/30 dark:ring-blue-500/30 -translate-y-1'
+                      : 'bg-white/95 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg hover:-translate-y-0.5'
                   }`}
                 >
                   {/* Floating active highlight border that smoothly follows interaction across cards */}
                   {isActive && (
                     <motion.div
                       layoutId="corporate-active-card-border"
-                      className="absolute inset-0 rounded-xl border-2 border-[#0059bb] pointer-events-none z-10 shadow-[0_10px_30px_-5px_rgba(0,89,187,0.22)]"
+                      className="absolute inset-0 rounded-xl border-2 border-[#0059bb] dark:border-blue-500 pointer-events-none z-10 shadow-[0_10px_30px_-5px_rgba(0,89,187,0.22)]"
                       transition={{
                         type: 'spring',
                         stiffness: 420,
@@ -253,20 +253,20 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   )}
 
                   <div>
-                    <div className="text-[10px] font-bold text-[#0059bb] uppercase tracking-wider mb-1">
+                    <div className="text-[10px] font-bold text-[#0059bb] dark:text-blue-400 uppercase tracking-wider mb-1">
                       {plan.tag}
                     </div>
-                    <h3 className="font-headline font-bold text-xl text-[#0b1c30] mb-2">{plan.title}</h3>
-                    <div className="text-xl font-headline font-bold text-[#0059bb] mb-4">
+                    <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100 mb-2">{plan.title}</h3>
+                    <div className="text-xl font-headline font-bold text-[#0059bb] dark:text-blue-400 mb-4">
                       {plan.price}
                     </div>
-                    <p className="text-xs text-[#414754] mb-4 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
                       {plan.desc}
                     </p>
-                    <ul className="space-y-2 text-xs text-[#0b1c30] mb-6 border-t border-[#eff4ff] pt-4">
+                    <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200 mb-6 border-t border-slate-100 dark:border-slate-800 pt-4">
                       {plan.features.map((feat, fIdx) => (
                         <li key={fIdx} className="flex items-center gap-2">
-                          <span>✓</span>
+                          <span className="text-[#0059bb] dark:text-blue-400 font-bold">✓</span>
                           {feat.bold ? <strong>{feat.label}</strong> : <span>{feat.label}</span>}
                         </li>
                       ))}
@@ -282,7 +282,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                     className={`w-full py-2.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
                       isActive
                         ? 'bg-[#0059bb] hover:bg-[#004493] text-white shadow'
-                        : 'bg-[#eff4ff] hover:bg-[#dce9ff] text-[#0059bb]'
+                        : 'bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[#0059bb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/40'
                     }`}
                   >
                     {plan.buttonText}
@@ -294,64 +294,64 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
         </div>
 
         {/* Step 8: Education (schools and colleges) Section */}
-        <div className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="max-w-2xl mb-6">
-            <span className="text-[#0059bb] text-[10px] font-bold tracking-widest uppercase block mb-1">
+            <span className="text-[#0059bb] dark:text-blue-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
               INSTITUTIONAL IT SOLUTIONS
             </span>
-            <h2 className="font-headline font-bold text-2xl text-[#0b1c30]">
+            <h2 className="font-headline font-bold text-2xl text-slate-900 dark:text-slate-100">
               Education (schools and colleges)
             </h2>
-            <p className="text-xs text-[#414754] mt-1">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Structured technical support and maintenance services tailored for educational institutions, computer labs, and campus networks.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
                 <Icon3D name="desktop" size={30} alt="Computer Lab Maintenance" />
               </div>
-              <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
+              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
                 Computer Lab Maintenance
               </h4>
-              <p className="text-xs text-[#414754]">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Hardware troubleshooting, operating system re-imaging, component replacements, and routine preventive servicing for student lab PCs.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
                 <Icon3D name="router" size={30} alt="Networking" />
               </div>
-              <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
+              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
                 Networking
               </h4>
-              <p className="text-xs text-[#414754]">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Campus Ethernet cabling, rack configuration, Wi-Fi access point deployment, and bandwidth management for classrooms and offices.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
                 <Icon3D name="dome_camera" size={30} alt="CCTV" />
               </div>
-              <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
+              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
                 CCTV
               </h4>
-              <p className="text-xs text-[#414754]">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Campus security camera surveillance installation, NVR configuration, storage upgrades, and continuous monitoring upkeep.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 bg-[#fcfdff] hover:border-[#0059bb]/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce9ff] flex items-center justify-center mb-3 shadow-2xs">
+            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
                 <Icon3D name="amc" size={30} alt="Annual Support" />
               </div>
-              <h4 className="font-headline font-bold text-sm text-[#0b1c30] mb-1">
+              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
                 Annual Support
               </h4>
-              <p className="text-xs text-[#414754]">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Comprehensive annual maintenance contracts covering periodic on-site visits, emergency support, and technician assistance.
               </p>
             </div>
@@ -371,12 +371,12 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
         {/* Corporate RFP Form */}
         <InView preset="slide-up">
-          <div id="corporate-rfp-form" className="bg-white rounded-2xl p-6 md:p-8 border border-[#e5eeff] shadow-sm max-w-3xl mx-auto scroll-mt-24">
+          <div id="corporate-rfp-form" className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm max-w-3xl mx-auto scroll-mt-24">
             <div className="text-center mb-6">
-              <h3 className="font-headline font-bold text-xl text-[#0b1c30]">
+              <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100">
                 Submit Corporate IT Support or Procurement Inquiry
               </h3>
-              <p className="text-xs text-[#414754] mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Connect directly with our enterprise technical desk.
               </p>
             </div>
@@ -386,16 +386,16 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ type: 'spring', damping: 22, stiffness: 260 }}
-                className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2 text-emerald-900 shadow-2xs"
+                className="p-6 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl text-center space-y-2 text-emerald-900 dark:text-emerald-200 shadow-2xs"
               >
-                <Icon name="check_circle" className="text-[32px] text-emerald-600" />
+                <Icon name="check_circle" className="text-[32px] text-emerald-600 dark:text-emerald-400" />
                 <div className="font-bold text-sm">Proposal Inquiry Received!</div>
                 {leadRef && (
-                  <div className="text-xs font-mono font-bold text-emerald-800 bg-white/70 py-1 px-3 rounded-md inline-block border border-emerald-200">
+                  <div className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-white/70 dark:bg-slate-900/80 py-1 px-3 rounded-md inline-block border border-emerald-200 dark:border-emerald-800">
                     Reference Number: {leadRef}
                   </div>
                 )}
-                <p className="text-xs text-[#414754]">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Our team will connect with {contactPerson} at {contactPhone} shortly with the requested information.
                 </p>
                 {settings.whatsapp && (
@@ -435,9 +435,9 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs space-y-1.5 shadow-2xs">
+                      <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-300 text-xs space-y-1.5 shadow-2xs">
                         <div className="flex items-center gap-2 font-bold">
-                          <Icon name="error" className="text-[16px] text-rose-600" />
+                          <Icon name="error" className="text-[16px] text-rose-600 dark:text-rose-400" />
                           <span>{errorMessage}</span>
                         </div>
                         {settings.whatsapp && (
@@ -463,7 +463,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                       Company / Organization Name *
                     </label>
                     <input
@@ -472,11 +472,11 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       placeholder="e.g. Acme Technologies Pvt Ltd"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                       Contact Person Name *
                     </label>
                     <input
@@ -485,14 +485,14 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       placeholder="e.g. Anand Sharma"
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -501,11 +501,11 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       placeholder="e.g. 98450 12345 (10-digit mobile)"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                       Official Work Email
                     </label>
                     <input
@@ -513,11 +513,11 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       placeholder="anand@company.in"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                       Office / Campus Location
                     </label>
                     <input
@@ -525,13 +525,13 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                       placeholder="e.g. Bengaluru"
                       value={officeLocation}
                       onChange={(e) => setOfficeLocation(e.target.value)}
-                      className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
                     Scope of Requirements / Notes
                   </label>
                   <textarea
@@ -539,7 +539,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                     placeholder="Describe your IT infrastructure requirements, lab maintenance, or networking needs..."
                     value={requirements}
                     onChange={(e) => setRequirements(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3 py-2 text-xs text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   />
                 </div>
 

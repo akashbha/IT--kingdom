@@ -1,34 +1,35 @@
 /**
- * PaymentModal — Premium Razorpay Payment Gateway Interface
- *
- * Design system:
- *   Deep navy:        #1F3045 / #213145
- *   Light background: #F5F7FF / #eff4ff
- *   Orange accent:    #D94B22 / #cd4811
- *   White:            #FFFFFF
+ * PaymentModal — Razorpay Payment Gateway Interface
  *
  * Security guarantees:
- * - Only public Key ID (VITE_RAZORPAY_KEY_ID) used — never the secret key.
- * - Amount is explicitly confirmed by customer before payment opens.
+ * - Only active public Key ID from Google Apps Script server properties is used.
+ * - Secret keys NEVER touch the client bundle, localStorage, or network payload.
+ * - Amount integrity: Payment orders are created server-side via trusted Apps Script endpoint.
+ * - Trusted Verification: Signatures (HMAC-SHA256) are verified on the backend before success is reported.
  * - No card data, CVV, or sensitive info stored in state.
- * - Success is reported ONLY when Razorpay's onSuccess callback fires with
- *   a payment_id. Signature verification is a backend concern.
- *
- * Backend limitation note:
- * - IT Kingdom currently has no server-side Razorpay order-creation endpoint.
- * - This modal uses client-entered amount with Razorpay Checkout.js directly.
- * - For production, add a Google Apps Script endpoint to create orders server-side
- *   and verify the signature before marking any booking as paid.
  */
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Shield, CreditCard, Lock, CheckCircle2, XCircle, AlertCircle, Loader2, IndianRupee, RefreshCw } from 'lucide-react';
+import {
+  Shield,
+  CreditCard,
+  Lock,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Loader2,
+  IndianRupee,
+  RefreshCw,
+  Copy,
+  Check,
+  Building,
+} from 'lucide-react';
 import { Dialog, DialogHeader } from './ui/dialog';
 import { Button } from './ui/button';
 import { Icon } from './ui/Icon';
 import { Icon3D } from './icons3d';
-import { useRazorpay, getRazorpayKeyId } from '../hooks/useRazorpay';
+import { useRazorpay } from '../hooks/useRazorpay';
 import { useSettings } from '../context/SettingsContext';
 import { FADE_UP_VARIANTS, STAGGER_CONTAINER, SPRING_PRESETS } from '../lib/motion';
 
@@ -36,12 +37,25 @@ import { FADE_UP_VARIANTS, STAGGER_CONTAINER, SPRING_PRESETS } from '../lib/moti
 // Types
 // ---------------------------------------------------------------------------
 
-type PaymentState = 'idle' | 'loading' | 'success' | 'failed' | 'cancelled' | 'pending' | 'error';
+type PaymentState =
+  | 'idle'
+  | 'creating_order'
+  | 'checkout_open'
+  | 'verifying'
+  | 'success'
+  | 'failed'
+  | 'cancelled'
+  | 'error';
 
 interface PaymentResult {
   paymentId?: string;
   orderId?: string;
+  paymentRef?: string;
+  refNumber?: string;
   amount?: number;
+  currency?: string;
+  status?: string;
+  env?: string;
 }
 
 export interface PaymentModalProps {
@@ -55,6 +69,12 @@ export interface PaymentModalProps {
   prefillPhone?: string;
   /** Optional: pre-fill the customer email */
   prefillEmail?: string;
+  /** Optional: pre-fill amount */
+  prefillAmount?: number;
+  /** Optional: reference number (booking ref or job ref) */
+  refNumber?: string;
+  /** Optional: lock amount input */
+  lockAmount?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -77,27 +97,28 @@ function formatINR(amount: number): string {
 // Sub-components
 // ---------------------------------------------------------------------------
 
-/** Animated shield / security illustration */
 const SecurityIllustration: React.FC<{ state: PaymentState }> = ({ state }) => {
   const shouldReduceMotion = useReducedMotion();
 
   const iconMap: Record<PaymentState, React.ReactNode> = {
     idle: <Icon3D name="security" size={36} glow={false} alt="Secure Payment" />,
-    loading: <Loader2 className="w-8 h-8 text-white animate-spin" />,
+    creating_order: <Loader2 className="w-8 h-8 text-white animate-spin" />,
+    checkout_open: <CreditCard className="w-8 h-8 text-white animate-pulse" />,
+    verifying: <Loader2 className="w-8 h-8 text-white animate-spin" />,
     success: <Icon3D name="verified" size={36} glow={false} alt="Payment Success" />,
     failed: <XCircle className="w-8 h-8 text-white" />,
     cancelled: <AlertCircle className="w-8 h-8 text-white" />,
-    pending: <Loader2 className="w-8 h-8 text-white animate-spin" />,
     error: <AlertCircle className="w-8 h-8 text-white" />,
   };
 
   const bgMap: Record<PaymentState, string> = {
     idle: 'from-[#213145] to-[#0059bb]',
-    loading: 'from-[#0059bb] to-[#004493]',
+    creating_order: 'from-[#0059bb] to-[#004493]',
+    checkout_open: 'from-[#0059bb] to-[#00387a]',
+    verifying: 'from-[#d97706] to-[#b45309]',
     success: 'from-[#16a34a] to-[#15803d]',
     failed: 'from-[#dc2626] to-[#b91c1c]',
     cancelled: 'from-[#ea580c] to-[#c2410c]',
-    pending: 'from-[#d97706] to-[#b45309]',
     error: 'from-[#dc2626] to-[#b91c1c]',
   };
 
@@ -115,20 +136,15 @@ const SecurityIllustration: React.FC<{ state: PaymentState }> = ({ state }) => {
   );
 };
 
-/** Animated dotted security trust row */
-const TrustRow: React.FC<{ icon: React.ReactNode; label: string; delay?: number }> = ({ icon, label, delay = 0 }) => (
-  <motion.div
-    variants={FADE_UP_VARIANTS}
-    transition={{ delay }}
-    className="flex items-center gap-2 text-xs text-[#414754]"
-  >
-    <span className="text-[#0059bb] shrink-0">{icon}</span>
+const TrustRow: React.FC<{ icon: React.ReactNode; label: string }> = ({ icon, label }) => (
+  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+    <span className="text-[#0059bb] dark:text-blue-400 shrink-0">{icon}</span>
     <span>{label}</span>
-  </motion.div>
+  </div>
 );
 
 // ---------------------------------------------------------------------------
-// Main Modal
+// Main Modal Component
 // ---------------------------------------------------------------------------
 
 export const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -138,63 +154,81 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   prefillName = '',
   prefillPhone = '',
   prefillEmail = '',
+  prefillAmount,
+  refNumber = '',
+  lockAmount = false,
 }) => {
   const { settings } = useSettings();
-  const { openCheckout } = useRazorpay();
+  const {
+    openCheckout,
+    activeKeyId,
+    isGatewayEnabled,
+    env,
+    currency,
+    createOrder,
+    verifyPayment,
+  } = useRazorpay();
   const shouldReduceMotion = useReducedMotion();
 
   // Form state
-  const [amountStr, setAmountStr] = useState('');
+  const [amountStr, setAmountStr] = useState(prefillAmount ? String(prefillAmount) : '');
   const [description, setDescription] = useState(prefillDescription);
   const [customerName, setCustomerName] = useState(prefillName);
   const [customerPhone, setCustomerPhone] = useState(prefillPhone);
   const [customerEmail, setCustomerEmail] = useState(prefillEmail);
+  const [associatedRef, setAssociatedRef] = useState(refNumber);
 
   // Payment state machine
   const [paymentState, setPaymentState] = useState<PaymentState>('idle');
   const [paymentResult, setPaymentResult] = useState<PaymentResult>({});
   const [errorMessage, setErrorMessage] = useState('');
   const [amountError, setAmountError] = useState('');
+  const [copiedId, setCopiedId] = useState(false);
 
-  // Prevent duplicate submissions
   const isProcessing = useRef(false);
 
-  const razorpayKeyId = getRazorpayKeyId();
-  const isConfigured = Boolean(razorpayKeyId);
+  const isConfigured = Boolean(activeKeyId && isGatewayEnabled);
 
-  // Sync prefill props when modal opens
+  // Sync props when opened
   useEffect(() => {
     if (isOpen) {
       setDescription(prefillDescription);
       setCustomerName(prefillName);
       setCustomerPhone(prefillPhone);
       setCustomerEmail(prefillEmail);
+      setAssociatedRef(refNumber);
+      if (prefillAmount) {
+        setAmountStr(String(prefillAmount));
+      }
       setPaymentState('idle');
       setErrorMessage('');
       setAmountError('');
       setPaymentResult({});
+      isProcessing.current = false;
     }
-  }, [isOpen, prefillDescription, prefillName, prefillPhone, prefillEmail]);
+  }, [isOpen, prefillDescription, prefillName, prefillPhone, prefillEmail, prefillAmount, refNumber]);
 
   // Reset state on close
   const handleClose = useCallback(() => {
-    if (paymentState === 'loading' || paymentState === 'pending') return; // prevent close during payment
+    if (
+      paymentState === 'creating_order' ||
+      paymentState === 'checkout_open' ||
+      paymentState === 'verifying'
+    ) {
+      return; // Prevent accidental close while transaction in-flight
+    }
     setPaymentState('idle');
-    setAmountStr('');
-    setDescription(prefillDescription);
-    setCustomerName(prefillName);
-    setCustomerPhone(prefillPhone);
-    setCustomerEmail(prefillEmail);
     setErrorMessage('');
     setAmountError('');
     setPaymentResult({});
     isProcessing.current = false;
     onClose();
-  }, [paymentState, onClose, prefillDescription, prefillName, prefillPhone, prefillEmail]);
+  }, [paymentState, onClose]);
 
   // Validate and parse amount
   const parsedAmount = parseFloat(amountStr.replace(/,/g, ''));
-  const isValidAmount = !isNaN(parsedAmount) && parsedAmount >= MIN_AMOUNT && parsedAmount <= MAX_AMOUNT;
+  const isValidAmount =
+    !isNaN(parsedAmount) && parsedAmount >= MIN_AMOUNT && parsedAmount <= MAX_AMOUNT;
 
   const validateAmount = () => {
     const val = parseFloat(amountStr.replace(/,/g, ''));
@@ -214,57 +248,112 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     return true;
   };
 
+  const handleCopyReceipt = (text: string) => {
+    if (!text) return;
+    navigator.clipboard?.writeText(text);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
   const handlePayNow = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isProcessing.current) return;
     if (!validateAmount()) return;
     if (!isConfigured) {
       setPaymentState('error');
-      setErrorMessage('Payment gateway is not configured. Please contact IT Kingdom support.');
+      setErrorMessage('Online payment gateway is temporarily disabled or not configured. Please contact support.');
       return;
     }
 
     isProcessing.current = true;
-    setPaymentState('loading');
+    setPaymentState('creating_order');
     setErrorMessage('');
 
-    const amountInPaise = Math.round(parsedAmount * 100);
-
     try {
-      const response = await openCheckout({
-        key: razorpayKeyId,
-        amount: amountInPaise,
-        currency: 'INR',
-        name: 'IT Kingdom',
-        description: description.trim() || 'IT Service / Product Payment',
+      // 1. Create trusted order on server-side Apps Script backend
+      const orderRes = await createOrder({
+        amount: parsedAmount,
+        currency: currency || 'INR',
+        refNumber: associatedRef.trim() || undefined,
+        customerName: customerName.trim() || undefined,
+        customerPhone: customerPhone.trim() || undefined,
+        customerEmail: customerEmail.trim() || undefined,
+      });
+
+      if (!orderRes.ok || !orderRes.orderId) {
+        throw new Error(orderRes.message || orderRes.error || 'Failed to create payment order.');
+      }
+
+      setPaymentState('checkout_open');
+
+      // 2. Open Razorpay Checkout modal
+      await openCheckout({
+        key: orderRes.keyId || activeKeyId,
+        amount: orderRes.amount || Math.round(parsedAmount * 100),
+        currency: orderRes.currency || currency || 'INR',
+        order_id: orderRes.orderId,
+        name: 'IT Kingdom Bengaluru',
+        description: description.trim() || 'IT Kingdom Service / Hardware Payment',
         prefill: {
           name: customerName.trim() || undefined,
           contact: customerPhone.trim() || undefined,
           email: customerEmail.trim() || undefined,
         },
         notes: {
+          ref: associatedRef.trim() || '',
           service: description.trim() || 'IT Kingdom Payment',
-          source: 'IT Kingdom Web Portal',
         },
         theme: {
           color: '#0059bb',
         },
-        handler: (res) => {
-          // Payment captured successfully by Razorpay
-          // NOTE: In production, the razorpay_signature should be verified
-          // server-side before marking the order as paid.
-          setPaymentResult({
-            paymentId: res.razorpay_payment_id,
-            orderId: res.razorpay_order_id,
-            amount: parsedAmount,
-          });
-          setPaymentState('success');
-          isProcessing.current = false;
+        handler: async (checkoutRes) => {
+          // 3. Customer completed Checkout — NOW verify signature server-side
+          setPaymentState('verifying');
+          try {
+            const verifyRes = await verifyPayment({
+              razorpay_payment_id: checkoutRes.razorpay_payment_id,
+              razorpay_order_id: checkoutRes.razorpay_order_id || orderRes.orderId,
+              razorpay_signature: checkoutRes.razorpay_signature || '',
+              amount: parsedAmount,
+              refNumber: associatedRef.trim() || undefined,
+              customerName: customerName.trim() || undefined,
+              customerPhone: customerPhone.trim() || undefined,
+              customerEmail: customerEmail.trim() || undefined,
+              notes: description.trim() || undefined,
+            });
+
+            if (verifyRes.ok && verifyRes.verified) {
+              setPaymentResult({
+                paymentId: verifyRes.paymentId || checkoutRes.razorpay_payment_id,
+                orderId: verifyRes.orderId || orderRes.orderId,
+                paymentRef: verifyRes.paymentRef,
+                refNumber: verifyRes.refNumber || associatedRef,
+                amount: parsedAmount,
+                currency: verifyRes.currency || currency,
+                status: verifyRes.status || 'captured',
+                env: verifyRes.env || env,
+              });
+              setPaymentState('success');
+            } else {
+              setPaymentState('failed');
+              setErrorMessage(
+                verifyRes.message ||
+                  'Payment signature verification failed. Please contact IT Kingdom helpdesk if amount was deducted.'
+              );
+            }
+          } catch (verErr: any) {
+            setPaymentState('error');
+            setErrorMessage(
+              verErr?.message ||
+                'Network error during payment verification. Please contact support with your Payment ID.'
+            );
+          } finally {
+            isProcessing.current = false;
+          }
         },
         modal: {
           ondismiss: () => {
-            // Customer closed checkout without completing payment
-            if (paymentState !== 'success') {
+            if (paymentState !== 'success' && paymentState !== 'verifying') {
               setPaymentState('cancelled');
             }
             isProcessing.current = false;
@@ -273,27 +362,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           confirm_close: true,
         },
       });
-
-      // handler above sets state; this is a fallback
-      if (response?.razorpay_payment_id) {
-        setPaymentResult({
-          paymentId: response.razorpay_payment_id,
-          orderId: response.razorpay_order_id,
-          amount: parsedAmount,
-        });
-        setPaymentState('success');
-      }
     } catch (err: any) {
       isProcessing.current = false;
       const msg = err?.message || '';
       if (msg === 'PAYMENT_FAILED') {
         setPaymentState('failed');
-        setErrorMessage('Payment was declined. Please try a different payment method or contact your bank.');
+        setErrorMessage('The transaction was declined by your bank or card issuer. Please try another payment mode.');
       } else if (msg.toLowerCase().includes('dismiss') || msg.toLowerCase().includes('closed')) {
         setPaymentState('cancelled');
       } else {
         setPaymentState('error');
-        setErrorMessage(msg || 'An unexpected error occurred. Please try again.');
+        setErrorMessage(msg || 'An unexpected error occurred while initiating payment.');
       }
     }
   };
@@ -304,11 +383,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     isProcessing.current = false;
   };
 
-  // ---------------------------------------------------------------------------
-  // Render helpers
-  // ---------------------------------------------------------------------------
-
-  const isTerminalState = ['success', 'failed', 'cancelled', 'error'].includes(paymentState);
+  const isBusy = ['creating_order', 'checkout_open', 'verifying'].includes(paymentState);
   const isPayable = paymentState === 'idle' && isValidAmount && isConfigured;
 
   return (
@@ -316,9 +391,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       <DialogHeader
         theme="navy"
         title="Secure Payment"
-        subtitle="IT Kingdom · Powered by Razorpay"
+        subtitle={`IT Kingdom · Powered by Razorpay${env === 'test' ? ' [Test Sandbox]' : ''}`}
         icon={<CreditCard className="w-5 h-5" />}
-        onClose={paymentState === 'loading' || paymentState === 'pending' ? undefined : handleClose}
+        onClose={isBusy ? undefined : handleClose}
       />
 
       <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
@@ -338,71 +413,88 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             >
               {paymentState === 'idle' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-[#0b1c30]">
-                    Complete Your Payment
-                  </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-sm mx-auto">
-                    Enter the amount for your IT Kingdom service or product and pay securely via Razorpay.
+                  <div className="flex items-center justify-center gap-2 mb-1">
+                    <h2 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
+                      Complete Your Payment
+                    </h2>
+                    {env === 'test' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                        Test Mode
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+                    Enter the amount for your IT Kingdom service, diagnostic fee, or repair invoice.
                   </p>
                 </>
               )}
-              {paymentState === 'loading' && (
+              {paymentState === 'creating_order' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-[#0b1c30]">
-                    Opening Secure Checkout…
+                  <h2 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
+                    Generating Secure Order…
                   </h2>
-                  <p className="text-xs text-[#414754] mt-1">
-                    Please wait while Razorpay checkout loads.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    Connecting to server-side order registry…
+                  </p>
+                </>
+              )}
+              {paymentState === 'checkout_open' && (
+                <>
+                  <h2 className="font-headline font-bold text-lg text-[#0059bb] dark:text-blue-400">
+                    Razorpay Checkout Active
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    Complete your transaction in the Razorpay window.
+                  </p>
+                </>
+              )}
+              {paymentState === 'verifying' && (
+                <>
+                  <h2 className="font-headline font-bold text-lg text-amber-600 dark:text-amber-400">
+                    Verifying Payment Signature…
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    Validating cryptographic HMAC signature on backend. Please do not refresh.
                   </p>
                 </>
               )}
               {paymentState === 'success' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-emerald-700">
-                    Payment Received!
+                  <h2 className="font-headline font-bold text-lg text-emerald-600 dark:text-emerald-400">
+                    Payment Verified Successfully!
                   </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-xs mx-auto">
-                    Your payment was captured by Razorpay. Our team will confirm and update your service record shortly.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+                    Your payment was verified on the backend and recorded in Google Sheets.
                   </p>
                 </>
               )}
               {paymentState === 'failed' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-rose-700">
+                  <h2 className="font-headline font-bold text-lg text-rose-600 dark:text-rose-400">
                     Payment Failed
                   </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                     {errorMessage || 'The payment could not be processed. Please try again.'}
                   </p>
                 </>
               )}
               {paymentState === 'cancelled' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-orange-700">
+                  <h2 className="font-headline font-bold text-lg text-orange-600 dark:text-orange-400">
                     Payment Cancelled
                   </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-xs mx-auto">
-                    You closed the payment window. Your order has not been charged. You can try again whenever you're ready.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+                    You closed the payment window. Your order has not been charged.
                   </p>
                 </>
               )}
               {paymentState === 'error' && (
                 <>
-                  <h2 className="font-headline font-bold text-lg text-rose-700">
-                    Payment Error
+                  <h2 className="font-headline font-bold text-lg text-rose-600 dark:text-rose-400">
+                    Transaction Error
                   </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                     {errorMessage || 'Something went wrong. Please check your connection and try again.'}
-                  </p>
-                </>
-              )}
-              {paymentState === 'pending' && (
-                <>
-                  <h2 className="font-headline font-bold text-lg text-amber-700">
-                    Payment Pending
-                  </h2>
-                  <p className="text-xs text-[#414754] mt-1 max-w-xs mx-auto">
-                    Your payment is being processed. Please do not close this window.
                   </p>
                 </>
               )}
@@ -410,389 +502,331 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           </AnimatePresence>
         </div>
 
-        {/* Gateway not configured warning */}
+        {/* Gateway not enabled warning */}
         {!isConfigured && paymentState === 'idle' && (
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-start gap-2"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+          <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
             <div>
-              <span className="font-bold">Payment gateway not configured.</span> The{' '}
-              <code className="bg-amber-100 px-1 rounded text-[11px]">VITE_RAZORPAY_KEY_ID</code> environment
-              variable is missing. Add your Razorpay public Key ID to enable payments.
+              <span className="font-bold">Online Gateway Inactive:</span> Razorpay is currently disabled
+              or credentials have not been configured by the administrator in Hub Settings.
             </div>
-          </motion.div>
+          </div>
         )}
 
-        {/* Payment form — shown only in idle state */}
-        <AnimatePresence>
-          {paymentState === 'idle' && (
-            <motion.form
-              key="payment-form"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.25 }}
-              onSubmit={handlePayNow}
-              className="space-y-4"
-              noValidate
-            >
-              {/* Payment Summary Card */}
-              <div className="bg-gradient-to-br from-[#1F3045] to-[#213145] rounded-2xl p-5 text-white shadow-lg shadow-[#1F3045]/20 relative overflow-hidden">
-                {/* Subtle background texture */}
-                <div className="absolute inset-0 opacity-[0.04]"
-                  style={{
-                    backgroundImage: 'radial-gradient(circle at 20% 80%, #fff 1px, transparent 1px), radial-gradient(circle at 80% 20%, #fff 1px, transparent 1px)',
-                    backgroundSize: '40px 40px',
-                  }}
-                />
-                <div className="relative z-10 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#c1c6d7] text-xs font-semibold uppercase tracking-wider">
-                      Amount Payable
-                    </span>
-                    <span className="flex items-center gap-1 bg-white/10 text-white text-[10px] font-bold px-2 py-1 rounded-full">
-                      <Lock className="w-3 h-3" />
-                      SSL Secured
-                    </span>
-                  </div>
-
-                  {/* Large amount display */}
-                  <div className="flex items-end gap-1">
-                    <IndianRupee className="w-6 h-6 text-[#ffdbd0] mb-1 shrink-0" />
-                    <span className="text-4xl font-headline font-bold tracking-tight">
-                      {isValidAmount ? parsedAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—'}
-                    </span>
-                  </div>
-
-                  {description && (
-                    <p className="text-[#c1c6d7] text-xs truncate">
-                      {description}
-                    </p>
-                  )}
-
-                  <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-[#8fa3c0]">
-                    <span>IT Kingdom · Bengaluru</span>
-                    <span>Razorpay · PCI DSS Compliant</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Amount input */}
-              <div>
-                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
-                  Amount (INR) *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#414754] font-bold text-sm select-none">
-                    ₹
+        {/* Payment Form (Shown when idle) */}
+        {paymentState === 'idle' && (
+          <form onSubmit={handlePayNow} className="space-y-4" noValidate>
+            {/* Amount Summary Card */}
+            <div className="bg-gradient-to-br from-[#1F3045] to-[#213145] rounded-2xl p-5 text-white shadow-lg shadow-[#1F3045]/20 relative overflow-hidden">
+              <div className="relative z-10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#c1c6d7] text-xs font-semibold uppercase tracking-wider">
+                    Amount Payable
                   </span>
-                  <input
-                    type="number"
-                    min={MIN_AMOUNT}
-                    max={MAX_AMOUNT}
-                    step="0.01"
-                    required
-                    placeholder="e.g. 999"
-                    value={amountStr}
-                    onChange={(e) => {
-                      setAmountStr(e.target.value);
-                      if (amountError) setAmountError('');
-                    }}
-                    onBlur={validateAmount}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg pl-8 pr-4 py-2.5 text-sm text-[#0b1c30] font-bold focus:outline-none focus:ring-2 focus:ring-[#0059bb] focus:border-transparent transition-shadow"
-                    aria-label="Payment amount in Indian Rupees"
-                    aria-describedby={amountError ? 'amount-error' : undefined}
-                  />
+                  <span className="flex items-center gap-1 bg-white/10 text-white text-[10px] font-bold px-2 py-1 rounded-full">
+                    <Lock className="w-3 h-3" />
+                    256-Bit SSL Secured
+                  </span>
                 </div>
-                <AnimatePresence>
-                  {amountError && (
-                    <motion.p
-                      id="amount-error"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="text-rose-600 text-[11px] font-medium mt-1 flex items-center gap-1"
-                    >
-                      <AlertCircle className="w-3 h-3 shrink-0" />
-                      {amountError}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </div>
 
-              {/* Description */}
+                <div className="flex items-end gap-1">
+                  <IndianRupee className="w-6 h-6 text-[#ffdbd0] mb-1 shrink-0" />
+                  <span className="text-4xl font-headline font-bold tracking-tight">
+                    {isValidAmount ? parsedAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—'}
+                  </span>
+                  <span className="text-xs text-[#8fa3c0] mb-1.5 font-mono">{currency || 'INR'}</span>
+                </div>
+
+                {description && (
+                  <p className="text-[#c1c6d7] text-xs truncate">
+                    {description}
+                  </p>
+                )}
+
+                {associatedRef && (
+                  <p className="text-[11px] text-[#ffdbd0] font-mono">
+                    Ref / Token: {associatedRef}
+                  </p>
+                )}
+
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-[#8fa3c0]">
+                  <span>IT Kingdom Bengaluru</span>
+                  <span>Razorpay PCI-DSS Level 1</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Amount input */}
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                Amount (INR) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 font-bold text-sm select-none">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min={MIN_AMOUNT}
+                  max={MAX_AMOUNT}
+                  step="0.01"
+                  required
+                  readOnly={lockAmount}
+                  placeholder="e.g. 249"
+                  value={amountStr}
+                  onChange={(e) => {
+                    setAmountStr(e.target.value);
+                    if (amountError) setAmountError('');
+                  }}
+                  onBlur={validateAmount}
+                  className={`w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg pl-8 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-[#0059bb] ${
+                    lockAmount ? 'opacity-80 cursor-not-allowed' : ''
+                  }`}
+                />
+              </div>
+              {amountError && (
+                <p className="text-rose-600 dark:text-rose-400 text-[11px] font-medium mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  {amountError}
+                </p>
+              )}
+            </div>
+
+            {/* Reference Number input */}
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                Booking Reference or Job Token (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. BK-2210-0012 or ITK-BLR-84920"
+                value={associatedRef}
+                onChange={(e) => setAssociatedRef(e.target.value)}
+                maxLength={40}
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+              />
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                Service / Hardware Description
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Chip-level diagnostic fee / motherboard repair"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={100}
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+              />
+            </div>
+
+            {/* Customer Details */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
-                  Payment Reference / Service Description
+                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                  Name
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Laptop Repair — Token ITK-2024-001"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  maxLength={100}
-                  className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb] focus:border-transparent transition-shadow"
+                  placeholder="Full name"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                 />
               </div>
-
-              {/* Customer details (optional) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
-                    Your Name (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Full name"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb] focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#0b1c30] uppercase tracking-wider mb-1.5">
-                    Phone (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="10-digit mobile"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full bg-[#eff4ff] border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0b1c30] focus:outline-none focus:ring-2 focus:ring-[#0059bb] focus:border-transparent"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  placeholder="10-digit mobile"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                />
               </div>
-
-              {/* Pay Now CTA */}
-              <div className="pt-1">
-                <motion.button
-                  type="submit"
-                  disabled={!isConfigured || !isValidAmount}
-                  whileHover={shouldReduceMotion || !isPayable ? undefined : { scale: 1.01, y: -1 }}
-                  whileTap={shouldReduceMotion || !isPayable ? undefined : { scale: 0.98 }}
-                  transition={SPRING_PRESETS.snappy}
-                  className={`
-                    w-full flex items-center justify-center gap-2.5
-                    py-3.5 px-6 rounded-xl text-base font-bold tracking-tight text-white
-                    transition-all duration-200 shadow-md cursor-pointer
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#cd4811]
-                    disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:transform-none
-                    ${isPayable
-                      ? 'bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] shadow-[#cd4811]/30 hover:shadow-lg hover:shadow-[#cd4811]/40'
-                      : 'bg-slate-400'
-                    }
-                  `}
-                  aria-label={isValidAmount ? `Pay ${formatINR(parsedAmount)} via Razorpay` : 'Pay Now via Razorpay'}
-                >
-                  <CreditCard className="w-5 h-5 shrink-0" />
-                  <span>
-                    {isValidAmount ? `Pay ${formatINR(parsedAmount)}` : 'Pay Now'} via Razorpay
-                  </span>
-                </motion.button>
-                <p className="text-center text-[10px] text-[#717786] mt-2">
-                  You will be redirected to Razorpay's secure checkout to complete your payment.
-                </p>
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  placeholder="Receipt email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                />
               </div>
-            </motion.form>
-          )}
-        </AnimatePresence>
+            </div>
+
+            {/* Pay Button */}
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="orange"
+                size="default"
+                disabled={!isPayable || isBusy}
+                isLoading={isBusy}
+                className="w-full py-3.5 text-base font-bold shadow-md cursor-pointer disabled:opacity-50"
+              >
+                <CreditCard className="w-5 h-5 mr-1" />
+                <span>
+                  {isValidAmount ? `Pay ${formatINR(parsedAmount)}` : 'Pay Now'} via Razorpay
+                </span>
+              </Button>
+              <p className="text-center text-[10px] text-slate-500 dark:text-slate-400 mt-2">
+                Order will be generated server-side and opened in Razorpay's PCI-DSS compliant gateway.
+              </p>
+            </div>
+          </form>
+        )}
 
         {/* SUCCESS STATE */}
-        <AnimatePresence>
-          {paymentState === 'success' && (
-            <motion.div
-              key="success"
-              variants={STAGGER_CONTAINER(0.07, 0.05)}
-              initial="hidden"
-              animate="visible"
-              className="space-y-4"
-            >
-              {/* Receipt card */}
-              <motion.div
-                variants={FADE_UP_VARIANTS}
-                className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2.5"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-emerald-700 font-semibold uppercase tracking-wider">Payment Receipt</span>
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Captured</span>
-                </div>
-                {paymentResult.paymentId && (
-                  <div className="flex justify-between text-xs border-t border-emerald-100 pt-2">
-                    <span className="text-slate-500">Payment ID</span>
-                    <span className="font-mono font-bold text-[#0b1c30] text-[11px] truncate max-w-[180px]">
-                      {paymentResult.paymentId}
-                    </span>
-                  </div>
-                )}
-                {paymentResult.amount && (
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Amount Paid</span>
-                    <span className="font-bold text-emerald-700 text-sm">
-                      {formatINR(paymentResult.amount)}
-                    </span>
-                  </div>
-                )}
-                {description && (
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Reference</span>
-                    <span className="font-semibold text-[#0b1c30] truncate max-w-[180px]">{description}</span>
-                  </div>
-                )}
-              </motion.div>
-
-              {/* Pending verification note */}
-              <motion.div
-                variants={FADE_UP_VARIANTS}
-                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-start gap-2"
-              >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-                <span>
-                  <span className="font-bold">Pending server confirmation.</span> Your payment was captured
-                  by Razorpay. IT Kingdom will verify and update your service booking. Please share your
-                  Payment ID with us via WhatsApp for immediate confirmation.
+        {paymentState === 'success' && (
+          <div className="space-y-4">
+            <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-emerald-800 dark:text-emerald-300 font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Verified Payment Receipt
                 </span>
-              </motion.div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                  Backend Verified
+                </span>
+              </div>
 
-              {/* WhatsApp confirmation */}
+              <div className="space-y-2 border-t border-emerald-200/60 dark:border-emerald-800/60 pt-3 text-xs">
+                {paymentResult.paymentRef && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-600 dark:text-slate-400">IT Kingdom Receipt:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                      {paymentResult.paymentRef}
+                    </span>
+                  </div>
+                )}
+                {paymentResult.paymentId && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-600 dark:text-slate-400">Razorpay Payment ID:</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyReceipt(paymentResult.paymentId || '')}
+                      className="font-mono text-[11px] font-bold text-[#0059bb] dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                      title="Click to copy Payment ID"
+                    >
+                      <span>{paymentResult.paymentId}</span>
+                      {copiedId ? (
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-slate-400" />
+                      )}
+                    </button>
+                  </div>
+                )}
+                {paymentResult.refNumber && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-600 dark:text-slate-400">Associated Reference:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                      {paymentResult.refNumber}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-600 dark:text-slate-400">Amount Paid:</span>
+                  <span className="font-headline font-extrabold text-base text-emerald-700 dark:text-emerald-400">
+                    {formatINR(paymentResult.amount || parsedAmount)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* WhatsApp confirmation */}
+            {settings.whatsapp && (
+              <a
+                href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                  `Hi IT Kingdom, I have completed a verified payment:\nReceipt: ${paymentResult.paymentRef || 'N/A'}\nPayment ID: ${paymentResult.paymentId || 'N/A'}\nAmount: ₹${paymentResult.amount || parsedAmount}\nRef: ${paymentResult.refNumber || associatedRef || 'N/A'}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold shadow-sm transition-colors"
+              >
+                <Icon name="chat" className="text-[18px]" />
+                <span>Notify IT Kingdom Helpdesk via WhatsApp</span>
+              </a>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              onClick={handleClose}
+              className="w-full"
+            >
+              Done
+            </Button>
+          </div>
+        )}
+
+        {/* FAILED / CANCELLED / ERROR STATE */}
+        {['failed', 'cancelled', 'error'].includes(paymentState) && (
+          <div className="space-y-4">
+            {errorMessage && (
+              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2">
+                <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleRetry}
+                className="flex-1"
+              >
+                <RefreshCw className="w-4 h-4 mr-1.5" />
+                Try Again
+              </Button>
+
               {settings.whatsapp && (
-                <motion.a
-                  variants={FADE_UP_VARIANTS}
+                <a
                   href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                    `Hi IT Kingdom, I completed a payment.\nPayment ID: ${paymentResult.paymentId || 'N/A'}\nAmount: ₹${paymentResult.amount || ''}\nReference: ${description || 'IT Kingdom Service'}`
+                    `Hi IT Kingdom, my payment ${paymentState}: ${errorMessage || 'Unknown error'}. Please assist.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold shadow-sm transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white py-2 px-4 rounded-xl text-xs font-bold shadow-sm transition-colors"
                 >
                   <Icon name="chat" className="text-[18px]" />
-                  <span>Confirm via WhatsApp ({settings.whatsapp})</span>
-                </motion.a>
+                  <span>WhatsApp Desk</span>
+                </a>
               )}
 
-              <motion.div variants={FADE_UP_VARIANTS}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="default"
-                  onClick={handleClose}
-                  className="w-full"
-                >
-                  Done
-                </Button>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* FAILED / CANCELLED / ERROR STATE */}
-        <AnimatePresence>
-          {(paymentState === 'failed' || paymentState === 'cancelled' || paymentState === 'error') && (
-            <motion.div
-              key="terminal-failure"
-              variants={STAGGER_CONTAINER(0.07, 0.05)}
-              initial="hidden"
-              animate="visible"
-              className="space-y-3"
-            >
-              {(paymentState === 'failed' || paymentState === 'error') && errorMessage && (
-                <motion.div
-                  variants={FADE_UP_VARIANTS}
-                  className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-start gap-2"
-                >
-                  <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-                  <span>{errorMessage}</span>
-                </motion.div>
-              )}
-
-              <motion.div variants={FADE_UP_VARIANTS} className="flex flex-col sm:flex-row gap-2">
-                <button
-                  type="button"
-                  onClick={handleRetry}
-                  className="flex-1 flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white py-2.5 px-4 rounded-xl text-sm font-bold shadow-sm transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  <span>Try Again</span>
-                </button>
-
-                {settings.whatsapp && (
-                  <a
-                    href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Hi IT Kingdom, I'm having trouble with a payment (${paymentState}). Please assist me.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white py-2.5 px-4 rounded-xl text-xs font-bold shadow-sm transition-colors"
-                  >
-                    <Icon name="chat" className="text-[18px]" />
-                    <span>WhatsApp Support</span>
-                  </a>
-                )}
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="default"
-                  onClick={handleClose}
-                >
-                  Close
-                </Button>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* LOADING STATE */}
-        <AnimatePresence>
-          {paymentState === 'loading' && (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col items-center gap-3 py-4"
-            >
-              <div className="flex items-center gap-2 text-xs text-[#414754]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#0059bb]" />
-                <span>Loading Razorpay secure checkout…</span>
-              </div>
-              <p className="text-[10px] text-[#717786] text-center max-w-xs">
-                A secure payment window will open. Do not refresh this page.
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* TRUST FOOTER — always visible in idle state */}
-        <AnimatePresence>
-          {paymentState === 'idle' && (
-            <motion.div
-              key="trust-footer"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="border-t border-[#e5eeff] pt-4 space-y-2"
-            >
-              <p className="text-[10px] text-[#717786] font-semibold uppercase tracking-wider">
-                Security & Trust
-              </p>
-              <motion.div
-                variants={STAGGER_CONTAINER(0.05)}
-                initial="hidden"
-                animate="visible"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClose}
               >
-                <TrustRow icon={<Shield className="w-3.5 h-3.5" />} label="Razorpay PCI DSS Level 1 Certified" />
-                <TrustRow icon={<Lock className="w-3.5 h-3.5" />} label="256-bit SSL encryption in transit" />
-                <TrustRow icon={<CreditCard className="w-3.5 h-3.5" />} label="UPI · Cards · Net Banking · Wallets" />
-                <TrustRow icon={<CheckCircle2 className="w-3.5 h-3.5" />} label="No card data stored by IT Kingdom" />
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* TRUST FOOTER */}
+        <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
+            Security Guarantees
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <TrustRow icon={<Shield className="w-3.5 h-3.5" />} label="Razorpay PCI-DSS Level 1 Compliant" />
+            <TrustRow icon={<Lock className="w-3.5 h-3.5" />} label="Server HMAC-SHA256 Signature Verification" />
+            <TrustRow icon={<CreditCard className="w-3.5 h-3.5" />} label="UPI · Net Banking · Cards · Wallets" />
+            <TrustRow icon={<CheckCircle2 className="w-3.5 h-3.5" />} label="Zero sensitive card data stored by IT Kingdom" />
+          </div>
+        </div>
       </div>
     </Dialog>
   );

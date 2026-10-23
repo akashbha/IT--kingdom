@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { SPRING_PRESETS, TRANSITION_EASE } from '../../lib/motion';
+import { SPRING_PRESETS } from '../../lib/motion';
 
 export interface PopoverProps {
   isOpen: boolean;
@@ -108,7 +108,7 @@ export const Popover: React.FC<PopoverProps> = ({
           }
           style={clampedOffset ? { translate: `${clampedOffset}px 0` } : undefined}
           className={cn(
-            'absolute mt-2 z-50 bg-white rounded-[18px] shadow-[0_14px_40px_-6px_rgba(11,28,48,0.14),0_2px_10px_-1px_rgba(11,28,48,0.06)] border border-[#E2ECF8] p-3 sm:p-3.5 text-left origin-top',
+            'absolute mt-2 z-50 bg-white dark:bg-[#111a2c] text-slate-900 dark:text-slate-100 rounded-2xl shadow-xl dark:shadow-2xl border border-slate-200 dark:border-[#223552] p-3 sm:p-3.5 text-left origin-top',
             alignStyles,
             className
           )}

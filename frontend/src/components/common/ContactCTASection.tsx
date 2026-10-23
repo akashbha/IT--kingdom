@@ -25,9 +25,9 @@ export const ContactCTASection: React.FC<ContactCTASectionProps> = ({
   const hasContactCards = Boolean(phone || whatsapp);
 
   return (
-    <section className="w-full bg-[#f8f9ff] py-14 border-t border-[#e5eeff]">
+    <section className="w-full bg-[#f8f9ff] dark:bg-[#080d17] py-14 border-t border-slate-200/80 dark:border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="bg-gradient-to-br from-[#1b2b3d] via-[#102137] to-[#071324] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#2b415e] relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#1b2b3d] via-[#102137] to-[#071324] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#2b415e] dark:border-slate-800 relative overflow-hidden">
           <BorderBeam duration={12} rx={24} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
 
           {/* Subtle Glows */}

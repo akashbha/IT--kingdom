@@ -89,7 +89,7 @@ export const Dialog: React.FC<DialogProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: TRANSITION_EASE }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               onClose();
@@ -107,7 +107,7 @@ export const Dialog: React.FC<DialogProps> = ({
                 : { ...SPRING_PRESETS.snappy }
             }
             className={cn(
-              'w-full bg-white rounded-2xl shadow-2xl border border-[#e5eeff] overflow-hidden flex flex-col max-h-[92vh]',
+              'w-full bg-white dark:bg-[#111a2c] text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-[#223552] overflow-hidden flex flex-col max-h-[92vh]',
               maxWidthMap[maxWidth],
               className
             )}
@@ -135,8 +135,8 @@ export const DialogHeader: React.FC<{
       className={cn(
         'p-4 sm:p-5 flex items-center justify-between border-b shrink-0',
         isNavy
-          ? 'bg-[#213145] text-white border-[#314865]'
-          : 'bg-white text-[#0b1c30] border-[#e5eeff]',
+          ? 'bg-[#1a293e] dark:bg-[#0f1728] text-white border-[#273d5c] dark:border-[#1e2d42]'
+          : 'bg-white dark:bg-[#111a2c] text-slate-900 dark:text-slate-100 border-slate-200 dark:border-[#223552]',
         className
       )}
     >
@@ -145,7 +145,7 @@ export const DialogHeader: React.FC<{
           <div
             className={cn(
               'size-10 rounded-xl flex items-center justify-center shrink-0',
-              isNavy ? 'bg-[#0059bb] text-white' : 'bg-[#dce9ff] text-[#0059bb]'
+              isNavy ? 'bg-[#0059bb] text-white' : 'bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-[#38bdf8]'
             )}
           >
             {icon}
@@ -159,7 +159,7 @@ export const DialogHeader: React.FC<{
             <p
               className={cn(
                 'text-xs mt-0.5 leading-normal',
-                isNavy ? 'text-[#c1c6d7]' : 'text-[#414754]'
+                isNavy ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
               )}
             >
               {subtitle}
@@ -176,7 +176,7 @@ export const DialogHeader: React.FC<{
             'p-1.5 rounded-lg transition-colors cursor-pointer',
             isNavy
               ? 'text-white/80 hover:text-white hover:bg-white/10'
-              : 'text-[#717786] hover:text-[#0b1c30] hover:bg-[#eff4ff]'
+              : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#18253b]'
           )}
           aria-label="Close dialog"
         >

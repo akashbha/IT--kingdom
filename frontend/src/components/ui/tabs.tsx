@@ -36,7 +36,7 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
     <div
       role="tablist"
       className={cn(
-        'relative inline-flex items-center gap-1 p-1 bg-[#eff4ff] border border-[#dce9ff] rounded-xl select-none max-w-full overflow-x-auto no-scrollbar',
+        'relative inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#111a2c] border border-slate-200 dark:border-[#223552] rounded-xl select-none max-w-full overflow-x-auto no-scrollbar',
         fullWidth && 'w-full grid',
         fullWidth && normalizedTabs.length > 0 && `grid-cols-${normalizedTabs.length}`,
         className
@@ -54,15 +54,15 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
               'relative inline-flex items-center justify-center gap-1.5 font-semibold cursor-pointer rounded-lg whitespace-nowrap z-10 transition-colors duration-150',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-xs sm:text-sm',
               isActive
-                ? 'text-[#0059bb] font-bold'
-                : 'text-[#414754] hover:text-[#0b1c30]',
+                ? 'text-[#0059bb] dark:text-[#38bdf8] font-bold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100',
               fullWidth && 'w-full'
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={shouldReduceMotion ? undefined : 'segmentedTabIndicator'}
-                className="absolute inset-0 bg-white rounded-lg shadow-xs -z-10"
+                className="absolute inset-0 bg-white dark:bg-[#1a273e] rounded-lg shadow-xs -z-10"
                 transition={SPRING_PRESETS.snappy}
               />
             )}
@@ -71,10 +71,10 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({
             {typeof tab.count === 'number' && (
               <span
                 className={cn(
-                  'ml-1 px-1.5 py-0.2 rounded-full text-[10px]',
+                  'ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono',
                   isActive
-                    ? 'bg-[#0059bb]/10 text-[#0059bb]'
-                    : 'bg-[#dce9ff] text-[#49617f]'
+                    ? 'bg-blue-50 dark:bg-blue-950/80 text-[#0059bb] dark:text-[#38bdf8]'
+                    : 'bg-slate-200 dark:bg-[#223552] text-slate-600 dark:text-slate-400'
                 )}
               >
                 {tab.count}

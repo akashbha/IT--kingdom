@@ -63,7 +63,7 @@ export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   },
 ];
 
-const AUTOPLAY_INTERVAL = 5500; // 5.5 seconds between slides
+const AUTOPLAY_INTERVAL = 2800; // 2.8 seconds between slides (2-3s dynamic transition)
 
 const slideVariants: Variants = {
   enter: (dir: number) => ({

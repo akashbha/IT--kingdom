@@ -13,6 +13,24 @@ declare global {
 export const NOT_CONNECTED_MSG = 'Submissions are not connected yet';
 export const SUPPORT_WHATSAPP_PHONE = import.meta.env.DEV ? '919620969619' : '';
 
+import type {
+  DesktopQuotePayload,
+  AdminDesktopQuote,
+  GoogleReviewItem,
+  PublicReviewItem,
+  GoogleSyncSettings,
+} from '../types';
+
+export { DesktopQuotePayload, AdminDesktopQuote };
+
+export interface AdminLogItem {
+  row?: number;
+  time: string;
+  admin: string;
+  action: string;
+  detail: string;
+}
+
 export const SHEET_ERROR_MESSAGES: Record<string, string> = {
   bad_phone: 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.',
   bad_name: 'Please provide your full name.',
@@ -354,6 +372,44 @@ export interface ServiceAreaRequestPayload {
   website?: '';
 }
 
+
+/**
+ * Submit Assembled Desktop Custom Quote Request
+ */
+export async function submitDesktopQuote(
+  payload: DesktopQuotePayload
+): Promise<SheetPostResult> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'NOT_CONNECTED' };
+  }
+
+  const phone = sanitizeIndianPhone(payload.phone);
+  if (!isValidIndianMobile(phone)) {
+    return { ok: false, error: 'bad_phone' };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'desktop_quote',
+        ...payload,
+        phone,
+      }),
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: 'bad_request' };
+    }
+
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
 export async function submitServiceAreaRequest(payload: ServiceAreaRequestPayload): Promise<SheetPostResult> {
   const modeLabels: Record<string, string> = {
     doorstep: 'Doorstep Visit',
@@ -392,9 +448,25 @@ export async function submitServiceAreaRequest(payload: ServiceAreaRequestPayloa
 // GET API: Track Token & Products
 // ----------------------------------------------------
 
+export type {
+  SimpleOrderStatus,
+  SimpleRepairStatus,
+} from '../types';
+export {
+  SIMPLE_ORDER_STATUSES,
+  SIMPLE_REPAIR_STATUSES,
+  toSimpleOrderStatus,
+  toBackendFulfillmentStatus,
+  toSimpleRepairStatus,
+  toBackendJobStatus,
+} from '../types';
+
 export interface TrackResult {
   found: boolean;
-  status?: number; // 0 to 3: 0 Received, 1 Diagnosed, 2 Repair, 3 Handover
+  status?: number; // 0 to 3 (0-2: Started, 3: Completed)
+  simpleStatus?: 'Started' | 'Completed';
+  statusLabel?: string;
+  isOrder?: boolean;
   service?: string;
   updated?: string;
   note?: string;
@@ -403,10 +475,10 @@ export interface TrackResult {
 }
 
 export const STATUS_MAP: Record<number, string> = {
-  0: 'Received',
-  1: 'Diagnosed',
-  2: 'Repair',
-  3: 'Handover',
+  0: 'Started',
+  1: 'Started',
+  2: 'Started',
+  3: 'Completed',
 };
 
 export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
@@ -546,6 +618,8 @@ export interface AdminListResponse {
   leads?: AdminLead[];
   bookings?: AdminBooking[];
   jobs?: AdminJob[];
+  desktopQuotes?: AdminDesktopQuote[];
+  logs?: AdminLogItem[];
   statuses?: AdminStatuses;
   error?: string;
 }
@@ -678,7 +752,7 @@ export interface AdminSetStatusResult {
 
 export async function adminSetStatus(
   session: string,
-  tab: 'Leads' | 'Bookings' | 'Jobs',
+  tab: 'Leads' | 'Bookings' | 'Jobs' | 'Desktop Quotes' | 'Payments',
   row: number,
   phone: string,
   status: string,
@@ -711,6 +785,117 @@ export async function adminSetStatus(
 
     const data = (await res.json()) as AdminSetStatusResult;
     return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSetOrderStatus(
+  session: string,
+  row: number,
+  phone: string,
+  status: 'Order Received' | 'Processing / Ready for Delivery' | 'Delivered',
+  notify = true
+): Promise<AdminSetStatusResult> {
+  return adminSetStatus(session, 'Payments', row, phone, status, notify);
+}
+
+
+export async function adminSetDesktopQuoteStatus(
+  session: string,
+  row: number,
+  phone: string,
+  status: string,
+  notify = false
+): Promise<{ ok: boolean; emailed?: boolean; reason?: string; error?: string }> {
+  return adminSetStatus(session, 'Desktop Quotes', row, phone, status, notify);
+}
+
+export async function adminSeedDemoDesktopProducts(
+  session: string
+): Promise<{ ok: boolean; count?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'seedDemoDesktopProducts', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSeedDemoProducts(
+  session: string
+): Promise<{ ok: boolean; added?: number; total?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'seedDemoProducts', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminRemoveDemoProducts(
+  session: string
+): Promise<{ ok: boolean; removed?: number; remaining?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'removeDemoProducts', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSeedAllDemoData(
+  session: string
+): Promise<{ ok: boolean; results?: Record<string, any>; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'seedAllDemoData', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminRemoveAllDemoData(
+  session: string
+): Promise<{ ok: boolean; results?: Record<string, any>; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'removeAllDemoData', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -814,6 +999,13 @@ export interface AdminContentPost {
   date: string;
   updated?: string;
   body?: string;
+  author?: string;
+  authorRole?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  socialImage?: string;
+  tags?: string;
+  lastUpdatedBy?: string;
 }
 
 export interface AdminContentService {
@@ -905,6 +1097,13 @@ export async function adminSavePost(
     body: string;
     status: string;
     date?: string;
+    author?: string;
+    authorRole?: string;
+    seoTitle?: string;
+    metaDescription?: string;
+    socialImage?: string;
+    tags?: string;
+    lastUpdatedBy?: string;
   },
   row?: number,
   expect?: string
@@ -1073,3 +1272,533 @@ export async function adminSaveSetting(
   }
 }
 
+
+
+export async function adminDeletePost(
+  session: string,
+  row: number,
+  expect?: string
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'deletePost', session, row, expect }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminDeleteService(
+  session: string,
+  row: number,
+  expect?: string
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'deleteService', session, row, expect }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+
+/* ==========================================================================
+ * RAZORPAY PAYMENT GATEWAY CLIENT & ADMIN SETTINGS
+ * ========================================================================== */
+
+export interface PublicPaymentConfig {
+  enabled: boolean;
+  mode?: 'test' | 'live';
+  env?: 'test' | 'live';
+  keyId: string;
+  currency: string;
+}
+
+export interface PaymentGatewaySettings {
+  enabled: boolean;
+  env?: 'test' | 'live';
+  environment?: 'test' | 'live';
+  currency: string;
+  testKeyId: string;
+  hasTestSecret?: boolean;
+  hasTestKeySecret?: boolean;
+  hasTestWebhookSecret?: boolean;
+  liveKeyId: string;
+  hasLiveSecret?: boolean;
+  hasLiveKeySecret?: boolean;
+  hasLiveWebhookSecret?: boolean;
+  hasWebhookSecret?: boolean;
+  webhookUrl?: string;
+  lastValidated?: string;
+  lastValidatedAt?: string;
+  isValidated?: boolean;
+  validationMessage?: string;
+}
+
+export interface AdminPaymentRecord {
+  time: string;
+  ref?: string;
+  paymentRef?: string;
+  bookingRef: string;
+  orderId: string;
+  paymentId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  env?: string;
+  environment?: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  notes: string;
+}
+
+export interface CreateOrderRequest {
+  amount: number;
+  currency?: string;
+  receipt?: string;
+  refNumber?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  notes?: Record<string, string> | string;
+}
+
+export interface CreateOrderResponse {
+  ok: boolean;
+  orderId?: string;
+  amount?: number;
+  currency?: string;
+  keyId?: string;
+  error?: string;
+  message?: string;
+}
+
+export interface VerifyPaymentRequest {
+  orderId?: string;
+  paymentId?: string;
+  signature?: string;
+  razorpay_payment_id?: string;
+  razorpay_order_id?: string;
+  razorpay_signature?: string;
+  amount: number;
+  currency?: string;
+  refNumber?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  notes?: string;
+}
+
+export interface VerifyPaymentResponse {
+  ok: boolean;
+  verified?: boolean;
+  paymentRef?: string;
+  paymentId?: string;
+  orderId?: string;
+  refNumber?: string;
+  currency?: string;
+  amount?: number;
+  status?: string;
+  env?: string;
+  environment?: string;
+  error?: string;
+  message?: string;
+}
+
+let cachedPaymentConfig: PublicPaymentConfig | null = null;
+let lastPaymentConfigFetch = 0;
+const PAYMENT_CONFIG_CACHE_TTL_MS = 60 * 1000;
+
+export async function fetchPublicPaymentConfig(forceRefresh = false): Promise<PublicPaymentConfig> {
+  const now = Date.now();
+  if (!forceRefresh && cachedPaymentConfig && now - lastPaymentConfigFetch < PAYMENT_CONFIG_CACHE_TTL_MS) {
+    return cachedPaymentConfig;
+  }
+
+  const url = getSheetUrl();
+  const fallbackKey = import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_placeholder';
+  const defaultMode = (import.meta.env.VITE_RAZORPAY_MODE === 'live' ? 'live' : 'test');
+  const fallbackConfig: PublicPaymentConfig = {
+    enabled: Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID),
+    mode: defaultMode,
+    env: defaultMode,
+    keyId: fallbackKey,
+    currency: 'INR',
+  };
+
+  if (!url) return fallbackConfig;
+
+  try {
+    const res = await fetch(`${url}?action=paymentConfig`, { method: 'GET' });
+    if (!res.ok) return fallbackConfig;
+    const data = await res.json();
+    if (data && typeof data.enabled === 'boolean') {
+      const mode = data.mode === 'live' ? 'live' : 'test';
+      cachedPaymentConfig = {
+        enabled: data.enabled,
+        mode,
+        env: mode,
+        keyId: data.keyId || fallbackKey,
+        currency: data.currency || 'INR',
+      };
+      lastPaymentConfigFetch = now;
+      return cachedPaymentConfig;
+    }
+    return fallbackConfig;
+  } catch (err) {
+    console.warn('fetchPublicPaymentConfig error, using local fallback:', err);
+    return fallbackConfig;
+  }
+}
+
+export async function adminGetPaymentSettings(
+  session: string
+): Promise<{ ok: boolean; settings?: PaymentGatewaySettings; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'getPaymentSettings', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminSavePaymentSettings(
+  session: string,
+  payload: {
+    enabled?: boolean;
+    env?: 'test' | 'live';
+    environment?: 'test' | 'live';
+    currency?: string;
+    testKeyId?: string;
+    testKeySecret?: string;
+    liveKeyId?: string;
+    liveKeySecret?: string;
+    webhookSecret?: string;
+    testWebhookSecret?: string;
+    liveWebhookSecret?: string;
+    confirmLiveMode?: boolean;
+  },
+  confirmLiveMode = false
+): Promise<{ ok: boolean; settings?: PaymentGatewaySettings; error?: string; message?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'admin',
+        action: 'savePaymentSettings',
+        session,
+        confirmLiveMode: confirmLiveMode || payload.confirmLiveMode,
+        ...payload,
+      }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    const data = await res.json();
+    cachedPaymentConfig = null;
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminValidatePaymentSettings(
+  session: string,
+  environment?: 'test' | 'live'
+): Promise<{ ok: boolean; valid?: boolean; environment?: string; status?: number; error?: string; message?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'validatePaymentSettings', session, environment }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminListPayments(
+  session: string
+): Promise<{ ok: boolean; payments?: AdminPaymentRecord[]; count?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'admin_off' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'listPayments', session }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request' };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function createPaymentOrder(
+  payload: CreateOrderRequest
+): Promise<CreateOrderResponse> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED', message: 'Backend service is not configured.' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'payment', action: 'createOrder', ...payload }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request', message: 'Server returned error ' + res.status };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: 'network_error', message: err?.message || 'Network request failed' };
+  }
+}
+
+export async function verifyPaymentOnBackend(
+  payload: VerifyPaymentRequest
+): Promise<VerifyPaymentResponse> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED', message: 'Backend service is not configured.' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        kind: 'payment',
+        action: 'verifyPayment',
+        orderId: payload.orderId || payload.razorpay_order_id,
+        paymentId: payload.paymentId || payload.razorpay_payment_id,
+        signature: payload.signature || payload.razorpay_signature,
+        ...payload,
+      }),
+    });
+    if (!res.ok) return { ok: false, error: 'bad_request', message: 'Server verification returned HTTP ' + res.status };
+    const data = await res.json();
+    return {
+      ok: Boolean(data?.ok),
+      verified: Boolean(data?.verified ?? data?.ok),
+      paymentRef: data?.paymentRef,
+      paymentId: data?.paymentId || payload.paymentId || payload.razorpay_payment_id,
+      orderId: data?.orderId || payload.orderId || payload.razorpay_order_id,
+      refNumber: data?.refNumber || payload.refNumber,
+      currency: data?.currency || payload.currency,
+      amount: data?.amount || payload.amount,
+      status: data?.status || 'captured',
+      env: data?.env || data?.environment,
+      environment: data?.environment || data?.env,
+      error: data?.error,
+      message: data?.message,
+    };
+  } catch (err: any) {
+    return { ok: false, error: 'network_error', message: err?.message || 'Network verification failed' };
+  }
+}
+
+
+/* ==========================================================================
+ * GOOGLE REVIEWS API CLIENT
+ * ========================================================================== */
+
+let cachedPublicReviews: PublicReviewItem[] | null = null;
+let lastPublicReviewsFetch = 0;
+const REVIEWS_CACHE_TTL_MS = 60 * 1000;
+
+export async function fetchPublicReviews(forceRefresh = false): Promise<PublicReviewItem[]> {
+  const now = Date.now();
+  if (!forceRefresh && cachedPublicReviews && now - lastPublicReviewsFetch < REVIEWS_CACHE_TTL_MS) {
+    return cachedPublicReviews;
+  }
+  const url = getSheetUrl();
+  if (!url) return [];
+  try {
+    const res = await fetch(`${url}?action=reviews`, { method: 'GET' });
+    if (!res.ok) return cachedPublicReviews || [];
+    const data = await res.json();
+    if (data && Array.isArray(data.reviews)) {
+      cachedPublicReviews = data.reviews;
+      lastPublicReviewsFetch = now;
+      return data.reviews;
+    }
+    return cachedPublicReviews || [];
+  } catch (err) {
+    console.error('fetchPublicReviews error:', err);
+    return cachedPublicReviews || [];
+  }
+}
+
+export function invalidatePublicReviewsCache(): void {
+  cachedPublicReviews = null;
+  lastPublicReviewsFetch = 0;
+}
+
+export interface AdminReviewListResponse {
+  ok: boolean;
+  reviews: GoogleReviewItem[];
+  stats: {
+    total: number;
+    verified: number;
+    featured: number;
+    published: number;
+  };
+  error?: string;
+}
+
+export async function adminListReviews(session: string): Promise<AdminReviewListResponse> {
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, reviews: [], stats: { total: 0, verified: 0, featured: 0, published: 0 }, error: 'NOT_CONNECTED' };
+  }
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'listReviews', session }),
+    });
+    if (!res.ok) {
+      return { ok: false, reviews: [], stats: { total: 0, verified: 0, featured: 0, published: 0 }, error: 'HTTP_' + res.status };
+    }
+    const data = await res.json();
+    return {
+      ok: Boolean(data?.ok),
+      reviews: Array.isArray(data?.reviews) ? data.reviews : [],
+      stats: data?.stats || { total: 0, verified: 0, featured: 0, published: 0 },
+      error: data?.error,
+    };
+  } catch (err: any) {
+    return { ok: false, reviews: [], stats: { total: 0, verified: 0, featured: 0, published: 0 }, error: err?.message || 'Network request failed' };
+  }
+}
+
+export async function adminSaveReview(
+  session: string,
+  review: Partial<GoogleReviewItem> & { id?: string; row?: number }
+): Promise<{ ok: boolean; review?: GoogleReviewItem; error?: string; message?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED', message: 'Backend is not connected' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'saveReview', session, row: review.row || 0, review }),
+    });
+    if (!res.ok) return { ok: false, error: 'HTTP_' + res.status, message: 'Server returned HTTP ' + res.status };
+    const data = await res.json();
+    if (data?.ok) invalidatePublicReviewsCache();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: 'network_error', message: err?.message || 'Network error' };
+  }
+}
+
+export async function adminDeleteReview(
+  session: string,
+  id: string,
+  row?: number
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'deleteReview', session, id, row: row || 0 }),
+    });
+    if (!res.ok) return { ok: false, error: 'HTTP_' + res.status };
+    const data = await res.json();
+    if (data?.ok) invalidatePublicReviewsCache();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' };
+  }
+}
+
+export async function adminReorderReviews(
+  session: string,
+  items: { id: string; displayOrder: number; isFeatured?: boolean }[]
+): Promise<{ ok: boolean; count?: number; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'reorderReviews', session, items }),
+    });
+    if (!res.ok) return { ok: false, error: 'HTTP_' + res.status };
+    const data = await res.json();
+    if (data?.ok) invalidatePublicReviewsCache();
+    return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' };
+  }
+}
+
+export async function adminGetReviewSettings(session: string): Promise<GoogleSyncSettings> {
+  const url = getSheetUrl();
+  const fallbackSettings: GoogleSyncSettings = {
+    listingUrl: 'https://www.google.com/maps/place/IT+Kingdom+-+Laptop+Service/@12.9258936,77.4832306,17z/data=!4m8!3m7!1s0x3bae3f453e7b63eb:0x7b462bdf8a2fb375!8m2!3d12.9258884!4d77.4858055!9m1!1b1!16s%2Fg%2F11jx5qnwfq',
+    placeId: 'ChIJ62N7PkU_rjsRdfMvir0rRns',
+    syncStatus: 'not_configured',
+    lastSyncAt: null,
+    syncMethod: 'manual_only',
+    syncNotice: 'Automatic synchronization: Not configured — Google account access required.',
+  };
+  if (!url) return fallbackSettings;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'getReviewSettings', session }),
+    });
+    if (!res.ok) return fallbackSettings;
+    const data = await res.json();
+    return data?.settings || fallbackSettings;
+  } catch (err) {
+    console.error('adminGetReviewSettings error:', err);
+    return fallbackSettings;
+  }
+}
+
+export async function adminSaveReviewSettings(
+  session: string,
+  settings: Partial<GoogleSyncSettings>
+): Promise<{ ok: boolean; error?: string }> {
+  const url = getSheetUrl();
+  if (!url) return { ok: false, error: 'NOT_CONNECTED' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'admin', action: 'saveReviewSettings', session, settings }),
+    });
+    if (!res.ok) return { ok: false, error: 'HTTP_' + res.status };
+    return await res.json();
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' };
+  }
+}

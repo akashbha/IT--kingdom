@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative w-full flex items-center">
         {leftIcon && (
-          <div className="absolute left-3 flex items-center pointer-events-none text-[#717786]">
+          <div className="absolute left-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
             {leftIcon}
           </div>
         )}
@@ -21,18 +21,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           type={type}
           ref={ref}
           className={cn(
-            'flex h-10 w-full rounded-lg border border-[#c1c6d7] bg-white px-3 py-2 text-sm text-[#0b1c30] placeholder:text-[#717786]/60 transition-all duration-200 ease-out',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-1 focus-visible:border-transparent focus-visible:shadow-[0_0_0_3px_rgba(0,89,187,0.14)]',
-            'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[#f8f9ff]',
+            'flex h-10 w-full rounded-xl border px-3 py-2 text-sm transition-all duration-150 ease-out',
+            'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400',
+            'dark:border-[#263750] dark:bg-[#111a2c] dark:text-slate-100 dark:placeholder:text-slate-500',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] dark:focus-visible:ring-[#38bdf8] focus-visible:border-transparent',
+            'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-slate-50 dark:disabled:bg-[#0c1424]',
             leftIcon && 'pl-9',
             rightIcon && 'pr-9',
-            error && 'border-rose-500 text-rose-950 focus-visible:ring-rose-500 focus-visible:shadow-[0_0_0_3px_rgba(244,63,94,0.18)]',
+            error && 'border-rose-500 text-rose-950 dark:text-rose-200 focus-visible:ring-rose-500',
             className
           )}
           {...props}
         />
         {rightIcon && (
-          <div className="absolute right-3 flex items-center text-[#717786]">
+          <div className="absolute right-3 flex items-center text-slate-400 dark:text-slate-500">
             {rightIcon}
           </div>
         )}
@@ -53,14 +55,16 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <div className="relative w-full flex items-center">
-        <Search className="absolute left-3 size-4 text-[#717786] pointer-events-none shrink-0" />
+        <Search className="absolute left-3 size-4 text-slate-400 dark:text-slate-500 pointer-events-none shrink-0" />
         <input
           ref={ref}
           type="text"
           value={value}
           className={cn(
-            'flex h-10 w-full rounded-lg border border-[#e5eeff] bg-white pl-9 pr-9 py-2 text-xs md:text-sm text-[#0b1c30] placeholder:text-[#717786]/70 shadow-xs transition-all duration-200 ease-out',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:border-transparent focus-visible:bg-white focus-visible:shadow-[0_0_0_3px_rgba(0,89,187,0.14)]',
+            'flex h-10 w-full rounded-xl border pl-9 pr-9 py-2 text-xs sm:text-sm shadow-2xs transition-all duration-150 ease-out',
+            'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400',
+            'dark:border-[#263750] dark:bg-[#111a2c] dark:text-slate-100 dark:placeholder:text-slate-500',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] dark:focus-visible:ring-[#38bdf8] focus-visible:border-transparent',
             'disabled:cursor-not-allowed disabled:opacity-50',
             className
           )}
@@ -71,14 +75,14 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             <button
               type="button"
               onClick={onClear}
-              className="p-1 rounded-md text-[#717786] hover:text-[#0b1c30] hover:bg-[#eff4ff] transition-colors cursor-pointer"
+              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a283f] transition-colors cursor-pointer"
               title="Clear search"
             >
               <X className="size-3.5" />
             </button>
           )}
           {shortcut && !hasValue && (
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#717786] bg-[#eff4ff] border border-[#dce9ff] rounded">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#18253b] border border-slate-200 dark:border-[#223552] rounded">
               {shortcut}
             </kbd>
           )}

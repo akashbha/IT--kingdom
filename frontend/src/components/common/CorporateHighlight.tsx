@@ -15,9 +15,9 @@ export const CorporateHighlight: React.FC<CorporateHighlightProps> = ({
   onOpenBooking,
 }) => {
   return (
-    <section className="w-full bg-[#f8f9ff] py-12 border-t border-[#e5eeff]">
+    <section className="w-full bg-[#f8f9ff] dark:bg-[#080d17] py-12 border-t border-slate-200/80 dark:border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="bg-gradient-to-br from-[#213145] via-[#162744] to-[#0a2540] text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl border border-[#314865] relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#213145] via-[#162744] to-[#0a2540] text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl border border-[#314865] dark:border-slate-800 relative overflow-hidden">
           <BorderBeam duration={12} rx={24} borderWidth={2} colorFrom="#0059bb" colorTo="#cd4811" />
 
           {/* Background Decorative Elements */}

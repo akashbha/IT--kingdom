@@ -41,7 +41,7 @@ export const WarrantyReliabilitySection: React.FC = () => {
   ];
 
   return (
-    <section className="w-full bg-white py-12 border-t border-[#e5eeff]">
+    <section className="w-full bg-white dark:bg-[#0b111e] py-12 border-t border-slate-200 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
         <SectionHeading
           badge="SERVICE STANDARDS"
@@ -59,29 +59,29 @@ export const WarrantyReliabilitySection: React.FC = () => {
           {pillars.map((pillar, idx) => (
             <div
               key={idx}
-              className={`bg-[#f8f9ff] p-6 rounded-2xl border border-[#e5eeff] shadow-xs hover:shadow-lg hover:border-[#0059bb]/30 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group ${pillar.accent}`}
+              className={`bg-slate-50 dark:bg-[#111a2c] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:border-[#0059bb]/30 dark:hover:border-blue-500/30 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group ${pillar.accent}`}
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-white shadow-2xs border border-[#e5eeff] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 shadow-2xs border border-slate-200 dark:border-slate-700 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
                     {pillar.icon}
                   </div>
-                  <span className="text-[10px] font-bold text-[#49607e] uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-[#e5eeff]">
+                  <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider bg-white dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                     {pillar.badge}
                   </span>
                 </div>
 
-                <h3 className="font-headline font-bold text-base text-[#0b1c30] mb-2 leading-snug group-hover:text-[#0059bb] transition-colors">
+                <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 mb-2 leading-snug group-hover:text-[#0059bb] dark:group-hover:text-blue-400 transition-colors">
                   {pillar.title}
                 </h3>
 
-                <p className="text-xs text-[#414754] leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                   {pillar.description}
                 </p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-[#eff4ff] flex items-center gap-1.5 text-[11px] font-semibold text-[#0059bb]">
-                <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 text-[11px] font-semibold text-[#0059bb] dark:text-blue-400">
+                <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Verified Service Standard</span>
               </div>
             </div>

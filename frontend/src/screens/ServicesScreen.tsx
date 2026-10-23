@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchServices } from '../lib/content';
+import { useSettings } from '../context/SettingsContext';
+import { formatCleanPriceDisplay } from '../lib/utils';
 import { SEO } from '../components/SEO';
 import { SearchInput } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -20,47 +22,61 @@ interface ServicesScreenProps {
 }
 
 export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking }) => {
+  const { settings } = useSettings();
   const [services, setServices] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    fetchServices().then((items) => {
-      if (!isMounted) return;
-      if (items && items.length > 0) {
-        setServices(items.map((s) => ({
-          id: s.slug,
-          slug: s.slug,
-          title: s.name,
-          name: s.name,
-          category: s.slug.includes('cctv')
-            ? 'cctv'
-            : s.slug.includes('network') || s.slug.includes('wifi')
-            ? 'network'
-            : s.slug.includes('corporate') || s.slug.includes('amc')
-            ? 'amc'
-            : 'laptop',
-          icon: s.icon || 'build',
-          shortDesc: s.short || '',
-          fullDesc: s.long || s.short || '',
-          price: s.price ? `₹${s.price.replace(/^₹/, '')} (incl. GST)` : '',
-          turnaround: '',
-          warranty: '',
-          highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Service Assistance'],
-          published: true,
-        })));
-      } else {
-        setServices([]);
-      }
-    }).catch((err) => {
-      console.warn('Failed to load services:', err);
-      if (isMounted) setServices([]);
-    }).finally(() => {
-      if (isMounted) setIsLoading(false);
-      if (typeof window !== 'undefined') {
-        (window as any).__PRERENDER_READY__ = true;
-      }
-    });
+    const loadServices = (force = false) => {
+      fetchServices(force).then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setServices(items.map((s) => ({
+            id: s.slug,
+            slug: s.slug,
+            title: s.name,
+            name: s.name,
+            category: s.slug.includes('cctv')
+              ? 'cctv'
+              : s.slug.includes('network') || s.slug.includes('wifi')
+              ? 'network'
+              : s.slug.includes('corporate') || s.slug.includes('amc')
+              ? 'amc'
+              : 'laptop',
+            icon: s.icon || 'build',
+            shortDesc: s.short || '',
+            fullDesc: s.long || s.short || '',
+            price: s.price ? formatCleanPriceDisplay(s.price) : '',
+            turnaround: '',
+            warranty: '',
+            highlights: ['Diagnostic Inspection', 'Quality Replacement Spares', 'Service Assistance'],
+            published: true,
+          })));
+        } else {
+          setServices([]);
+        }
+      }).catch((err) => {
+        console.warn('Failed to load services:', err);
+        if (isMounted) setServices([]);
+      }).finally(() => {
+        if (isMounted) setIsLoading(false);
+        if (typeof window !== 'undefined') {
+          (window as any).__PRERENDER_READY__ = true;
+        }
+      });
+    };
+
+    loadServices();
+
+    const handleUpdated = () => loadServices(true);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('itk-content-updated', handleUpdated);
+      return () => {
+        isMounted = false;
+        window.removeEventListener('itk-content-updated', handleUpdated);
+      };
+    }
     return () => { isMounted = false; };
   }, []);
 
@@ -161,7 +177,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
   };
 
   return (
-    <div className="w-full bg-[#f8f9ff] py-10">
+    <div className="w-full bg-slate-50 dark:bg-[#0b111e] py-10">
       <SEO
         title="Laptop Repair & IT Services | IT Kingdom Bengaluru"
         description="Explore computer and IT services by IT Kingdom in Bengaluru, including diagnostics, hardware maintenance, network setup, and commercial CCTV support."
@@ -174,19 +190,19 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         {/* Header */}
         <BlurFade delay={0.05}>
           <div className="max-w-3xl">
-            <span className="text-[#a73400] text-[10px] font-bold tracking-widest uppercase block mb-1">
+            <span className="text-[#a73400] dark:text-orange-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
               DIAGNOSTICS &amp; IT INFRASTRUCTURE
             </span>
             <TextEffect
               as="h1"
               preset="blur"
               per="word"
-              className="font-headline font-extrabold text-3xl md:text-5xl text-[#0b1c30] tracking-tight leading-tight"
+              className="font-headline font-extrabold text-3xl md:text-5xl text-slate-900 dark:text-slate-100 tracking-tight leading-tight"
             >
-              Laptop Repairs &amp; IT Services in Bengaluru
+              {settings.servicesTitle || 'IT Services & Computer Repairs in Bengaluru'}
             </TextEffect>
-            <p className="text-sm md:text-base text-[#414754] mt-2.5 leading-relaxed font-normal">
-              From component diagnostics for laptop hardware to structured network cabling and CCTV surveillance, our technicians provide careful diagnostics and clear estimates.
+            <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed font-normal">
+              {settings.servicesDescription || 'Professional laptop and desktop repairs, chip-level motherboard diagnostics, genuine spare parts, and enterprise IT hardware solutions. Get clear estimates before repair, transparent service communication, and confidential handling of personal and business devices across Bengaluru West.'}
             </p>
           </div>
         </BlurFade>
@@ -202,7 +218,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
                   selectedCategory === cat.id
                     ? 'bg-[#0059bb] text-white shadow-xs'
-                    : 'bg-white text-[#414754] border border-[#e5eeff] hover:bg-[#eff4ff]'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/60'
                 }`}
               >
                 {cat.label}
@@ -222,7 +238,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         </div>
 
         {/* Dedicated Commercial CCTV & Networking Pathway for Office Managers */}
-        <div className="bg-[#213145] text-white p-5 sm:p-6 rounded-2xl border border-[#314865] flex flex-col md:flex-row items-center justify-between gap-5 shadow-sm">
+        <div className="bg-[#213145] dark:bg-[#111a2c] text-white p-5 sm:p-6 rounded-2xl border border-[#314865] dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-5 shadow-sm">
           <div className="flex items-start gap-4">
             <div className="w-13 h-13 rounded-2xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 mt-0.5 border border-white/15 shadow-inner">
               <Icon3D name="cctv" size={38} glow animate="hover" alt="Commercial CCTV" />
@@ -234,7 +250,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
                   On-Site Survey
                 </Badge>
               </div>
-              <p className="text-xs text-[#c1c6d7] mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-[#c1c6d7] dark:text-slate-300 mt-1 max-w-2xl leading-relaxed">
                 IP surveillance cameras, Cat6 gigabit trunking, PoE switches, server rack dressing, and Wi-Fi mesh setup with itemized GST invoices.
               </p>
             </div>
@@ -265,16 +281,16 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-64 rounded-2xl bg-white border border-[#e5eeff] p-6 animate-pulse" />
+                <div key={i} className="h-64 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-slate-800 p-6 animate-pulse" />
               ))}
             </div>
           ) : filteredServices.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center border border-[#e5eeff]">
+            <div className="bg-white dark:bg-[#111a2c] rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
               <div className="flex justify-center mb-3">
                 <Icon3D name="tools" size={60} glow animate="gentleFloat" alt="No services found" />
               </div>
-              <h3 className="font-headline font-bold text-base text-[#0b1c30]">No matching services found</h3>
-              <p className="text-xs text-[#414754] mt-1">Try adjusting your search query or view all categories.</p>
+              <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">No matching services found</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Try adjusting your search query or view all categories.</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -302,7 +318,7 @@ export const ServicesScreen: React.FC<ServicesScreenProps> = ({ onOpenBooking })
         </div>
 
         {/* Trust FAQ Section */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e5eeff] shadow-xs">
+        <div className="bg-white dark:bg-[#111a2c] rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-xs">
           <SectionHeading
             badge="SERVICE INFORMATION"
             badgeVariant="orange"

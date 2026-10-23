@@ -45,10 +45,10 @@ export const Accordion: React.FC<AccordionProps> = ({
           <div
             key={item.id}
             className={cn(
-              'border rounded-xl transition-all duration-200 overflow-hidden bg-white',
+              'border rounded-xl transition-all duration-200 overflow-hidden bg-white dark:bg-[#111a2c]',
               isOpen
-                ? 'border-[#0059bb]/40 shadow-sm ring-1 ring-[#0059bb]/10'
-                : 'border-[#e5eeff] hover:border-[#cbdbf5]'
+                ? 'border-[#0059bb]/40 dark:border-[#38bdf8]/40 shadow-xs ring-1 ring-[#0059bb]/10 dark:ring-[#38bdf8]/15'
+                : 'border-slate-200 dark:border-[#223552] hover:border-slate-300 dark:hover:border-[#2f486d]'
             )}
           >
             <button
@@ -61,13 +61,15 @@ export const Accordion: React.FC<AccordionProps> = ({
                 <span
                   className={cn(
                     'font-headline font-semibold text-sm sm:text-base leading-snug transition-colors',
-                    isOpen ? 'text-[#0059bb]' : 'text-[#0b1c30]'
+                    isOpen
+                      ? 'text-[#0059bb] dark:text-[#38bdf8]'
+                      : 'text-slate-900 dark:text-slate-100'
                   )}
                 >
                   {item.title}
                 </span>
                 {item.badge && (
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eff4ff] text-[#0059bb] border border-[#dce9ff]">
+                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-[#38bdf8] border border-blue-200 dark:border-blue-900/60">
                     {item.badge}
                   </span>
                 )}
@@ -78,8 +80,8 @@ export const Accordion: React.FC<AccordionProps> = ({
                 className={cn(
                   'w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors',
                   isOpen
-                    ? 'bg-[#eff4ff] text-[#0059bb]'
-                    : 'bg-[#f8f9ff] text-[#717786]'
+                    ? 'bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-[#38bdf8]'
+                    : 'bg-slate-100 dark:bg-[#18263e] text-slate-500 dark:text-slate-400'
                 )}
               >
                 <ChevronDown className="size-4" />
@@ -88,7 +90,7 @@ export const Accordion: React.FC<AccordionProps> = ({
 
             {shouldReduceMotion ? (
               isOpen && (
-                <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[#414754] leading-relaxed border-t border-[#eff4ff] pt-3">
+                <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#1e2d44] pt-3">
                   {item.content}
                 </div>
               )
@@ -115,7 +117,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                     }}
                     className="overflow-hidden"
                   >
-                    <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[#414754] leading-relaxed border-t border-[#eff4ff] pt-3">
+                    <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-[#1e2d44] pt-3">
                       {item.content}
                     </div>
                   </motion.div>

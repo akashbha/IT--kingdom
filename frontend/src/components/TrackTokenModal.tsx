@@ -17,18 +17,24 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Stepper } from './ui/stepper';
-import { Search, Phone, Tag, MessageCircle, AlertCircle, CheckCircle2, Lock, Info } from 'lucide-react';
+import { Search, Phone, Tag, MessageCircle, AlertCircle, CheckCircle2, Lock, Info, CreditCard } from 'lucide-react';
 
 interface TrackTokenModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTokenId?: string;
+  onOpenPayment?: (prefill: {
+    description?: string;
+    phone?: string;
+    refNumber?: string;
+  }) => void;
 }
 
 export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
   isOpen,
   onClose,
   initialTokenId,
+  onOpenPayment,
 }) => {
   const { settings } = useSettings();
   const [refNumber, setRefNumber] = useState(initialTokenId || '');
@@ -91,15 +97,69 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
     }
   };
 
-  const steps = [
-    { number: 1, title: 'Received', subtitle: 'Device Checked-In' },
-    { number: 2, title: 'Diagnosed', subtitle: 'Bench Diagnostics' },
-    { number: 3, title: 'Repair', subtitle: 'Component Work' },
-    { number: 4, title: 'Handover', subtitle: 'Ready for Collection' },
+  const isOrder = Boolean(
+    trackResult?.isOrder ||
+    refNumber.toUpperCase().startsWith('ORD-') ||
+    refNumber.toUpperCase().startsWith('PAY-') ||
+    (trackResult?.service && trackResult.service.toLowerCase().startsWith('shop order'))
+  );
+
+  const repairSteps = [
+    { number: 1, title: 'Started', subtitle: 'Device Intake & Service Underway' },
+    { number: 2, title: 'Completed', subtitle: 'Service Finished · Ready for Collection / Handover' },
   ];
 
+  const orderSteps = [
+    { number: 1, title: 'Order Received', subtitle: 'Order Logged & Confirmed' },
+    { number: 2, title: 'Processing / Ready for Delivery', subtitle: 'Packed & Dispatched' },
+    { number: 3, title: 'Delivered', subtitle: 'Order Delivered to Customer' },
+  ];
+
+  const steps = isOrder ? orderSteps : repairSteps;
+
   const currentStatusNum = typeof trackResult?.status === 'number' ? trackResult.status : -1;
-  const currentStatusLabel = STATUS_MAP[currentStatusNum] || 'In Progress';
+
+  let currentStep = 1;
+  let currentStatusLabel = 'Started';
+
+  if (isOrder) {
+    if (
+      currentStatusNum >= 2 ||
+      trackResult?.statusLabel === 'Delivered' ||
+      (trackResult?.note && trackResult.note.toLowerCase().includes('delivered'))
+    ) {
+      currentStatusLabel = 'Delivered';
+      currentStep = 3;
+    } else if (
+      currentStatusNum === 1 ||
+      trackResult?.statusLabel === 'Processing / Ready for Delivery' ||
+      (trackResult?.note &&
+        (trackResult.note.toLowerCase().includes('processing') ||
+          trackResult.note.toLowerCase().includes('ready')))
+    ) {
+      currentStatusLabel = 'Processing / Ready for Delivery';
+      currentStep = 2;
+    } else {
+      currentStatusLabel = 'Order Received';
+      currentStep = 1;
+    }
+  } else {
+    const isCompleted =
+      currentStatusNum >= 3 ||
+      trackResult?.simpleStatus === 'Completed' ||
+      trackResult?.statusLabel === 'Completed' ||
+      (trackResult?.note &&
+        (trackResult.note.toLowerCase().includes('completed') ||
+          trackResult.note.toLowerCase().includes('collection')));
+
+    if (isCompleted) {
+      currentStatusLabel = 'Completed';
+      currentStep = 2;
+    } else {
+      currentStatusLabel = 'Started';
+      currentStep = 1;
+    }
+  }
 
   const formatTimestamp = (raw?: string) => {
     if (!raw) return '';
@@ -132,7 +192,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
       />
 
       {/* Search Bar for Reference & Phone */}
-      <div className="p-5 bg-[#eff4ff] border-b border-[#dce9ff]">
+      <div className="p-5 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1">
             <Input
@@ -141,7 +201,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               placeholder="Reference # (e.g. BK-1810-0004)"
               value={refNumber}
               onChange={(e) => setRefNumber(e.target.value.toUpperCase())}
-              leftIcon={<Tag className="size-4 text-[#717786]" />}
+              leftIcon={<Tag className="size-4 text-slate-400 dark:text-slate-500" />}
               className="font-mono font-bold"
             />
           </div>
@@ -152,7 +212,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               placeholder="Registered 10-Digit Mobile"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              leftIcon={<Phone className="size-4 text-[#717786]" />}
+              leftIcon={<Phone className="size-4 text-slate-400 dark:text-slate-500" />}
               className="font-mono"
             />
           </div>
@@ -168,22 +228,22 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
         </form>
 
         {errorMessage && (
-          <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="mt-3 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-semibold">
-              <AlertCircle className="size-4 text-red-600 shrink-0" />
+              <AlertCircle className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{errorMessage}</span>
             </div>
             <div className="flex items-center gap-2">
               {settings.phone && (
                 <a
                   href={`tel:${settings.phone}`}
-                  className="inline-flex items-center gap-1 text-[#0059bb] hover:underline font-bold"
+                  className="inline-flex items-center gap-1 text-[#0059bb] dark:text-blue-400 hover:underline font-bold"
                 >
                   <Phone className="size-3.5" />
                   <span>Call {settings.phone}</span>
                 </a>
               )}
-              {settings.phone && settings.whatsapp && <span className="text-slate-300">|</span>}
+              {settings.phone && settings.whatsapp && <span className="text-slate-300 dark:text-slate-700">|</span>}
               {settings.whatsapp && (
                 <a
                   href={getWhatsAppFallbackUrl(
@@ -214,13 +274,13 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               exit={{ opacity: 0, y: -10 }}
               className="text-center py-8 space-y-4"
             >
-              <div className="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                <Lock className="size-8 text-red-600" />
+              <div className="w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <Lock className="size-8 text-rose-600 dark:text-rose-400" />
               </div>
-              <h4 className="font-headline font-bold text-xl text-red-700">
+              <h4 className="font-headline font-bold text-xl text-rose-700 dark:text-rose-400">
                 Too many attempts, please call us
               </h4>
-              <p className="text-xs text-[#414754] max-w-md mx-auto leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                 Security threshold reached for this lookup. Please call our central Bengaluru helpdesk or speak directly with an engineer on WhatsApp.
               </p>
               <div className="flex justify-center gap-3 pt-2">
@@ -258,53 +318,61 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               className="space-y-6"
             >
               {/* Primary Reference Banner */}
-            <div className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
                   <Badge variant="surface" size="default" className="font-mono font-bold text-sm">
                     Ref: {refNumber}
                   </Badge>
-                  <Badge variant="success" size="default">
+                  <Badge
+                    variant={
+                      currentStatusLabel === 'Completed' || currentStatusLabel === 'Delivered'
+                        ? 'success'
+                        : 'primary'
+                    }
+                    size="default"
+                    className="font-bold"
+                  >
                     {currentStatusLabel}
                   </Badge>
                 </div>
                 {trackResult.service && (
-                  <h4 className="font-headline font-bold text-lg text-[#0b1c30] mt-2">
+                  <h4 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100 mt-2">
                     Service: {trackResult.service}
                   </h4>
                 )}
               </div>
 
               {trackResult.updated && (
-                <div className="text-left md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
-                  <span className="text-[11px] text-[#414754] block">Last Status Update:</span>
-                  <span className="text-xs font-semibold text-[#0b1c30]">{formatTimestamp(trackResult.updated)}</span>
+                <div className="text-left md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 dark:border-slate-800">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Last Status Update:</span>
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{formatTimestamp(trackResult.updated)}</span>
                 </div>
               )}
             </div>
 
             {/* Stepper Progress */}
-            <div className="bg-[#eff4ff] p-6 rounded-xl border border-[#dce9ff] space-y-4">
+            <div className="bg-slate-50 dark:bg-slate-900/60 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-[#0b1c30] uppercase tracking-wider">
-                  Repair Progress Workflow
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+                  {isOrder ? 'Order Status Workflow' : 'Repair Status'}
                 </span>
                 <Badge variant="primary" size="sm">
-                  Step {Math.min(currentStatusNum + 1, 4)} of 4
+                  Stage {currentStep} of {steps.length}
                 </Badge>
               </div>
 
-              <Stepper steps={steps} currentStep={currentStatusNum + 1} />
+              <Stepper steps={steps} currentStep={currentStep} />
             </div>
 
             {/* Status Note */}
             {trackResult.note && (
-              <div className="bg-white p-4 rounded-xl border border-[#e5eeff] space-y-1.5 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0059bb]">
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5 shadow-xs">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0059bb] dark:text-blue-400">
                   <Info className="size-4" />
                   <span>Status Update Note</span>
                 </div>
-                <p className="text-xs text-[#0b1c30] leading-relaxed bg-[#eff4ff] p-3 rounded-lg border border-[#dce9ff]">
+                <p className="text-xs text-slate-900 dark:text-slate-100 leading-relaxed bg-slate-50 dark:bg-slate-950/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                   {trackResult.note}
                 </p>
               </div>
@@ -312,8 +380,29 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              {onOpenPayment && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const token = refNumber;
+                    const contact = phone;
+                    onClose();
+                    onOpenPayment({
+                      refNumber: token,
+                      phone: sanitizeIndianPhone(contact),
+                      description: `Repair Service Payment - ${token}`,
+                    });
+                  }}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] text-white px-5 py-2.5 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer"
+                >
+                  <CreditCard className="size-4" />
+                  <span>Pay Online for Repair Ref</span>
+                </button>
+              )}
+
               <a
                 href={getWhatsAppFallbackUrl(
+                  settings.whatsapp || '',
                   `Hi IT Kingdom, I am checking on my repair reference number ${refNumber}.`
                 )}
                 target="_blank"
@@ -343,18 +432,19 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               exit={{ opacity: 0, y: -10 }}
               className="text-center py-12 space-y-3"
             >
-              <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-                <AlertCircle className="size-8 text-amber-600" />
+              <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                <AlertCircle className="size-8 text-amber-600 dark:text-amber-400" />
               </div>
-              <h4 className="font-headline font-bold text-lg text-[#0b1c30]">
+              <h4 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
                 Tracking Service Temporarily Unavailable
               </h4>
-              <p className="text-xs text-[#414754] max-w-sm mx-auto">
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 We could not connect to the repair status database. Please check your connection or speak directly with our engineers on WhatsApp.
               </p>
               <div className="pt-2 flex justify-center gap-2">
                 <a
                   href={getWhatsAppFallbackUrl(
+                    settings.whatsapp || '',
                     `Hi IT Kingdom, I encountered an issue connecting to tracking for reference ${refNumber}.`
                   )}
                   target="_blank"
@@ -374,18 +464,19 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               exit={{ opacity: 0, y: -10 }}
               className="text-center py-12 space-y-3"
             >
-              <div className="w-16 h-16 rounded-full bg-[#eff4ff] text-[#0059bb] flex items-center justify-center mx-auto">
-                <Search className="size-8 text-[#0059bb]" />
+              <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-blue-400 flex items-center justify-center mx-auto">
+                <Search className="size-8 text-[#0059bb] dark:text-blue-400" />
               </div>
-              <h4 className="font-headline font-bold text-lg text-[#0b1c30]">
+              <h4 className="font-headline font-bold text-lg text-slate-900 dark:text-slate-100">
                 No Repair Found
               </h4>
-              <p className="text-xs text-[#414754] max-w-sm mx-auto">
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 No active repair job was found matching Reference Number <strong>{refNumber}</strong> and Phone <strong>{phone}</strong>. Please ensure both fields match your booking receipt.
               </p>
               <div className="pt-2 flex justify-center gap-2">
                 <a
                   href={getWhatsAppFallbackUrl(
+                    settings.whatsapp || '',
                     `Hi IT Kingdom, I cannot find my repair job with reference number ${refNumber} and phone ${phone}. Please verify.`
                   )}
                   target="_blank"
@@ -403,10 +494,10 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="text-center py-10 space-y-2 text-[#414754]"
+              className="text-center py-10 space-y-2 text-slate-600 dark:text-slate-400"
             >
               <div className="flex justify-center mb-2"><Icon3D name="token" size={56} glow={true} alt="Track Reference" /></div>
-              <h4 className="font-headline font-bold text-base text-[#0b1c30]">
+              <h4 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">
                 Enter Your Reference &amp; Phone to Track
               </h4>
               <p className="text-xs max-w-sm mx-auto">

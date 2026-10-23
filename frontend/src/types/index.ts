@@ -72,6 +72,51 @@ export interface ReviewItem {
   avatar: string;
 }
 
+export type ReviewSource = 'manual_verified' | 'google_api';
+export type ReviewVerificationStatus = 'verified' | 'unverified';
+export type ReviewPublicationStatus = 'published' | 'hidden' | 'archived';
+
+export interface GoogleReviewItem {
+  id: string;
+  reviewerName: string;
+  reviewText: string;
+  rating: number;
+  reviewDate: string;
+  reviewUrl?: string;
+  source: ReviewSource;
+  verificationStatus: ReviewVerificationStatus;
+  isFeatured: boolean;
+  displayOrder: number;
+  status: ReviewPublicationStatus;
+  internalNotes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+  row?: number;
+}
+
+export interface PublicReviewItem {
+  id: string;
+  reviewerName: string;
+  reviewText: string;
+  rating: number;
+  reviewDate: string;
+  reviewUrl?: string;
+  source: ReviewSource;
+  verificationStatus: 'verified';
+  isFeatured: boolean;
+  displayOrder: number;
+}
+
+export interface GoogleSyncSettings {
+  listingUrl: string;
+  placeId: string;
+  syncStatus: 'not_configured' | 'configured' | 'syncing' | 'error';
+  lastSyncAt: string | null;
+  syncMethod: 'manual_only' | 'places_api' | 'business_profile_api';
+  syncNotice: string;
+}
+
 export interface BlogPost {
   id: string;
   title: string;
@@ -135,6 +180,77 @@ export interface Quotation {
   convertedOrderId?: string;
 }
 
+export type SimpleOrderStatus =
+  | 'Order Received'
+  | 'Processing / Ready for Delivery'
+  | 'Delivered';
+
+export const SIMPLE_ORDER_STATUSES: readonly SimpleOrderStatus[] = [
+  'Order Received',
+  'Processing / Ready for Delivery',
+  'Delivered',
+] as const;
+
+export type SimpleRepairStatus = 'Started' | 'Completed';
+
+export const SIMPLE_REPAIR_STATUSES: readonly SimpleRepairStatus[] = [
+  'Started',
+  'Completed',
+] as const;
+
+export function toSimpleOrderStatus(raw?: string): SimpleOrderStatus {
+  const s = String(raw || '').toLowerCase().trim();
+  if (s.includes('deliv') || s.includes('complete') || s === 'done') {
+    return 'Delivered';
+  }
+  if (
+    s.includes('process') ||
+    s.includes('ready') ||
+    s.includes('dispatch') ||
+    s.includes('transit') ||
+    s.includes('packing')
+  ) {
+    return 'Processing / Ready for Delivery';
+  }
+  return 'Order Received';
+}
+
+export function toBackendFulfillmentStatus(
+  simple: SimpleOrderStatus
+): 'PENDING_CONFIRMATION' | 'PROCESSING' | 'DELIVERED' {
+  switch (simple) {
+    case 'Delivered':
+      return 'DELIVERED';
+    case 'Processing / Ready for Delivery':
+      return 'PROCESSING';
+    case 'Order Received':
+    default:
+      return 'PENDING_CONFIRMATION';
+  }
+}
+
+export function toSimpleRepairStatus(raw?: string | number): SimpleRepairStatus {
+  if (typeof raw === 'number') {
+    return raw >= 3 ? 'Completed' : 'Started';
+  }
+  const s = String(raw || '').toLowerCase().trim();
+  if (
+    s.includes('complete') ||
+    s.includes('handover') ||
+    s.includes('done') ||
+    s.includes('delivered') ||
+    s.includes('closed') ||
+    s.includes('invoiced')
+  ) {
+    return 'Completed';
+  }
+  return 'Started';
+}
+
+export function toBackendJobStatus(simple: SimpleRepairStatus): 'Received' | 'Handover' {
+  return simple === 'Completed' ? 'Handover' : 'Received';
+}
+
 export interface OrderItem {
   product: ProductItem;
   quantity: number;
@@ -153,6 +269,7 @@ export interface Order {
   totalAmount: number;
   paymentStatus: 'UNPAID' | 'PAID_CASH' | 'PAID_UPI' | 'PAID_NEFT' | 'REFUNDED';
   fulfillmentStatus: 'PENDING_CONFIRMATION' | 'PROCESSING' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
+  orderStatus?: SimpleOrderStatus;
   status?: string;
   notes?: string;
 }
@@ -247,3 +364,87 @@ export interface RepairBooking {
   estimatedCost?: string;
   diagnosticNotes?: string;
 }
+
+export type DesktopQuoteStatus =
+  | 'New'
+  | 'Under Review'
+  | 'Clarification Required'
+  | 'Quotation Sent'
+  | 'Approved'
+  | 'Closed';
+
+export interface DesktopQuotePayload {
+  kind: 'desktop_quote';
+  primaryUsage: string;
+  configPref: string;
+  budget: string;
+  cpuBrand: string;
+  cpuModel?: string;
+  motherboard?: string;
+  ramCapacity: string;
+  ramType: string;
+  primaryStorage: string;
+  secondaryStorage?: string;
+  gpuRequirement: string;
+  gpuModel?: string;
+  psu: string;
+  cabinet: string;
+  cooling: string;
+  monitor: string;
+  peripherals: string;
+  connectivity: string;
+  os: string;
+  additionalSoftware?: string;
+  quantity: number;
+  warranty: string;
+  delivery: string;
+  requiredDate?: string;
+  additionalNotes?: string;
+  name: string;
+  phone: string;
+  email: string;
+  company?: string;
+  location: string;
+  gst?: string;
+  consent: boolean;
+  website: '';
+}
+
+export interface AdminDesktopQuote {
+  row: number;
+  ref: string;
+  received: string;
+  status: string;
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+  location: string;
+  primaryUsage: string;
+  configPref: string;
+  budget: string;
+  quantity: string | number;
+  cpu: string;
+  motherboard: string;
+  ram: string;
+  primaryStorage: string;
+  secondaryStorage: string;
+  gpu: string;
+  psu: string;
+  cabinet: string;
+  cooling: string;
+  monitor: string;
+  peripherals: string;
+  connectivity: string;
+  os: string;
+  warranty: string;
+  delivery: string;
+  requiredDate: string;
+  additionalNotes: string;
+  gst: string;
+  pdfStatus?: string;
+  adminNotified?: string;
+  customerNotified?: string;
+}
+
+export type { SiteSettings } from '../lib/content';

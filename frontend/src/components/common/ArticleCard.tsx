@@ -24,7 +24,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
   return (
     <article
       className={cn(
-        'bg-white rounded-2xl overflow-hidden shadow-xs border border-[#e5eeff] hover:border-[#0059bb]/40 hover:shadow-[0_16px_32px_-12px_rgba(0,89,187,0.12)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between group h-full',
+        'bg-white dark:bg-[#111a2c] rounded-2xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-800 hover:border-[#0059bb]/40 dark:hover:border-blue-500/40 hover:shadow-[0_16px_32px_-12px_rgba(0,89,187,0.12)] dark:hover:shadow-[0_16px_32px_-12px_rgba(0,0,0,0.5)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between group h-full',
         className
       )}
     >
@@ -32,7 +32,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
         {/* Thumbnail */}
         <Link
           to={`/blog/${post.slug}`}
-          className="block w-full h-48 bg-[#eff4ff] overflow-hidden relative"
+          className="block w-full h-48 bg-slate-100 dark:bg-slate-900 overflow-hidden relative"
         >
           {post.image ? (
             <img
@@ -42,9 +42,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#f8faff] to-[#eff4ff]">
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#f8faff] to-[#eff4ff] dark:from-slate-900 dark:to-slate-800">
               <Icon3D name="receipt" size={54} glow={true} interactive={true} alt={post.title} />
-              <span className="text-[11px] font-bold text-[#0059bb] mt-2">Technical Guide</span>
+              <span className="text-[11px] font-bold text-[#0059bb] dark:text-blue-400 mt-2">Technical Guide</span>
             </div>
           )}
           {post.category && (
@@ -59,7 +59,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
         {/* Content */}
         <div className="p-5">
           {/* Metadata */}
-          <div className="flex items-center gap-2 text-[#717786] text-[11px] font-medium mb-2.5 transition-colors duration-200 group-hover:text-[#49607e]">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] font-medium mb-2.5 transition-colors duration-200 group-hover:text-slate-700 dark:group-hover:text-slate-300">
             {post.date && <span>{post.date}</span>}
             {post.readTime && (
               <>
@@ -73,7 +73,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
           </div>
 
           {/* Title */}
-          <h3 className="font-headline font-bold text-base text-[#0b1c30] group-hover:text-[#0059bb] transition-colors line-clamp-2 leading-snug mb-2">
+          <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-[#0059bb] dark:group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug mb-2">
             <Link to={`/blog/${post.slug}`} className="hover:underline focus:outline-hidden">
               {post.title}
             </Link>
@@ -81,7 +81,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
 
           {/* Summary */}
           {post.summary && (
-            <p className="text-xs text-[#414754] line-clamp-2 leading-relaxed font-normal">
+            <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-normal">
               {post.summary}
             </p>
           )}
@@ -89,14 +89,14 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ post, className }) => 
       </div>
 
       {/* Footer */}
-      <div className="px-5 pb-4 pt-3 flex items-center justify-between text-xs text-[#717786] border-t border-[#f0f4fa] mt-2">
+      <div className="px-5 pb-4 pt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 mt-2">
         <div className="flex items-center gap-1.5 truncate max-w-[160px]">
-          <User className="size-3.5 text-[#0059bb] shrink-0" />
+          <User className="size-3.5 text-[#0059bb] dark:text-blue-400 shrink-0" />
           <span className="truncate">{post.author || 'Senior Hardware Tech'}</span>
         </div>
         <Link
           to={`/blog/${post.slug}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] hover:text-[#004493] transition-colors py-1 px-2 rounded hover:bg-[#eff4ff]"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] dark:text-blue-400 hover:text-[#004493] dark:hover:text-blue-300 transition-colors py-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <span>Read Guide</span>
           <ArrowRight className="size-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
