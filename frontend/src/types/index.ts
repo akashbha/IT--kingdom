@@ -462,6 +462,18 @@ export interface AdminDesktopQuote {
   createdAt?: string;
   history?: Array<{ status: string; at: string | Date; by: string; note?: string }>;
   components?: Record<string, string>;
+
+  // Legacy & shorthand aliases for flexible data mapping
+  area?: string;
+  qty?: string | number;
+  time?: string;
+  mobo?: string;
+  ssd?: string;
+  hdd?: string;
+  case?: string;
+  cooler?: string;
+  wifi?: string;
+  notes?: string;
 }
 
 export type { SiteSettings } from '../lib/content';

@@ -87,6 +87,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       loadSettings();
     };
     window.addEventListener('itk:settings-updated', handleLocalUpdate);
+    window.addEventListener('itk-content-updated', handleLocalUpdate);
 
     // 3. Window focus listener (refetch when user switches back to tab)
     const handleFocus = () => {
@@ -104,6 +105,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     return () => {
       window.removeEventListener('itk:settings-updated', handleLocalUpdate);
+      window.removeEventListener('itk-content-updated', handleLocalUpdate);
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
       if (broadcastChannelRef.current) {

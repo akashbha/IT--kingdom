@@ -243,7 +243,10 @@ async function main() {
   const freePort = await getFreePort();
   console.log(`\n🔌 Starting Vite Preview server on port ${freePort}...`);
 
-  const viteBin = path.join(frontendRoot, 'node_modules', 'vite', 'bin', 'vite.js');
+  let viteBin = path.join(frontendRoot, 'node_modules', 'vite', 'bin', 'vite.js');
+  if (!fs.existsSync(viteBin)) {
+    viteBin = path.join(path.resolve(frontendRoot, '..'), 'node_modules', 'vite', 'bin', 'vite.js');
+  }
   const previewProcess = spawn(
     process.execPath,
     [viteBin, 'preview', '--port', String(freePort), '--strictPort'],
