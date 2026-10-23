@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { connectDB, isDbConnected } from './db.js';
 import authRoutes, { seedInitialAdmin } from './routes/authRoutes.js';
-import bookingRoutes from './routes/bookingRoutes.js';
+import bookingRoutes, { seedBenchmarkToken } from './routes/bookingRoutes.js';
 import quoteRoutes from './routes/quoteRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
@@ -12,6 +12,9 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import syncRoutes from './routes/syncRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import catalogRoutes from './routes/catalogRoutes.js';
+import emailRoutes from './routes/emailRoutes.js';
+import { ensureTabs } from './services/sheetService.js';
+import { getEmailDebugInfo } from './services/emailService.js';
 
 export const apiApp = express();
 
@@ -20,9 +23,11 @@ apiApp.use(cors());
 apiApp.use(express.json({ limit: '10mb' }));
 apiApp.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Initialize Database & seed superadmin
-connectDB().then(() => {
-  seedInitialAdmin();
+// Initialize Database, Admin seed, Benchmark diagnostic token, and Google Sheets tabs
+connectDB().then(async () => {
+  await seedInitialAdmin();
+  await seedBenchmarkToken();
+  await ensureTabs();
 });
 
 // Health check endpoint
@@ -39,9 +44,13 @@ apiApp.get('/api/health', (req, res) => {
 apiApp.get('/api/health/debug', async (req, res) => {
   const { settingsService } = await import('./services/settingsService.js');
   const { catalogService } = await import('./services/catalogService.js');
+  const { getSyncStatus } = await import('./services/sheetService.js');
+
   res.json({
     success: true,
     mongoConnected: isDbConnected(),
+    ...getEmailDebugInfo(),
+    sheetSync: getSyncStatus(),
     settingsRevision: settingsService.revision,
     settingsUpdatedAt: settingsService.updatedAt,
     counts: {
@@ -50,7 +59,7 @@ apiApp.get('/api/health/debug', async (req, res) => {
       services: catalogService.services.length,
       posts: catalogService.posts.length,
     },
-    lastSheetSync: new Date().toISOString(),
+    timestamp: new Date().toISOString(),
   });
 });
 
@@ -58,6 +67,7 @@ apiApp.get('/api/health/debug', async (req, res) => {
 apiApp.use('/api/admin/auth', authRoutes);
 apiApp.use('/api/auth', authRoutes);
 apiApp.use('/api/bookings', bookingRoutes);
+apiApp.use('/api/admin', bookingRoutes); // For /api/admin/bench-jobs
 apiApp.use('/api/desktop-quotes', quoteRoutes);
 apiApp.use('/api/leads', leadRoutes);
 apiApp.use('/api/notifications', notificationRoutes);
@@ -66,6 +76,7 @@ apiApp.use('/api/settings', settingsRoutes);
 apiApp.use('/api/payments', paymentRoutes);
 apiApp.use('/api/admin/sync', syncRoutes);
 apiApp.use('/api/sync', syncRoutes);
+apiApp.use('/api/admin/email', emailRoutes);
 apiApp.use('/api/public', publicRoutes);
 apiApp.use('/api/admin/catalog', catalogRoutes);
 apiApp.use('/api/catalog', catalogRoutes);

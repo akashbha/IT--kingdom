@@ -57,6 +57,7 @@ const BookingSchema = new mongoose.Schema(
         'Estimate Ready',
         'In Progress',
         'Repaired',
+        'Completed',
         'Delivered',
         'Cancelled',
       ],

@@ -33,4 +33,13 @@ router.get('/blog', (req, res) => {
   res.json({ success: true, posts });
 });
 
+/**
+ * GET /api/public/track/:tokenId
+ * Public tracking alias
+ */
+router.get('/track/:tokenId', async (req, res) => {
+  const { trackBookingByToken } = await import('./bookingRoutes.js');
+  return trackBookingByToken(req, res);
+});
+
 export default router;

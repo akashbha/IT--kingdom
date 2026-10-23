@@ -273,6 +273,40 @@ export async function markAllNotificationsRead() {
   });
 }
 
+export async function createBenchJob(bookingId: string, benchNotes?: string, stage?: string) {
+  return request<{ ok: boolean; success: boolean; booking: any; ref: string }>('/api/admin/bench-jobs', {
+    method: 'POST',
+    body: JSON.stringify({ bookingId, benchNotes, stage }),
+  });
+}
+
+export async function fetchBenchJobs() {
+  return request<{ ok: boolean; success: boolean; jobs: any[] }>('/api/admin/bench-jobs');
+}
+
+export async function fetchSyncStatus() {
+  return request<any>('/api/admin/sync/status');
+}
+
+export async function pushSync() {
+  return request<any>('/api/admin/sync/push', { method: 'POST' });
+}
+
+export async function pullSync() {
+  return request<any>('/api/admin/sync/pull', { method: 'POST' });
+}
+
+export async function testSync() {
+  return request<any>('/api/admin/sync/test', { method: 'POST' });
+}
+
+export async function testEmail(recipient?: string) {
+  return request<any>('/api/admin/email/test', {
+    method: 'POST',
+    body: JSON.stringify({ recipient }),
+  });
+}
+
 export async function checkBackendHealth() {
   return request<{ status: string; database: string; uptime: number }>('/api/health');
 }

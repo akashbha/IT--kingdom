@@ -50,6 +50,40 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
     }
   }, [initialTokenId, isOpen]);
 
+  // Listen for broadcasted updates
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel('itk:booking-updated');
+      bc.onmessage = (event) => {
+        const activeRef = refNumber.trim().toUpperCase();
+        if (event.data?.token && activeRef && event.data.token.toUpperCase() === activeRef) {
+          trackRepair(activeRef, phone.trim()).then((res) => {
+            if (res.found) setTrackResult(res);
+          });
+        }
+      };
+    } catch {}
+
+    const handleCustom = (e: any) => {
+      const activeRef = refNumber.trim().toUpperCase();
+      if (e.detail?.token && activeRef && e.detail.token.toUpperCase() === activeRef) {
+        trackRepair(activeRef, phone.trim()).then((res) => {
+          if (res.found) setTrackResult(res);
+        });
+      }
+    };
+
+    window.addEventListener('itk-booking-updated', handleCustom);
+
+    return () => {
+      if (bc) bc.close();
+      window.removeEventListener('itk-booking-updated', handleCustom);
+    };
+  }, [isOpen, refNumber, phone]);
+
   if (!isOpen) return null;
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -57,18 +91,13 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
     setErrorMessage('');
     setTrackResult(null);
 
-    if (!isSheetConnected()) {
-      setErrorMessage(NOT_CONNECTED_MSG);
-      return;
-    }
-
-    const trimmedRef = refNumber.trim();
+    const trimmedRef = refNumber.trim().toUpperCase();
     if (!trimmedRef) {
       setErrorMessage('Please enter your repair reference number.');
       return;
     }
 
-    if (!isValidIndianMobile(phone)) {
+    if (phone.trim() && !isValidIndianMobile(phone)) {
       setErrorMessage('Please enter a valid 10-digit Indian phone number starting with 6, 7, 8, or 9.');
       return;
     }
@@ -77,18 +106,16 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
     setHasSearched(true);
 
     try {
-      const cleanPhone = sanitizeIndianPhone(phone);
+      const cleanPhone = phone.trim() ? sanitizeIndianPhone(phone) : '';
       const res = await trackRepair(trimmedRef, cleanPhone);
       setTrackResult(res);
 
       if (res.locked) {
         setErrorMessage('Too many attempts, please call us');
+      } else if (res.notFound || res.error === 'No such token') {
+        setErrorMessage(`No service record found matching token #${trimmedRef}. Please verify the token format.`);
       } else if (res.error) {
-        if (res.error === 'NOT_CONNECTED') {
-          setErrorMessage(NOT_CONNECTED_MSG);
-        } else {
-          setErrorMessage(`Unable to connect to live repair database (${res.error}). Please try again or reach out on WhatsApp.`);
-        }
+        setErrorMessage(res.error);
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Failed to track repair. Please check your connection.');
@@ -208,8 +235,7 @@ export const TrackTokenModal: React.FC<TrackTokenModalProps> = ({
           <div className="flex-1">
             <Input
               type="tel"
-              required
-              placeholder="Registered 10-Digit Mobile"
+              placeholder="Registered Mobile (Optional)"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               leftIcon={<Phone className="size-4 text-slate-400 dark:text-slate-500" />}

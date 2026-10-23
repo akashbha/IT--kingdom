@@ -7,11 +7,13 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldCheck,
-  FolderTree,
   TableProperties,
   ArrowUpRight,
   Database,
   Cloud,
+  Download,
+  Upload,
+  Play,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -29,13 +31,17 @@ export const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
 }) => {
   const [syncStatus, setSyncStatus] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [isPushing, setIsPushing] = useState(false);
+  const [actionInProgress, setActionInProgress] = useState<string>('');
+
+  const getAuthHeader = () => {
+    return sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {};
+  };
 
   const fetchStatus = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/sync/status', {
-        headers: sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {},
+      const res = await fetch('/api/admin/sync/status', {
+        headers: getAuthHeader(),
       });
       const data = await res.json();
       if (data.success) {
@@ -52,48 +58,97 @@ export const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
     fetchStatus();
   }, [sessionToken]);
 
-  const handlePushAll = async () => {
-    setIsPushing(true);
+  const handlePush = async () => {
+    setActionInProgress('push');
     try {
-      const res = await fetch('/api/sync/push', {
+      const res = await fetch('/api/admin/sync/push', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+          ...getAuthHeader(),
         },
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        if (onSuccessBanner) onSuccessBanner('Successfully pushed all records to Google Sheets tabs!');
+        if (onSuccessBanner) onSuccessBanner('Successfully pushed all database records to Google Sheets tabs!');
         fetchStatus();
       } else {
         throw new Error(data.error || 'Push failed');
       }
     } catch (err: any) {
-      if (onErrorBanner) onErrorBanner(err.message || 'Failed to sync to Google Sheets');
+      if (onErrorBanner) onErrorBanner(err.message || 'Failed to push to Google Sheets');
     } finally {
-      setIsPushing(false);
+      setActionInProgress('');
     }
   };
 
-  const tabs = syncStatus?.tabs || [
+  const handlePull = async () => {
+    setActionInProgress('pull');
+    try {
+      const res = await fetch('/api/admin/sync/pull', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (onSuccessBanner) onSuccessBanner(data.message || 'Inspection complete: Sheet data ready for disaster recovery.');
+        fetchStatus();
+      } else {
+        throw new Error(data.error || 'Pull failed');
+      }
+    } catch (err: any) {
+      if (onErrorBanner) onErrorBanner(err.message || 'Failed to pull from Google Sheets');
+    } finally {
+      setActionInProgress('');
+    }
+  };
+
+  const handleTestWrite = async () => {
+    setActionInProgress('test');
+    try {
+      const res = await fetch('/api/admin/sync/test', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (onSuccessBanner) onSuccessBanner(`Test row written successfully (Probe Token: ${data.testKey})!`);
+        fetchStatus();
+      } else {
+        throw new Error(data.error || 'Test write failed');
+      }
+    } catch (err: any) {
+      if (onErrorBanner) onErrorBanner(err.message || 'Test write failed');
+    } finally {
+      setActionInProgress('');
+    }
+  };
+
+  const allTabs = [
+    'Users',
     'Bookings',
-    'Leads',
     'DesktopQuotes',
-    'RepairJobs',
+    'Leads',
+    'Notifications',
+    'AuditLogs',
+    'SiteSettings',
     'Products',
     'Services',
-    'BlogPosts',
-    'Settings',
     'Payments',
-    'AuditLogs',
+    'SyncLog',
   ];
 
-  const spreadsheetId = syncStatus?.spreadsheetId || '1_bXyITK... (Configured via env)';
-  const driveFolderId = syncStatus?.driveFolderId || 'root/ITKingdom';
+  const perTab = syncStatus?.perTab || {};
 
   return (
     <div className="bg-white dark:bg-[#111c2e] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <div className="size-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -104,19 +159,23 @@ export const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
               Google Workspace Live Data Mirror
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Real-time synchronization between MongoDB Atlas and Google Sheets (10 Tabs) &amp; Drive
+              Write-through synchronization from MongoDB Atlas to Google Sheets (11 Tabs) &amp; Drive
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Badge
-            variant={syncStatus?.isConnected ? 'success' : 'primary'}
+            variant={syncStatus?.activeMode === 'service_account' ? 'success' : 'primary'}
             size="sm"
             className="font-bold flex items-center gap-1.5"
           >
             <Cloud className="size-3.5" />
-            <span>{syncStatus?.isConnected ? 'Live Mirror Active' : 'Connected to Engine'}</span>
+            <span>
+              {syncStatus?.activeMode === 'service_account'
+                ? 'GCP Service Account Active'
+                : 'Local Mirror Engine Active'}
+            </span>
           </Badge>
           <Button
             type="button"
@@ -141,20 +200,20 @@ export const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
               <span>Target Google Spreadsheet</span>
             </span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 font-bold">
-              10 Mirror Tabs
+              11 Mirror Tabs
             </span>
           </div>
           <p className="font-mono text-xs text-slate-800 dark:text-slate-200 truncate select-all">
-            {spreadsheetId}
+            {syncStatus?.sheetId || '12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w'}
           </p>
-          {syncStatus?.spreadsheetId && (
+          {syncStatus?.sheetUrl && (
             <a
-              href={`https://docs.google.com/spreadsheets/d/${syncStatus.spreadsheetId}/edit`}
+              href={syncStatus.sheetUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold"
             >
-              <span>Open Google Sheet</span>
+              <span>Open Google Sheet in Workspace</span>
               <ArrowUpRight className="size-3.5" />
             </a>
           )}
@@ -172,57 +231,122 @@ export const GoogleSyncSection: React.FC<GoogleSyncSectionProps> = ({
             </span>
           </div>
           <p className="font-mono text-xs text-slate-800 dark:text-slate-200 truncate select-all">
-            {driveFolderId}
+            Quotes · Invoices · Backups · Uploads
           </p>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">
-            Subfolders: /Quotes, /Invoices, /Backups, /Uploads
-          </div>
+          {syncStatus?.driveFolderUrl && (
+            <a
+              href={syncStatus.driveFolderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+            >
+              <span>Open Drive Storage</span>
+              <ArrowUpRight className="size-3.5" />
+            </a>
+          )}
         </div>
       </div>
 
-      {/* 10 Mirror Tabs Grid */}
+      {/* 11 Mirror Tabs Status Grid */}
       <div className="space-y-3">
         <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <TableProperties className="size-4 text-slate-500" />
-            <span>Synchronized Workspace Tabs</span>
+            <span>Synchronized Mirror Tabs &amp; Health</span>
           </span>
           <span className="text-slate-500 text-[11px] font-normal">
-            Auto-created if absent in target spreadsheet
+            Row 1 frozen headers auto-provisioned
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {tabs.map((tab: string) => (
-            <div
-              key={tab}
-              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 flex items-center justify-between"
-            >
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                {tab}
-              </span>
-              <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
-            </div>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          {allTabs.map((tab) => {
+            const info = perTab[tab] || {};
+            const isOk = info.status === 'ok';
+            const isError = info.status === 'error';
+
+            return (
+              <div
+                key={tab}
+                className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${
+                  isError
+                    ? 'border-rose-300 bg-rose-50/50 dark:border-rose-900/60 dark:bg-rose-950/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80'
+                }`}
+              >
+                <div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    {tab}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                    {info.rows !== undefined ? `${info.rows} writes` : 'active'}
+                  </div>
+                </div>
+
+                {isError ? (
+                  <AlertCircle className="size-4 text-rose-500 shrink-0" />
+                ) : (
+                  <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Action Bar */}
+      {/* 4 Action Buttons Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <div className="text-xs text-slate-500 dark:text-slate-400">
-          Last Mirror Check: {syncStatus?.timestamp ? new Date(syncStatus.timestamp).toLocaleTimeString() : 'Just now'}
+          Last Synced: {syncStatus?.lastSync ? new Date(syncStatus.lastSync).toLocaleTimeString() : 'Ready'}
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          {/* Button 1: Refresh Status */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={fetchStatus}
+            isLoading={loading}
+            leftIcon={<RefreshCw className="size-3.5" />}
+          >
+            Check Status
+          </Button>
+
+          {/* Button 2: Test Write */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleTestWrite}
+            isLoading={actionInProgress === 'test'}
+            leftIcon={<Play className="size-3.5" />}
+          >
+            Test Row
+          </Button>
+
+          {/* Button 3: Pull Data */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handlePull}
+            isLoading={actionInProgress === 'pull'}
+            leftIcon={<Download className="size-3.5" />}
+          >
+            Pull Backup
+          </Button>
+
+          {/* Button 4: Full Push */}
           <Button
             type="button"
             variant="primary"
-            onClick={handlePushAll}
-            isLoading={isPushing}
-            leftIcon={<Database className="size-4" />}
-            className="w-full sm:w-auto"
+            size="sm"
+            onClick={handlePush}
+            isLoading={actionInProgress === 'push'}
+            leftIcon={<Upload className="size-3.5" />}
           >
-            Push All Collections to Google Sheets
+            Push to Sheet
           </Button>
         </div>
       </div>

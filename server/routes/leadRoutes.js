@@ -1,10 +1,10 @@
 import express from 'express';
 import { Lead } from '../models/Lead.js';
 import { Notification } from '../models/Notification.js';
-import { AuditLog } from '../models/AuditLog.js';
 import { isDbConnected, memoryStore } from '../db.js';
 import { authenticateToken, rateLimiter } from '../middleware/auth.js';
 import { sendLeadAlert } from '../services/emailService.js';
+import { mutationService } from '../services/mutationService.js';
 
 const router = express.Router();
 
@@ -39,10 +39,9 @@ router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
       createdAt: new Date(),
     };
 
-    let savedLead = null;
+    const savedLead = await mutationService.saveLead(leadData);
 
     if (isDbConnected()) {
-      savedLead = await Lead.create(leadData);
       await Notification.create({
         recipientRole: 'admin',
         title: `New Lead: ${finalName}`,
@@ -50,42 +49,31 @@ router.post('/', rateLimiter({ maxRequests: 10 }), async (req, res) => {
         type: 'lead',
         link: `/admin?tab=leads&id=${savedLead._id}`,
       }).catch(() => {});
-    } else {
-      savedLead = { ...leadData, _id: `mem-lead-${Date.now()}` };
-      memoryStore.leads.set(savedLead._id, savedLead);
-      memoryStore.notifications.set(`notif-${Date.now()}`, {
-        _id: `notif-${Date.now()}`,
-        recipientRole: 'admin',
-        title: `New Lead: ${finalName}`,
-        message: `${leadData.serviceCategory} enquiry.`,
-        type: 'lead',
-        isRead: false,
-        createdAt: new Date(),
-      });
     }
 
+    // Dual email dispatch (Owner copy + optional customer acknowledgement)
     sendLeadAlert(savedLead).catch((err) =>
-      console.warn('⚠️ [Lead] Email alert error:', err.message)
+      console.warn('⚠️ [Lead] Email dispatch warning:', err.message)
     );
 
     return res.status(201).json({
       success: true,
-      message: 'Enquiry received. Our engineering desk will contact you promptly.',
+      message: 'Inquiry received. A representative will reach out to you shortly.',
       lead: savedLead,
     });
   } catch (err) {
     console.error('Create lead error:', err);
-    res.status(500).json({ success: false, error: 'Failed to process enquiry' });
+    res.status(500).json({ success: false, error: 'Failed to process inquiry' });
   }
 });
 
 /**
- * GET /api/admin/leads
- * Protected: Admin view for inquiries and leads
+ * GET /api/leads/admin
+ * Protected: Admin list leads with status, source, and search filters
  */
 router.get('/admin', authenticateToken, async (req, res) => {
   try {
-    const { status, source, search, page = 1, limit = 25 } = req.query;
+    const { status, source, search, page = 1, limit = 100 } = req.query;
 
     if (isDbConnected()) {
       const query = {};
@@ -126,53 +114,60 @@ router.get('/admin', authenticateToken, async (req, res) => {
             l.serviceCategory?.toLowerCase().includes(s)
         );
       }
-      return res.json({ success: true, items: all.reverse(), total: all.length, page: 1, totalPages: 1 });
+
+      return res.json({
+        success: true,
+        items: all.reverse(),
+        total: all.length,
+        page: 1,
+        totalPages: 1,
+      });
     }
   } catch (err) {
     console.error('Admin leads list error:', err);
-    res.status(500).json({ success: false, error: 'Failed to load leads' });
+    res.status(500).json({ success: false, error: 'Failed to load customer leads' });
   }
 });
 
 /**
- * PATCH /api/admin/leads/:id
- * Protected: Update lead status and internal notes
+ * PATCH /api/leads/admin/:id
+ * Protected: Update status or administrative notes
+ * Accepts :id as either _id or phone
  */
 router.patch('/admin/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
     const { status, notes } = req.body;
+    const cleanId = String(id).trim();
 
+    let lead = null;
     if (isDbConnected()) {
-      const lead = await Lead.findById(id);
-      if (!lead) return res.status(404).json({ success: false, error: 'Lead not found' });
-
-      if (status) lead.status = status;
-      if (notes !== undefined) lead.notes = notes;
-
-      await lead.save();
-
-      await AuditLog.create({
-        actorEmail: req.user.email,
-        action: 'UPDATE_LEAD',
-        entityType: 'Lead',
-        entityId: String(lead._id),
-        details: { status, notes },
-      }).catch(() => {});
-
-      return res.json({ success: true, lead });
+      if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
+        lead = await Lead.findById(cleanId);
+      }
+      if (!lead) {
+        lead = await Lead.findOne({ phone: cleanId });
+      }
     } else {
-      const lead = memoryStore.leads.get(id);
-      if (!lead) return res.status(404).json({ success: false, error: 'Lead not found' });
-
-      if (status) lead.status = status;
-      if (notes !== undefined) lead.notes = notes;
-
-      return res.json({ success: true, lead });
+      for (const [k, v] of memoryStore.leads.entries()) {
+        if (String(k) === cleanId || String(v._id) === cleanId || v.phone === cleanId) {
+          lead = v;
+          break;
+        }
+      }
     }
+
+    if (!lead) return res.status(404).json({ success: false, error: 'Lead not found' });
+
+    if (status) lead.status = status;
+    if (notes !== undefined) lead.notes = notes;
+
+    await mutationService.saveLead(lead.toObject ? lead.toObject() : lead);
+
+    return res.json({ success: true, lead });
   } catch (err) {
     console.error('Update lead error:', err);
-    res.status(500).json({ success: false, error: 'Failed to update lead' });
+    res.status(500).json({ success: false, error: 'Failed to update lead status' });
   }
 });
 

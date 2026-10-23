@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
 import {
   adminGoogleLogin,
   adminCredentialLogin,
@@ -255,6 +256,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     Record<string, { type: 'success' | 'error'; msg: string }>
   >({});
 
+  // Phase 6: 5500ms Status Update Toast State
+  const [toastNotification, setToastNotification] = useState<{
+    text: string;
+    token: string;
+    status: string;
+  } | null>(null);
+
+  const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const toastRemainingRef = useRef<number>(5500);
+  const toastStartTimeRef = useRef<number>(0);
+
+  const showStatusToast = (token: string, status: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    const text = `Booking #${token} status updated to "${status}"`;
+    setToastNotification({ text, token, status });
+    toastRemainingRef.current = 5500;
+    toastStartTimeRef.current = Date.now();
+
+    toastTimerRef.current = setTimeout(() => {
+      setToastNotification(null);
+    }, 5500);
+  };
+
+  const handleToastMouseEnter = () => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+      const elapsed = Date.now() - toastStartTimeRef.current;
+      toastRemainingRef.current = Math.max(0, toastRemainingRef.current - elapsed);
+    }
+  };
+
+  const handleToastMouseLeave = () => {
+    if (toastRemainingRef.current > 0) {
+      toastStartTimeRef.current = Date.now();
+      toastTimerRef.current = setTimeout(() => {
+        setToastNotification(null);
+      }, toastRemainingRef.current);
+    } else {
+      setToastNotification(null);
+    }
+  };
+
   // Blog Editor State
   const [isEditingPost, setIsEditingPost] = useState(false);
   const [isLoadingPost, setIsLoadingPost] = useState(false);
@@ -503,7 +547,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         booking.row,
         booking.phone,
         newStatus,
-        shouldNotify
+        shouldNotify,
+        booking.ref
       );
 
       if (!res.ok) {
@@ -525,9 +570,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         return;
       }
 
-      const emailNote = getEmailNotificationFeedback(res.emailed, res.reason);
-      setSuccessBanner(`Booking #${booking.ref} status updated to "${newStatus}".${emailNote}`);
-      loadDashboardData(true);
+      // Phase 6: Trigger pauseable 5500ms high-contrast toast
+      showStatusToast(booking.ref, newStatus);
+
+      // Invalidate and refetch bookings list and KPI metrics immediately
+      await loadDashboardData(true);
+
+      // Broadcast update across open tabs (customer tracker + other admin windows)
+      try {
+        const bc = new BroadcastChannel('itk:booking-updated');
+        bc.postMessage({ token: booking.ref, status: newStatus, timestamp: Date.now() });
+        bc.close();
+      } catch {}
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('itk-booking-updated', {
+            detail: { token: booking.ref, status: newStatus },
+          })
+        );
+      }
     } catch (err: any) {
       setErrorBanner(`Error updating booking: ${err?.message || 'Network error'}`);
     } finally {
@@ -547,7 +609,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setErrorBanner('');
 
     try {
-      const res = await adminCreateJob(currentSession, booking.row, booking.phone);
+      const res = await adminCreateJob(currentSession, booking.row, booking.phone, booking.ref);
       if (!res.ok) {
         if (res.error === 'session_expired') {
           handleSessionExpired();
@@ -563,12 +625,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         return;
       }
 
-      setSuccessBanner(
-        res.existed
-          ? `Repair job already active for reference #${res.ref}.`
-          : `Repair tracker job created for booking #${res.ref}!`
-      );
+      showStatusToast(booking.ref, 'Under Inspection');
       await loadDashboardData(true);
+
+      try {
+        const bc = new BroadcastChannel('itk:booking-updated');
+        bc.postMessage({ token: booking.ref, status: 'Under Inspection', timestamp: Date.now() });
+        bc.close();
+      } catch {}
+
       handleSelectTab('jobs');
     } catch (err: any) {
       setErrorBanner(`Error creating repair job: ${err?.message || 'Network error'}`);
@@ -1312,6 +1377,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         />
 
         {/* Feedback Banners */}
+        {/* Phase 6: Accessible 5500ms Status Update Toast */}
+        {toastNotification && (
+          <div
+            role="status"
+            aria-live="polite"
+            onMouseEnter={handleToastMouseEnter}
+            onMouseLeave={handleToastMouseLeave}
+            className="fixed top-6 right-6 z-[9999] max-w-md w-[calc(100vw-3rem)] sm:w-auto bg-slate-900 dark:bg-slate-950 text-white border-2 border-emerald-500 rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-4"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
+                <CheckCircle2 className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-white tracking-wide">
+                  {toastNotification.text}
+                </p>
+                <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+                  State, KPIs &amp; public reference synchronized · Hover to pause
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastNotification(null)}
+              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+              aria-label="Dismiss toast"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {successBanner && (
           <div className="bg-emerald-600 text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-xs">
             <span>{successBanner}</span>

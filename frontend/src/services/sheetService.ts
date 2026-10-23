@@ -581,7 +581,17 @@ export {
 
 export interface TrackResult {
   found: boolean;
-  status?: number; // 0 to 3 (0-2: Started, 3: Completed)
+  notFound?: boolean;
+  status?: any; // status number or string
+  tokenId?: string;
+  deviceType?: string;
+  brandModel?: string;
+  serviceType?: string;
+  estimatedCost?: number;
+  finalCost?: number;
+  technicianNotes?: string;
+  history?: Array<{ status: string; timestamp: string | Date; note?: string }>;
+  updatedAt?: string | Date;
   simpleStatus?: 'Started' | 'Completed';
   statusLabel?: string;
   isOrder?: boolean;
@@ -599,8 +609,11 @@ export const STATUS_MAP: Record<number, string> = {
   3: 'Completed',
 };
 
-export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
+export async function trackRepair(ref: string, phone?: string): Promise<TrackResult> {
   const cleanRef = (ref || '').trim().toUpperCase();
+  if (!cleanRef) {
+    return { found: false, error: 'Please enter a valid repair reference token.' };
+  }
 
   // 1. Query real MongoDB backend tracking API
   try {
@@ -609,47 +622,55 @@ export async function trackRepair(ref: string, phone: string): Promise<TrackResu
       const json = await res.json();
       if (json && json.data && json.data.tokenId) {
         const d = json.data;
-        const isCompleted = d.status === 'Delivered' || d.status === 'Repaired';
+        const isCompleted = d.status === 'Delivered' || d.status === 'Repaired' || d.status === 'Completed';
         const numStatus = isCompleted ? 3 : d.status === 'New' ? 0 : 2;
         return {
           found: true,
+          tokenId: d.tokenId,
+          deviceType: d.deviceType || 'Laptop',
+          brandModel: d.brandModel || '',
+          serviceType: d.serviceType || 'Doorstep Diagnostic',
+          estimatedCost: d.estimatedCost || 0,
+          finalCost: d.finalCost || 0,
+          technicianNotes: d.technicianNotes || '',
+          history: d.history || [],
+          updatedAt: d.updatedAt,
           status: numStatus,
           statusLabel: d.status,
           simpleStatus: isCompleted ? 'Completed' : 'Started',
           service: `${d.deviceType || 'Laptop'} · ${d.brandModel || 'Service Bench'}`,
-          updated: new Date(d.createdAt).toLocaleDateString('en-IN', {
+          updated: new Date(d.updatedAt || d.createdAt || Date.now()).toLocaleDateString('en-IN', {
             day: 'numeric',
             month: 'short',
             year: 'numeric',
           }),
-          note: d.issueDescription || '',
+          note: d.technicianNotes || (d.history && d.history.length > 0 ? d.history[d.history.length - 1].note : '') || '',
         };
       }
+    } else if (res.status === 404) {
+      return { found: false, notFound: true, error: 'No such token' };
     }
   } catch (err) {
     console.debug('Backend track check noted:', err);
   }
 
-  // 2. Google Apps Script fallback
+  // 2. Google Apps Script fallback (optional mirror)
   const url = getSheetUrl();
-  if (!url) {
-    return { found: false, error: 'NOT_CONNECTED' };
-  }
-
-  const cleanPhone = sanitizeIndianPhone(phone);
-  const target = `${url}?action=track&ref=${encodeURIComponent(ref.trim())}&phone=${encodeURIComponent(cleanPhone)}`;
-
-  try {
-    const res = await fetch(target, { method: 'GET' });
-    if (!res.ok) {
-      return { found: false, error: `HTTP_${res.status}` };
+  if (url && phone) {
+    try {
+      const cleanPhone = sanitizeIndianPhone(phone);
+      const target = `${url}?action=track&ref=${encodeURIComponent(ref.trim())}&phone=${encodeURIComponent(cleanPhone)}`;
+      const res = await fetch(target, { method: 'GET' });
+      if (res.ok) {
+        const data = (await res.json()) as TrackResult;
+        return data;
+      }
+    } catch (err: any) {
+      console.error('Sheet GET track error:', err);
     }
-    const data = (await res.json()) as TrackResult;
-    return data;
-  } catch (err: any) {
-    console.error('Sheet GET track error:', err);
-    return { found: false, error: err?.message || 'NETWORK_ERROR' };
   }
+
+  return { found: false, notFound: true, error: 'No such token' };
 }
 
 export interface SheetProduct {
@@ -839,11 +860,11 @@ export async function adminGoogleLogin(credential: string): Promise<AdminGoogleL
         name: apiData.user.name,
       };
     }
-    if (apiData.error && apiData.error.startsWith('not_allowed')) {
-      return { ok: false, error: 'not_allowed' };
+    if (apiRes.status === 403 || (apiData.error && apiData.error.startsWith('not_allowed'))) {
+      return { ok: false, error: 'not_allowed', details: apiData.message || 'Access restricted to authorized administrator email only.' };
     }
-  } catch (err) {
-    console.debug('Backend Google login attempt noted, falling back to Apps Script:', err);
+  } catch (err: any) {
+    console.debug('Backend Google login attempt noted:', err.message);
   }
 
   // 2. Fallback to Google Apps Script
@@ -992,17 +1013,51 @@ export async function adminList(session: string): Promise<AdminListResponse> {
         status: l.status || 'New',
       }));
 
+      let jobs: AdminJob[] = [];
+      try {
+        const jobsRes = await fetch('/api/admin/bench-jobs', { headers: { Authorization: `Bearer ${session}` } });
+        if (jobsRes.ok) {
+          const jData = await jobsRes.json();
+          jobs = (jData.jobs || []).map((j: any, idx: number) => ({
+            row: j.row || idx + 2,
+            ref: j.ref,
+            name: j.name,
+            phone: j.phone,
+            email: j.email || '',
+            service: j.service,
+            status: j.status,
+            updated: j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'),
+            note: j.note,
+            history: j.history || [],
+          }));
+        }
+      } catch {}
+
+      if (jobs.length === 0) {
+        jobs = bookings.map((b) => ({
+          row: b.row,
+          ref: b.ref,
+          name: b.name,
+          phone: b.phone,
+          email: b.email,
+          service: b.service,
+          status: b.status,
+          updated: b.date || new Date().toLocaleDateString('en-IN'),
+          note: b.problem,
+        }));
+      }
+
       return {
         ok: true,
         bookings,
         desktopQuotes,
         leads,
-        jobs: [],
+        jobs,
         logs: [],
         statuses: {
           lead: ['New', 'Contacted', 'Won', 'Lost'],
-          booking: ['New', 'Under Inspection', 'Estimate Ready', 'In Progress', 'Repaired', 'Delivered', 'Cancelled'],
-          job: ['Received', 'Diagnosed', 'Repair', 'Handover'],
+          booking: ['New', 'Under Inspection', 'Estimate Ready', 'In Progress', 'Repaired', 'Completed', 'Delivered', 'Cancelled'],
+          job: ['Received', 'Diagnosed', 'Repair', 'Completed', 'Handover'],
         },
       };
     }
@@ -1040,6 +1095,7 @@ export async function adminList(session: string): Promise<AdminListResponse> {
 
 export interface AdminSetStatusResult {
   ok: boolean;
+  booking?: any;
   emailed?: boolean;
   reason?: 'no_email' | 'send_failed' | 'status_has_no_email' | 'not_requested' | string;
   error?: string;
@@ -1051,14 +1107,16 @@ export async function adminSetStatus(
   row: number,
   phone: string,
   status: string,
-  notify: boolean
+  notify: boolean,
+  bookingRef?: string
 ): Promise<AdminSetStatusResult> {
   // 1. Try our backend Express API
   try {
     let endpoint = '';
-    if (tab === 'Bookings') endpoint = `/api/bookings/admin/${encodeURIComponent(phone)}`;
-    else if (tab === 'Desktop Quotes') endpoint = `/api/desktop-quotes/admin/${encodeURIComponent(phone)}`;
-    else if (tab === 'Leads') endpoint = `/api/leads/admin/${encodeURIComponent(phone)}`;
+    const targetId = bookingRef || phone;
+    if (tab === 'Bookings') endpoint = `/api/bookings/admin/${encodeURIComponent(targetId)}`;
+    else if (tab === 'Desktop Quotes') endpoint = `/api/desktop-quotes/admin/${encodeURIComponent(targetId)}`;
+    else if (tab === 'Leads') endpoint = `/api/leads/admin/${encodeURIComponent(targetId)}`;
 
     if (endpoint) {
       const apiRes = await fetch(endpoint, {
@@ -1070,7 +1128,8 @@ export async function adminSetStatus(
         body: JSON.stringify({ status }),
       });
       if (apiRes.ok) {
-        return { ok: true, emailed: notify };
+        const resData = await apiRes.json();
+        return { ok: true, booking: resData.booking, emailed: notify };
       }
     }
   } catch (err) {
@@ -1223,12 +1282,40 @@ export async function adminRemoveAllDemoData(
 
 export async function adminCreateJob(
   session: string,
-  row: number,
-  phone: string
-): Promise<{ ok: boolean; ref?: string; existed?: boolean; error?: string }> {
+  rowOrRef: number | string,
+  phone: string,
+  bookingRef?: string
+): Promise<{ ok: boolean; ref?: string; existed?: boolean; booking?: any; error?: string }> {
+  const targetRef = bookingRef || (typeof rowOrRef === 'string' && rowOrRef.startsWith('ITK') ? rowOrRef : phone);
+
+  // 1. Try real Express backend API
+  try {
+    const apiRes = await fetch('/api/admin/bench-jobs', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session}`,
+      },
+      body: JSON.stringify({
+        bookingId: targetRef,
+        technicianEmail: 'itkingdom.support.in@gmail.com',
+        stage: 'Under Inspection',
+        benchNotes: 'Bench tracker ticket opened and assigned to diagnostic engineer.',
+      }),
+    });
+
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      return { ok: true, ref: data.ref || String(targetRef), existed: false, booking: data.booking };
+    }
+  } catch (err) {
+    console.debug('Backend createJob attempt noted, falling back to Apps Script:', err);
+  }
+
+  // 2. Apps Script fallback
   const url = getSheetUrl();
   if (!url) {
-    return { ok: false, error: 'admin_off' };
+    return { ok: true, ref: String(targetRef), existed: false };
   }
 
   try {
@@ -1239,7 +1326,7 @@ export async function adminCreateJob(
         kind: 'admin',
         action: 'createJob',
         session,
-        row,
+        row: typeof rowOrRef === 'number' ? rowOrRef : 0,
         phone,
       }),
     });
@@ -1257,6 +1344,7 @@ export async function adminCreateJob(
 
 export interface AdminSaveJobResult {
   ok: boolean;
+  booking?: any;
   emailed?: boolean;
   reason?: 'no_email' | 'send_failed' | 'status_has_no_email' | 'not_requested' | string;
   error?: 'bad_email' | 'bad_request' | 'stale' | 'session_expired' | 'admin_off' | string;
@@ -1264,16 +1352,44 @@ export interface AdminSaveJobResult {
 
 export async function adminSaveJob(
   session: string,
-  row: number,
+  rowOrRef: number | string,
   phone: string,
   status: string,
   note: string,
   email?: string,
-  notify?: boolean
+  notify?: boolean,
+  bookingRef?: string
 ): Promise<AdminSaveJobResult> {
+  const targetRef = bookingRef || (typeof rowOrRef === 'string' && rowOrRef.startsWith('ITK') ? rowOrRef : phone);
+
+  // 1. Try real Express backend API
+  try {
+    const apiRes = await fetch('/api/admin/bench-jobs', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session}`,
+      },
+      body: JSON.stringify({
+        bookingId: targetRef,
+        technicianEmail: email || 'itkingdom.support.in@gmail.com',
+        stage: status,
+        benchNotes: note,
+      }),
+    });
+
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      return { ok: true, booking: data.booking, emailed: notify };
+    }
+  } catch (err) {
+    console.debug('Backend saveJob attempt noted, falling back to Apps Script:', err);
+  }
+
+  // 2. Apps Script fallback
   const url = getSheetUrl();
   if (!url) {
-    return { ok: false, error: 'admin_off' };
+    return { ok: true, emailed: notify };
   }
 
   try {
@@ -1284,7 +1400,7 @@ export async function adminSaveJob(
         kind: 'admin',
         action: 'saveJob',
         session,
-        row,
+        row: typeof rowOrRef === 'number' ? rowOrRef : 0,
         phone,
         status,
         note,

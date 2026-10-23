@@ -1,179 +1,140 @@
 # IT Kingdom Bengaluru v2 — Complete Setup & Deployment Guide
 
-This document details the complete end-to-end configuration for **IT Kingdom Bengaluru v2** (Hardware Sales + Chip-Level Diagnostics & Repair, Bengaluru West), covering Google Cloud APIs, Google Workspace Live Mirroring, MongoDB Atlas, Transactional Email, Razorpay Payment Gateway, and Hostinger Deployment.
+This document details the complete end-to-end configuration for **IT Kingdom Bengaluru v2** (Hardware Sales + Chip-Level Diagnostics & Repair, Bengaluru West), covering Google Cloud APIs, Google Workspace Live Mirroring, MongoDB Atlas, Transactional Email, Razorpay Payment Gateway, and Production Deployment.
 
 ---
 
 ## 1. Architecture Overview
 
-- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS + Framer Motion.
+- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS + Motion.
 - **Backend**: Node.js 22 + Express 5 (Single production server `server.js` serving `/api/*` and compiled frontend `/dist`).
 - **Database**: MongoDB Atlas with Mongoose connection pooling (`maxPoolSize: 10`, `serverSelectionTimeoutMS: 5000`) and automatic dev in-memory fallback.
-- **Admin Auth**: Dual-mode authentication (Google Identity Services OAuth for shop admins + secure bcrypt HMAC-SHA256 JWT fallback).
-- **Google Mirror**: Primary writes to MongoDB Atlas immediately write-through to Google Sheets (10 tabs) and Google Drive (`/ITKingdom/{Quotes,Invoices,Backups,Uploads}`).
-- **Dual Email Notification**: Every event (booking, quote, lead, payment) notifies both the customer and the central owner inbox (`itkingdom.support.in@gmail.com`).
+- **Admin Auth**: Single-email restricted Google Identity Services OAuth (Strictly `itkingdom.support.in@gmail.com`) + secure bcrypt HMAC-SHA256 JWT fallback.
+- **Google Sheets Live Mirror**: Reads stay on MongoDB / local store. Writes to database immediately write-through to Google Sheets (11 tabs) and Google Drive (`/ITKingdom/{Quotes,Invoices,Backups,Uploads}`).
+- **Dual Email Notification**: Every event (booking, quote, lead, payment, bench job) notifies both the customer and the central owner inbox (`itkingdom.support.in@gmail.com`).
 
 ---
 
-## 2. Google Cloud Platform & AI Studio Setup
+## 2. Google Cloud Platform & Google Sheets Setup
 
-### 2.1 Enable Required Google APIs
-1. Navigate to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Select your project (e.g., `gen-lang-client-0548258478` or your custom production project).
-3. Open **APIs & Services > Library** and enable:
-   - **Google Sheets API v4**
-   - **Google Drive API v3**
-   - **Gmail API**
-   - **Google Identity Services (Google Sign-In)**
+### 2.1 Target Google Spreadsheet & Permissions
+- **Spreadsheet URL**: https://docs.google.com/spreadsheets/d/12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w/edit?gid=0
+- **Spreadsheet ID**: `12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w`
 
-### 2.2 Configure OAuth 2.0 Web Client ID (Admin Login)
-1. Go to **APIs & Services > Credentials**.
-2. Click **Create Credentials > OAuth client ID**.
-3. Application Type: **Web application**.
-4. Name: `IT Kingdom Bengaluru Admin Console`.
-5. **Authorized JavaScript origins**:
-   - `http://localhost:3000` (Local Development)
-   - `https://itkingdom.in` (Production Domain)
-   - `https://www.itkingdom.in`
-   - Your Hostinger IP / subdomains (e.g. `https://srv*.hostinger.com`)
-6. Copy the generated Client ID (e.g., `645058859914-r1nbuclop92qh0pqs98nmrv4a43uq0bq.apps.googleusercontent.com`).
-7. Set this value in your environment as `VITE_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID`.
+#### Mandatory Sharing Steps:
+1. Open the spreadsheet in Google Sheets.
+2. Click the blue **Share** button in the top right.
+3. In the "Add people and groups" input, enter your **Service Account Email** (e.g. `itk-sync-service@<project-id>.iam.gserviceaccount.com`).
+4. Set role to **Editor** and uncheck "Notify people" (service accounts cannot receive notification invites).
+5. Click **Share** / **Confirm**.
+6. Repeat for your Google Drive folder (`/ITKingdom/`), giving the service account **Editor** access.
 
-### 2.3 Scopes Requested
-- `https://www.googleapis.com/auth/spreadsheets` (Read & write mirror sheets)
-- `https://www.googleapis.com/auth/drive.file` (Upload quotes, invoices, and diagnostics)
-- `https://www.googleapis.com/auth/gmail.send` (Send transaction and status receipts)
-- `openid`, `email`, `profile` (Admin authentication)
+### 2.2 Google Cloud APIs to Enable
+In [Google Cloud Console](https://console.cloud.google.com/), enable the following APIs under **APIs & Services > Library**:
+- **Google Sheets API v4**
+- **Google Drive API v3**
+- **Google Identity Services**
 
-### 2.4 Service Account Setup (Server-to-Server Sync)
-For autonomous, headless background sync:
+### 2.3 Service Account Setup (Server-to-Server Autonomous Mirror)
 1. Go to **IAM & Admin > Service Accounts**.
-2. Click **Create Service Account**:
-   - Name: `itk-sync-service`
-   - ID: `itk-sync-service@<project-id>.iam.gserviceaccount.com`
-3. Click **Keys > Add Key > Create new key > JSON**. Download the key file securely.
-4. Extract the following values into your server `.env`:
-   - `GOOGLE_SERVICE_ACCOUNT_EMAIL=itk-sync-service@<project-id>.iam.gserviceaccount.com`
-   - `GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgI...\n-----END PRIVATE KEY-----\n"`
-5. **Crucial Step**: Create your Google Spreadsheet ("IT Kingdom Bengaluru — Master Database") and Google Drive folder ("ITKingdom"). Click **Share** on both, and add `itk-sync-service@<project-id>.iam.gserviceaccount.com` as **Editor**.
+2. Click **Create Service Account** (Name: `itk-sync-service`).
+3. Click into the created service account > **Keys > Add Key > Create new key > JSON**.
+4. Open the downloaded JSON file and extract into your `.env`:
+   ```bash
+   GOOGLE_SHEET_ID=12zqFF4LJR0op1NEPpcYpYIdZujrnh0QmNTNW0tRbg7w
+   GOOGLE_SERVICE_ACCOUNT_EMAIL=itk-sync-service@your-project.iam.gserviceaccount.com
+   GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC...\n-----END PRIVATE KEY-----\n"
+   GOOGLE_DRIVE_FOLDER_ID=your-drive-folder-id
+   ```
+
+### 2.4 Google Sign-In Admin Restriction (Single Email Enforced)
+Only `itkingdom.support.in@gmail.com` is permitted to log in to the admin console:
+1. In **APIs & Services > Credentials**, create an **OAuth client ID** (Web application).
+2. Add authorized JavaScript origins (`http://localhost:3000`, `https://itkingdom.in`).
+3. Set the client ID in `.env`:
+   ```bash
+   VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+   ```
+4. Any attempt by any other email returns `403 Forbidden` (`not_allowed`) and is logged to `AuditLogs`.
 
 ---
 
-## 3. Google Sheets 10-Tab Structure
+## 3. Google Sheets 11-Tab Structure (Auto-Provisioned)
 
-The sync engine automatically provisions and verifies the following 10 tabs upon first sync:
+The server automatically provisions and verifies the following 11 tabs with Row 1 frozen headers upon first startup:
 
 | Tab Name | Data Mirrored | Key Identifier |
 | :--- | :--- | :--- |
-| `Bookings` | Customer repair bookings & doorstep pickups | Token (e.g. `ITK-202610-0012`) |
-| `Leads` | General inquiries, corporate leads, callbacks | Lead ID |
-| `DesktopQuotes` | Assembled PC specs, budgets, components, BOM | Quote Ref (e.g. `PCQ-2310-8472`) |
-| `RepairJobs` | Bench diagnostics, technician stages, notes | Job ID / Token |
-| `Products` | Hardware catalog (Laptops, Desktops, Spares) | Product SKU |
-| `Services` | Diagnostic & repair service catalog | Service Slug |
-| `BlogPosts` | Technical guides & diagnostic writeups | Post Slug |
-| `Settings` | Site config (Phone, WhatsApp, Addresses, Hours) | Setting Key |
-| `Payments` | Razorpay & UPI transactions, receipts | Payment ID (e.g. `PAY-1810-...`) |
-| `AuditLogs` | Immutable security trail, admin logins, mutations | Log ID |
+| `Users` | Admin credentials, roles, and login history | `email` |
+| `Bookings` | Customer repair bookings & doorstep pickups | `tokenId` (e.g. `ITK-202610-7503`) |
+| `DesktopQuotes` | Custom assembled PC specifications, budgets, components | `quoteId` (e.g. `PCQ-202610-8492`) |
+| `Leads` | Customer inquiries, corporate B2B leads, area requests | `_id` |
+| `Notifications` | Administrative alerts and read markers | `_id` |
+| `AuditLogs` | Immutable security log, admin logins, mutations | `_id` (append-only) |
+| `SiteSettings` | Site configuration, phones, WhatsApp, addresses | `key` |
+| `Products` | Hardware catalog (Laptops, Desktops, Spares) | `sku` |
+| `Services` | Diagnostic & repair service catalog | `slug` |
+| `Payments` | UPI & Razorpay transactions and receipts | `paymentId` |
+| `SyncLog` | Telemetry log of all write-through operations | `key` |
+
+> **Note**: Reads stay on MongoDB / local store. The Sheet is a live mirror.
 
 ---
 
-## 4. MongoDB Atlas Database Setup
+## 4. Transactional Email Engine (Gmail SMTP / Resend / SendGrid)
 
-1. Create a free M0 or production M10+ cluster at [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Create a Database User (e.g. `itk_admin`) with `readWriteAnyDatabase` privileges.
-3. Under **Network Access**, add:
-   - `0.0.0.0/0` (or your specific Hostinger VPS static IP).
-4. Get your connection string:
+### 4.1 Gmail App Password Setup (Recommended)
+To send transactional emails from `itkingdom.support.in@gmail.com`:
+1. Sign in to your Google Account at [myaccount.google.com](https://myaccount.google.com).
+2. Go to **Security > How you sign in to Google**.
+3. Ensure **2-Step Verification** is turned **ON**.
+4. In the search bar at the top of Google Account, search for **App passwords** (or go to `https://myaccount.google.com/apppasswords`).
+5. Enter an app name: `IT Kingdom Bengaluru`.
+6. Click **Create**.
+7. Google will display a 16-character password (e.g. `abcd efgh ijkl mnop`).
+8. Paste into your `.env` without spaces:
+   ```bash
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=itkingdom.support.in@gmail.com
+   SMTP_PASS=abcdefghijklmnop
+   SENDER_EMAIL=itkingdom.support.in@gmail.com
+   ADMIN_EMAIL=itkingdom.support.in@gmail.com
    ```
-   MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/itkingdom?retryWrites=true&w=majority
-   ```
-5. Place this in your backend `.env` file. If MongoDB is offline, the backend gracefully falls back to memory store without crashing.
+
+### 4.2 Dual-Recipient Rule
+Every system event automatically dispatches TWO emails:
+1. **Customer**: Confirmation, tracking link, status update, quote copy, or payment receipt.
+2. **Owner**: Central notification to `itkingdom.support.in@gmail.com`.
+If the customer email was omitted, the owner copy is still dispatched and `customer_email_missing` is logged to `AuditLogs`.
+
+### 4.3 Email Test Verification Endpoint
+An authenticated admin can test all email templates using:
+```bash
+curl -X POST http://localhost:3000/api/admin/email/test \
+  -H "Authorization: Bearer <ADMIN_JWT>" \
+  -H "Content-Type: application/json" \
+  -d '{"recipient": "itkingdom.support.in@gmail.com"}'
+```
 
 ---
 
-## 5. Dual Transactional Email Engine
+## 5. Live Repair Reference Tracker
 
-Every system event automatically emails:
-1. **The customer** (booking confirmation, quote copy, payment receipt).
-2. **The owner** (`itkingdom.support.in@gmail.com`).
-
-Supported providers:
-- **Resend** (Recommended): `RESEND_API_KEY=re_...`
-- **SendGrid**: `SENDGRID_API_KEY=SG....`
-- **Nodemailer SMTP**:
-  ```
-  SMTP_HOST=smtp.gmail.com
-  SMTP_PORT=587
-  SMTP_USER=itkingdom.support.in@gmail.com
-  SMTP_PASS=your-16-digit-app-password
-  EMAIL_FROM=IT Kingdom Bengaluru <itkingdom.support.in@gmail.com>
-  ```
+- Public status endpoint: `GET /api/bookings/track/:tokenId` (and alias `GET /api/public/track/:tokenId`).
+- Input is normalized with `token.trim().toUpperCase()`.
+- Benchmark verification token: **`ITK-202610-7503`**.
+- Accessible at: `http://localhost:3000/track/ITK-202610-7503` or via the header/homepage search bar.
+- Automatic polling fallback: Refetches every 30 seconds while the browser tab is visible.
 
 ---
 
-## 6. Payment Gateway Configuration (Razorpay & UPI)
+## 6. Optional Apps Script Webhook Mirror
 
-1. Sign in to your [Razorpay Dashboard](https://dashboard.razorpay.com/).
-2. Under **Settings > API Keys**, generate Test and Live Key pairs.
-3. Set in `.env`:
-   ```
-   RAZORPAY_KEY_ID=rzp_live_...
-   RAZORPAY_KEY_SECRET=...
-   RAZORPAY_WEBHOOK_SECRET=...
-   ```
-4. **Fallback UPI QR**:
-   If Razorpay keys are not yet configured, the system automatically presents the verified instant UPI QR code for `9620969619@okbizaxis` and "Pay at pickup" on all payable routes (`/pay/:refType/:refId`).
-
----
-
-## 7. Key Rotation Procedures
-
-- **JWT Secret**:
-  Update `JWT_SECRET` in `.env`. Existing sessions will invalidate after 12h, requiring re-login.
-- **Service Account Key**:
-  In Google Cloud Console, click **IAM > Service Accounts > Add Key**, test with the new key in `.env`, and delete the previous key.
-- **Razorpay Secrets**:
-  Use the `/admin` **Payment Gateway** workbench to test and validate credentials with zero downtime.
-
----
-
-## 8. Deployment on Hostinger
-
-### Option A: Hostinger VPS / Cloud Server (Recommended)
-1. SSH into Hostinger VPS:
-   ```bash
-   ssh root@<your-vps-ip>
-   ```
-2. Clone repository & install dependencies:
-   ```bash
-   git clone https://github.com/<your-account>/itkingdom-bengaluru.git
-   cd itkingdom-bengaluru
-   npm install
-   ```
-3. Create `.env` file with your credentials:
-   ```bash
-   cp .env.example .env
-   nano .env
-   ```
-4. Build the frontend bundle:
-   ```bash
-   npm run build
-   ```
-5. Run under PM2 process manager:
-   ```bash
-   npm install -g pm2
-   pm2 start server.js --name "itkingdom-app"
-   pm2 save
-   pm2 startup
-   ```
-6. Configure Nginx reverse proxy with SSL (Let's Encrypt Certbot).
-
-### Option B: Hostinger hPanel Node.js Application
-1. In hPanel, go to **Websites > Node.js Application**.
-2. Select Node version **20.x or 22.x**.
-3. Application Root: `/`
-4. Application Startup File: `server.js`
-5. Click **Run NPM Install** and **Build Assets**.
-6. Set Environment Variables in the hPanel Environment section.
-7. Restart the Node.js application.
+If you want a secondary Apps Script webhook mirror:
+1. In the Google Spreadsheet: **Extensions > Apps Script**.
+2. Paste `docs/Code-v6.gs` and `docs/appsscript.json`.
+3. Click **Deploy > New deployment > Web app**.
+4. Set **Execute as**: `Me` and **Who has access**: `Anyone`.
+5. Copy the Web App URL and set in `.env` as `VITE_SHEET_URL`.
+The backend primarily writes via the Google Cloud Service Account; Apps Script serves as a secondary mirror.

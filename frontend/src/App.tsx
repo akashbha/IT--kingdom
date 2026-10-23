@@ -33,6 +33,7 @@ const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
 const PayScreen = React.lazy(() => import('./screens/PayScreen').then((m) => ({ default: m.PayScreen })));
+const TrackScreen = React.lazy(() => import('./screens/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
 import type { BlogPost } from './types';
@@ -298,29 +299,11 @@ export default function App() {
             {/* Direct Tracking Routes */}
             <Route
               path="/track"
-              element={
-                <HomeScreen
-                  onNavigate={handleNavigate}
-                  onOpenBooking={handleOpenBooking}
-                  onReadArticle={(post) => setActiveArticle(post)}
-                  onOpenTrackToken={() => handleOpenTokenTracker()}
-                  blogPosts={blogPosts}
-                  autoOpenTracker={true}
-                />
-              }
+              element={<TrackScreen onOpenBooking={handleOpenBooking} />}
             />
             <Route
               path="/track/:tokenId"
-              element={
-                <HomeScreen
-                  onNavigate={handleNavigate}
-                  onOpenBooking={handleOpenBooking}
-                  onReadArticle={(post) => setActiveArticle(post)}
-                  onOpenTrackToken={() => handleOpenTokenTracker()}
-                  blogPosts={blogPosts}
-                  autoOpenTracker={true}
-                />
-              }
+              element={<TrackScreen onOpenBooking={handleOpenBooking} />}
             />
 
             {/* Dedicated Universal Payment Routes */}
