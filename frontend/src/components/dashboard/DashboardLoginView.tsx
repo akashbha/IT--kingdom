@@ -3,10 +3,14 @@ import {
   AlertCircle,
   ArrowLeft,
   Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BrandLogo } from '../common/BrandLogo';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { adminCredentialLogin } from '../../services/sheetService';
 
 declare global {
   interface Window {
@@ -17,6 +21,7 @@ declare global {
 
 export interface DashboardLoginViewProps {
   onGoogleLogin: (credential: string) => Promise<{ success: boolean; error?: string }>;
+  onCredentialLogin?: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   onBackToSite?: () => void;
   initialError?: string | null;
 }
@@ -45,14 +50,50 @@ const ERROR_DESCRIPTIONS: Record<string, string> = {
 
 export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
   onGoogleLogin,
+  onCredentialLogin,
   onBackToSite,
   initialError = null,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [gsiInitialized, setGsiInitialized] = useState(false);
+  const [email, setEmail] = useState('itkingdom.support.in@gmail.com');
+  const [password, setPassword] = useState('');
+  const [isSubmittingCredentials, setIsSubmittingCredentials] = useState(false);
   const googleBtnContainerRef = useRef<HTMLDivElement>(null);
   const buttonRenderedRef = useRef(false);
+
+  const handleCredentialSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setError('Please enter both email and password.');
+      return;
+    }
+    setError(null);
+    setIsSubmittingCredentials(true);
+    try {
+      if (onCredentialLogin) {
+        const res = await onCredentialLogin(email, password);
+        if (!res.success) {
+          setError(res.error || 'Invalid administrator credentials');
+        }
+      } else {
+        const res = await adminCredentialLogin(email, password);
+        if (res.ok && res.session) {
+          sessionStorage.setItem('itk_admin_session', res.session);
+          sessionStorage.setItem('itk_admin_email', res.email || email);
+          sessionStorage.setItem('itk_admin_name', res.name || 'Admin');
+          window.location.reload();
+        } else {
+          setError(res.error || 'Invalid administrator credentials');
+        }
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Failed to authenticate');
+    } finally {
+      setIsSubmittingCredentials(false);
+    }
+  };
 
   // Sync initial error if provided
   useEffect(() => {
@@ -80,12 +121,9 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
 
   // Initialize Google Identity Services
   useEffect(() => {
-    const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const clientId = rawClientId ? String(rawClientId).trim().replace(/^[\"\']|[\"\']$/g, '') : '';
-    if (!clientId || clientId === 'your-google-client-id') {
-      setError('Google Client ID is not configured (missing valid VITE_GOOGLE_CLIENT_ID in environment).');
-      return;
-    }
+    const defaultClientId = '645058859914-r1nbuclop92qh0pqs98nmrv4a43uq0bq.apps.googleusercontent.com';
+    const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || defaultClientId;
+    const clientId = rawClientId ? String(rawClientId).trim().replace(/^[\"\']|[\"\']$/g, '') : defaultClientId;
 
     let isMounted = true;
 
@@ -246,16 +284,69 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           </motion.div>
         )}
 
-        {/* Google Identity Services Sign-In Only */}
-        <div className="flex flex-col items-center justify-center space-y-4 my-4">
-          <div className="text-center">
-            <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
-              Sign in with your authorized Google account
-            </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Access is restricted to authorized personnel
-            </p>
+        {/* Direct Administrator Credentials Form */}
+        <form onSubmit={handleCredentialSubmit} className="space-y-4 mb-6">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Admin Email Address
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="itkingdom.support.in@gmail.com"
+                required
+                className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-[#13233a] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+              />
+            </div>
           </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Admin Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                required
+                className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-[#13233a] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmittingCredentials}
+            className="w-full py-2.5 px-4 bg-[#0059bb] hover:bg-[#004493] text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
+          >
+            {isSubmittingCredentials ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>Authenticating Administrator...</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="size-4" />
+                <span>Sign In with Password</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        <div className="relative flex py-2 items-center mb-4">
+          <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
+          <span className="flex-shrink mx-3 text-[10px] uppercase font-bold text-slate-400">Or sign in with Google</span>
+          <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
+        </div>
+
+        {/* Google Identity Services Sign-In */}
+        <div className="flex flex-col items-center justify-center space-y-3">
 
           {/* Google Button Container */}
           <div className="relative min-h-[48px] flex items-center justify-center w-full pt-2">

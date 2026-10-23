@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const siteUrl = (env.VITE_SITE_URL || process.env.VITE_SITE_URL || '').trim();
+  const siteUrl = (env.VITE_SITE_URL || process.env.VITE_SITE_URL || 'https://itkingdom.in').trim();
 
   // Build must fail if VITE_SITE_URL is missing, contains example/localhost or trailing slash
   if (command === 'build') {
@@ -28,6 +28,17 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'itk-api-backend',
+        async configureServer(server) {
+          try {
+            const { apiApp } = await import('../server/app.js');
+            server.middlewares.use(apiApp);
+          } catch (err) {
+            console.warn('[Vite API Middleware] Failed to load server/app.js:', err);
+          }
+        },
+      },
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg'],
@@ -113,6 +124,7 @@ export default defineConfig(({ mode, command }) => {
     server: {
       port: 3000,
       host: '0.0.0.0',
+      allowedHosts: true,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

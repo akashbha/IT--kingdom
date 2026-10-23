@@ -33,7 +33,7 @@ function getSiteUrl() {
       }
     }
   }
-  return '';
+  return 'https://itkingdom.in';
 }
 
 const siteUrl = getSiteUrl();

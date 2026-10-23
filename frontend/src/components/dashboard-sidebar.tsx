@@ -23,6 +23,7 @@ import {
   History,
   Sliders,
   Search,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { BrandLogo } from './common/BrandLogo';
 
@@ -221,6 +222,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       id: 'system',
       label: 'Configuration',
       items: [
+        {
+          id: 'sync',
+          title: 'Google Sync & Mirror',
+          icon: FileSpreadsheet,
+          description: 'Live Sheets 10 tabs & Drive folder mirror',
+        },
         {
           id: 'payment',
           title: 'Payment Gateway',

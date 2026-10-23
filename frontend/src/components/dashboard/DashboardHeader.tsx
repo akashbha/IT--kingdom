@@ -201,7 +201,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     </div>
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5 font-mono">
-                    {userEmail || 'admin@itkingdom.in'}
+                    {userEmail || 'itkingdom.support.in@gmail.com'}
                   </div>
                   <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                     <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />

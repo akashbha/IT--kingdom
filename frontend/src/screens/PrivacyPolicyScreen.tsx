@@ -154,7 +154,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
               5. Customer Rights &amp; Grievance Redressal
             </h2>
             <p>
-              In accordance with the Digital Personal Data Protection (DPDP) Act, 2023, you have the right to review, update, or request deletion of your contact records once statutory GST accounting requirements have elapsed. For privacy inquiries or data requests, contact our desk at support@itkingdom.in.
+              In accordance with the Digital Personal Data Protection (DPDP) Act, 2023, you have the right to review, update, or request deletion of your contact records once statutory GST accounting requirements have elapsed. For privacy inquiries or data requests, contact our desk at itkingdom.support.in@gmail.com.
             </p>
           </section>
         </article>

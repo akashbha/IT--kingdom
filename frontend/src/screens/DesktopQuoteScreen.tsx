@@ -38,6 +38,7 @@ import {
   Layers,
   Wrench,
   HelpCircle,
+  CreditCard,
 } from 'lucide-react';
 
 export const DesktopQuoteScreen: React.FC = () => {
@@ -707,6 +708,14 @@ export const DesktopQuoteScreen: React.FC = () => {
 
             {/* Actions for Customer */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                to={`/pay/quote/${quoteRef}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cd4811] to-[#a73400] hover:from-[#a73400] hover:to-[#cd4811] text-white px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
+              >
+                <CreditCard className="size-4" />
+                <span>Pay Token Advance (₹999)</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => setShowPdfView(true)}

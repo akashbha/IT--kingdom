@@ -32,6 +32,7 @@ const BlogPostScreen = React.lazy(() => import('./screens/BlogPostScreen').then(
 const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m) => ({ default: m.ContactScreen })));
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
+const PayScreen = React.lazy(() => import('./screens/PayScreen').then((m) => ({ default: m.PayScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
 import type { BlogPost } from './types';
@@ -250,11 +251,24 @@ export default function App() {
               element={<DesktopQuoteScreen />}
             />
             <Route
+              path="/custom-desktop-quote"
+              element={<Navigate to="/assembled-desktop-quote" replace />}
+            />
+            <Route
               path="/shop/assembled-desktop-quote"
               element={<Navigate to="/assembled-desktop-quote" replace />}
             />
             <Route
               path="/shop/accessories"
+              element={
+                <AccessoriesScreen
+                  products={products}
+                  onOpenBooking={handleOpenBooking}
+                />
+              }
+            />
+            <Route
+              path="/accessories"
               element={
                 <AccessoriesScreen
                   products={products}
@@ -275,6 +289,48 @@ export default function App() {
             <Route
               path="/service-areas/:slug"
               element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+            />
+            <Route
+              path="/coverage"
+              element={<Navigate to="/service-areas" replace />}
+            />
+
+            {/* Direct Tracking Routes */}
+            <Route
+              path="/track"
+              element={
+                <HomeScreen
+                  onNavigate={handleNavigate}
+                  onOpenBooking={handleOpenBooking}
+                  onReadArticle={(post) => setActiveArticle(post)}
+                  onOpenTrackToken={() => handleOpenTokenTracker()}
+                  blogPosts={blogPosts}
+                  autoOpenTracker={true}
+                />
+              }
+            />
+            <Route
+              path="/track/:tokenId"
+              element={
+                <HomeScreen
+                  onNavigate={handleNavigate}
+                  onOpenBooking={handleOpenBooking}
+                  onReadArticle={(post) => setActiveArticle(post)}
+                  onOpenTrackToken={() => handleOpenTokenTracker()}
+                  blogPosts={blogPosts}
+                  autoOpenTracker={true}
+                />
+              }
+            />
+
+            {/* Dedicated Universal Payment Routes */}
+            <Route
+              path="/pay"
+              element={<PayScreen />}
+            />
+            <Route
+              path="/pay/:refType/:refId"
+              element={<PayScreen />}
             />
 
             <Route

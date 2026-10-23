@@ -2,12 +2,18 @@
   "name": "it-kingdom-monorepo",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "IT Kingdom Bengaluru - IT Hardware Sales & Laptop Service Platform (Frontend + Backend)",
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
+    "start": "node server.js",
     "dev": "npm run dev --prefix frontend",
     "dev:frontend": "npm run dev --prefix frontend",
     "build": "npm run build --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
     "build:seo": "npm run build:seo --prefix frontend",
     "preview": "npm run preview --prefix frontend",
     "clean": "npm run clean:frontend",
@@ -15,6 +21,21 @@
     "install:all": "npm install --include=dev && npm install --prefix frontend --include=dev"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/nodemailer": "^8.0.2",
     "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "firebase": "^13.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.3",
+    "nodemailer": "^10.2.1"
   }
 }

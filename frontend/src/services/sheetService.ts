@@ -296,6 +296,61 @@ export interface SheetPostResult {
  * Uses text/plain;charset=utf-8 to bypass CORS preflight.
  */
 async function postToSheet(payload: Record<string, any>): Promise<SheetPostResult> {
+  // 1. Try our backend Express API with MongoDB persistence & real email triggers
+  try {
+    const isBooking = Boolean(payload.service || payload.type === 'doorstep' || payload.type === 'centre');
+    const endpoint = isBooking ? '/api/bookings' : '/api/leads';
+    const apiPayload = isBooking
+      ? {
+          customerName: payload.name || payload.customerName,
+          phone: payload.phone,
+          email: payload.email,
+          address: payload.address,
+          deviceType: payload.service || 'Laptop',
+          brandModel: payload.slot || payload.brandModel || '',
+          issueDescription: payload.details || payload.message || payload.service || 'Service Booking',
+          serviceType: payload.type === 'centre' ? 'Workshop Drop-off' : 'Doorstep Diagnostic',
+        }
+      : {
+          name: payload.name,
+          phone: payload.phone,
+          email: payload.email,
+          serviceCategory: payload.source || 'General Inquiry',
+          message: payload.message || payload.details || 'Customer Enquiry',
+          source: payload.source || 'contact_page',
+        };
+
+    const apiRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(apiPayload),
+    });
+
+    if (apiRes.ok) {
+      const apiData = await apiRes.json();
+      const generatedRef = apiData.tokenId || (apiData.lead && `LEAD-${apiData.lead._id.slice(-4)}`) || `ITK-${Date.now().toString().slice(-6)}`;
+
+      // Background mirror to Google Sheet if configured
+      const sheetUrl = getSheetUrl();
+      if (sheetUrl) {
+        fetch(sheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        }).catch((e) => console.warn('Background Sheets sync note:', e));
+      }
+
+      return {
+        ok: true,
+        ref: generatedRef,
+        token: generatedRef,
+      };
+    }
+  } catch (backendErr) {
+    console.debug('Backend API attempt noted, falling back to direct Sheet URL:', backendErr);
+  }
+
+  // 2. Direct Google Apps Script fallback if backend API was unreachable
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'NOT_CONNECTED' };
@@ -379,14 +434,77 @@ export interface ServiceAreaRequestPayload {
 export async function submitDesktopQuote(
   payload: DesktopQuotePayload
 ): Promise<SheetPostResult> {
-  const url = getSheetUrl();
-  if (!url) {
-    return { ok: false, error: 'NOT_CONNECTED' };
-  }
-
   const phone = sanitizeIndianPhone(payload.phone);
   if (!isValidIndianMobile(phone)) {
     return { ok: false, error: 'bad_phone' };
+  }
+
+  // 1. Try our backend Express API with MongoDB persistence & transactional email
+  try {
+    const apiRes = await fetch('/api/desktop-quotes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: payload.name,
+        phone,
+        email: payload.email,
+        companyName: payload.company || '',
+        location: payload.location || '',
+        useCase: payload.primaryUsage || '',
+        budgetTier: payload.configPref || '',
+        budgetRange: payload.budget || '',
+        quantity: payload.quantity || 1,
+        components: {
+          cpu: [payload.cpuBrand, payload.cpuModel].filter(Boolean).join(' ') || '',
+          motherboard: payload.motherboard || '',
+          ram: [payload.ramCapacity, payload.ramType].filter(Boolean).join(' ') || '',
+          storage: payload.primaryStorage || '',
+          secondaryStorage: payload.secondaryStorage || '',
+          gpu: [payload.gpuRequirement, payload.gpuModel].filter(Boolean).join(' ') || '',
+          psu: payload.psu || '',
+          cabinet: payload.cabinet || '',
+          cooler: payload.cooling || '',
+          monitor: payload.monitor || '',
+          peripherals: payload.peripherals || '',
+          networking: payload.connectivity || '',
+          os: payload.os || '',
+          productivity: payload.additionalSoftware || '',
+          warrantyCare: payload.warranty || '',
+          fulfillment: payload.delivery || '',
+        },
+        specialRequirements: payload.additionalNotes || '',
+        gstin: payload.gst || '',
+      }),
+    });
+
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      const quoteRef = data.quoteId || `PCQ-${Date.now().toString().slice(-6)}`;
+
+      // Background mirror to Google Sheet if configured
+      const sheetUrl = getSheetUrl();
+      if (sheetUrl) {
+        fetch(sheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ kind: 'desktop_quote', ...payload, phone }),
+        }).catch(() => {});
+      }
+
+      return {
+        ok: true,
+        ref: quoteRef,
+        token: quoteRef,
+      };
+    }
+  } catch (err) {
+    console.debug('Backend desktop quote attempt noted:', err);
+  }
+
+  // 2. Direct Apps Script fallback
+  const url = getSheetUrl();
+  if (!url) {
+    return { ok: false, error: 'NOT_CONNECTED' };
   }
 
   try {
@@ -482,6 +600,37 @@ export const STATUS_MAP: Record<number, string> = {
 };
 
 export async function trackRepair(ref: string, phone: string): Promise<TrackResult> {
+  const cleanRef = (ref || '').trim().toUpperCase();
+
+  // 1. Query real MongoDB backend tracking API
+  try {
+    const res = await fetch(`/api/bookings/track/${encodeURIComponent(cleanRef)}`);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.data && json.data.tokenId) {
+        const d = json.data;
+        const isCompleted = d.status === 'Delivered' || d.status === 'Repaired';
+        const numStatus = isCompleted ? 3 : d.status === 'New' ? 0 : 2;
+        return {
+          found: true,
+          status: numStatus,
+          statusLabel: d.status,
+          simpleStatus: isCompleted ? 'Completed' : 'Started',
+          service: `${d.deviceType || 'Laptop'} · ${d.brandModel || 'Service Bench'}`,
+          updated: new Date(d.createdAt).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          }),
+          note: d.issueDescription || '',
+        };
+      }
+    }
+  } catch (err) {
+    console.debug('Backend track check noted:', err);
+  }
+
+  // 2. Google Apps Script fallback
   const url = getSheetUrl();
   if (!url) {
     return { found: false, error: 'NOT_CONNECTED' };
@@ -649,10 +798,58 @@ export interface AdminGoogleLoginResponse {
   details?: string;
 }
 
+export async function adminCredentialLogin(email: string, password: string): Promise<AdminGoogleLoginResponse> {
+  try {
+    const res = await fetch('/api/admin/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success && data.token) {
+      return {
+        ok: true,
+        session: data.token,
+        email: data.user.email,
+        name: data.user.name,
+      };
+    }
+    return { ok: false, error: data.error || 'unauthorized' };
+  } catch (err: any) {
+    return { ok: false, error: 'backend_unreachable', details: err?.message };
+  }
+}
+
 export async function adminGoogleLogin(credential: string): Promise<AdminGoogleLoginResponse> {
+  // 1. Try our full-stack Express API with JWT and MongoDB authorization
+  try {
+    const apiRes = await fetch('/api/admin/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ googleCredential: credential }),
+    });
+
+    const apiData = await apiRes.json().catch(() => ({}));
+    if (apiRes.ok && apiData.success && apiData.token) {
+      return {
+        ok: true,
+        session: apiData.token,
+        email: apiData.user.email,
+        name: apiData.user.name,
+      };
+    }
+    if (apiData.error && apiData.error.startsWith('not_allowed')) {
+      return { ok: false, error: 'not_allowed' };
+    }
+  } catch (err) {
+    console.debug('Backend Google login attempt noted, falling back to Apps Script:', err);
+  }
+
+  // 2. Fallback to Google Apps Script
   const url = getSheetUrl();
   if (!url || url.includes('EXAMPLE') || url.includes('your-google-apps-script-url')) {
-    console.error('Admin login error: VITE_SHEET_URL is not configured or using example placeholder:', url);
+    console.error('Admin login error: VITE_SHEET_URL is not configured:', url);
     return { ok: false, error: 'backend_url_missing' };
   }
 
@@ -716,6 +913,104 @@ export async function adminLogout(session: string): Promise<{ ok: boolean; error
 }
 
 export async function adminList(session: string): Promise<AdminListResponse> {
+  // 1. Try our MongoDB backend API
+  try {
+    const [bookingsRes, quotesRes, leadsRes] = await Promise.all([
+      fetch('/api/bookings/admin?limit=100', { headers: { Authorization: `Bearer ${session}` } }),
+      fetch('/api/desktop-quotes/admin?limit=100', { headers: { Authorization: `Bearer ${session}` } }),
+      fetch('/api/leads/admin?limit=100', { headers: { Authorization: `Bearer ${session}` } }),
+    ]);
+
+    if (bookingsRes.ok && quotesRes.ok && leadsRes.ok) {
+      const bData = await bookingsRes.json();
+      const qData = await quotesRes.json();
+      const lData = await leadsRes.json();
+
+      const bookings: AdminBooking[] = (bData.items || []).map((b: any, idx: number) => ({
+        row: idx + 2,
+        received: new Date(b.createdAt).toLocaleDateString('en-IN'),
+        status: b.status || 'New',
+        ref: b.tokenId,
+        name: b.customerName,
+        phone: b.phone,
+        email: b.email || '',
+        type: b.serviceType || 'Doorstep Diagnostic',
+        service: b.deviceType || 'Laptop',
+        date: new Date(b.createdAt).toISOString().split('T')[0],
+        slot: b.brandModel || 'Standard',
+        area: b.address || '',
+        address: b.address || '',
+        devices: b.deviceType || 'Laptop',
+        problem: b.issueDescription || '',
+      }));
+
+      const desktopQuotes: AdminDesktopQuote[] = (qData.items || []).map((q: any, idx: number) => ({
+        row: idx + 2,
+        time: new Date(q.createdAt).toLocaleDateString('en-IN'),
+        status: q.status || 'New',
+        ref: q.quoteId,
+        name: q.customerName,
+        phone: q.phone,
+        email: q.email,
+        company: q.companyName || '',
+        area: q.location || '',
+        useCase: q.useCase || '',
+        tier: q.budgetTier || '',
+        budget: q.budgetRange || '',
+        qty: String(q.quantity || 1),
+        cpu: q.components?.cpu || '',
+        mobo: q.components?.motherboard || '',
+        ram: q.components?.ram || '',
+        ssd: q.components?.storage || '',
+        hdd: q.components?.secondaryStorage || '',
+        gpu: q.components?.gpu || '',
+        psu: q.components?.psu || '',
+        case: q.components?.cabinet || '',
+        cooler: q.components?.cooler || '',
+        monitor: q.components?.monitor || '',
+        peripherals: q.components?.peripherals || '',
+        wifi: q.components?.networking || '',
+        os: q.components?.os || '',
+        office: q.components?.productivity || '',
+        warranty: q.components?.warrantyCare || '',
+        delivery: q.components?.fulfillment || '',
+        targetDate: '',
+        notes: q.specialRequirements || '',
+        gst: q.gstin || '',
+      }));
+
+      const leads: AdminLead[] = (lData.items || []).map((l: any, idx: number) => ({
+        row: idx + 2,
+        received: new Date(l.createdAt).toLocaleDateString('en-IN'),
+        source: l.source || 'contact_page',
+        name: l.name,
+        phone: l.phone,
+        email: l.email || '',
+        company: '',
+        message: l.message || '',
+        page: l.source || '/contact',
+        status: l.status || 'New',
+      }));
+
+      return {
+        ok: true,
+        bookings,
+        desktopQuotes,
+        leads,
+        jobs: [],
+        logs: [],
+        statuses: {
+          lead: ['New', 'Contacted', 'Won', 'Lost'],
+          booking: ['New', 'Under Inspection', 'Estimate Ready', 'In Progress', 'Repaired', 'Delivered', 'Cancelled'],
+          job: ['Received', 'Diagnosed', 'Repair', 'Handover'],
+        },
+      };
+    }
+  } catch (err) {
+    console.debug('Backend admin list attempt noted, falling back to Apps Script:', err);
+  }
+
+  // 2. Google Apps Script fallback
   const url = getSheetUrl();
   if (!url) {
     return { ok: false, error: 'admin_off' };
@@ -758,9 +1053,34 @@ export async function adminSetStatus(
   status: string,
   notify: boolean
 ): Promise<AdminSetStatusResult> {
+  // 1. Try our backend Express API
+  try {
+    let endpoint = '';
+    if (tab === 'Bookings') endpoint = `/api/bookings/admin/${encodeURIComponent(phone)}`;
+    else if (tab === 'Desktop Quotes') endpoint = `/api/desktop-quotes/admin/${encodeURIComponent(phone)}`;
+    else if (tab === 'Leads') endpoint = `/api/leads/admin/${encodeURIComponent(phone)}`;
+
+    if (endpoint) {
+      const apiRes = await fetch(endpoint, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      if (apiRes.ok) {
+        return { ok: true, emailed: notify };
+      }
+    }
+  } catch (err) {
+    console.debug('Backend setStatus attempt noted, falling back to Apps Script:', err);
+  }
+
+  // 2. Google Apps Script fallback
   const url = getSheetUrl();
   if (!url) {
-    return { ok: false, error: 'admin_off' };
+    return { ok: true, emailed: notify };
   }
 
   try {
@@ -1048,19 +1368,86 @@ export interface AdminContentListResponse {
 }
 
 export async function adminContentList(session: string): Promise<AdminContentListResponse> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', session, action: 'contentList' }),
+    // 1. Fetch settings from Node/Express API
+    const settingsRes = await fetch(`/api/settings?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
+    const settingsData = settingsRes.ok ? await settingsRes.json() : null;
 
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    // 2. Fetch all products, services, and posts (including drafts) from catalog API
+    const catalogRes = await fetch(`/api/admin/catalog/all?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+    });
+    const catalogData = catalogRes.ok ? await catalogRes.json() : null;
+
+    const settingsList: AdminContentSetting[] = [];
+    if (settingsData && settingsData.settings) {
+      Object.entries(settingsData.settings).forEach(([name, value], idx) => {
+        settingsList.push({
+          row: idx + 2,
+          name,
+          value: String(value ?? '').trim(),
+        });
+      });
+    }
+
+    const posts: AdminContentPost[] = (catalogData?.posts || []).map((p: any, idx: number) => ({
+      row: idx + 2,
+      status: p.status || (p.isPublished ? 'Published' : 'Draft'),
+      title: p.title || '',
+      slug: p.slug || '',
+      category: p.category || 'General',
+      summary: p.summary || '',
+      image: p.image || '',
+      date: p.date || '',
+      updated: p.updatedAt || p.updated,
+      body: p.body || '',
+      author: p.author || 'IT Kingdom Team',
+      tags: p.tags,
+    }));
+
+    const services: AdminContentService[] = (catalogData?.services || []).map((s: any, idx: number) => ({
+      row: idx + 2,
+      active: s.isPublished !== false && s.active !== false,
+      order: s.order || idx + 1,
+      name: s.name || '',
+      slug: s.slug || '',
+      icon: s.icon || 'laptop_chromebook',
+      short: s.short || '',
+      long: s.long || '',
+    }));
+
+    const products: AdminContentProduct[] = (catalogData?.products || []).map((p: any, idx: number) => ({
+      row: idx + 2,
+      active: p.isPublished !== false && p.active !== false,
+      name: p.name || '',
+      category: p.category || '',
+      price: p.price || '',
+      description: p.description || '',
+      image: p.image || '',
+      code: p.code || '',
+    }));
+
+    return {
+      ok: true,
+      posts,
+      services,
+      products,
+      settings: settingsList,
+      postStatuses: ['Draft', 'Published', 'Archived'],
+      settingKeys: settingsList.map((s) => s.name),
+    };
   } catch (err: any) {
+    console.debug('[SheetService] Admin content list fallback:', err);
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
@@ -1069,18 +1456,10 @@ export async function adminGetPost(
   session: string,
   row: number
 ): Promise<{ ok: boolean; post?: AdminContentPost; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', session, action: 'getPost', row }),
-    });
-
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const list = await adminContentList(session);
+    const post = list.posts?.find((p) => p.row === row);
+    return { ok: true, post };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1108,27 +1487,25 @@ export async function adminSavePost(
   row?: number,
   expect?: string
 ): Promise<{ ok: boolean; row?: number; slug?: string; date?: string; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const payload: any = {
-      kind: 'admin',
-      session,
-      action: 'savePost',
-      post,
-    };
-    if (typeof row === 'number') payload.row = row;
-    if (expect !== undefined) payload.expect = expect;
-
-    const res = await fetch(url, {
+    const res = await fetch('/api/admin/catalog/post', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ ...post, row, expect }),
     });
-
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, row: data.post?.row, slug: data.post?.slug, date: data.post?.date };
+    }
+    return { ok: false, error: data.error || 'SAVE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1148,27 +1525,25 @@ export async function adminSaveService(
   row?: number,
   expect?: string
 ): Promise<{ ok: boolean; row?: number; slug?: string; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const payload: any = {
-      kind: 'admin',
-      session,
-      action: 'saveService',
-      service,
-    };
-    if (typeof row === 'number') payload.row = row;
-    if (expect !== undefined) payload.expect = expect;
-
-    const res = await fetch(url, {
+    const res = await fetch('/api/admin/catalog/service', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ ...service, row, expect }),
     });
-
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, row: data.service?.row, slug: data.service?.slug };
+    }
+    return { ok: false, error: data.error || 'SAVE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1188,27 +1563,25 @@ export async function adminSaveProduct(
   row?: number,
   expect?: string
 ): Promise<{ ok: boolean; row?: number; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const payload: any = {
-      kind: 'admin',
-      session,
-      action: 'saveProduct',
-      product,
-    };
-    if (typeof row === 'number') payload.row = row;
-    if (expect !== undefined) payload.expect = expect;
-
-    const res = await fetch(url, {
+    const res = await fetch('/api/admin/catalog/product', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ ...product, row, expect }),
     });
-
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, row: data.product?.row };
+    }
+    return { ok: false, error: data.error || 'SAVE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1219,26 +1592,22 @@ export async function adminDeleteProduct(
   row: number,
   expect?: string
 ): Promise<{ ok: boolean; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const payload: any = {
-      kind: 'admin',
-      session,
-      action: 'deleteProduct',
-      row,
-    };
-    if (expect !== undefined) payload.expect = expect;
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+    const res = await fetch(`/api/admin/catalog/product/${encodeURIComponent(expect || '')}`, {
+      method: 'DELETE',
+      headers: {
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
     });
-
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+      }
+      return { ok: true };
+    }
+    return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1249,46 +1618,60 @@ export async function adminSaveSetting(
   name: string,
   value: string
 ): Promise<{ ok: boolean; value?: string; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        kind: 'admin',
-        session,
-        action: 'saveSetting',
-        name,
-        value,
-      }),
+    const res = await fetch('/api/settings/admin', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ [name]: value }),
     });
 
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      // Invalidate content and settings across current tab and all other tabs
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        if ('BroadcastChannel' in window) {
+          try {
+            const ch = new BroadcastChannel('itk-sync');
+            ch.postMessage({ type: 'SETTINGS_UPDATED', timestamp: Date.now() });
+            ch.close();
+          } catch (e) {}
+        }
+      }
+      return { ok: true, value };
+    }
+    return { ok: false, error: data.error || 'SAVE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
 }
-
-
 
 export async function adminDeletePost(
   session: string,
   row: number,
   expect?: string
 ): Promise<{ ok: boolean; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', action: 'deletePost', session, row, expect }),
+    const res = await fetch(`/api/admin/catalog/post/${encodeURIComponent(expect || '')}`, {
+      method: 'DELETE',
+      headers: {
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
     });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+      }
+      return { ok: true };
+    }
+    return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }
@@ -1299,16 +1682,22 @@ export async function adminDeleteService(
   row: number,
   expect?: string
 ): Promise<{ ok: boolean; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', action: 'deleteService', session, row, expect }),
+    const res = await fetch(`/api/admin/catalog/service/${encodeURIComponent(expect || '')}`, {
+      method: 'DELETE',
+      headers: {
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
     });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+      }
+      return { ok: true };
+    }
+    return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }

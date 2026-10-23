@@ -143,7 +143,7 @@ export async function generateBlogPdf(
             <strong>IT Kingdom Bengaluru</strong> · Verified Hardware &amp; Troubleshooting Guide
           </div>
           <div>
-            https://itkingdom.in · contact@itkingdom.in
+            https://itkingdom.in · itkingdom.support.in@gmail.com
           </div>
         </div>
       </div>

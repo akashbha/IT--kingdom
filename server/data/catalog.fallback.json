@@ -1,0 +1,92 @@
+{
+  "revision": 4,
+  "updatedAt": "2026-10-23T07:57:40.607Z",
+  "services": [
+    {
+      "name": "Laptop Screen Repair",
+      "slug": "laptop-screen-repair",
+      "icon": "laptop_chromebook",
+      "short": "Cracked OLED/FHD screens, flickering, dead vertical lines, or dim backlight. Quality replacement panels installed with care.",
+      "long": "Display replacements for Dell, Lenovo ThinkPad, HP, ASUS, and Acer laptops with high quality testing.",
+      "price": "₹1,499 - ₹4,999",
+      "badge": "Same-Day Available",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.177Z",
+      "order": 1
+    },
+    {
+      "name": "Battery & Power Replacement",
+      "slug": "laptop-battery-replacement",
+      "icon": "battery_charging_full",
+      "short": "Battery replacements for swollen cells, rapid battery drain, degraded cycle counts, and charging diagnosis.",
+      "long": "Swollen or degraded lithium battery pack replacement with original warranty assurance.",
+      "price": "₹1,299 - ₹3,499",
+      "badge": "Genuine Grade",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.178Z",
+      "order": 2
+    },
+    {
+      "name": "Motherboard & Liquid Damage Diagnostics",
+      "slug": "motherboard-chip-repair",
+      "icon": "memory",
+      "short": "Precision chip-level trace repair, short circuit removal, power IC, and charging MOSFET diagnostics.",
+      "long": "Specialized thermal imaging and oscilloscope diagnostic workbench for motherboard logic repair.",
+      "price": "₹1,899 - ₹5,999",
+      "badge": "Chip-Level Lab",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.178Z",
+      "order": 3
+    }
+  ],
+  "products": [
+    {
+      "name": "Dell Latitude 7400 Business Ultrabook (Refurbished)",
+      "code": "PROD-DELL-7400",
+      "category": "Refurbished Laptops",
+      "price": "₹24,500",
+      "description": "Intel Core i5 8th Gen, 16GB DDR4, 512GB NVMe SSD, 14-inch Full HD IPS Display, Windows 11 Pro.",
+      "image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.178Z",
+      "inStock": true
+    },
+    {
+      "name": "Kingston Fury 16GB DDR4 3200MHz RAM",
+      "code": "PROD-RAM-16GB",
+      "category": "Computer Parts & RAM",
+      "price": "₹3,200",
+      "description": "High-speed desktop gaming and workstation memory module with aluminum heat spreader.",
+      "image": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&auto=format&fit=crop&q=80",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.178Z",
+      "inStock": true
+    },
+    {
+      "name": "Samsung 980 1TB NVMe M.2 SSD",
+      "code": "PROD-SSD-1TB",
+      "category": "Storage Upgrades",
+      "price": "₹6,499",
+      "description": "Blazing-fast PCIe 3.0 NVMe SSD with read speeds up to 3500 MB/s for instantaneous boots.",
+      "image": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&auto=format&fit=crop&q=80",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.178Z",
+      "inStock": true
+    }
+  ],
+  "posts": [
+    {
+      "title": "How to Prevent Laptop Overheating During Bengaluru Summers",
+      "slug": "prevent-laptop-overheating-bengaluru",
+      "category": "Maintenance & Thermal Care",
+      "summary": "Simple steps to keep your thermal paste fresh, exhaust fins clean, and avoid laptop thermal throttling.",
+      "body": "## Practical Guide to Laptop Thermal Care\n\nThermal throttling slows down your CPU and causes fan noise. Regular cleaning every 12 months prevents chip degradation.",
+      "image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80",
+      "date": "23/10/2026",
+      "isPublished": true,
+      "publishedAt": "2026-10-23T07:57:32.184Z",
+      "status": "Published",
+      "author": "IT Kingdom Engineering Desk"
+    }
+  ]
+}

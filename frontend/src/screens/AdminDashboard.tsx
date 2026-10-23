@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   adminGoogleLogin,
+  adminCredentialLogin,
   adminLogout,
   adminList,
   adminSetStatus,
@@ -47,6 +48,7 @@ import { GoogleReviewsManager } from '../components/dashboard/GoogleReviewsManag
 import { DashboardAuditLogsView } from '../components/dashboard/DashboardAuditLogsView';
 import { DashboardSettingsView } from '../components/dashboard/DashboardSettingsView';
 import { DashboardLoginView } from '../components/dashboard/DashboardLoginView';
+import { GoogleSyncSection } from '../components/dashboard/GoogleSyncSection';
 import { SEO } from '../components/SEO';
 import { invalidateContentCache, EMPTY_SETTINGS } from '../lib/content';
 import { useSettings } from '../context/SettingsContext';
@@ -68,6 +70,7 @@ export type TabType =
   | 'audit'
   | 'settings'
   | 'payment'
+  | 'sync'
   | 'login';
 
 export const AVAILABLE_SERVICE_ICONS = [
@@ -145,6 +148,8 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Settings & Website Configuration';
     case 'payment':
       return 'Payment Gateway (Razorpay)';
+    case 'sync':
+      return 'Google Workspace Live Mirror';
     default:
       return 'Control Hub';
   }
@@ -166,6 +171,7 @@ function getActiveTabCategory(tab: TabType): string {
       return 'Content Management';
     case 'settings':
     case 'payment':
+    case 'sync':
       return 'Configuration';
     default:
       return 'System';
@@ -412,6 +418,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       return { success: false, error: res.error || 'unauthorized' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'backend_unreachable' };
+    }
+  };
+
+  // Administrative Credential Login Handler
+  const handleCredentialLogin = async (loginEmail: string, loginPass: string) => {
+    setErrorBanner('');
+    setLoginError(null);
+    try {
+      const res = await adminCredentialLogin(loginEmail, loginPass);
+      if (res.ok && res.session) {
+        setStoredSession(res.session, res.email || loginEmail, res.name || 'Admin');
+        setSessionToken(res.session);
+        setAdminEmail(res.email || loginEmail);
+        setIsAuthenticated(true);
+        navigate('/admin');
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Invalid administrator credentials' };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Authentication failed' };
     }
   };
 
@@ -1219,6 +1245,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         />
         <DashboardLoginView
           onGoogleLogin={handleGoogleLogin}
+          onCredentialLogin={handleCredentialLogin}
           onBackToSite={onBackToSite}
           initialError={loginError}
         />
@@ -1468,6 +1495,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               actionInProgress={actionInProgress}
               sessionToken={sessionToken || getStoredSession() || ''}
               initialCategory="payment"
+              onErrorBanner={(msg) => setErrorBanner(msg)}
+              onSuccessBanner={(msg) => setSuccessBanner(msg)}
+            />
+          )}
+
+          {/* TAB 11: GOOGLE WORKSPACE LIVE MIRROR */}
+          {activeTab === 'sync' && (
+            <GoogleSyncSection
+              sessionToken={sessionToken || getStoredSession() || ''}
               onErrorBanner={(msg) => setErrorBanner(msg)}
               onSuccessBanner={(msg) => setSuccessBanner(msg)}
             />

@@ -41,6 +41,7 @@ interface HomeScreenProps {
   onReadArticle: (post: BlogPost) => void;
   onOpenTrackToken?: () => void;
   blogPosts?: BlogPost[];
+  autoOpenTracker?: boolean;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -49,8 +50,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onReadArticle,
   onOpenTrackToken,
   blogPosts = [],
+  autoOpenTracker = false,
 }) => {
   const { settings } = useSettings();
+
+  useEffect(() => {
+    if (autoOpenTracker && onOpenTrackToken) {
+      const timer = setTimeout(() => {
+        onOpenTrackToken();
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenTracker, onOpenTrackToken]);
 
   const mapServiceToHome = (s: any) => {
     const slug = s.slug || s.id;

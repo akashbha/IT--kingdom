@@ -124,6 +124,14 @@ export const DashboardSearchDialog: React.FC<DashboardSearchDialogProps> = ({
       icon: ShieldCheck,
       targetTab: 'audit',
     },
+    {
+      id: 'nav-sync',
+      category: 'Navigation',
+      title: 'Google Workspace Live Mirror',
+      subtitle: 'Google Sheets 10 tabs & Drive folder cloud synchronization',
+      icon: Sliders,
+      targetTab: 'sync',
+    },
     // Quick Actions
     {
       id: 'act-new-booking',
