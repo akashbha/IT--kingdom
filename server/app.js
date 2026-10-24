@@ -47,8 +47,9 @@ apiApp.use(
 // Cookie Parser for httpOnly JWT authentication
 apiApp.use(cookieParser());
 
-// Strict CORS: configured to SITE_URL with local development allowances
+// Strict CORS: configured to SITE_URL with local development and cloud host allowances
 const configuredSiteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://itkingdom.in').replace(/\/+$/, '');
+const renderUrl = (process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
 const allowedOrigins = [
   configuredSiteUrl,
   'https://itkingdom.in',
@@ -58,6 +59,7 @@ const allowedOrigins = [
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
 ];
+if (renderUrl) allowedOrigins.push(renderUrl);
 
 apiApp.use(
   cors({
@@ -66,6 +68,20 @@ apiApp.use(
       if (!origin) return callback(null, true);
       if (allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
         return callback(null, true);
+      }
+      try {
+        const { hostname } = new URL(origin);
+        if (
+          hostname.endsWith('.onrender.com') ||
+          hostname === 'itkingdom.in' ||
+          hostname.endsWith('.itkingdom.in') ||
+          hostname === 'localhost' ||
+          hostname === '127.0.0.1'
+        ) {
+          return callback(null, true);
+        }
+      } catch {
+        // Fall through to reject
       }
       return callback(new Error('CORS not allowed for this origin'), false);
     },

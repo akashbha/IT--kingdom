@@ -142,7 +142,16 @@ function getNormalizedPrivateKey() {
  * Returns an authenticated Google Sheets v4 API instance using
  * service account email + key or GOOGLE_APPLICATION_CREDENTIALS.
  */
+export function isTestEnvironment() {
+  return Boolean(
+    process.env.NODE_ENV === 'test' ||
+    process.execArgv.some((a) => a.includes('--test')) ||
+    process.argv.some((a) => a.includes('test') || a.includes('.test.'))
+  );
+}
+
 function getSheetsClient() {
+  if (isTestEnvironment()) return null;
   if (sheetsClient) return sheetsClient;
 
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
