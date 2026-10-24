@@ -23,6 +23,8 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   ArrowLeft,
   ArrowRight,
   Send,
@@ -73,6 +75,10 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   arrow_forward: ArrowRight,
   chevron_left: ChevronLeft,
   chevron_right: ChevronRight,
+  chevron_down: ChevronDown,
+  chevron_up: ChevronUp,
+  expand_more: ChevronDown,
+  expand_less: ChevronUp,
   open_in_new: ExternalLink,
   launch: ExternalLink,
   home: Home,
@@ -147,6 +153,7 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   lock: Lock,
   security: Shield,
   shield: Shield,
+  admin_panel_settings: Shield,
 
   // Content & Misc
   article: FileText,

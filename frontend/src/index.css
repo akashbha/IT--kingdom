@@ -3,63 +3,74 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-headline: "Manrope", sans-serif;
-  --font-body: "Hanken Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 
-  --color-surface: #f8f9ff;
-  --color-surface-dim: #cbdbf5;
-  --color-surface-bright: #f8f9ff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #eff4ff;
-  --color-surface-container: #e5eeff;
-  --color-surface-container-high: #dce9ff;
-  --color-surface-container-highest: #d3e4fe;
-  --color-surface-variant: #d3e4fe;
+  /* Classic Professional Palette: Deep Slate Navy, Warm Graphite, Muted Brass, Warm Off-White */
+  --color-primary: #1A2B3C;
+  --color-primary-navy: #1A2B3C;
+  --color-secondary: #3D4F5F;
+  --color-secondary-graphite: #3D4F5F;
+  --color-accent: #C49A4A;
+  --color-accent-brass: #C49A4A;
+  --color-surface: #F7F5F2;
+  --color-surface-warm: #F7F5F2;
+  --color-text-primary: #11181E;
+  --color-text-secondary: #6B7A88;
 
-  --color-on-surface: #0b1c30;
-  --color-on-surface-variant: #414754;
-  --color-inverse-surface: #213145;
-  --color-inverse-on-surface: #eaf1ff;
-  --color-outline: #717786;
-  --color-outline-variant: #c1c6d7;
-  --color-surface-tint: #005bc0;
+  --color-surface-dim: #EAE6DF;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #FAF8F5;
+  --color-surface-container: #F7F5F2;
+  --color-surface-container-high: #EFECE6;
+  --color-surface-container-highest: #E8E4DC;
+  --color-surface-variant: #E8E4DC;
 
-  --color-primary: #0059bb;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #0070ea;
-  --color-on-primary-container: #fefcff;
-  --color-primary-fixed: #d8e2ff;
-  --color-primary-fixed-dim: #adc7ff;
-  --color-on-primary-fixed: #001a41;
-  --color-on-primary-fixed-variant: #004493;
-  --color-inverse-primary: #adc7ff;
+  --color-on-surface: #11181E;
+  --color-on-surface-variant: #3D4F5F;
+  --color-inverse-surface: #1A2B3C;
+  --color-inverse-on-surface: #F7F5F2;
+  --color-outline: #6B7A88;
+  --color-outline-variant: #D5D1CA;
+  --color-surface-tint: #C49A4A;
 
-  --color-secondary: #49607e;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #c4dcff;
-  --color-on-secondary-container: #49617f;
-  --color-secondary-fixed: #d2e4ff;
-  --color-secondary-fixed-dim: #b0c8eb;
-  --color-on-secondary-fixed: #001c37;
-  --color-on-secondary-fixed-variant: #314865;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #2A3F55;
+  --color-on-primary-container: #FFFFFF;
+  --color-primary-fixed: #D3DFEB;
+  --color-primary-fixed-dim: #A8BECD;
+  --color-on-primary-fixed: #0D1620;
+  --color-on-primary-fixed-variant: #1A2B3C;
+  --color-inverse-primary: #A8BECD;
 
-  --color-tertiary: #a73400;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #cd4811;
-  --color-on-tertiary-container: #fffbff;
-  --color-tertiary-fixed: #ffdbd0;
-  --color-tertiary-fixed-dim: #ffb59d;
-  --color-on-tertiary-fixed: #390c00;
-  --color-on-tertiary-fixed-variant: #832600;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #50667A;
+  --color-on-secondary-container: #FFFFFF;
+  --color-secondary-fixed: #D9E1E8;
+  --color-secondary-fixed-dim: #B3C2CF;
+  --color-on-secondary-fixed: #1F2830;
+  --color-on-secondary-fixed-variant: #3D4F5F;
 
-  --color-error: #ba1a1a;
-  --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-tertiary: #C49A4A;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #DFB25E;
+  --color-on-tertiary-container: #1A2B3C;
+  --color-tertiary-fixed: #F5E8CD;
+  --color-tertiary-fixed-dim: #E8D3A3;
+  --color-on-tertiary-fixed: #2A1D05;
+  --color-on-tertiary-fixed-variant: #5C4312;
 
-  --color-background: #f8f9ff;
-  --color-on-background: #0b1c30;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-background: #F7F5F2;
+  --color-on-background: #11181E;
 
   --spacing-space-xs: 0.25rem;
   --spacing-space-sm: 0.5rem;
@@ -73,29 +84,33 @@
 }
 
 :root {
-  --canvas-bg: #f8fafc;
-  --card-bg: #ffffff;
-  --card-subtle-bg: #f8faff;
-  --card-border: #e2e8f0;
-  --card-border-hover: #cbd5e1;
-  --text-main: #0b1c30;
-  --text-sub: #475569;
-  --text-mute: #64748b;
-  --primary-accent: #0059bb;
-  --primary-accent-hover: #004493;
+  --canvas-bg: #F7F5F2;
+  --card-bg: #FFFFFF;
+  --card-subtle-bg: #FAF8F5;
+  --card-border: #E5E1DA;
+  --card-border-hover: #C49A4A;
+  --text-main: #11181E;
+  --text-sub: #3D4F5F;
+  --text-mute: #6B7A88;
+  --primary-accent: #1A2B3C;
+  --primary-accent-hover: #0F1A24;
+  --accent-brass: #C49A4A;
+  --accent-brass-hover: #B38938;
 }
 
 .dark {
-  --canvas-bg: #0b111e;
-  --card-bg: #111a2c;
-  --card-subtle-bg: #162238;
-  --card-border: #1e2d42;
-  --card-border-hover: #293d5a;
-  --text-main: #f8fafc;
-  --text-sub: #cbd5e1;
-  --text-mute: #94a3b8;
-  --primary-accent: #38bdf8;
-  --primary-accent-hover: #0284c7;
+  --canvas-bg: #11181E;
+  --card-bg: #1A2B3C;
+  --card-subtle-bg: #21354A;
+  --card-border: #2D4155;
+  --card-border-hover: #C49A4A;
+  --text-main: #F7F5F2;
+  --text-sub: #D5D1CA;
+  --text-mute: #9CA8B5;
+  --primary-accent: #C49A4A;
+  --primary-accent-hover: #DFB25E;
+  --accent-brass: #C49A4A;
+  --accent-brass-hover: #DFB25E;
 }
 
 @layer base {
@@ -109,15 +124,32 @@
     margin: 0;
     padding: 0;
     font-family: var(--font-body);
-    background-color: #f8f9ff;
-    color: #0b1c30;
+    font-size: 16px;
+    line-height: 1.65;
+    background-color: #F7F5F2;
+    color: #11181E;
     scroll-behavior: smooth;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   html.dark,
   .dark body {
-    background-color: #0b111e;
-    color: #f8fafc;
+    background-color: #11181E;
+    color: #F7F5F2;
+  }
+
+  /* Strict Classic Typography Hierarchy */
+  h1, h2, h3, h4, .font-headline, .font-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  p, li, span, input, textarea, button, select, label, .font-body, .font-sans {
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
   }
 }
 
@@ -559,4 +591,130 @@
 
 .dark .tiptap.ProseMirror p.is-editor-empty:first-child::before {
   color: #64748b;
+}
+
+/* ==========================================================================
+   Shop Page Category Cards System (Brass Accent & Editorial Elevation)
+   ========================================================================== */
+.category-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 320px;
+  background-color: #ffffff;
+  border: 1px solid #e5e1da;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  transition: all 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.dark .category-card {
+  background-color: #111a2c;
+  border-color: #1e293b;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(196, 154, 74, 0.6);
+  box-shadow: 0 20px 25px -5px rgba(26, 43, 60, 0.08), 0 8px 10px -6px rgba(26, 43, 60, 0.04);
+}
+
+.dark .category-card:hover {
+  border-color: rgba(196, 154, 74, 0.6);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.category-card h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: #11181e;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  transition: color 0.2s ease;
+}
+
+.dark .category-card h3 {
+  color: #f7f5f2;
+}
+
+.category-card:hover h3 {
+  color: #c49a4a;
+}
+
+.category-card p {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #3d4f5f;
+  margin-bottom: 1rem;
+}
+
+.dark .category-card p {
+  color: #94a3b8;
+}
+
+.category-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem 0;
+  border-top: 1px solid #f0ece4;
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #3d4f5f;
+}
+
+.dark .category-card ul {
+  border-color: #1e293b;
+  color: #cbd5e1;
+}
+
+.category-card ul li {
+  position: relative;
+  padding-left: 1.125rem;
+}
+
+.category-card ul li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #c49a4a;
+  font-weight: 700;
+}
+
+.card-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #c49a4a;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f0ece4;
+  transition: all 0.2s ease;
+}
+
+.dark .card-arrow {
+  border-color: #1e293b;
+}
+
+.category-card:hover .card-arrow {
+  color: #b38938;
+  gap: 0.5rem;
+}
+
+.icon-brass {
+  color: #c49a4a;
 }

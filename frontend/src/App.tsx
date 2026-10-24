@@ -11,6 +11,7 @@ import { CookieConsent } from './components/CookieConsent';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileQuickActions } from './components/MobileQuickActions';
 import { ScrollProgress } from './components/ui/scroll-progress';
+import { CartProvider } from './context/CartContext';
 
 // Code-split modals for on-demand bundle loading
 const RepairBookingModal = React.lazy(() => import('./components/RepairBookingModal').then((m) => ({ default: m.RepairBookingModal })));
@@ -22,6 +23,8 @@ const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => (
 const ServicesScreen = React.lazy(() => import('./screens/ServicesScreen').then((m) => ({ default: m.ServicesScreen })));
 const ServiceDetailScreen = React.lazy(() => import('./screens/ServiceDetailScreen').then((m) => ({ default: m.ServiceDetailScreen })));
 const ShopScreen = React.lazy(() => import('./screens/ShopScreen').then((m) => ({ default: m.ShopScreen })));
+const ShopPage = React.lazy(() => import('./pages/shop/Shop'));
+const CategoryPage = React.lazy(() => import('./pages/shop/Category'));
 const DesktopQuoteScreen = React.lazy(() => import('./screens/DesktopQuoteScreen').then((m) => ({ default: m.DesktopQuoteScreen })));
 const AccessoriesScreen = React.lazy(() => import('./screens/AccessoriesScreen').then((m) => ({ default: m.AccessoriesScreen })));
 const CorporateScreen = React.lazy(() => import('./screens/CorporateScreen').then((m) => ({ default: m.CorporateScreen })));
@@ -31,6 +34,8 @@ const BlogPostScreen = React.lazy(() => import('./screens/BlogPostScreen').then(
 const ContactScreen = React.lazy(() => import('./screens/ContactScreen').then((m) => ({ default: m.ContactScreen })));
 const PrivacyPolicyScreen = React.lazy(() => import('./screens/PrivacyPolicyScreen').then((m) => ({ default: m.PrivacyPolicyScreen })));
 const TermsScreen = React.lazy(() => import('./screens/TermsScreen').then((m) => ({ default: m.TermsScreen })));
+const DisclaimerScreen = React.lazy(() => import('./screens/DisclaimerScreen').then((m) => ({ default: m.DisclaimerScreen })));
+const RefundPolicyScreen = React.lazy(() => import('./screens/RefundPolicyScreen').then((m) => ({ default: m.RefundPolicyScreen })));
 const ServiceGuidelinesScreen = React.lazy(() => import('./screens/ServiceGuidelinesScreen').then((m) => ({ default: m.ServiceGuidelinesScreen })));
 const TrackScreen = React.lazy(() => import('./screens/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
@@ -73,6 +78,7 @@ export default function App() {
     const p = location.pathname;
     if (p.startsWith('/services')) return 'services';
     if (p.startsWith('/assembled-desktop-quote')) return 'assembled-desktop-quote';
+    if (p.startsWith('/shop/it-accessories') || p.startsWith('/shop/accessories') || p.startsWith('/accessories')) return 'shop';
     if (p.startsWith('/shop')) return 'shop';
     if (p.startsWith('/corporate-b2b')) return 'corporate-b2b';
     if (p.startsWith('/service-areas')) return 'service-areas';
@@ -117,7 +123,6 @@ export default function App() {
   // Tracking Modal
   const [isTrackTokenOpen, setIsTrackTokenOpen] = useState(false);
   const [trackedTokenId, setTrackedTokenId] = useState<string>('');
-
 
   // Navigation router
   const handleNavigate = (screen: string, categoryFilter?: string) => {
@@ -169,231 +174,267 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
-      {/* Subtle top scroll progress indicator */}
-      <ScrollProgress />
+    <CartProvider>
+      <div className="min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
+        {/* Subtle top scroll progress indicator */}
+        <ScrollProgress />
 
-      {/* Top Fixed Navigation Header */}
-      <Navbar
-        currentScreen={currentScreen}
-        onNavigate={handleNavigate}
-        onOpenBooking={() => handleOpenBooking()}
-        onOpenTrackToken={() => handleOpenTokenTracker()}
-      />
+        {/* Top Fixed Navigation Header */}
+        <Navbar
+          currentScreen={currentScreen}
+          onNavigate={handleNavigate}
+          onOpenBooking={() => handleOpenBooking()}
+          onOpenTrackToken={() => handleOpenTokenTracker()}
+        />
 
-      {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
-      <main className="flex-1 pt-32 sm:pt-[8.125rem] pb-20 md:pb-0">
-        <ErrorBoundary fallbackTitle="Section View Error">
-        <Suspense
-          fallback={
-            <div className="min-h-[50vh] flex items-center justify-center py-16">
-              <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin" />
-            </div>
-          }
-        >
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <HomeScreen
-                  onNavigate={handleNavigate}
-                  onOpenBooking={handleOpenBooking}
-                  onReadArticle={(post) => setActiveArticle(post)}
-                  onOpenTrackToken={() => handleOpenTokenTracker()}
-                  blogPosts={blogPosts}
-                />
-              }
-            />
+        {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
+        <main className="flex-1 pt-32 sm:pt-[8.125rem] pb-20 md:pb-0">
+          <ErrorBoundary fallbackTitle="Section View Error">
+          <Suspense
+            fallback={
+              <div className="min-h-[50vh] flex items-center justify-center py-16">
+                <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomeScreen
+                    onNavigate={handleNavigate}
+                    onOpenBooking={handleOpenBooking}
+                    onReadArticle={(post) => setActiveArticle(post)}
+                    onOpenTrackToken={() => handleOpenTokenTracker()}
+                    blogPosts={blogPosts}
+                  />
+                }
+              />
 
-            <Route
-              path="/services"
-              element={<ServicesScreen onOpenBooking={handleOpenBooking} />}
-            />
+              <Route
+                path="/services"
+                element={<ServicesScreen onOpenBooking={handleOpenBooking} />}
+              />
 
-            <Route
-              path="/services/:slug"
-              element={<ServiceDetailScreen onOpenBooking={handleOpenBooking} />}
-            />
+              <Route
+                path="/services/:slug"
+                element={<ServiceDetailScreen onOpenBooking={handleOpenBooking} />}
+              />
 
-            <Route
-              path="/shop"
-              element={
-                <ShopScreen
-                  initialCategory={shopCategory}
-                  products={products}
-                  onOpenBooking={handleOpenBooking}
-                />
-              }
-            />
-            <Route
-              path="/assembled-desktop-quote"
-              element={<DesktopQuoteScreen />}
-            />
-            <Route
-              path="/assembled-desktop-quote/"
-              element={<DesktopQuoteScreen />}
-            />
-            <Route
-              path="/custom-desktop-quote"
-              element={<Navigate to="/assembled-desktop-quote" replace />}
-            />
-            <Route
-              path="/shop/assembled-desktop-quote"
-              element={<Navigate to="/assembled-desktop-quote" replace />}
-            />
-            <Route
-              path="/shop/accessories"
-              element={
-                <AccessoriesScreen
-                  products={products}
-                  onOpenBooking={handleOpenBooking}
-                />
-              }
-            />
-            <Route
-              path="/accessories"
-              element={
-                <AccessoriesScreen
-                  products={products}
-                  onOpenBooking={handleOpenBooking}
-                />
-              }
-            />
+              <Route
+                path="/shop"
+                element={<ShopPage />}
+              />
+              <Route
+                path="/shop/:category"
+                element={<CategoryPage />}
+              />
+              <Route
+                path="/assembled-desktop-quote"
+                element={<DesktopQuoteScreen />}
+              />
+              <Route
+                path="/assembled-desktop-quote/"
+                element={<DesktopQuoteScreen />}
+              />
+              <Route
+                path="/shop/assembled-desktop"
+                element={<DesktopQuoteScreen />}
+              />
+              <Route
+                path="/custom-desktop-quote"
+                element={<Navigate to="/assembled-desktop-quote" replace />}
+              />
+              <Route
+                path="/shop/assembled-desktop-quote"
+                element={<Navigate to="/assembled-desktop-quote" replace />}
+              />
 
-            <Route
-              path="/corporate-b2b"
-              element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate Support Consultation')} />}
-            />
+              {/* Complete IT Accessories E-Commerce Routes */}
+              <Route
+                path="/shop/it-accessories"
+                element={<AccessoriesScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/shop/it-accessories/:categorySlug"
+                element={<AccessoriesScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/shop/accessories"
+                element={<AccessoriesScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/shop/accessories/:categorySlug"
+                element={<AccessoriesScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/accessories"
+                element={<Navigate to="/shop/it-accessories" replace />}
+              />
+              <Route
+                path="/accessories/:categorySlug"
+                element={<AccessoriesScreen onOpenBooking={handleOpenBooking} />}
+              />
 
-            <Route
-              path="/service-areas"
-              element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
-            />
-            <Route
-              path="/service-areas/:slug"
-              element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
-            />
-            <Route
-              path="/coverage"
-              element={<Navigate to="/service-areas" replace />}
-            />
+              <Route
+                path="/corporate-b2b"
+                element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate Support Consultation')} />}
+              />
+              <Route
+                path="/corporate"
+                element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate Support Consultation')} />}
+              />
 
-            {/* Direct Tracking Routes */}
-            <Route
-              path="/track"
-              element={<TrackScreen onOpenBooking={handleOpenBooking} />}
+              <Route
+                path="/service-areas"
+                element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+              />
+              <Route
+                path="/service-areas/:slug"
+                element={<CoverageScreen onOpenBooking={() => handleOpenBooking('Doorstep Technician Dispatch')} />}
+              />
+              <Route
+                path="/coverage"
+                element={<Navigate to="/service-areas" replace />}
+              />
+
+              {/* Direct Tracking Routes */}
+              <Route
+                path="/track"
+                element={<TrackScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/track/:tokenId"
+                element={<TrackScreen onOpenBooking={handleOpenBooking} />}
+              />
+
+              {/* Dedicated Service Guidelines & Protocols */}
+              <Route
+                path="/service-guidelines"
+                element={<ServiceGuidelinesScreen onOpenBooking={handleOpenBooking} />}
+              />
+              <Route
+                path="/guidelines"
+                element={<Navigate to="/service-guidelines" replace />}
+              />
+
+              <Route
+                path="/blog"
+                element={<BlogScreen onOpenBooking={() => handleOpenBooking()} />}
+              />
+
+              <Route
+                path="/blog/:slug"
+                element={<BlogPostScreen onOpenBooking={handleOpenBooking} />}
+              />
+
+              <Route
+                path="/contact"
+                element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
+              />
+
+              {/* Canonical Privacy & Terms with redirects from legacy paths */}
+              <Route
+                path="/privacy"
+                element={<PrivacyPolicyScreen />}
+              />
+              <Route
+                path="/terms"
+                element={<TermsScreen />}
+              />
+              <Route
+                path="/disclaimer"
+                element={<DisclaimerScreen />}
+              />
+              <Route
+                path="/refund"
+                element={<RefundPolicyScreen />}
+              />
+              <Route
+                path="/checkout"
+                element={<Navigate to="/shop" replace />}
+              />
+              <Route
+                path="/order-confirmation"
+                element={<Navigate to="/shop" replace />}
+              />
+              <Route
+                path="/order-confirmation/:paymentId"
+                element={<Navigate to="/shop" replace />}
+              />
+              <Route
+                path="/privacy-policy"
+                element={<Navigate to="/privacy" replace />}
+              />
+              <Route
+                path="/terms-and-conditions"
+                element={<Navigate to="/terms" replace />}
+              />
+
+              {/* Catch-all route for true 404 */}
+              <Route
+                path="*"
+                element={<NotFoundScreen />}
+              />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+        </main>
+
+        {/* Global Footer */}
+        <Footer
+          onNavigate={handleNavigate}
+          onOpenBooking={() => handleOpenBooking()}
+        />
+
+        {/* Interactive Modals (Lazy-loaded with Suspense) */}
+        {isBookingOpen && (
+          <Suspense fallback={null}>
+            <RepairBookingModal
+              isOpen={isBookingOpen}
+              onClose={() => setIsBookingOpen(false)}
+              preselectedService={preselectedService}
+              onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
             />
-            <Route
-              path="/track/:tokenId"
-              element={<TrackScreen onOpenBooking={handleOpenBooking} />}
+          </Suspense>
+        )}
+
+        {isTrackTokenOpen && (
+          <Suspense fallback={null}>
+            <TrackTokenModal
+              isOpen={isTrackTokenOpen}
+              onClose={() => setIsTrackTokenOpen(false)}
+              initialTokenId={trackedTokenId}
             />
+          </Suspense>
+        )}
 
-            {/* Dedicated Service Guidelines & Protocols */}
-            <Route
-              path="/service-guidelines"
-              element={<ServiceGuidelinesScreen onOpenBooking={handleOpenBooking} />}
+        {activeArticle && (
+          <Suspense fallback={null}>
+            <ArticleModal
+              post={activeArticle}
+              onClose={() => setActiveArticle(null)}
+              onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
             />
-            <Route
-              path="/guidelines"
-              element={<Navigate to="/service-guidelines" replace />}
-            />
+          </Suspense>
+        )}
 
-            <Route
-              path="/blog"
-              element={<BlogScreen onOpenBooking={() => handleOpenBooking()} />}
-            />
+        {/* Mobile-Only Bottom Navigation Bar */}
+        <MobileBottomNav
+          currentScreen={currentScreen}
+          onNavigate={handleNavigate}
+          onOpenTrackToken={() => handleOpenTokenTracker()}
+        />
 
-            <Route
-              path="/blog/:slug"
-              element={<BlogPostScreen onOpenBooking={handleOpenBooking} />}
-            />
+        {/* Floating Action Button (WhatsApp, Phone, Offline Indicator) */}
+        <MobileQuickActions
+          onOpenBooking={() => handleOpenBooking()}
+          onOpenTrackToken={() => handleOpenTokenTracker()}
+        />
 
-            <Route
-              path="/contact"
-              element={<ContactScreen onOpenBooking={() => handleOpenBooking()} />}
-            />
-
-            {/* Canonical Privacy & Terms with redirects from legacy paths */}
-            <Route
-              path="/privacy"
-              element={<PrivacyPolicyScreen />}
-            />
-            <Route
-              path="/terms"
-              element={<TermsScreen />}
-            />
-            <Route
-              path="/privacy-policy"
-              element={<Navigate to="/privacy" replace />}
-            />
-            <Route
-              path="/terms-and-conditions"
-              element={<Navigate to="/terms" replace />}
-            />
-
-            {/* Catch-all route for true 404 */}
-            <Route
-              path="*"
-              element={<NotFoundScreen />}
-            />
-          </Routes>
-        </Suspense>
-      </ErrorBoundary>
-      </main>
-
-      {/* Global Footer */}
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenBooking={() => handleOpenBooking()}
-      />
-
-      {/* Interactive Modals (Lazy-loaded with Suspense) */}
-      {isBookingOpen && (
-        <Suspense fallback={null}>
-          <RepairBookingModal
-            isOpen={isBookingOpen}
-            onClose={() => setIsBookingOpen(false)}
-            preselectedService={preselectedService}
-            onTrackToken={(tokenId) => handleOpenTokenTracker(tokenId)}
-          />
-        </Suspense>
-      )}
-
-      {isTrackTokenOpen && (
-        <Suspense fallback={null}>
-          <TrackTokenModal
-            isOpen={isTrackTokenOpen}
-            onClose={() => setIsTrackTokenOpen(false)}
-            initialTokenId={trackedTokenId}
-          />
-        </Suspense>
-      )}
-
-      {activeArticle && (
-        <Suspense fallback={null}>
-          <ArticleModal
-            post={activeArticle}
-            onClose={() => setActiveArticle(null)}
-            onBookDiagnosis={() => handleOpenBooking(activeArticle?.title)}
-          />
-        </Suspense>
-      )}
-
-      {/* Mobile-Only Bottom Navigation Bar */}
-      <MobileBottomNav
-        currentScreen={currentScreen}
-        onNavigate={handleNavigate}
-        onOpenTrackToken={() => handleOpenTokenTracker()}
-      />
-
-      {/* Floating Action Button (WhatsApp, Phone, Offline Indicator) */}
-      <MobileQuickActions
-        onOpenBooking={() => handleOpenBooking()}
-        onOpenTrackToken={() => handleOpenTokenTracker()}
-      />
-
-      {/* GDPR / DPDP & AdSense Compliant Cookie Consent */}
-      <CookieConsent />
-    </div>
+        {/* GDPR / DPDP & AdSense Compliant Cookie Consent */}
+        <CookieConsent />
+      </div>
+    </CartProvider>
   );
 }

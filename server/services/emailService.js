@@ -138,71 +138,120 @@ export async function sendEmail({ to, subject, html, text, replyTo, template = '
 }
 
 /**
- * 1. Repair Booking Created
+ * 1. Repair Booking Created - Dual Email Dispatch
  */
 export async function sendBookingConfirmation(booking) {
-  const trackingUrl = `${SITE_URL}/track/${booking.tokenId}`;
-  const subjectCustomer = `[IT Kingdom] Service Token ${booking.tokenId} Confirmed`;
-  const subjectOwner = `🚨 [New Repair Booking] ${booking.tokenId} - ${booking.customerName} (${booking.deviceType})`;
+  const token = booking.tokenId || booking.Token || booking.bookingToken;
+  const trackingUrl = `${SITE_URL}/track/${token}`;
+  const subjectCustomer = `Booking Confirmed: ${token} — IT Kingdom Bengaluru`;
+  const subjectOwner = `🚨 NEW BOOKING: ${token} — ${booking.customerName}`;
   const cleanPhone = String(booking.phone || '').replace(/\D/g, '').slice(-10);
+  const deviceName = `${booking.deviceBrand || ''} ${booking.deviceType || 'Laptop'} ${booking.deviceModel || ''}`.trim() || booking.brandModel || 'Laptop';
+  const issueSummary = booking.issueDescription || booking.symptoms || booking.serviceIssue || 'Hardware Diagnostic';
 
+  // Professional Navy (#0A192F) & Brass (#D4AF37) Template
   const customerHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-      <div style="border-bottom: 2px solid #0059bb; padding-bottom: 16px; margin-bottom: 20px;">
-        <h2 style="color: #0059bb; margin: 0; font-size: 22px;">IT Kingdom Bengaluru</h2>
-        <p style="color: #64748b; margin: 4px 0 0 0; font-size: 13px;">Hardware Repair &amp; Chip-Level Diagnostics Desk</p>
+    <div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      <!-- Navy Header with Brass Accent -->
+      <div style="background-color: #0A192F; padding: 28px 24px; text-align: center; border-bottom: 3px solid #D4AF37;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">IT KINGDOM BENGALURU</h1>
+        <p style="color: #D4AF37; margin: 6px 0 0 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Precision Hardware &amp; Chip-Level Diagnostics</p>
       </div>
 
-      <p style="font-size: 15px; color: #1e293b;">Hello <strong>${booking.customerName}</strong>,</p>
-      <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-        Your service request has been registered on our bench workbench. Our team will contact you shortly to coordinate diagnostics and pickup.
-      </p>
+      <div style="padding: 28px 24px;">
+        <p style="font-size: 16px; color: #0A192F; margin-top: 0;">Hello <strong>${booking.customerName}</strong>,</p>
+        <p style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Your repair booking has been successfully confirmed. Our diagnostic team has queued your ticket for bench evaluation. Below are your service details:
+        </p>
 
-      <div style="background: #f8fafc; border: 1px dashed #0059bb; border-radius: 8px; padding: 16px; text-align: center; margin: 24px 0;">
-        <span style="display: block; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Service Tracking Token</span>
-        <span style="display: block; font-size: 26px; font-weight: 800; color: #0059bb; font-family: monospace; margin-top: 6px;">${booking.tokenId}</span>
+        <!-- Brass & Navy Token Badge -->
+        <div style="background: #F8F9FA; border: 2px dashed #D4AF37; border-radius: 8px; padding: 18px; text-align: center; margin: 24px 0;">
+          <span style="display: block; font-size: 12px; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Service Tracking Token</span>
+          <span style="display: block; font-size: 28px; font-weight: 800; color: #0A192F; font-family: 'Consolas', 'Courier New', monospace; margin-top: 6px; letter-spacing: 1px;">${token}</span>
+        </div>
+
+        <!-- Device & Issue Info Table -->
+        <table style="width: 100%; font-size: 14px; color: #334155; margin-bottom: 24px; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500; width: 35%;">Device:</td>
+            <td style="padding: 10px 0; font-weight: 600; color: #0A192F;">${deviceName}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500;">Issue Summary:</td>
+            <td style="padding: 10px 0; color: #1E293B;">${issueSummary}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500;">Service Mode:</td>
+            <td style="padding: 10px 0; color: #1E293B;">${booking.serviceType || 'Doorstep Diagnostic'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500;">Current Status:</td>
+            <td style="padding: 10px 0; font-weight: 700; color: #0059BB;">${booking.status || 'Received'}</td>
+          </tr>
+        </table>
+
+        <!-- Track Your Repair CTA -->
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${trackingUrl}" style="background-color: #0A192F; color: #D4AF37; border: 2px solid #D4AF37; padding: 14px 32px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 15px; display: inline-block; letter-spacing: 0.5px;">
+            Track Your Repair &rarr;
+          </a>
+        </div>
+
+        <p style="font-size: 13px; color: #64748B; text-align: center; line-height: 1.5;">
+          Have questions or need emergency assistance? Our workshop desk is here to help.
+        </p>
       </div>
 
-      <table style="width: 100%; font-size: 13px; color: #334155; margin-bottom: 24px; border-collapse: collapse;">
-        <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Device:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-weight: 600;">${booking.deviceType} ${booking.brandModel ? `(${booking.brandModel})` : ''}</td></tr>
-        <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Reported Issue:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9;">${booking.issueDescription}</td></tr>
-        <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;">Service Mode:</td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9;">${booking.serviceType}</td></tr>
-        <tr><td style="padding: 8px 0; color: #64748b;">Status:</td><td style="padding: 8px 0; font-weight: 700; color: #0284c7;">${booking.status || 'New'}</td></tr>
-      </table>
-
-      <div style="text-align: center; margin: 24px 0;">
-        <a href="${trackingUrl}" style="background: #0059bb; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
-          Track Status Online &rarr;
-        </a>
+      <!-- Navy & Brass Footer -->
+      <div style="background-color: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 20px 24px; text-align: center; font-size: 12px; color: #64748B; line-height: 1.6;">
+        <p style="margin: 0 0 6px 0; font-weight: 600; color: #0A192F;">IT KINGDOM BENGALURU</p>
+        <p style="margin: 0 0 6px 0;">4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060</p>
+        <p style="margin: 0;">WhatsApp / Phone: <a href="https://wa.me/919620969619" style="color: #0059BB; text-decoration: none; font-weight: 600;">+91 9620969619</a> · Mon–Sun 10:00 AM – 9:30 PM</p>
       </div>
-
-      <p style="font-size: 13px; color: #475569; text-align: center;">
-        Our team will contact you shortly. Need quick support? Call or WhatsApp us at +91 9620969619.
-      </p>
-
-      <p style="font-size: 12px; color: #94a3b8; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 16px; margin-top: 30px;">
-        IT Kingdom · Hoysala Circle, Kengeri, Bengaluru 560060 · Mon-Sun 10:00-21:30
-      </p>
     </div>
   `;
 
-  const customerText = `IT Kingdom Bengaluru - Service Token ${booking.tokenId}\n\nHello ${booking.customerName},\nYour service request has been logged. Our team will contact you shortly.\n\nToken: ${booking.tokenId}\nDevice: ${booking.deviceType} (${booking.brandModel || ''})\nIssue: ${booking.issueDescription}\nTrack online: ${trackingUrl}\nPhone/WhatsApp: +91 9620969619`;
+  const customerText = `IT Kingdom Bengaluru - Booking Confirmed: ${token}\n\nHello ${booking.customerName},\nYour repair booking has been confirmed.\n\nToken: ${token}\nDevice: ${deviceName}\nIssue: ${issueSummary}\nStatus: ${booking.status || 'Received'}\n\nTrack your repair: ${trackingUrl}\n\nAddress: 4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru 560060\nWhatsApp: +91 9620969619`;
 
+  // Action-Oriented Admin Template with Call & WhatsApp Buttons
   const ownerHtml = `
-    <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h3 style="color: #0059bb; margin-top: 0;">New Repair Booking Submitted</h3>
-      <p><strong>Token:</strong> <code>${booking.tokenId}</code></p>
-      <p><strong>Customer:</strong> ${booking.customerName} (<a href="tel:${cleanPhone}">Call ${booking.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp Customer</a>)</p>
-      <p><strong>Email:</strong> ${booking.email || 'None Provided'}</p>
-      <p><strong>Address:</strong> ${booking.address || 'N/A'}</p>
-      <p><strong>Device:</strong> ${booking.deviceType} - ${booking.brandModel || 'Unspecified'}</p>
-      <p><strong>Issue:</strong> ${booking.issueDescription}</p>
-      <p><strong>Service Mode:</strong> ${booking.serviceType}</p>
-      <p><a href="${SITE_URL}/admin?tab=repairs&token=${booking.tokenId}" style="background: #0059bb; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Open in Admin Workbench</a></p>
+    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 2px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #ffffff;">
+      <div style="background-color: #0B1B3D; color: #ffffff; padding: 18px 20px;">
+        <span style="background: #E11D48; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">NEW BOOKING ALERT</span>
+        <h2 style="margin: 8px 0 0 0; font-size: 20px; color: #ffffff;">Token: ${token}</h2>
+        <p style="margin: 4px 0 0 0; font-size: 14px; color: #CBD5E1;">Customer: <strong>${booking.customerName}</strong></p>
+      </div>
+
+      <div style="padding: 20px;">
+        <!-- Prominent Call & WhatsApp Buttons -->
+        <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+          <a href="tel:${cleanPhone}" style="flex: 1; background-color: #0284C7; color: #ffffff; padding: 12px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; text-align: center; display: inline-block;">
+            📞 Call Customer (${booking.phone})
+          </a>
+          &nbsp;&nbsp;
+          <a href="https://wa.me/91${cleanPhone}?text=Hello%20${encodeURIComponent(booking.customerName)}%2C%20this%20is%20IT%20Kingdom%20regarding%20your%20repair%20token%20${encodeURIComponent(token)}" style="flex: 1; background-color: #16A34A; color: #ffffff; padding: 12px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; text-align: center; display: inline-block;">
+            💬 WhatsApp Customer
+          </a>
+        </div>
+
+        <table style="width: 100%; font-size: 13px; color: #334155; border-collapse: collapse; margin-bottom: 20px;">
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748B;">Device:</td><td style="padding: 6px 0; font-weight: 600;">${deviceName}</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748B;">Issue:</td><td style="padding: 6px 0;">${issueSummary}</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748B;">Email:</td><td style="padding: 6px 0;">${booking.email || 'None'}</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 6px 0; color: #64748B;">Address:</td><td style="padding: 6px 0;">${booking.address || 'N/A'}</td></tr>
+          <tr><td style="padding: 6px 0; color: #64748B;">Mode:</td><td style="padding: 6px 0;">${booking.serviceType || 'Doorstep Diagnostic'}</td></tr>
+        </table>
+
+        <div style="text-align: center; border-top: 1px solid #f1f5f9; padding-top: 16px;">
+          <a href="${SITE_URL}/admin/bookings/${token}" style="background-color: #0A192F; color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; display: inline-block;">
+            Open in Admin Dashboard (/admin/bookings/${token}) &rarr;
+          </a>
+        </div>
+      </div>
     </div>
   `;
 
-  const ownerText = `New Repair Booking: ${booking.tokenId}\nCustomer: ${booking.customerName} (${booking.phone})\nDevice: ${booking.deviceType} - ${booking.brandModel}\nIssue: ${booking.issueDescription}\nAdmin: ${SITE_URL}/admin`;
+  const ownerText = `NEW BOOKING: ${token}\nCustomer: ${booking.customerName} (${booking.phone})\nDevice: ${deviceName}\nIssue: ${issueSummary}\nAdmin: ${SITE_URL}/admin/bookings/${token}`;
 
   if (booking.email) {
     sendEmail({
@@ -217,8 +266,8 @@ export async function sendBookingConfirmation(booking) {
       actorEmail: SENDER_EMAIL,
       action: 'customer_email_missing',
       entityType: 'Booking',
-      entityId: booking.tokenId,
-      details: { token: booking.tokenId, phone: booking.phone },
+      entityId: token,
+      details: { token, phone: booking.phone },
     }).catch(() => {});
   }
 
@@ -236,52 +285,62 @@ export async function sendBookingConfirmation(booking) {
  * 2. Status Change Email
  */
 export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note = '') {
-  const trackingUrl = `${SITE_URL}/track/${booking.tokenId}`;
-  const subjectCustomer = `[IT Kingdom] Update on Service Token ${booking.tokenId}: ${newStatus}`;
-  const subjectOwner = `ℹ️ [Status Update] ${booking.tokenId}: ${oldStatus} ➔ ${newStatus}`;
+  const token = booking.tokenId || booking.Token || booking.bookingToken;
+  const trackingUrl = `${SITE_URL}/track/${token}`;
+  const deviceName = `${booking.deviceBrand || ''} ${booking.deviceType || 'Device'} ${booking.deviceModel || ''}`.trim() || booking.brandModel || 'Device';
+  const subjectCustomer = `Status Update: Your ${booking.deviceType || 'Device'} is now ${newStatus}`;
+  const subjectOwner = `ℹ️ [Status Update] ${token}: ${oldStatus} ➔ ${newStatus}`;
   const cleanPhone = String(booking.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-      <div style="border-bottom: 2px solid #0059bb; padding-bottom: 12px; margin-bottom: 16px;">
-        <h2 style="color: #0059bb; margin: 0; font-size: 20px;">IT Kingdom Bench Update</h2>
+    <div style="font-family: 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+      <div style="background-color: #0A192F; padding: 20px; border-radius: 8px 8px 0 0; text-align: center; border-bottom: 3px solid #D4AF37;">
+        <h2 style="color: #ffffff; margin: 0; font-size: 20px;">IT Kingdom Bench Status Update</h2>
       </div>
 
-      <p style="font-size: 14px; color: #1e293b;">Hello <strong>${booking.customerName}</strong>,</p>
-      <p style="font-size: 14px; color: #475569;">
-        Your service ticket <strong>${booking.tokenId}</strong> (${booking.deviceType}) has a status update:
-      </p>
+      <div style="padding: 20px 0;">
+        <p style="font-size: 15px; color: #1e293b;">Hello <strong>${booking.customerName}</strong>,</p>
+        <p style="font-size: 14px; color: #475569;">
+          Your service ticket <strong>${token}</strong> (${deviceName}) has been updated:
+        </p>
 
-      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 20px 0;">
-        <span style="font-size: 12px; color: #3b82f6; text-transform: uppercase; font-weight: 700;">Current Status</span>
-        <h3 style="margin: 4px 0 0 0; color: #1e40af; font-size: 18px;">${newStatus}</h3>
-        ${note ? `<p style="margin: 8px 0 0 0; font-size: 13px; color: #1e3a8a;"><strong>Technician Note:</strong> ${note}</p>` : ''}
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px; margin: 20px 0; text-align: center;">
+          <span style="font-size: 12px; color: #3b82f6; text-transform: uppercase; font-weight: 700;">Current Status</span>
+          <h3 style="margin: 6px 0 0 0; color: #1e40af; font-size: 22px;">${newStatus}</h3>
+          ${note ? `<p style="margin: 10px 0 0 0; font-size: 13px; color: #1e3a8a; text-align: left; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #dbeafe;"><strong>Technician Note:</strong> ${note}</p>` : ''}
+        </div>
+
+        <div style="text-align: center; margin: 26px 0;">
+          <a href="${trackingUrl}" style="background: #0A192F; color: #D4AF37; border: 1px solid #D4AF37; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">
+            View Repair Timeline &rarr;
+          </a>
+        </div>
+
+        <p style="font-size: 13px; color: #475569; text-align: center;">
+          Need assistance? Call or WhatsApp us at +91 9620969619.
+        </p>
       </div>
 
-      <div style="text-align: center; margin: 24px 0;">
-        <a href="${trackingUrl}" style="background: #0059bb; color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px; display: inline-block;">
-          View Live Timeline &rarr;
-        </a>
+      <div style="border-top: 1px solid #f1f5f9; padding-top: 14px; font-size: 11px; color: #94a3b8; text-align: center;">
+        IT Kingdom · Hoysala Circle, Kengeri, Bengaluru 560060 · Mon–Sun 10:00–21:30
       </div>
-
-      <p style="font-size: 13px; color: #475569; text-align: center;">
-        Our team will contact you shortly. Reach us at +91 9620969619 for queries.
-      </p>
     </div>
   `;
 
-  const customerText = `IT Kingdom Bench Update: Token ${booking.tokenId}\n\nStatus: ${newStatus}\n${note ? `Note: ${note}\n` : ''}Track live: ${trackingUrl}\nPhone/WhatsApp: +91 9620969619`;
+  const customerText = `Status Update: Your ${booking.deviceType || 'Device'} is now ${newStatus}\n\nToken: ${token}\nStatus: ${newStatus}\n${note ? `Note: ${note}\n` : ''}\nTrack online: ${trackingUrl}\nPhone: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
       <h3 style="color: #0059bb; margin-top: 0;">Booking Status Updated</h3>
-      <p><strong>Token:</strong> ${booking.tokenId}</p>
+      <p><strong>Token:</strong> ${token}</p>
       <p><strong>Customer:</strong> ${booking.customerName} (<a href="tel:${cleanPhone}">Call ${booking.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Transition:</strong> ${oldStatus} &rarr; <strong>${newStatus}</strong></p>
       ${note ? `<p><strong>Note:</strong> ${note}</p>` : ''}
-      <p><a href="${SITE_URL}/admin?tab=repairs&token=${booking.tokenId}">Open in Admin</a></p>
+      <p><a href="${SITE_URL}/admin/bookings/${token}">View in Admin Dashboard</a></p>
     </div>
   `;
+
+  const ownerText = `Status Update: ${token}\n${oldStatus} -> ${newStatus}\nCustomer: ${booking.customerName} (${booking.phone})`;
 
   if (booking.email) {
     sendEmail({
@@ -291,21 +350,13 @@ export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note 
       text: customerText,
       template: 'STATUS_CHANGE_CUSTOMER',
     }).catch(() => {});
-  } else {
-    mutationService.logAudit({
-      actorEmail: SENDER_EMAIL,
-      action: 'customer_email_missing',
-      entityType: 'BookingStatus',
-      entityId: booking.tokenId,
-      details: { token: booking.tokenId, status: newStatus },
-    }).catch(() => {});
   }
 
   sendEmail({
     to: getShopNotifyEmails(),
     subject: subjectOwner,
     html: ownerHtml,
-    text: `Booking ${booking.tokenId} changed to ${newStatus}`,
+    text: ownerText,
     replyTo: booking.email || undefined,
     template: 'STATUS_CHANGE_OWNER',
   }).catch(() => {});
@@ -314,11 +365,20 @@ export async function sendStatusChangeEmail(booking, oldStatus, newStatus, note 
 /**
  * 3. Desktop Quote Submitted
  */
+export function getDesktopCategoryTitle(slugOrCat) {
+  const s = String(slugOrCat || '').toLowerCase();
+  if (s.includes('game') || s === 'gaming-pc') return 'Gaming PCs';
+  if (s.includes('design') || s.includes('workstation') || s === 'design-workstation') return 'Design & Workstations';
+  if (s.includes('bulk') || s.includes('corporate') || s === 'bulk-corporate') return 'Bulk Corporate Orders';
+  return 'Office & Business PCs';
+}
+
 export async function sendDesktopQuoteAlert(quote) {
-  const subjectCustomer = `We received your custom PC request — ${quote.quoteId}`;
-  const subjectOwner = `New PC quote — ${quote.quoteId} — ${quote.customerName}`;
+  const categoryTitle = getDesktopCategoryTitle(quote.category || quote.useCase);
+  const subjectOwner = `New ${categoryTitle} Desktop Quote — ${quote.quoteId}`;
+  const subjectCustomer = `IT Kingdom — Your Desktop Quote Request [${quote.quoteId}]`;
   const cleanPhone = String(quote.phone || '').replace(/\D/g, '').slice(-10);
-  const waUrl = `https://wa.me/919620969619?text=${encodeURIComponent(`Hi IT Kingdom, regarding my custom PC quote ${quote.quoteId}`)}`;
+  const waUrl = `https://wa.me/919620969619?text=${encodeURIComponent(`Hi IT Kingdom, regarding my desktop quote ${quote.quoteId}`)}`;
   const trackUrl = `${SITE_URL}/track/${quote.quoteId}`;
   const adminUrl = `${SITE_URL}/admin?tab=quotes&id=${quote.quoteId}`;
 
@@ -337,19 +397,31 @@ export async function sendDesktopQuoteAlert(quote) {
 
       <p style="font-size: 15px; color: #1e293b;">Hello <strong>${quote.customerName}</strong>,</p>
       <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-        We have received your custom desktop specification. Our hardware engineers are actively verifying component compatibility and component options. Our team will contact you shortly.
+        Thank you for choosing IT Kingdom Bengaluru. We have received your desktop quotation request for <strong>${categoryTitle}</strong>.
+        Our hardware engineers are actively reviewing your component specifications, checking verified socket compatibility and distributor availability.
       </p>
 
       <div style="background: #f8fafc; border: 2px dashed #0059bb; border-radius: 10px; padding: 20px; text-align: center; margin: 24px 0;">
         <span style="font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600;">Your Quote Reference</span>
         <h1 style="margin: 8px 0; color: #0059bb; font-size: 28px; font-family: monospace;">${quote.quoteId}</h1>
+        <p style="font-size: 12px; color: #0059bb; margin: 4px 0 0 0; font-weight: 600;">${categoryTitle}</p>
       </div>
 
       <div style="background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
         <h4 style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px;">Build Overview</h4>
-        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Use Case:</strong> ${quote.useCase}</p>
-        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Quantity:</strong> ${quote.quantity || 1}</p>
+        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Category:</strong> ${categoryTitle}</p>
+        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Primary Workload:</strong> ${quote.useCase}</p>
+        ${quote.budget ? `<p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Budget Preference:</strong> ${quote.budget}</p>` : ''}
+        <p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Quantity:</strong> ${quote.quantity || 1} Unit(s)</p>
+        ${quote.warranty ? `<p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Warranty:</strong> ${quote.warranty}</p>` : ''}
+        ${quote.delivery ? `<p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Fulfillment / Delivery:</strong> ${quote.delivery}</p>` : ''}
         ${compItems ? `<ul style="margin: 10px 0 0 0; padding-left: 20px; font-size: 13px; color: #475569;">${compItems}</ul>` : ''}
+      </div>
+
+      <div style="background: #eef2ff; border-left: 4px solid #4f46e5; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px;">
+        <p style="margin: 0; font-size: 13px; color: #312e81; line-height: 1.5;">
+          <strong>Expected Next Step:</strong> IT Kingdom hardware engineers will review your configuration, check wholesale distributor stock, and prepare an official quotation with warranty details.
+        </p>
       </div>
 
       <div style="text-align: center; margin: 24px 0;">
@@ -361,40 +433,53 @@ export async function sendDesktopQuoteAlert(quote) {
         </a>
       </div>
 
-      <p style="font-size: 13px; color: #475569; text-align: center;">
-        Our team will contact you shortly. Call or WhatsApp: +91 9620969619.
-      </p>
+      <div style="border-top: 1px solid #e2e8f0; padding-top: 16px; font-size: 12px; color: #64748b; text-align: center;">
+        <p style="margin: 0 0 4px 0;"><strong>IT Kingdom Bengaluru</strong> — No. 43, Ground Floor, 1st Cross, Sampige Road, Malleshwaram, Bengaluru 560003</p>
+        <p style="margin: 0;">Direct Phone & WhatsApp: +91 9620969619 | Email: itkingdom.support.in@gmail.com</p>
+      </div>
     </div>
   `;
 
-  const customerText = `IT Kingdom Bengaluru - Custom PC Quote ${quote.quoteId}\n\nHello ${quote.customerName},\nYour request has been received. Our team will contact you shortly.\n\nQuote Reference: ${quote.quoteId}\nUse Case: ${quote.useCase}\nQuantity: ${quote.quantity || 1}\n\nTrack: ${trackUrl}\nWhatsApp: +91 9620969619`;
+  const customerText = `IT Kingdom Bengaluru - ${categoryTitle} Quote ${quote.quoteId}\n\nHello ${quote.customerName},\nThank you for choosing IT Kingdom Bengaluru. We have received your desktop quotation request.\n\nQuote Reference: ${quote.quoteId}\nCategory: ${categoryTitle}\nUse Case: ${quote.useCase}\nQuantity: ${quote.quantity || 1}\n\nTrack: ${trackUrl}\nWhatsApp: +91 9620969619\nEmail: itkingdom.support.in@gmail.com`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h3 style="color: #0059bb; margin-top: 0;">New Custom Desktop Quote Request: ${quote.quoteId}</h3>
+      <h3 style="color: #0059bb; margin-top: 0;">New ${categoryTitle} Desktop Quote: ${quote.quoteId}</h3>
+      <p><strong>Reference Number:</strong> ${quote.quoteId}</p>
+      <p><strong>Category:</strong> ${categoryTitle} (<code>${quote.category || 'office-business'}</code>)</p>
       <p><strong>Customer:</strong> ${quote.customerName} (<a href="tel:${cleanPhone}">Call ${quote.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Email:</strong> ${quote.email || 'None'}</p>
       <p><strong>Company:</strong> ${quote.companyName || 'Individual'}</p>
       <p><strong>Location:</strong> ${quote.location || 'Bengaluru'}</p>
       <p><strong>GSTIN:</strong> ${quote.gstin || 'None'}</p>
       <p><strong>Use Case:</strong> ${quote.useCase}</p>
-      <p><strong>Quantity:</strong> ${quote.quantity || 1}</p>
+      <p><strong>Budget Preference:</strong> ${quote.budget || 'Flexible / Recommend'}</p>
+      <p><strong>Quantity:</strong> ${quote.quantity || 1} Unit(s)</p>
+      <p><strong>Warranty:</strong> ${quote.warranty || 'Standard'}</p>
+      <p><strong>Fulfillment / Delivery:</strong> ${quote.delivery || 'Standard'}</p>
       <p><strong>Special Requirements:</strong> ${quote.specialRequirements || 'None'}</p>
+      <h4>Specifications:</h4>
       <ul>${compItems || '<li>Recommendation requested.</li>'}</ul>
-      <p><a href="${adminUrl}" style="background: #0059bb; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Open in Admin</a></p>
+      <p style="margin-top: 20px;"><a href="${adminUrl}" style="background: #0059bb; color: #fff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;">View Full Request in Admin Dashboard</a></p>
     </div>
   `;
 
-  const ownerText = `New PC Quote ${quote.quoteId}\nCustomer: ${quote.customerName} (${quote.phone})\nUse Case: ${quote.useCase}\nAdmin: ${adminUrl}`;
+  const ownerText = `New ${categoryTitle} Desktop Quote — ${quote.quoteId}\nCustomer: ${quote.customerName} (${quote.phone})\nCategory: ${categoryTitle}\nUse Case: ${quote.useCase}\nAdmin: ${adminUrl}`;
 
+  let customerResult = 'not_provided';
   if (quote.email) {
-    sendEmail({
-      to: quote.email,
-      subject: subjectCustomer,
-      html: customerHtml,
-      text: customerText,
-      template: 'QUOTE_CUSTOMER',
-    }).catch(() => {});
+    try {
+      const sent = await sendEmail({
+        to: quote.email,
+        subject: subjectCustomer,
+        html: customerHtml,
+        text: customerText,
+        template: 'QUOTE_CUSTOMER',
+      });
+      customerResult = sent?.success ? 'sent' : 'failed';
+    } catch {
+      customerResult = 'failed';
+    }
   } else {
     mutationService.logAudit({
       actorEmail: SENDER_EMAIL,
@@ -405,14 +490,25 @@ export async function sendDesktopQuoteAlert(quote) {
     }).catch(() => {});
   }
 
-  sendEmail({
-    to: getShopNotifyEmails(),
-    subject: subjectOwner,
-    html: ownerHtml,
-    text: ownerText,
-    replyTo: quote.email || undefined,
-    template: 'QUOTE_OWNER',
-  }).catch(() => {});
+  let adminResult = 'sent';
+  try {
+    const adminSent = await sendEmail({
+      to: getShopNotifyEmails(),
+      subject: subjectOwner,
+      html: ownerHtml,
+      text: ownerText,
+      replyTo: quote.email || undefined,
+      template: 'QUOTE_OWNER',
+    });
+    adminResult = adminSent?.success ? 'sent' : 'failed';
+  } catch {
+    adminResult = 'failed';
+  }
+
+  return {
+    adminStatus: adminResult,
+    customerStatus: customerResult,
+  };
 }
 
 /**
@@ -491,40 +587,45 @@ export async function sendDesktopQuoteStatusChangeEmail(quote, oldStatus, newSta
  */
 export async function sendLeadAlert(lead) {
   const token = lead.tokenId || lead._id;
-  const subjectCustomer = `[IT Kingdom] We Received Your Inquiry`;
-  const subjectOwner = `📩 [New Lead] ${lead.name} - ${lead.serviceCategory || 'General Inquiry'}`;
+  const isShopEnquiry = lead.source === 'shop_enquiry' || lead.source === 'product';
+  const subjectCustomer = isShopEnquiry
+    ? `We've received your hardware enquiry — IT Kingdom Bengaluru`
+    : `[IT Kingdom] We Received Your Inquiry`;
+  const subjectOwner = isShopEnquiry
+    ? `New Hardware Enquiry: ${lead.name} — ${lead.serviceCategory || 'Product Quote'}`
+    : `📩 [New Lead] ${lead.name} - ${lead.serviceCategory || 'General Inquiry'}`;
   const cleanPhone = String(lead.phone || '').replace(/\D/g, '').slice(-10);
 
   const customerHtml = `
     <div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 600px; margin: 0 auto;">
-      <h3 style="color: #0059bb; margin-top: 0;">Thank You for Contacting IT Kingdom Bengaluru</h3>
+      <h3 style="color: #0059bb; margin-top: 0;">${isShopEnquiry ? 'Thank You for Your Hardware Enquiry' : 'Thank You for Contacting IT Kingdom Bengaluru'}</h3>
       <p>Hello <strong>${lead.name}</strong>,</p>
       <p>We have received your enquiry regarding <strong>${lead.serviceCategory || 'Hardware Services'}</strong>.</p>
       ${token ? `<p>Your reference token is: <strong>${token}</strong></p>` : ''}
-      <p>Our team will contact you shortly to assist with your requirements.</p>
+      <p>${isShopEnquiry ? 'Our enterprise sales desk will provide an itemized proposal with GST invoicing within business hours.' : 'Our team will contact you shortly to assist with your requirements.'}</p>
       <p style="margin-top: 20px; font-size: 13px; color: #64748b;">
         IT Kingdom · Kengeri, Bengaluru 560060 · Call / WhatsApp: +91 9620969619
       </p>
     </div>
   `;
 
-  const customerText = `Thank you for contacting IT Kingdom Bengaluru.\n\nHello ${lead.name},\nWe have received your enquiry regarding ${lead.serviceCategory || 'Hardware Services'}.\nOur team will contact you shortly.\n\nPhone/WhatsApp: +91 9620969619`;
+  const customerText = `Thank you for contacting IT Kingdom Bengaluru.\n\nHello ${lead.name},\nWe have received your enquiry regarding ${lead.serviceCategory || 'Hardware Services'}.\nOur team will contact you shortly with quotation details.\n\nPhone/WhatsApp: +91 9620969619`;
 
   const ownerHtml = `
     <div style="font-family: sans-serif; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <h3 style="color: #0059bb; margin-top: 0;">New Customer Lead / Inquiry</h3>
+      <h3 style="color: #0059bb; margin-top: 0;">${isShopEnquiry ? '🛒 New Hardware Enquiry' : 'New Customer Lead / Inquiry'}</h3>
       ${token ? `<p><strong>Token:</strong> <code>${token}</code></p>` : ''}
       <p><strong>Name:</strong> ${lead.name} (<a href="tel:${cleanPhone}">Call ${lead.phone}</a> | <a href="https://wa.me/91${cleanPhone}">WhatsApp</a>)</p>
       <p><strong>Email:</strong> ${lead.email || 'None'}</p>
       <p><strong>Category:</strong> ${lead.serviceCategory || 'General'}</p>
       <p><strong>Source:</strong> ${lead.source || 'website'}</p>
-      <p><strong>Message:</strong></p>
+      <p><strong>Message / Items:</strong></p>
       <blockquote style="background: #f8fafc; padding: 12px; border-left: 4px solid #0059bb;">${lead.message}</blockquote>
       <p><a href="${SITE_URL}/admin?tab=leads">Open in Admin Leads Workbench</a></p>
     </div>
   `;
 
-  const ownerText = `New Lead: ${lead.name} (${lead.phone})\nCategory: ${lead.serviceCategory}\nMessage: ${lead.message}\nAdmin: ${SITE_URL}/admin`;
+  const ownerText = `${isShopEnquiry ? 'New Hardware Enquiry' : 'New Lead'}: ${lead.name} (${lead.phone})\nCategory: ${lead.serviceCategory}\nMessage: ${lead.message}\nAdmin: ${SITE_URL}/admin`;
 
   if (lead.email) {
     sendEmail({
@@ -552,6 +653,179 @@ export async function sendLeadAlert(lead) {
     replyTo: lead.email || undefined,
     template: 'LEAD_OWNER',
   }).catch(() => {});
+}
+
+/**
+ * 6. B2B Corporate Consultation Dual Dispatch
+ */
+export async function sendB2BLeadAlert({
+  lead,
+  companyName,
+  contactName,
+  email,
+  phone,
+  requirementType,
+  projectDetails,
+}) {
+  const token = lead?.tokenId || lead?._id || `LEAD-B2B-${Date.now()}`;
+  const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+  const corporateUrl = `${SITE_URL}/corporate`;
+  const adminUrl = `${SITE_URL}/admin?tab=leads`;
+  const waCustomerUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(
+    `Hello ${contactName}, thank you for reaching out to IT Kingdom regarding ${requirementType} for ${companyName}.`
+  )}`;
+
+  // Email 1: Customer Confirmation (From itkingdom.support.in@gmail.com)
+  const subjectCustomer = `We've received your B2B enquiry — IT Kingdom Bengaluru`;
+  const customerHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e1da; border-radius: 14px; overflow: hidden;">
+      <div style="background: #1A2B3C; padding: 24px 28px; text-align: left; border-bottom: 3px solid #C49A4A;">
+        <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-family: Georgia, 'Playfair Display', serif; font-weight: 700;">
+          IT Kingdom <span style="color: #C49A4A;">Corporate</span>
+        </h1>
+        <p style="margin: 4px 0 0 0; color: #E5E1DA; font-size: 13px;">
+          Enterprise Hardware Procurement, AMC &amp; IT Lifecycle Solutions
+        </p>
+      </div>
+
+      <div style="padding: 28px;">
+        <p style="font-size: 16px; color: #11181E; font-family: Georgia, 'Playfair Display', serif; margin-top: 0;">
+          Dear <strong>${contactName}</strong>,
+        </p>
+
+        <p style="font-size: 14px; color: #3D4F5F; line-height: 1.6;">
+          Thank you for reaching out to IT Kingdom. We have received your enquiry regarding <strong>${requirementType}</strong> for <strong>${companyName}</strong>.
+        </p>
+
+        <div style="background: #FAF8F5; border-left: 4px solid #C49A4A; padding: 14px 18px; border-radius: 6px; margin: 20px 0;">
+          <p style="margin: 0; font-size: 13px; color: #1A2B3C; line-height: 1.5;">
+            <strong>Next Steps:</strong> Our enterprise team is actively reviewing your requirements and will provide an itemized proposal within <strong>4 business hours</strong>.
+          </p>
+        </div>
+
+        <h4 style="margin: 20px 0 10px 0; color: #1A2B3C; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">
+          Summary of Your Enquiry
+        </h4>
+
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #3D4F5F; margin-bottom: 24px; background: #ffffff; border: 1px solid #E5E1DA; border-radius: 8px;">
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 10px 14px; font-weight: 600; width: 35%; color: #1A2B3C; background: #FAF8F5;">Company Name:</td>
+            <td style="padding: 10px 14px;">${companyName}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 10px 14px; font-weight: 600; color: #1A2B3C; background: #FAF8F5;">Contact Person:</td>
+            <td style="padding: 10px 14px;">${contactName}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 10px 14px; font-weight: 600; color: #1A2B3C; background: #FAF8F5;">Requirement:</td>
+            <td style="padding: 10px 14px; font-weight: 600; color: #C49A4A;">${requirementType}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; color: #1A2B3C; background: #FAF8F5; vertical-align: top;">Project Details:</td>
+            <td style="padding: 10px 14px; white-space: pre-wrap;">${projectDetails}</td>
+          </tr>
+        </table>
+
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${corporateUrl}" style="background: #C49A4A; color: #1A2B3C; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; border: 1px solid #B38938;">
+            Browse Corporate Solutions &rarr;
+          </a>
+        </div>
+
+        <div style="border-top: 1px solid #E5E1DA; padding-top: 20px; font-size: 12px; color: #6B7A88; text-align: center; line-height: 1.5;">
+          <p style="margin: 0 0 4px 0;"><strong>IT Kingdom Bengaluru</strong> — Enterprise IT Sales, Diagnostics &amp; AMC</p>
+          <p style="margin: 0 0 4px 0;">Hoysala Circle, Kengeri, Bengaluru 560060</p>
+          <p style="margin: 0;">Phone: +91 9620969619 | Email: itkingdom.support.in@gmail.com</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const customerText = `IT Kingdom Bengaluru — B2B Consultation Enquiry\n\nDear ${contactName},\nThank you for reaching out to IT Kingdom. We have received your enquiry regarding ${requirementType} for ${companyName}.\n\nOur enterprise team will provide an itemized proposal within 4 business hours.\n\nSummary:\n- Company: ${companyName}\n- Contact: ${contactName}\n- Requirement: ${requirementType}\n- Details: ${projectDetails}\n\nPhone: +91 9620969619\nVisit: ${corporateUrl}`;
+
+  // Email 2: Internal Notification (To itkingdom.support.in@gmail.com)
+  const subjectOwner = `🚨 NEW B2B LEAD: ${companyName} — ${requirementType}`;
+  const ownerHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e1da; border-radius: 12px; overflow: hidden;">
+      <div style="background: #1A2B3C; padding: 16px 20px; border-left: 6px solid #C49A4A;">
+        <span style="display: inline-block; background: #C49A4A; color: #1A2B3C; font-weight: 800; font-size: 11px; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+          NEW B2B ENQUIRY
+        </span>
+        <h2 style="margin: 8px 0 0 0; color: #ffffff; font-size: 18px;">
+          ${companyName} &mdash; ${requirementType}
+        </h2>
+      </div>
+
+      <div style="padding: 20px;">
+        <div style="margin-bottom: 20px;">
+          <a href="mailto:${email}?subject=Re:%20IT%20Kingdom%20B2B%20Enquiry%20-%20${encodeURIComponent(companyName)}" style="background: #1A2B3C; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px; display: inline-block; margin-right: 8px;">
+            ✉️ Reply to Customer
+          </a>
+          <a href="${waCustomerUrl}" style="background: #25D366; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-block;">
+            💬 WhatsApp Customer
+          </a>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #3D4F5F; margin-bottom: 20px; border: 1px solid #E5E1DA;">
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 8px 12px; font-weight: 600; width: 35%; background: #FAF8F5;">Company Name:</td>
+            <td style="padding: 8px 12px; font-weight: bold; color: #11181E;">${companyName}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 8px 12px; font-weight: 600; background: #FAF8F5;">Contact Person:</td>
+            <td style="padding: 8px 12px;">${contactName}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 8px 12px; font-weight: 600; background: #FAF8F5;">Phone:</td>
+            <td style="padding: 8px 12px;"><a href="tel:${cleanPhone}" style="color: #0059bb; font-weight: bold;">${phone}</a></td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 8px 12px; font-weight: 600; background: #FAF8F5;">Email:</td>
+            <td style="padding: 8px 12px;"><a href="mailto:${email}" style="color: #0059bb;">${email}</a></td>
+          </tr>
+          <tr style="border-bottom: 1px solid #E5E1DA;">
+            <td style="padding: 8px 12px; font-weight: 600; background: #FAF8F5;">Requirement Type:</td>
+            <td style="padding: 8px 12px; font-weight: bold; color: #C49A4A;">${requirementType}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px; font-weight: 600; background: #FAF8F5; vertical-align: top;">Project Details:</td>
+            <td style="padding: 8px 12px; white-space: pre-wrap;">${projectDetails}</td>
+          </tr>
+        </table>
+
+        <div style="margin-top: 20px; text-align: left;">
+          <a href="${adminUrl}" style="color: #1A2B3C; font-weight: bold; font-size: 13px; text-decoration: underline;">
+            View Lead in Admin Dashboard &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const ownerText = `🚨 NEW B2B LEAD: ${companyName}\nRequirement: ${requirementType}\nContact: ${contactName} (${phone})\nEmail: ${email}\nDetails:\n${projectDetails}\n\nAdmin: ${adminUrl}`;
+
+  // Dispatch customer confirmation email
+  if (email) {
+    sendEmail({
+      to: email,
+      subject: subjectCustomer,
+      html: customerHtml,
+      text: customerText,
+      template: 'B2B_CUSTOMER_CONFIRMATION',
+    }).catch((err) => console.warn('⚠️ [B2B Email] Customer send warning:', err.message));
+  }
+
+  // Dispatch admin notification email
+  sendEmail({
+    to: getShopNotifyEmails(),
+    subject: subjectOwner,
+    html: ownerHtml,
+    text: ownerText,
+    replyTo: email || undefined,
+    template: 'B2B_ADMIN_ALERT',
+  }).catch((err) => console.warn('⚠️ [B2B Email] Admin alert warning:', err.message));
+
+  return { customerSent: Boolean(email), adminSent: true };
 }
 
 /**

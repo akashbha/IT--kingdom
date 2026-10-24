@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ProductItem } from '../../types';
 import { Badge } from '../ui/badge';
@@ -6,8 +6,9 @@ import { Button } from '../ui/button';
 import { Icon } from '../ui/Icon';
 import { Icon3D } from '../icons3d';
 import { cn } from '../../lib/utils';
-import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send, ArrowRight } from 'lucide-react';
+import { MessageSquare, ShieldCheck, MapPin, ExternalLink, Send, ArrowRight, ShoppingCart, MessageCircle } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { useCart } from '../../context/CartContext';
 import { isShopConfigured, buildShopUrl, trackShopClick } from '../../config/shopLinks';
 import { getWhatsAppFallbackUrl } from '../../services/sheetService';
 import { getGoogleMapsUrl } from '../../lib/content';
@@ -15,7 +16,8 @@ import { matchProductCategory } from '../../lib/productUtils';
 
 export interface ProductCardProps {
   product: ProductItem;
-  onOpenEnquiry: (product: ProductItem) => void;
+  onOpenEnquiry?: (product: ProductItem) => void;
+  onAddToCart?: (product: ProductItem) => void;
   showGstBreakdown?: boolean;
   className?: string;
 }
@@ -23,9 +25,12 @@ export interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onOpenEnquiry,
+  onAddToCart,
   className,
 }) => {
   const { settings } = useSettings();
+  const { addItem, openCart } = useCart();
+  const [imgError, setImgError] = useState(false);
 
   const isAssembledDesktop =
     product.category === 'Assembled Desktop' ||
@@ -39,6 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     (/refurb|refurbished/i.test(`${product.category || ''} ${product.condition || ''}`) ||
       (/laptop|monitor|ultrabook/i.test(`${product.category || ''} ${product.name || ''}`) &&
         Boolean(product.condition && product.condition.includes('Refurbished'))));
+
   const shopAvailable = isShopConfigured();
   const externalShopUrl = buildShopUrl(
     `/products?search=${encodeURIComponent(product.name)}`,
@@ -72,11 +78,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Product Visual Area */}
-        <div className="h-32 mb-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl overflow-hidden flex items-center justify-center p-3 relative group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20 transition-colors">
-          {product.image ? (
+        <div className="h-36 mb-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl overflow-hidden flex items-center justify-center p-3 relative group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20 transition-colors">
+          {product.image && !imgError ? (
             <img
               src={product.image}
               alt={product.name}
+              onError={() => setImgError(true)}
               className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
             />
@@ -130,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80 mb-3">
           <div className="flex items-center gap-1 shrink-0">
             <ShieldCheck className="size-3 text-[#0059bb] dark:text-blue-400 shrink-0" />
-            <span className="truncate">{product.warranty || 'Shop Warranty'}</span>
+            <span className="truncate">{product.warranty || 'Warranty Included'}</span>
           </div>
 
           <a
@@ -145,65 +152,122 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </a>
         </div>
 
-        {/* Quote notice */}
+        {/* Price / Quote notice */}
         <div className="mb-4">
-          <div className="flex items-center gap-2">
-            <span className="font-headline font-semibold text-sm text-[#0059bb] dark:text-blue-400">
-              Contact us for a quote
-            </span>
-          </div>
+          {product.price ? (
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono font-bold text-2xl text-slate-900 dark:text-white tracking-tight">
+                ₹{Number(product.price).toLocaleString('en-IN')}
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="font-headline font-semibold text-sm text-[#0059bb] dark:text-blue-400">
+                Contact us for a quote
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Card Action Buttons */}
       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onOpenEnquiry(product)}
-          leftIcon={<MessageSquare className="size-3.5" />}
-          className="text-xs font-semibold py-2 px-2"
-        >
-          Request Quote
-        </Button>
-        {isAssembledDesktop ? (
-          <Link
-            to={`/assembled-desktop-quote?category=${encodeURIComponent(product.category || 'Assembled Desktop')}&model=${encodeURIComponent(product.name)}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
-          >
-            <span>Configure Rig</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        ) : isRefurbishedSystem && shopAvailable ? (
-          <a
-            href={externalShopUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackShopClick(product.category || 'Refurbished')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#0059bb] hover:bg-[#004799] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
-          >
-            <span>View Store</span>
-            <ExternalLink className="size-3.5" />
-          </a>
-        ) : settings.whatsapp ? (
-          <a
-            href={whatsAppInquiryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#25D366] hover:bg-emerald-600 text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
-          >
-            <span>WhatsApp</span>
-            <Send className="size-3.5" />
-          </a>
+        {product.price ? (
+          <>
+            {/* Action 1: Add to Cart (Brass) */}
+            <Button
+              size="sm"
+              onClick={() => {
+                if (onAddToCart) {
+                  onAddToCart(product);
+                } else {
+                  addItem({
+                    productId: product.id || String(product.name),
+                    productName: product.name,
+                    productImage: product.image || (product as any).imageUrl || '',
+                    categorySlug: product.category ? product.category.toLowerCase() : 'hardware',
+                    categoryName: product.category || 'Hardware',
+                    variantSku: product.id || 'SKU',
+                    variantName: product.name,
+                    selectedOptions: {},
+                    unitPrice: Number(product.price) || 0,
+                    mrp: Number(product.price) || 0,
+                    maxStock: 10,
+                    warranty: product.warranty,
+                  });
+                  openCart();
+                }
+              }}
+              leftIcon={<ShoppingCart className="size-3.5" />}
+              className="text-xs font-semibold py-2 px-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white transition-all shadow-xs active:scale-95 cursor-pointer"
+            >
+              Add to Cart
+            </Button>
+
+            {/* Action 2: Buy on WhatsApp (Outline) */}
+            <a
+              href={`https://wa.me/${(settings.whatsapp || '919620969619').replace(/\D/g, '')}?text=${encodeURIComponent(
+                `Hello IT Kingdom, I want to buy: ${product.name} (Price: ₹${Number(product.price).toLocaleString('en-IN')}, ID: ${product.id || 'N/A'}).`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors shadow-2xs active:scale-95 cursor-pointer"
+            >
+              <MessageCircle className="size-3.5 text-emerald-500 shrink-0" />
+              <span className="truncate">Buy on WhatsApp</span>
+            </a>
+          </>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onOpenEnquiry(product)}
-            className="text-xs font-semibold py-2 px-2"
-          >
-            Enquire
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onOpenEnquiry && onOpenEnquiry(product)}
+              leftIcon={<MessageSquare className="size-3.5" />}
+              className="text-xs font-semibold py-2 px-2"
+            >
+              Request Quote
+            </Button>
+            {isAssembledDesktop ? (
+              <Link
+                to={`/assembled-desktop-quote?category=${encodeURIComponent(product.category || 'Assembled Desktop')}&model=${encodeURIComponent(product.name)}`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#cd4811] hover:bg-[#b03d0d] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
+              >
+                <span>Configure Rig</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            ) : isRefurbishedSystem && shopAvailable ? (
+              <a
+                href={externalShopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackShopClick(product.category || 'Refurbished')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#0059bb] hover:bg-[#004799] text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
+              >
+                <span>View Store</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+            ) : settings.whatsapp ? (
+              <a
+                href={whatsAppInquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold py-2 px-2 bg-[#25D366] hover:bg-emerald-600 text-white transition-colors shadow-xs active:scale-95 cursor-pointer"
+              >
+                <span>WhatsApp</span>
+                <Send className="size-3.5" />
+              </a>
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => onOpenEnquiry && onOpenEnquiry(product)}
+                className="text-xs font-semibold py-2 px-2"
+              >
+                Enquire
+              </Button>
+            )}
+          </>
         )}
       </div>
     </div>

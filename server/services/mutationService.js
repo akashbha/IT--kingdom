@@ -244,6 +244,272 @@ class MutationService {
   }
 
   /**
+   * BenchJobs CRUD
+   */
+  async saveBenchJob(data) {
+    const token = data.Token || data.token || data.tokenId;
+    if (!token) throw new Error('Token is required for BenchJob');
+    const existing = memoryStore.benchJobs.get(token) || {};
+    const saved = {
+      ...existing,
+      ...data,
+      token,
+      tokenId: token,
+      Token: token,
+      dateIn: data.DateIn || data.dateIn || existing.dateIn || new Date().toISOString(),
+      technician: data.Technician || data.technician || existing.technician || 'Unassigned',
+      device: data.Device || data.device || existing.device || '',
+      issue: data.Issue || data.issue || existing.issue || '',
+      status: data.Status || data.status || existing.status || 'Pending',
+      dateOut: data.DateOut || data.dateOut || existing.dateOut || '',
+      updatedAt: new Date().toISOString(),
+    };
+    memoryStore.benchJobs.set(token, saved);
+    upsertRow('BenchJobs', token, saved).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for benchjob ${token}:`, err.message)
+    );
+    return saved;
+  }
+
+  async updateBenchJob(token, updates, updatedBy = 'Admin') {
+    const cleanToken = String(token).trim();
+    let job = memoryStore.benchJobs.get(cleanToken);
+    if (!job) {
+      for (const [k, v] of memoryStore.benchJobs.entries()) {
+        if (k.toUpperCase() === cleanToken.toUpperCase()) {
+          job = v;
+          break;
+        }
+      }
+    }
+    if (!job) {
+      const booking = memoryStore.bookings.get(cleanToken);
+      job = {
+        token: cleanToken,
+        tokenId: cleanToken,
+        Token: cleanToken,
+        dateIn: booking?.createdAt || new Date().toISOString(),
+        technician: 'Unassigned',
+        device: booking ? `${booking.deviceType || ''} ${booking.brandModel || ''}`.trim() : '',
+        issue: booking?.issueDescription || booking?.symptoms || '',
+        status: 'Pending',
+        dateOut: '',
+      };
+    }
+    const oldStatus = job.status;
+    const updated = {
+      ...job,
+      ...updates,
+      token: cleanToken,
+      status: updates.status || updates.Status || job.status,
+      technician: updates.technician || updates.Technician || job.technician,
+      dateOut: updates.dateOut || updates.DateOut || (updates.status === 'Ready' || updates.status === 'Completed' ? new Date().toISOString() : job.dateOut),
+      updatedAt: new Date().toISOString(),
+    };
+    memoryStore.benchJobs.set(cleanToken, updated);
+    upsertRow('BenchJobs', cleanToken, updated).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for benchjob ${cleanToken}:`, err.message)
+    );
+    this.logAudit({
+      actorEmail: updatedBy,
+      action: 'UPDATE_BENCH_JOB',
+      entityType: 'BenchJob',
+      entityId: cleanToken,
+      details: { oldStatus, newStatus: updated.status, technician: updated.technician },
+    }).catch(() => {});
+    return updated;
+  }
+
+  /**
+   * Blog CRUD
+   */
+  async saveBlog(data, actorEmail = 'Admin') {
+    const id = data.ID || data.id || `blog-${Date.now()}`;
+    const slug = data.Slug || data.slug || id;
+    const post = {
+      ID: id,
+      id,
+      Title: data.Title || data.title || '',
+      title: data.Title || data.title || '',
+      Slug: slug,
+      slug,
+      Category: data.Category || data.category || 'General',
+      category: data.Category || data.category || 'General',
+      Content: data.Content || data.content || data.body || '',
+      content: data.Content || data.content || data.body || '',
+      body: data.Content || data.content || data.body || '',
+      CoverImage: data.CoverImage || data.coverImage || data.image || '',
+      coverImage: data.CoverImage || data.coverImage || data.image || '',
+      image: data.CoverImage || data.coverImage || data.image || '',
+      Author: data.Author || data.author || 'IT Kingdom Desk',
+      author: data.Author || data.author || 'IT Kingdom Desk',
+      Published: data.Published || data.published || data.date || new Date().toISOString(),
+      published: data.Published || data.published || data.date || new Date().toISOString(),
+      date: data.Published || data.published || data.date || new Date().toLocaleDateString('en-IN'),
+      Status: data.Status || data.status || 'Published',
+      status: data.Status || data.status || 'Published',
+      isPublished: (data.Status || data.status) === 'Published',
+      updatedAt: new Date().toISOString(),
+    };
+    memoryStore.blog.set(id, post);
+    if (slug) memoryStore.blog.set(slug, post);
+    upsertRow('Blog', id, post).catch(() => {});
+    this.logAudit({
+      actorEmail,
+      action: 'SAVE_BLOG',
+      entityType: 'Blog',
+      entityId: id,
+      details: { title: post.title, slug: post.slug, status: post.status },
+    }).catch(() => {});
+    return post;
+  }
+
+  async deleteBlog(id, actorEmail = 'Admin') {
+    const post = memoryStore.blog.get(id);
+    if (post) {
+      post.status = 'Draft';
+      post.Status = 'Draft';
+      post.isPublished = false;
+      memoryStore.blog.delete(id);
+      if (post.slug) memoryStore.blog.delete(post.slug);
+      upsertRow('Blog', id, post).catch(() => {});
+      this.logAudit({
+        actorEmail,
+        action: 'DELETE_BLOG',
+        entityType: 'Blog',
+        entityId: id,
+      }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Product CRUD
+   */
+  async saveProduct(data, actorEmail = 'Admin') {
+    const id = data.ID || data.id || data.sku || data.code || `PROD-${Date.now()}`;
+    const product = {
+      ID: id,
+      id,
+      code: id,
+      sku: id,
+      Name: data.Name || data.name || data.title || '',
+      name: data.Name || data.name || data.title || '',
+      title: data.Name || data.name || data.title || '',
+      Category: data.Category || data.category || 'IT Accessories',
+      category: data.Category || data.category || 'IT Accessories',
+      Price: data.Price || data.price || '',
+      price: data.Price || data.price || '',
+      Condition: data.Condition || data.condition || 'New',
+      condition: data.Condition || data.condition || 'New',
+      Description: data.Description || data.description || '',
+      description: data.Description || data.description || '',
+      ImageURL: data.ImageURL || data.imageUrl || data.image || '',
+      imageUrl: data.ImageURL || data.imageUrl || data.image || '',
+      image: data.ImageURL || data.imageUrl || data.image || '',
+      StockStatus: data.StockStatus || data.stockStatus || (data.inStock !== false ? 'In Stock' : 'Out of Stock'),
+      stockStatus: data.StockStatus || data.stockStatus || (data.inStock !== false ? 'In Stock' : 'Out of Stock'),
+      inStock: (data.StockStatus || data.stockStatus) !== 'Out of Stock' && data.inStock !== false,
+      Warranty: data.Warranty || data.warranty || '1 Year',
+      warranty: data.Warranty || data.warranty || '1 Year',
+      updatedAt: new Date().toISOString(),
+    };
+    memoryStore.products.set(id, product);
+    upsertRow('Products', id, product).catch(() => {});
+    this.logAudit({
+      actorEmail,
+      action: 'SAVE_PRODUCT',
+      entityType: 'Product',
+      entityId: id,
+      details: { name: product.name, category: product.category, stockStatus: product.stockStatus },
+    }).catch(() => {});
+    return product;
+  }
+
+  async deleteProduct(id, actorEmail = 'Admin') {
+    const prod = memoryStore.products.get(id);
+    if (prod) {
+      prod.stockStatus = 'Out of Stock';
+      prod.StockStatus = 'Out of Stock';
+      prod.inStock = false;
+      memoryStore.products.delete(id);
+      upsertRow('Products', id, prod).catch(() => {});
+      this.logAudit({
+        actorEmail,
+        action: 'DELETE_PRODUCT',
+        entityType: 'Product',
+        entityId: id,
+      }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Service CRUD
+   */
+  async saveService(data, actorEmail = 'Admin') {
+    const id = data.ID || data.id || data.slug || `srv-${Date.now()}`;
+    const slug = data.Slug || data.slug || id;
+    const service = {
+      ID: id,
+      id,
+      Title: data.Title || data.title || data.name || '',
+      title: data.Title || data.title || data.name || '',
+      name: data.Title || data.title || data.name || '',
+      Slug: slug,
+      slug,
+      Category: data.Category || data.category || 'Laptop Repair',
+      category: data.Category || data.category || 'Laptop Repair',
+      Description: data.Description || data.description || data.short || '',
+      description: data.Description || data.description || data.short || '',
+      short: data.Description || data.description || data.short || '',
+      long: data.long || data.Description || data.description || '',
+      IconName: data.IconName || data.iconName || data.icon || 'laptop_chromebook',
+      iconName: data.IconName || data.iconName || data.icon || 'laptop_chromebook',
+      icon: data.IconName || data.iconName || data.icon || 'laptop_chromebook',
+      Features: data.Features || data.features || [],
+      features: data.Features || data.features || [],
+      Active: data.Active !== false && data.active !== false,
+      active: data.Active !== false && data.active !== false,
+      isPublished: data.Active !== false && data.active !== false,
+      updatedAt: new Date().toISOString(),
+    };
+    memoryStore.services.set(id, service);
+    if (slug) memoryStore.services.set(slug, service);
+    upsertRow('Services', id, service).catch(() => {});
+    this.logAudit({
+      actorEmail,
+      action: 'SAVE_SERVICE',
+      entityType: 'Service',
+      entityId: id,
+      details: { title: service.title, slug: service.slug, active: service.active },
+    }).catch(() => {});
+    return service;
+  }
+
+  async deleteService(id, actorEmail = 'Admin') {
+    const srv = memoryStore.services.get(id);
+    if (srv) {
+      srv.active = false;
+      srv.Active = false;
+      srv.isPublished = false;
+      memoryStore.services.delete(id);
+      if (srv.slug) memoryStore.services.delete(srv.slug);
+      upsertRow('Services', id, srv).catch(() => {});
+      this.logAudit({
+        actorEmail,
+        action: 'DELETE_SERVICE',
+        entityType: 'Service',
+        entityId: id,
+      }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * Append audit log entry
    */
   async logAudit(data) {

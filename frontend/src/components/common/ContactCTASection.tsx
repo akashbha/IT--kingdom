@@ -9,7 +9,7 @@ import { getGoogleMapsUrl } from '../../lib/content';
 
 export interface ContactCTASectionProps {
   onOpenBooking: (serviceName?: string) => void;
-  onNavigate: (screen: string) => void;
+  onNavigate?: (screen: string) => void;
 }
 
 export const ContactCTASection: React.FC<ContactCTASectionProps> = ({

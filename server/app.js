@@ -19,6 +19,7 @@ import syncRoutes from './routes/syncRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import catalogRoutes from './routes/catalogRoutes.js';
 import emailRoutes from './routes/emailRoutes.js';
+import productsRouter, { adminProductsRouter } from './routes/products.js';
 import { ensureTabs, loadAllFromSheetsToMemory } from './services/sheetService.js';
 import { getEmailDebugInfo } from './services/emailService.js';
 import { authenticateToken } from './middleware/auth.js';
@@ -149,16 +150,94 @@ apiApp.get('/api/health/debug', authenticateToken, async (req, res) => {
   });
 });
 
+import adminCmsRoutes from './routes/adminCmsRoutes.js';
+import benchJobsRoutes from './routes/benchJobsRoutes.js';
+import { trackBookingByToken } from './routes/bookingRoutes.js';
+import { catalogService } from './services/catalogService.js';
+import { settingsService } from './services/settingsService.js';
+
 // Mount Routes with targeted rate limiters
 apiApp.use('/api/admin/auth/login', loginLimiter);
 apiApp.use('/api/auth/login', loginLimiter);
 apiApp.use('/api/admin/auth', authRoutes);
 apiApp.use('/api/auth', authRoutes);
 
+// Admin CMS & Operations Routes (Protected by JWT)
+apiApp.use('/api/admin/products', adminProductsRouter);
+apiApp.use('/api/admin', adminCmsRoutes);
+apiApp.use('/api/admin/benchjobs', benchJobsRoutes);
+apiApp.use('/api/admin/bench-jobs', benchJobsRoutes);
+apiApp.use('/api/bench-jobs', benchJobsRoutes);
+apiApp.use('/api/benchjobs', benchJobsRoutes);
+
+// Public Routes (No Auth)
+// 1. GET /api/content -> Dynamic SiteSettings & content
+apiApp.get('/api/content', async (req, res) => {
+  const data = await settingsService.getSettings();
+  const s = data.settings || {};
+  res.json({
+    success: true,
+    heroH1: s.hero_h1 || s.heroTitle || "Bengaluru's Trusted Partner for IT Hardware & Repair",
+    subheadline: s.hero_sub || s.heroSubtitle || "Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.",
+    heroDescription: s.heroDescription || '',
+    trustBadges: [
+      s.trust_badge_1 || s.trustBadge1 || '4.9 Google Rating',
+      s.trust_badge_2 || s.trustBadge2 || 'Same-Day Service',
+      s.trust_badge_3 || s.trustBadge3 || '1-Year Warranty',
+      s.trust_badge_4 || s.trustBadge4 || 'GST Invoicing',
+    ],
+    phone: s.phone || '9620969619',
+    whatsapp: s.whatsapp || s.whatsappNumber || '919620969619',
+    address: s.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
+    googleMapsEmbedUrl: s.googleMapsUrl || 'https://maps.app.goo.gl/wJ53fGvQk3bZ9P547',
+    socialLinks: {
+      facebook: s.facebookUrl || '',
+      instagram: s.instagramUrl || '',
+      linkedin: s.linkedinUrl || '',
+      youtube: s.youtubeUrl || '',
+      twitter: s.twitterUrl || '',
+    },
+    settings: s,
+    revision: data.revision,
+    updatedAt: data.updatedAt,
+  });
+});
+
+// 2. GET /api/services, /api/products, /api/blog -> Active catalog
+apiApp.get('/api/services', (req, res) => {
+  const services = catalogService.getPublicServices();
+  res.json({ success: true, services });
+});
+
+apiApp.use('/api/products', productsRouter);
+
+apiApp.get('/api/blog', (req, res) => {
+  let posts = catalogService.getPublicPosts();
+  const limit = Number(req.query.limit);
+  if (limit && limit > 0) {
+    posts = posts.slice(0, limit);
+  }
+  res.json({ success: true, posts, blog: posts });
+});
+
+// 3. POST /api/book & /api/bookings -> Repair Bookings
+apiApp.use('/api/book', publicFormLimiter, bookingRoutes);
 apiApp.use('/api/bookings', publicFormLimiter, bookingRoutes);
-apiApp.use('/api/admin', bookingRoutes);
-apiApp.use('/api/desktop-quotes', publicFormLimiter, quoteRoutes);
+
+// 4. GET /api/track/:token -> Public Timeline Tracker (Zero PII, Zero prices)
+apiApp.get('/api/track/:tokenId', trackBookingByToken);
+apiApp.get('/api/track', (req, res) => {
+  res.status(400).json({ success: false, error: 'Token is required' });
+});
+
+// 5. POST /api/leads -> B2B & Contact leads
 apiApp.use('/api/leads', publicFormLimiter, leadRoutes);
+apiApp.use('/api/b2b-lead', publicFormLimiter, leadRoutes);
+
+// 6. POST /api/quote & /api/desktop-quotes -> Custom PC build requirements
+apiApp.use('/api/quote', publicFormLimiter, quoteRoutes);
+apiApp.use('/api/desktop-quotes', publicFormLimiter, quoteRoutes);
+
 apiApp.use('/api/notifications', notificationRoutes);
 apiApp.use('/api/admin/metrics', metricsRoutes);
 apiApp.use('/api/settings', settingsRoutes);
@@ -166,6 +245,17 @@ apiApp.use('/api/admin/sync', syncRoutes);
 apiApp.use('/api/sync', syncRoutes);
 apiApp.use('/api/admin/email', emailRoutes);
 apiApp.use('/api/public', publicRoutes);
+apiApp.get('/api/accessories', async (req, res) => {
+  const { catalogService } = await import('./services/catalogService.js');
+  const categoryFilter = req.query.category;
+  let items = catalogService.getPublicAccessories();
+  if (categoryFilter && categoryFilter.toLowerCase() !== 'all') {
+    items = items.filter(
+      (item) => item.category?.toLowerCase() === categoryFilter.toLowerCase()
+    );
+  }
+  res.json({ success: true, data: items });
+});
 apiApp.use('/api/admin/catalog', catalogRoutes);
 apiApp.use('/api/catalog', catalogRoutes);
 

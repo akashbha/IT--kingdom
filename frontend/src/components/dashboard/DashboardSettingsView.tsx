@@ -128,7 +128,7 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
     // 2. Website Hero & Branding
     {
       name: 'heroTitle',
-      label: 'Homepage Hero Main Headline',
+      label: 'Homepage Hero Main Headline (H1)',
       icon: Sparkles,
       placeholder: 'e.g. Laptop Repairs, Laptop Spares & Enterprise Hardware',
       helper: 'Primary H1 headline rendered at the top of the homepage hero section.',
@@ -136,10 +136,10 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
     },
     {
       name: 'heroSubtitle',
-      label: 'Homepage Hero Subtitle',
+      label: 'Homepage Hero Subtitle / Subheadline',
       icon: Tag,
       placeholder: 'e.g. Handled by Bengaluru’s Trusted IT Partner',
-      helper: 'Subtitle pill badge above or below the main hero title.',
+      helper: 'Subheadline pill badge above or below the main hero title.',
       category: 'hero',
     },
     {
@@ -150,6 +150,38 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
       helper: 'Paragraph text describing IT Kingdom services on the homepage.',
       category: 'hero',
       multiline: true,
+    },
+    {
+      name: 'trustBadge1',
+      label: 'Trust Badge 1',
+      icon: Shield,
+      placeholder: 'e.g. Chip-Level Lab Warranty',
+      helper: 'Primary trust badge pill displayed under hero headline.',
+      category: 'hero',
+    },
+    {
+      name: 'trustBadge2',
+      label: 'Trust Badge 2',
+      icon: Shield,
+      placeholder: 'e.g. Same-Day Dispatch',
+      helper: 'Second trust badge pill displayed under hero headline.',
+      category: 'hero',
+    },
+    {
+      name: 'trustBadge3',
+      label: 'Trust Badge 3',
+      icon: Shield,
+      placeholder: 'e.g. 100% Genuine Spares',
+      helper: 'Third trust badge pill displayed under hero headline.',
+      category: 'hero',
+    },
+    {
+      name: 'trustBadge4',
+      label: 'Trust Badge 4',
+      icon: Shield,
+      placeholder: 'e.g. 4.9★ Google Verified',
+      helper: 'Fourth trust badge pill displayed under hero headline.',
+      category: 'hero',
     },
     {
       name: 'heroCtaText',
@@ -236,6 +268,15 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
       placeholder: 'e.g. https://www.google.com/maps/place/...',
       helper: 'Destination when visitors click HQ address in header or footer.',
       category: 'social_seo',
+    },
+    {
+      name: 'googleMapsEmbedUrl',
+      label: 'Google Maps Embed URL',
+      icon: MapPin,
+      placeholder: 'e.g. https://www.google.com/maps/embed?...',
+      helper: 'Google Maps embed iframe source for public location widget.',
+      category: 'social_seo',
+      multiline: true,
     },
 
     // 4. Social Media Links

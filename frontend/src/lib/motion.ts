@@ -1,36 +1,45 @@
 /**
- * Motion Primitives Design System Tokens & Configurations
- * Optimized for IT Kingdom: responsive, accessible (prefers-reduced-motion), and GPU-accelerated.
+ * IT Kingdom Classic Professional Motion System
+ *
+ * Implements:
+ * - Deliberate, calm transitions slowed by 30–40%
+ * - Custom cubic-bezier easing: [0.25, 0.1, 0.25, 1]
+ * - Fade-and-rise (16–24px rise) replacing bouncy springs
+ * - Stagger hierarchy (Hero: 0.15s, Cards: 0.1s)
+ * - Full prefers-reduced-motion accessibility (opacity-only fallback)
  */
 
-export const TRANSITION_EASE = [0.22, 1, 0.36, 1] as const;
+export const CLASSIC_EASE = [0.25, 0.1, 0.25, 1] as const;
+export const TRANSITION_EASE = CLASSIC_EASE;
 
 export const MOTION_DURATIONS = {
-  instant: 0.15,
-  fast: 0.2,
-  normal: 0.35,
-  reveal: 0.45,
-  slow: 0.6,
+  instant: 0.2,
+  fast: 0.35,
+  normal: 0.55,
+  reveal: 0.7,
+  slow: 0.85,
 } as const;
 
-export const SPRING_PRESETS = {
-  snappy: { type: 'spring', damping: 20, stiffness: 300 },
-  smooth: { type: 'spring', damping: 28, stiffness: 220 },
-  bouncy: { type: 'spring', damping: 14, stiffness: 260 },
-  gentle: { type: 'spring', damping: 32, stiffness: 180 },
-} as const;
-
+/**
+ * Standard Fade and Rise: Smooth, grounded elevation without spring bounce
+ */
 export const FADE_UP_VARIANTS = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: MOTION_DURATIONS.normal, ease: TRANSITION_EASE },
+    transition: {
+      duration: MOTION_DURATIONS.reveal,
+      ease: CLASSIC_EASE,
+    },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    transition: { duration: MOTION_DURATIONS.fast, ease: TRANSITION_EASE },
+    y: -12,
+    transition: {
+      duration: MOTION_DURATIONS.fast,
+      ease: CLASSIC_EASE,
+    },
   },
 };
 
@@ -38,29 +47,50 @@ export const FADE_IN_VARIANTS = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: MOTION_DURATIONS.fast, ease: TRANSITION_EASE },
+    transition: {
+      duration: MOTION_DURATIONS.normal,
+      ease: CLASSIC_EASE,
+    },
   },
   exit: {
     opacity: 0,
-    transition: { duration: MOTION_DURATIONS.instant, ease: TRANSITION_EASE },
+    transition: {
+      duration: MOTION_DURATIONS.fast,
+      ease: CLASSIC_EASE,
+    },
   },
 };
 
-export const SCALE_SPRING_VARIANTS = {
-  hidden: { opacity: 0, scale: 0.95 },
+/**
+ * Hero Stagger Sequence: Headline (0s) -> Subheadline (0.15s) -> CTAs (0.3s)
+ */
+export const HERO_CONTAINER = {
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    scale: 1,
-    transition: { ...SPRING_PRESETS.snappy },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.96,
-    transition: { duration: MOTION_DURATIONS.instant, ease: TRANSITION_EASE },
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.1,
+    },
   },
 };
 
-export const STAGGER_CONTAINER = (staggerChildren = 0.08, delayChildren = 0) => ({
+export const HERO_ITEM_VARIANTS = {
+  hidden: { opacity: 0, y: 22 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: MOTION_DURATIONS.reveal,
+      ease: CLASSIC_EASE,
+    },
+  },
+};
+
+/**
+ * Intent & Feature Cards Stagger (0.1s stagger between cards)
+ */
+export const CARDS_STAGGER_CONTAINER = (staggerChildren = 0.1, delayChildren = 0.05) => ({
   hidden: {},
   visible: {
     transition: {
@@ -70,47 +100,81 @@ export const STAGGER_CONTAINER = (staggerChildren = 0.08, delayChildren = 0) => 
   },
 });
 
-/**
- * OneTake Continuous Motion & Cinematic Storytelling Presets
- * Inspired by continuous camera motion, visual carry, and natural physical momentum.
- */
-export const CINEMATIC_SPRING = {
-  type: 'spring',
-  damping: 24,
-  stiffness: 240,
-  mass: 0.9,
-} as const;
-
-export const CAMERA_REVEAL_VARIANTS = {
-  hidden: { opacity: 0, scale: 0.96, y: 20 },
+export const CARD_RISE_VARIANTS = {
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
-    scale: 1,
     y: 0,
     transition: {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1],
+      duration: MOTION_DURATIONS.reveal,
+      ease: CLASSIC_EASE,
     },
   },
 };
 
-export const VISUAL_CARRY_VARIANTS = {
-  initial: { opacity: 0, scale: 0.92, filter: 'blur(8px)' },
+/**
+ * Tabs & Accordion Transitions: 0.35s height and opacity
+ */
+export const ACCORDION_VARIANTS = {
+  collapsed: { opacity: 0, height: 0, overflow: 'hidden' },
+  expanded: {
+    opacity: 1,
+    height: 'auto',
+    transition: {
+      duration: 0.35,
+      ease: CLASSIC_EASE,
+    },
+  },
+};
+
+/**
+ * Route / Page Transitions: 0.3s gentle fade
+ */
+export const PAGE_TRANSITION_VARIANTS = {
+  initial: { opacity: 0 },
   animate: {
     opacity: 1,
-    scale: 1,
-    filter: 'blur(0px)',
     transition: {
-      type: 'spring',
-      damping: 22,
-      stiffness: 200,
+      duration: 0.3,
+      ease: CLASSIC_EASE,
     },
   },
   exit: {
     opacity: 0,
-    scale: 0.95,
-    filter: 'blur(4px)',
-    transition: { duration: 0.2 },
+    transition: {
+      duration: 0.25,
+      ease: CLASSIC_EASE,
+    },
   },
 };
+
+/**
+ * Backward compatibility aliases for existing components
+ */
+export const STAGGER_CONTAINER = CARDS_STAGGER_CONTAINER;
+export const CAMERA_REVEAL_VARIANTS = FADE_UP_VARIANTS;
+export const VISUAL_CARRY_VARIANTS = FADE_UP_VARIANTS;
+export const SCALE_SPRING_VARIANTS = {
+  hidden: { opacity: 0, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: MOTION_DURATIONS.fast, ease: CLASSIC_EASE },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.98,
+    transition: { duration: MOTION_DURATIONS.instant, ease: CLASSIC_EASE },
+  },
+};
+
+/**
+ * Spring presets mapped to deliberate classic transitions (no bouncy physics)
+ */
+export const SPRING_PRESETS = {
+  snappy: { duration: 0.35, ease: CLASSIC_EASE },
+  gentle: { duration: 0.55, ease: CLASSIC_EASE },
+  bouncy: { duration: 0.45, ease: CLASSIC_EASE },
+  default: { duration: 0.4, ease: CLASSIC_EASE },
+} as const;
 

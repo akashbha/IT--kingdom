@@ -32,6 +32,10 @@ export const DEFAULT_SITE_SETTINGS = {
   heroTitle: 'Laptop Repairs, Laptop Spares & Enterprise Hardware',
   heroSubtitle: 'Handled by Bengaluru’s Trusted IT Partner',
   heroDescription: 'Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.',
+  trustBadge1: 'Chip-Level Lab Warranty',
+  trustBadge2: 'Same-Day Dispatch',
+  trustBadge3: '100% Genuine Spares',
+  trustBadge4: '4.9★ Google Verified',
   servicesTitle: 'IT Services & Computer Repairs in Bengaluru',
   servicesDescription: 'Professional laptop and desktop repairs, chip-level motherboard diagnostics, genuine spare parts, and enterprise IT hardware solutions.',
   postalCode: '560060',
@@ -40,6 +44,7 @@ export const DEFAULT_SITE_SETTINGS = {
   longitude: '77.4858055',
   googleBusinessUrl: 'https://maps.app.goo.gl/wJ53fGvQk3bZ9P547',
   googleMapsUrl: 'https://maps.app.goo.gl/wJ53fGvQk3bZ9P547',
+  googleMapsEmbedUrl: 'https://maps.app.goo.gl/wJ53fGvQk3bZ9P547',
   googleReviewsUrl: '',
   gstin: '29ABCDE1234F1Z5',
   facebookUrl: '',
@@ -97,6 +102,25 @@ class SettingsService {
   }
 
   getSettings() {
+    if (memoryStore && memoryStore.settings) {
+      for (const [k, v] of memoryStore.settings.entries()) {
+        this.cache[k] = v;
+      }
+    }
+
+    if (this.cache.hero_h1 && !this.cache.heroTitle) this.cache.heroTitle = this.cache.hero_h1;
+    if (this.cache.heroTitle && !this.cache.hero_h1) this.cache.hero_h1 = this.cache.heroTitle;
+    if (this.cache.hero_sub && !this.cache.heroSubtitle) this.cache.heroSubtitle = this.cache.hero_sub;
+    if (this.cache.heroSubtitle && !this.cache.hero_sub) this.cache.hero_sub = this.cache.heroSubtitle;
+    if (this.cache.trust_badge_1) this.cache.trustBadge1 = this.cache.trust_badge_1;
+    if (this.cache.trust_badge_2) this.cache.trustBadge2 = this.cache.trust_badge_2;
+    if (this.cache.trust_badge_3) this.cache.trustBadge3 = this.cache.trust_badge_3;
+    if (this.cache.trust_badge_4) this.cache.trustBadge4 = this.cache.trust_badge_4;
+    if (this.cache.trustBadge1 && !this.cache.trust_badge_1) this.cache.trust_badge_1 = this.cache.trustBadge1;
+    if (this.cache.trustBadge2 && !this.cache.trust_badge_2) this.cache.trust_badge_2 = this.cache.trustBadge2;
+    if (this.cache.trustBadge3 && !this.cache.trust_badge_3) this.cache.trust_badge_3 = this.cache.trustBadge3;
+    if (this.cache.trustBadge4 && !this.cache.trust_badge_4) this.cache.trust_badge_4 = this.cache.trustBadge4;
+
     return {
       settings: { ...this.cache },
       revision: this.revision,
@@ -116,6 +140,49 @@ class SettingsService {
       this.cache[k] = cleanPatch[k];
       memoryStore.settings.set(k, cleanPatch[k]);
       upsertRow('SiteSettings', k, { key: k, value: cleanPatch[k], updatedAt: new Date().toISOString() }).catch(() => {});
+    }
+
+    // Bidirectional alias syncing for updates
+    if (cleanPatch.hero_h1 !== undefined) {
+      this.cache.heroTitle = cleanPatch.hero_h1;
+      memoryStore.settings.set('heroTitle', cleanPatch.hero_h1);
+    } else if (cleanPatch.heroTitle !== undefined) {
+      this.cache.hero_h1 = cleanPatch.heroTitle;
+      memoryStore.settings.set('hero_h1', cleanPatch.heroTitle);
+      upsertRow('SiteSettings', 'hero_h1', { key: 'hero_h1', value: cleanPatch.heroTitle, updatedAt: new Date().toISOString() }).catch(() => {});
+    }
+
+    if (cleanPatch.hero_sub !== undefined) {
+      this.cache.heroSubtitle = cleanPatch.hero_sub;
+      memoryStore.settings.set('heroSubtitle', cleanPatch.hero_sub);
+    } else if (cleanPatch.heroSubtitle !== undefined) {
+      this.cache.hero_sub = cleanPatch.heroSubtitle;
+      memoryStore.settings.set('hero_sub', cleanPatch.heroSubtitle);
+      upsertRow('SiteSettings', 'hero_sub', { key: 'hero_sub', value: cleanPatch.heroSubtitle, updatedAt: new Date().toISOString() }).catch(() => {});
+    }
+
+    if (cleanPatch.trust_badge_1 !== undefined) {
+      this.cache.trustBadge1 = cleanPatch.trust_badge_1;
+    } else if (cleanPatch.trustBadge1 !== undefined) {
+      this.cache.trust_badge_1 = cleanPatch.trustBadge1;
+    }
+
+    if (cleanPatch.trust_badge_2 !== undefined) {
+      this.cache.trustBadge2 = cleanPatch.trust_badge_2;
+    } else if (cleanPatch.trustBadge2 !== undefined) {
+      this.cache.trust_badge_2 = cleanPatch.trustBadge2;
+    }
+
+    if (cleanPatch.trust_badge_3 !== undefined) {
+      this.cache.trustBadge3 = cleanPatch.trust_badge_3;
+    } else if (cleanPatch.trustBadge3 !== undefined) {
+      this.cache.trust_badge_3 = cleanPatch.trustBadge3;
+    }
+
+    if (cleanPatch.trust_badge_4 !== undefined) {
+      this.cache.trustBadge4 = cleanPatch.trust_badge_4;
+    } else if (cleanPatch.trustBadge4 !== undefined) {
+      this.cache.trust_badge_4 = cleanPatch.trust_badge_4;
     }
 
     this.revision += 1;

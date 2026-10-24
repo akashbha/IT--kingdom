@@ -26,6 +26,52 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const loadSettings = useCallback(async () => {
     try {
+      // 1. Try GET /api/content (Public Content endpoint)
+      const contentRes = await fetch(`/api/content?_t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      }).catch(() => null);
+
+      if (contentRes && contentRes.ok) {
+        const cData = await contentRes.json();
+        if (cData.success) {
+          const loadedSettings = cData.settings || {};
+          if (cData.heroH1) {
+            loadedSettings.heroTitle = cData.heroH1;
+            (loadedSettings as any).hero_h1 = cData.heroH1;
+          }
+          if (cData.hero_h1) {
+            loadedSettings.heroTitle = cData.hero_h1;
+            (loadedSettings as any).hero_h1 = cData.hero_h1;
+          }
+          if (cData.subheadline) {
+            loadedSettings.heroSubtitle = cData.subheadline;
+            (loadedSettings as any).hero_sub = cData.subheadline;
+          }
+          if (cData.hero_sub) {
+            loadedSettings.heroSubtitle = cData.hero_sub;
+            (loadedSettings as any).hero_sub = cData.hero_sub;
+          }
+          if (cData.heroDescription) loadedSettings.heroDescription = cData.heroDescription;
+          if (Array.isArray(cData.trustBadges)) {
+            loadedSettings.trustBadge1 = cData.trustBadges[0];
+            loadedSettings.trustBadge2 = cData.trustBadges[1];
+            loadedSettings.trustBadge3 = cData.trustBadges[2];
+            loadedSettings.trustBadge4 = cData.trustBadges[3];
+          }
+          if (cData.phone) loadedSettings.phone = cData.phone;
+          if (cData.whatsapp) loadedSettings.whatsapp = cData.whatsapp;
+          if (cData.address) loadedSettings.address = cData.address;
+          if (cData.googleMapsEmbedUrl) loadedSettings.googleMapsUrl = cData.googleMapsEmbedUrl;
+          setSettings((prev) => ({ ...prev, ...loadedSettings }));
+          if (cData.revision) setRevision(cData.revision);
+          if (cData.updatedAt) setUpdatedAt(cData.updatedAt);
+          return;
+        }
+      }
+
+      // 2. Fallback to /api/settings
       const res = await fetch(`/api/settings?_t=${Date.now()}`, {
         method: 'GET',
         cache: 'no-store',
@@ -47,7 +93,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
       }
     } catch (e) {
-      console.warn('[SettingsContext] Failed to fetch /api/settings:', e);
+      console.warn('[SettingsContext] Failed to fetch settings:', e);
     }
   }, []);
 

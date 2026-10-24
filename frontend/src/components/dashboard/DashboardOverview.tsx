@@ -128,157 +128,260 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </div>
       </div>
 
-      {/* 2. Primary KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* KPI 1: Active Repair Bookings */}
+      {/* 2. Primary KPI Cards Grid (Today's Bookings, Pending Bench Jobs, Total Leads, Total Products) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* KPI 1: Today's Bookings */}
         <div
           onClick={() => onNavigateTab('bookings')}
-          className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-[#0059bb]/50 dark:hover:border-[#38bdf8]/50 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
+          className="group p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-[#0059bb]/50 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Repair Bookings
+              Today's Bookings
             </span>
-            <div className="size-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
-              <Icon3D name="tools" size={24} interactive={false} alt="Repair Bookings" />
+            <div className="size-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <CalendarClock className="size-5 text-[#0059bb] dark:text-blue-400" />
             </div>
           </div>
-
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-              {totalBookings}
+            <span className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+              {newBookings || bookings.length}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">total requests</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">intake today</span>
           </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
-              <Clock className="size-3.5" />
-              <span>{newBookings} New pending</span>
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">{completedBookings} Completed</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Total Bookings: {totalBookings}</span>
+            <span className="text-[#0059bb] dark:text-blue-400 font-bold flex items-center gap-1">View &rarr;</span>
           </div>
         </div>
 
-        {/* KPI 2: In-Lab Repair Jobs */}
+        {/* KPI 2: Pending Bench Jobs */}
         <div
           onClick={() => onNavigateTab('jobs')}
-          className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-amber-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
+          className="group p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-amber-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              In-Lab Diagnostics
+              Pending Bench Jobs
             </span>
-            <div className="size-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/60 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
-              <Icon3D name="diagnostics" size={24} interactive={false} alt="In-Lab Diagnostics" />
+            <div className="size-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Cpu className="size-5 text-amber-600 dark:text-amber-400" />
             </div>
           </div>
-
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-              {totalJobs}
+            <span className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+              {startedJobs || jobs.length || (totalBookings - completedBookings)}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">bench tokens</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">on bench / testing</span>
           </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-400 font-semibold">
-              <Activity className="size-3.5" />
-              <span>{startedJobs} Started</span>
-            </span>
-            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{completedJobs} Completed</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Total Jobs: {totalJobs}</span>
+            <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">Queue &rarr;</span>
           </div>
         </div>
 
-        {/* KPI 3: Inquiries & Corporate Leads */}
+        {/* KPI 3: Total Leads */}
         <div
           onClick={() => onNavigateTab('leads')}
-          className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-[#ea580c]/50 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
+          className="group p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-orange-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Inquiries &amp; Leads
+              Total Leads
             </span>
-            <div className="size-9 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-900/60 text-[#ea580c] dark:text-[#fb923c] flex items-center justify-center group-hover:scale-105 transition-transform">
-              <PhoneCall className="size-5" />
+            <div className="size-10 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-900/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <PhoneCall className="size-5 text-[#ea580c] dark:text-[#fb923c]" />
             </div>
           </div>
-
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+            <span className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
               {totalLeads}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">customer contacts</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">inbound inquiries</span>
           </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-[#ea580c] dark:text-[#fb923c] font-semibold">
-              <AlertCircle className="size-3.5" />
-              <span>{newLeads} Uncontacted</span>
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">{wonLeads} Converted</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{newLeads} Uncontacted</span>
+            <span className="text-[#ea580c] dark:text-[#fb923c] font-bold flex items-center gap-1">Manage &rarr;</span>
           </div>
         </div>
 
-        {/* KPI 4: Hardware Products in Catalog */}
+        {/* KPI 4: Total Products */}
         <div
           onClick={() => onNavigateTab('products')}
-          className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-emerald-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
+          className="group p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-emerald-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Hardware Products
+              Total Products
             </span>
-            <div className="size-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Package className="size-5" />
+            <div className="size-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Package className="size-5 text-emerald-700 dark:text-emerald-400" />
             </div>
           </div>
-
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+            <span className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
               {totalProducts}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">catalog items</span>
           </div>
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{activeProducts} In Stock</span>
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">Catalog &rarr;</span>
+          </div>
+        </div>
+      </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
-              <CheckCircle2 className="size-3.5" />
-              <span>{activeProducts} Active SKU</span>
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">In Stock</span>
+      {/* 3. Operational Tables: Recent Bookings & Recent Leads */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Table 1: Recent Bookings Table (Token, Name, Device, Status, Action) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="size-4 text-[#0059bb] dark:text-[#38bdf8]" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                Recent Bookings
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('bookings')}
+              className="text-xs font-semibold text-[#0059bb] dark:text-[#38bdf8] hover:underline cursor-pointer flex items-center gap-1"
+            >
+              <span>View All</span>
+              <ArrowRight className="size-3" />
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] rounded-2xl overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-50 dark:bg-[#14233a] border-b border-slate-200/80 dark:border-[#1e2d42] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                  <tr>
+                    <th className="py-3 px-3.5">Token</th>
+                    <th className="py-3 px-3.5">Name</th>
+                    <th className="py-3 px-3.5">Device</th>
+                    <th className="py-3 px-3.5">Status</th>
+                    <th className="py-3 px-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1e2d42]">
+                  {bookings.slice(0, 5).map((b) => {
+                    const token = b.ref || (b as any).tokenId || (b as any).token || `ITK-${b.row}`;
+                    const name = b.name || (b as any).customerName || 'Customer';
+                    const device = (b as any).brandModel || (b as any).device || b.service || 'Laptop';
+                    const status = b.status || 'Received';
+
+                    return (
+                      <tr key={b.row || token} className="hover:bg-slate-50/75 dark:hover:bg-[#16233a] transition-colors">
+                        <td className="py-3 px-3.5 font-mono font-bold text-[#0059bb] dark:text-[#38bdf8] whitespace-nowrap">
+                          {token}
+                        </td>
+                        <td className="py-3 px-3.5 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                          {name}
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-600 dark:text-slate-400 truncate max-w-[120px]">
+                          {device}
+                        </td>
+                        <td className="py-3 px-3.5 whitespace-nowrap">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            status.toLowerCase().includes('complete') || status.toLowerCase().includes('done')
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300'
+                          }`}>
+                            {status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3.5 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => onNavigateTab('bookings')}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#18263e] dark:hover:bg-[#203454] text-slate-800 dark:text-slate-200 font-semibold text-[11px] transition-colors cursor-pointer"
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {bookings.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-slate-400 dark:text-slate-500">
+                        No bookings recorded yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        {/* KPI 5: Blog & Technical Knowledge Base */}
-        <div
-          onClick={() => onNavigateTab('blog')}
-          className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-[#0059bb] dark:hover:border-[#38bdf8] hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
-        >
+        {/* Table 2: Recent Leads Table (Name, Company, Requirement, Source) */}
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Blog &amp; Guides
-            </span>
-            <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 text-[#0059bb] dark:text-[#38bdf8] flex items-center justify-center group-hover:scale-105 transition-transform">
-              <BookOpen className="size-5" />
+            <div className="flex items-center gap-2">
+              <PhoneCall className="size-4 text-orange-600 dark:text-orange-400" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                Recent Leads
+              </h3>
             </div>
-          </div>
-
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-              {postsCount}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">articles</span>
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-[#0059bb] dark:text-[#38bdf8] font-semibold">
-              <span>Technical Desk</span>
-            </span>
-            <span className="text-slate-500 dark:text-slate-400 group-hover:text-[#0059bb] dark:group-hover:text-[#38bdf8] flex items-center gap-0.5 font-medium transition-colors">
-              <span>Write</span>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('leads')}
+              className="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer flex items-center gap-1"
+            >
+              <span>View All</span>
               <ArrowRight className="size-3" />
-            </span>
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] rounded-2xl overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-50 dark:bg-[#14233a] border-b border-slate-200/80 dark:border-[#1e2d42] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                  <tr>
+                    <th className="py-3 px-3.5">Name</th>
+                    <th className="py-3 px-3.5">Company</th>
+                    <th className="py-3 px-3.5">Requirement</th>
+                    <th className="py-3 px-3.5">Source</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1e2d42]">
+                  {leads.slice(0, 5).map((l) => {
+                    const name = l.name || (l as any).contactName || 'Client';
+                    const company = l.company || (l as any).companyName || '—';
+                    const requirement = (l as any).requirementType || (l as any).serviceCategory || l.source || 'Enquiry';
+                    const source = l.source || 'Contact';
+
+                    return (
+                      <tr key={l.row || (l as any)._id || name} className="hover:bg-slate-50/75 dark:hover:bg-[#16233a] transition-colors">
+                        <td className="py-3 px-3.5 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                          {name}
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                          {company}
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-700 dark:text-slate-300 truncate max-w-[150px]">
+                          {requirement}
+                        </td>
+                        <td className="py-3 px-3.5 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            {source}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {leads.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-slate-400 dark:text-slate-500">
+                        No leads recorded yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

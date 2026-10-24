@@ -67,6 +67,11 @@ var TABS = {
   Settings: ['Key', 'Value'],
   'Admin log': ['Time', 'Admin', 'Action', 'Detail'],
   Payments: ['Time', 'Payment Ref', 'Booking Ref', 'Razorpay Order ID', 'Razorpay Payment ID', 'Amount', 'Currency', 'Status', 'Environment', 'Customer Name', 'Phone', 'Email', 'Notes'],
+  Orders: [
+    'Order ID', 'Time', 'Customer Name', 'Phone', 'Email', 'Address', 'Pincode',
+    'Item Summary', 'Items JSON', 'Subtotal', 'Shipping', 'Total Amount',
+    'Payment Status', 'Fulfillment Status', 'Razorpay Payment ID', 'Notes'
+  ],
   Reviews: [
     'ID', 'Reviewer Name', 'Review Text', 'Rating', 'Review Date', 'Review URL', 'Source', 'Verification Status', 'Featured', 'Order', 'Status', 'Internal Notes', 'Created At', 'Updated At', 'Updated By'
   ],
@@ -119,6 +124,8 @@ function setup() {
   textCols_('Products', 2, 7, 500);
   textCols_('Settings', 2, 2, 100);
   textCols_('Payments', 1, 13, 2000);
+  list_('Orders', 14, ORDER_STATUSES);
+  textCols_('Orders', 1, 16, 2000);
   textCols_('Desktop Quotes', 1, 34, 2000);
   textCols_('Reviews', 1, 15, 2000);
   ss.getSheetByName('Services').getRange(2, 1, 200, 1).insertCheckboxes();

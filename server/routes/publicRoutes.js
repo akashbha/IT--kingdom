@@ -25,6 +25,21 @@ router.get('/services', (req, res) => {
 });
 
 /**
+ * GET /api/public/accessories or /api/accessories
+ * Returns verified IT accessories items
+ */
+router.get('/accessories', (req, res) => {
+  const categoryFilter = req.query.category;
+  let items = catalogService.getPublicAccessories();
+  if (categoryFilter && categoryFilter.toLowerCase() !== 'all') {
+    items = items.filter(
+      (item) => item.category?.toLowerCase() === categoryFilter.toLowerCase()
+    );
+  }
+  res.json({ success: true, data: items });
+});
+
+/**
  * GET /api/public/blog
  * Returns published technical repair articles (only published posts)
  */

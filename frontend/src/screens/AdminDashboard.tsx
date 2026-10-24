@@ -39,10 +39,12 @@ import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { DashboardSearchDialog } from '../components/dashboard/DashboardSearchDialog';
 import { DashboardOverview } from '../components/dashboard/DashboardOverview';
 import { DashboardBookingsView } from '../components/dashboard/DashboardBookingsView';
+import { DashboardOrdersView, AdminOrder } from '../components/dashboard/DashboardOrdersView';
 import { DashboardLeadsView } from '../components/dashboard/DashboardLeadsView';
 import { DashboardDesktopQuotesView } from '../components/dashboard/DashboardDesktopQuotesView';
 import { DashboardJobsView, JobEditDraft } from '../components/dashboard/DashboardJobsView';
 import { DashboardProductsView } from '../components/dashboard/DashboardProductsView';
+import AdminProducts from '../pages/admin/Products';
 import { DashboardServicesView } from '../components/dashboard/DashboardServicesView';
 import { DashboardBlogView } from '../components/dashboard/DashboardBlogView';
 import { GoogleReviewsManager } from '../components/dashboard/GoogleReviewsManager';
@@ -60,6 +62,7 @@ export interface AdminDashboardProps {
 
 export type TabType =
   | 'overview'
+  | 'orders'
   | 'bookings'
   | 'leads'
   | 'desktop-quotes'
@@ -70,7 +73,6 @@ export type TabType =
   | 'reviews'
   | 'audit'
   | 'settings'
-  | 'payment'
   | 'sync'
   | 'login';
 
@@ -147,8 +149,6 @@ function getActiveTabTitle(tab: TabType): string {
       return 'Google Reviews & Customer Testimonials';
     case 'settings':
       return 'Settings & Website Configuration';
-    case 'payment':
-      return 'Payment Gateway (Razorpay)';
     case 'sync':
       return 'Google Workspace Live Mirror';
     default:
@@ -171,7 +171,6 @@ function getActiveTabCategory(tab: TabType): string {
     case 'reviews':
       return 'Content Management';
     case 'settings':
-    case 'payment':
     case 'sync':
       return 'Configuration';
     default:
@@ -197,6 +196,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     const target = rawPath || hash;
 
     if (target === 'login') return 'login';
+    if (target === 'orders' || target === 'order' || target === 'enquiries') return 'orders';
     if (target === 'services') return 'services';
     if (target === 'products') return 'products';
     if (target === 'bookings') return 'bookings';
@@ -206,7 +206,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     if (target === 'audit' || target === 'logs') return 'audit';
     if (target === 'blog') return 'blog';
     if (target === 'settings') return 'settings';
-    if (target === 'payment' || target === 'razorpay') return 'payment';
+    if (target === 'sync') return 'sync';
 
     return 'overview';
   }, [location.pathname]);
@@ -242,6 +242,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     booking: ['New', 'Confirmed', 'Done', 'Cancelled'],
     job: ['Received', 'Diagnosed', 'Repair', 'Handover'],
   });
+
+  // Derived Shop Enquiries from Leads (source: 'shop_enquiry' or Hardware Enquiry)
+  const shopEnquiries: AdminOrder[] = useMemo(() => {
+    return (leads || [])
+      .filter(
+        (l) =>
+          (l.source && l.source.toLowerCase() === 'shop_enquiry') ||
+          l.service === 'Hardware Enquiry / Shop' ||
+          (l.requirementType && l.requirementType.toLowerCase().includes('hardware'))
+      )
+      .map((l) => ({
+        orderId: l.leadId || l.id || '',
+        createdAt: l.createdAt || l.timestamp || '',
+        customerName: l.name || '',
+        phone: l.phone || '',
+        email: l.email || '',
+        address: l.company || '',
+        itemSummary:
+          l.message ||
+          (l.requirementType ? `${l.requirementType} (Qty: ${l.quantity || 1})` : 'Hardware Enquiry'),
+        fulfillmentStatus: l.status || 'Enquiry Received',
+        notes: l.message || '',
+      }));
+  }, [leads]);
 
   // UI & Mutation State
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -345,6 +369,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setLoginError('session_expired');
     setErrorBanner('Your session has expired. Please sign in again.');
   }, []);
+
+  const handleUpdateFulfillment = async (orderId: string, status: string): Promise<boolean> => {
+    try {
+      const activeSession = sessionToken || getStoredSession() || '';
+      const res = await adminSetStatus(activeSession, 'leads', orderId, status);
+      if (res.ok) {
+        setLeads((prev) =>
+          prev.map((l) => ((l.leadId === orderId || l.id === orderId) ? { ...l, status } : l))
+        );
+        showStatusToast(orderId, status);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Failed to update shop enquiry status:', err);
+      return false;
+    }
+  };
 
   // Fetch all Sheet Data
   const loadDashboardData = useCallback(
@@ -459,7 +501,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         navigate('/admin');
         return { success: true };
       }
-      return { success: false, error: res.error || 'unauthorized' };
+      return { success: false, error: res.details || res.error || 'unauthorized' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'backend_unreachable' };
     }
@@ -479,7 +521,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         navigate('/admin');
         return { success: true };
       }
-      return { success: false, error: res.error || 'Invalid administrator credentials' };
+      return { success: false, error: res.details || res.error || 'Invalid administrator credentials' };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Authentication failed' };
     }
@@ -597,6 +639,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
+  const handleUpdateBookingDetails = async (
+    booking: AdminBooking,
+    updates: { status: string; technicianNotes: string; notifyCustomer: boolean }
+  ) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+
+    const token = booking.ref || booking.token || booking.tokenId || String(booking.row);
+    setActionInProgress((prev) => ({ ...prev, [`booking-detail-${booking.row}`]: true }));
+    setErrorBanner('');
+
+    try {
+      const res = await fetch(`/api/admin/bookings/${encodeURIComponent(token)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${currentSession}`,
+        },
+        body: JSON.stringify({
+          status: updates.status,
+          technicianNotes: updates.technicianNotes,
+          notifyCustomer: updates.notifyCustomer,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        setErrorBanner(errData.error || 'Failed to update booking details');
+        return;
+      }
+
+      setSuccessBanner(`Booking #${token} updated to "${updates.status}" with internal notes.`);
+      showStatusToast(token, updates.status);
+      await loadDashboardData(true);
+
+      try {
+        const bc = new BroadcastChannel('itk:booking-updated');
+        bc.postMessage({ token, status: updates.status, timestamp: Date.now() });
+        bc.close();
+      } catch {}
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('itk-booking-updated', {
+            detail: { token, status: updates.status },
+          })
+        );
+      }
+    } catch (err: any) {
+      setErrorBanner(`Error updating booking: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, [`booking-detail-${booking.row}`]: false }));
+    }
+  };
+
   // 2. Start Tracking / Create Job from Booking
   const handleStartTrackingBooking = async (booking: AdminBooking) => {
     const currentSession = sessionToken || getStoredSession();
@@ -687,13 +787,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // 4. Job Save (Status, Customer Note & Customer Email)
+  // 4. Job Save (Status, Technician, Customer Note & Customer Email)
   const handleSaveJob = async (
     job: AdminJob,
     status: string,
     note: string,
     email: string,
-    notify: boolean
+    notify: boolean,
+    technician?: string
   ) => {
     const currentSession = sessionToken || getStoredSession();
     if (!currentSession) {
@@ -701,10 +802,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       return;
     }
 
+    const token = job.ref || job.token || job.tokenId || String(job.row);
     setActionInProgress((prev) => ({ ...prev, [`job-save-${job.row}`]: true }));
     setErrorBanner('');
 
     try {
+      // 1. Update bench jobs API route
+      fetch(`/api/admin/benchjobs/${encodeURIComponent(token)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${currentSession}`,
+        },
+        body: JSON.stringify({
+          status,
+          technician: technician || 'Unassigned',
+          issue: note,
+          device: job.device || job.service || 'Laptop',
+        }),
+      }).catch(() => {});
+
       const res = await adminSaveJob(
         currentSession,
         job.row,
@@ -712,7 +829,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         status,
         note,
         email,
-        notify
+        notify,
+        token
       );
       if (!res.ok) {
         if (res.error === 'session_expired') {
@@ -734,7 +852,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       const emailNote = getEmailNotificationFeedback(res.emailed, res.reason);
-      setSuccessBanner(`Diagnostics status and note updated for job #${job.ref}.${emailNote}`);
+      setSuccessBanner(`Diagnostics status and technician assignment updated for job #${job.ref}.${emailNote}`);
       loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error updating job: ${err?.message || 'Network error'}`);
@@ -1436,6 +1554,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
         {/* Scrollable View Canvas */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-slate-50 dark:bg-[#0b111e] text-slate-900 dark:text-slate-100">
+          {/* TAB: SHOP ENQUIRIES */}
+          {activeTab === 'orders' && (
+            <DashboardOrdersView
+              orders={shopEnquiries}
+              isLoading={isRefreshing}
+              onRefresh={() => loadDashboardData(true)}
+              onUpdateFulfillment={handleUpdateFulfillment}
+            />
+          )}
+
           {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === 'overview' && (
             <DashboardOverview
@@ -1454,8 +1582,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           {activeTab === 'bookings' && (
             <DashboardBookingsView
               bookings={bookings}
-              statuses={['Started', 'Completed']}
+              statuses={['Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed']}
               onSetStatus={handleBookingStatusChange}
+              onUpdateBookingDetails={handleUpdateBookingDetails}
               onStartTracking={handleStartTrackingBooking}
               actionInProgress={actionInProgress}
               notifyPreferences={notifyPreferences}
@@ -1502,16 +1631,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             />
           )}
 
-          {/* TAB 6: HARDWARE PRODUCTS */}
+          {/* TAB 6: HARDWARE PRODUCTS / SHOP INVENTORY */}
           {activeTab === 'products' && (
-            <DashboardProductsView
-              products={products}
-              onSaveProduct={handleSaveProduct}
-              onDeleteProduct={handleDeleteProduct}
-              onTogglePublish={handleToggleProductPublish}
-              onSeedDemoProducts={handleSeedDemoProducts}
-              onRemoveDemoProducts={handleRemoveDemoProducts}
-              actionInProgress={actionInProgress}
+            <AdminProducts
+              sessionToken={sessionToken || getStoredSession() || ''}
+              onBackToSite={onBackToSite}
             />
           )}
 
@@ -1581,20 +1705,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
             />
           )}
 
-          {/* TAB 10: PAYMENT GATEWAY (RAZORPAY) */}
-          {activeTab === 'payment' && (
-            <DashboardSettingsView
-              settingsForm={settingsForm}
-              setSettingsForm={setSettingsForm}
-              onSaveSetting={handleSaveSetting}
-              settingStatusMsg={settingStatusMsg}
-              actionInProgress={actionInProgress}
-              sessionToken={sessionToken || getStoredSession() || ''}
-              initialCategory="payment"
-              onErrorBanner={(msg) => setErrorBanner(msg)}
-              onSuccessBanner={(msg) => setSuccessBanner(msg)}
-            />
-          )}
+
 
           {/* TAB 11: GOOGLE WORKSPACE LIVE MIRROR */}
           {activeTab === 'sync' && (

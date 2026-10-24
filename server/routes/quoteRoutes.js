@@ -35,6 +35,10 @@ router.post('/', validateBody(DesktopQuoteSchema), async (req, res) => {
       companyName,
       location,
       useCase,
+      category = 'office-business',
+      budget = '',
+      warranty = '',
+      delivery = '',
       quantity,
       components,
       specialRequirements,
@@ -57,6 +61,22 @@ router.post('/', validateBody(DesktopQuoteSchema), async (req, res) => {
     }
 
     const quoteId = generateAtomicQuoteId();
+
+    // Determine canonical category slug
+    let canonicalCategory = (category || components?.category || '').toLowerCase().trim();
+    if (!['office-business', 'gaming-pc', 'design-workstation', 'bulk-corporate'].includes(canonicalCategory)) {
+      const u = (useCase || '').toLowerCase();
+      if (u.includes('game') || u.includes('gaming') || u.includes('fps')) {
+        canonicalCategory = 'gaming-pc';
+      } else if (u.includes('design') || u.includes('render') || u.includes('cad') || u.includes('workstation') || u.includes('video')) {
+        canonicalCategory = 'design-workstation';
+      } else if (u.includes('bulk') || u.includes('corporate') || u.includes('fleet') || Number(quantity) > 4) {
+        canonicalCategory = 'bulk-corporate';
+      } else {
+        canonicalCategory = 'office-business';
+      }
+    }
+
     const quoteData = {
       quoteId,
       customerName,
@@ -65,12 +85,18 @@ router.post('/', validateBody(DesktopQuoteSchema), async (req, res) => {
       companyName: companyName || '',
       location: location || '',
       useCase,
+      category: canonicalCategory,
+      budget: budget || components?.budget || '',
+      warranty: warranty || components?.warrantyCare || components?.warranty || 'Standard manufacturer warranty',
+      delivery: delivery || components?.fulfillment || components?.delivery || 'Delivery enquiry',
       quantity: Number(quantity) || 1,
       components: components || {},
       specialRequirements: specialRequirements || '',
       gstin: gstin || '',
       status: 'Under Review',
       adminNotes: '',
+      adminNotificationStatus: 'pending',
+      customerNotificationStatus: 'pending',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -90,10 +116,21 @@ router.post('/', validateBody(DesktopQuoteSchema), async (req, res) => {
       link: `/admin?tab=quotes&id=${quoteId}`,
     }).catch(() => {});
 
-    // Send emails second
-    sendDesktopQuoteAlert(savedQuote).catch((err) =>
-      console.warn('⚠️ [Quote] Email dispatch warning:', err.message)
-    );
+    // Send emails second & record notification statuses
+    sendDesktopQuoteAlert(savedQuote)
+      .then(async (result) => {
+        if (result) {
+          const updates = {};
+          if (result.adminStatus) updates.adminNotificationStatus = result.adminStatus;
+          if (result.customerStatus) updates.customerNotificationStatus = result.customerStatus;
+          if (Object.keys(updates).length > 0) {
+            await mutationService.updateDesktopQuote(quoteId, updates, 'System').catch(() => {});
+          }
+        }
+      })
+      .catch((err) =>
+        console.warn('⚠️ [Quote] Email dispatch warning:', err.message)
+      );
 
     return res.status(201).json({
       success: true,
@@ -113,11 +150,20 @@ router.post('/', validateBody(DesktopQuoteSchema), async (req, res) => {
  */
 router.get('/admin', authenticateToken, async (req, res) => {
   try {
-    const { status, search, locality, page = 1, limit = 100 } = req.query;
+    const { status, category, search, locality, page = 1, limit = 100 } = req.query;
     let list = Array.from(memoryStore.quotes.values());
 
     if (status && status !== 'All') {
       list = list.filter((q) => q.status === status);
+    }
+
+    if (category && category !== 'All') {
+      const catLower = category.toLowerCase();
+      list = list.filter((q) => {
+        const qCat = (q.category || '').toLowerCase();
+        const qUse = (q.useCase || '').toLowerCase();
+        return qCat === catLower || qCat.includes(catLower) || qUse.includes(catLower);
+      });
     }
 
     if (locality && locality !== 'All') {
@@ -191,7 +237,7 @@ router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), 
 router.get('/admin/export', authenticateToken, (req, res) => {
   try {
     const list = Array.from(memoryStore.quotes.values());
-    const headers = ['quoteId', 'customerName', 'phone', 'email', 'companyName', 'location', 'useCase', 'quantity', 'status', 'createdAt'];
+    const headers = ['quoteId', 'customerName', 'phone', 'email', 'companyName', 'location', 'category', 'useCase', 'budget', 'quantity', 'warranty', 'delivery', 'status', 'adminNotificationStatus', 'customerNotificationStatus', 'createdAt'];
     const rows = [headers.join(',')];
 
     for (const q of list) {

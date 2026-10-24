@@ -174,19 +174,20 @@ router.get('/track/:tokenId', trackBookingByToken);
  */
 router.post('/', validateBody(BookingSchema), async (req, res) => {
   try {
-    const {
-      customerName,
-      phone,
-      email,
-      address,
-      deviceType,
-      brandModel,
-      issueDescription,
-      serviceType,
-    } = req.validatedBody;
+    const body = req.validatedBody;
+    const customerName = (body.customerName || body.name || 'Customer').trim();
+    const phone = (body.phone || '').trim();
+    const email = (body.email || '').toLowerCase().trim();
+    const address = (body.address || '').trim();
+    const deviceType = body.type || body.deviceType || 'Laptop';
+    const brand = body.brand || body.deviceBrand || '';
+    const model = body.model || body.deviceModel || '';
+    const brandModel = body.brandModel || [brand, model].filter(Boolean).join(' ') || '';
+    const issueDescription = (body.detailedSymptoms || body.symptoms || body.issueDescription || body.service || 'Diagnostic Request').trim();
+    const serviceType = body.service || body.serviceType || 'Doorstep Diagnostic';
 
     // 60-second idempotency check
-    const dedupKey = `${phone.trim()}_${(deviceType || '').trim()}_${(issueDescription || '').slice(0, 30).trim()}`.toLowerCase();
+    const dedupKey = `${phone}_${deviceType}_${issueDescription.slice(0, 30)}`.toLowerCase();
     const existing = submissionCache.get(dedupKey);
     const now = Date.now();
 
@@ -194,8 +195,10 @@ router.post('/', validateBody(BookingSchema), async (req, res) => {
       console.info(`[Booking Idempotency] Duplicate submission detected within 60s for ${phone}. Returning token ${existing.tokenId}`);
       return res.status(200).json({
         success: true,
-        message: 'Repair ticket already received.',
+        message: `Your tracking ID is ${existing.tokenId}. We've emailed you the details.`,
         tokenId: existing.tokenId,
+        token: existing.tokenId,
+        bookingToken: existing.tokenId,
         booking: existing.booking,
       });
     }
@@ -203,16 +206,32 @@ router.post('/', validateBody(BookingSchema), async (req, res) => {
     const tokenId = generateTokenId();
     const bookingData = {
       tokenId,
+      token: tokenId,
+      Token: tokenId,
       customerName,
+      CustomerName: customerName,
       phone,
-      email: (email || '').toLowerCase().trim(),
-      address: address || '',
-      deviceType: deviceType || 'Laptop',
-      brandModel: brandModel || '',
+      Phone: phone,
+      email,
+      Email: email,
+      address,
+      deviceType,
+      DeviceType: deviceType,
+      deviceBrand: brand,
+      DeviceBrand: brand,
+      deviceModel: model,
+      DeviceModel: model,
+      brandModel,
       issueDescription,
-      serviceType: serviceType || 'Doorstep Diagnostic',
+      symptoms: issueDescription,
+      Symptoms: issueDescription,
+      serviceType,
+      serviceIssue: serviceType,
+      ServiceIssue: serviceType,
       status: 'New',
+      Status: 'New',
       technicianNotes: '',
+      TechnicianNotes: '',
       history: [
         {
           status: 'New',
@@ -223,10 +242,30 @@ router.post('/', validateBody(BookingSchema), async (req, res) => {
       ],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      Timestamp: new Date().toISOString(),
     };
 
     // Save to Google Sheets & memory store FIRST
     const savedBooking = await mutationService.saveBooking(bookingData);
+
+    // Also queue into BenchJobs table
+    mutationService.saveBenchJob({
+      Token: tokenId,
+      token: tokenId,
+      tokenId,
+      DateIn: new Date().toISOString(),
+      dateIn: new Date().toISOString(),
+      Technician: 'Unassigned',
+      technician: 'Unassigned',
+      Device: brandModel || deviceType,
+      device: brandModel || deviceType,
+      Issue: issueDescription,
+      issue: issueDescription,
+      Status: 'Pending',
+      status: 'Pending',
+      DateOut: '',
+      dateOut: '',
+    }).catch(() => {});
 
     // Cache submission for 60s idempotency
     submissionCache.set(dedupKey, { timestamp: now, tokenId, booking: savedBooking });
@@ -236,19 +275,19 @@ router.post('/', validateBody(BookingSchema), async (req, res) => {
     await mutationService.saveNotification({
       recipientRole: 'admin',
       title: `New Repair Booking: ${tokenId}`,
-      message: `${customerName} booked ${bookingData.deviceType} service (${bookingData.serviceType}).`,
+      message: `${customerName} booked ${deviceType} service (${serviceType}).`,
       type: 'booking',
-      link: `/admin?tab=repairs&token=${tokenId}`,
+      link: `/admin/bookings/${tokenId}`,
     }).catch(() => {});
 
-    // Send emails SECOND (never fails the request)
+    // Send dual emails (Customer Navy & Brass confirmation + Admin notification with Call & WhatsApp buttons)
     sendBookingConfirmation(savedBooking).catch((err) =>
       console.warn('⚠️ [Booking] Email dispatch warning:', err.message)
     );
 
     return res.status(201).json({
       success: true,
-      message: 'Repair ticket created successfully.',
+      message: `Your tracking ID is ${tokenId}. We've emailed you the details.`,
       tokenId,
       bookingToken: tokenId,
       token: tokenId,
@@ -264,7 +303,7 @@ router.post('/', validateBody(BookingSchema), async (req, res) => {
  * GET /api/bookings/admin
  * Protected: Admin list view with search, filter, pagination
  */
-router.get('/admin', authenticateToken, async (req, res) => {
+router.get(['/admin', '/admin/bookings'], authenticateToken, async (req, res) => {
   try {
     const { status, search, locality, page = 1, limit = 100 } = req.query;
     let list = Array.from(memoryStore.bookings.values());
@@ -300,6 +339,7 @@ router.get('/admin', authenticateToken, async (req, res) => {
     res.json({
       success: true,
       items,
+      bookings: items,
       total,
       page: pageNum,
       totalPages: Math.ceil(total / limitNum) || 1,
@@ -311,15 +351,44 @@ router.get('/admin', authenticateToken, async (req, res) => {
 });
 
 /**
- * PATCH /api/bookings/admin/:id
- * Protected: Update status, technician internal notes, assignee
+ * GET /api/admin/bookings/:token
+ * Protected: View full booking
  */
-router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), async (req, res) => {
+router.get(['/admin/bookings/:token', '/admin/:token'], authenticateToken, async (req, res) => {
   try {
-    const { status, notes, assignee, notifyCustomer = true } = req.validatedBody;
-    const booking = await mutationService.updateBooking(req.params.id, {
+    const rawToken = (req.params.token || '').trim().toUpperCase();
+    let booking = memoryStore.bookings.get(rawToken);
+    if (!booking) {
+      for (const [k, v] of memoryStore.bookings.entries()) {
+        if (k.toUpperCase() === rawToken || v._id === req.params.token) {
+          booking = v;
+          break;
+        }
+      }
+    }
+    if (!booking) {
+      return res.status(404).json({ success: false, error: 'Booking not found' });
+    }
+    return res.json({ success: true, booking });
+  } catch (err) {
+    console.error('Fetch booking error:', err);
+    res.status(500).json({ success: false, error: 'Failed to fetch booking' });
+  }
+});
+
+/**
+ * PATCH /api/admin/bookings/:token
+ * Protected: Update status & technician notes, fires Nodemailer alert to customer
+ */
+const handleUpdateBooking = async (req, res) => {
+  try {
+    const tokenParam = req.params.token || req.params.id;
+    const { status, notes, technicianNotes, assignee, notifyCustomer = true } = req.body;
+    const finalNotes = technicianNotes !== undefined ? technicianNotes : notes;
+
+    const booking = await mutationService.updateBooking(tokenParam, {
       status,
-      technicianNotes: notes,
+      technicianNotes: finalNotes,
       assignee,
     }, req.user?.email || 'Admin');
 
@@ -327,8 +396,22 @@ router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), 
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
+    // Sync with BenchJob status
+    const benchStatusMap = {
+      'Received': 'Pending',
+      'Diagnosed': 'On Bench',
+      'In Repair': 'On Bench',
+      'Testing': 'Testing',
+      'Completed': 'Ready',
+    };
+    if (status && benchStatusMap[status]) {
+      mutationService.updateBenchJob(tokenParam, {
+        status: benchStatusMap[status],
+      }, req.user?.email || 'Admin').catch(() => {});
+    }
+
     if (notifyCustomer) {
-      sendStatusChangeEmail(booking, 'Previous', status, notes).catch(() => {});
+      sendStatusChangeEmail(booking, 'Previous', status, finalNotes).catch(() => {});
     }
 
     res.json({ success: true, booking });
@@ -336,7 +419,10 @@ router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), 
     console.error('Update booking error:', err);
     res.status(500).json({ success: false, error: 'Failed to update booking' });
   }
-});
+};
+
+router.patch(['/admin/bookings/:token', '/admin/:id', '/bookings/:token', '/:token', '/:id'], authenticateToken, handleUpdateBooking);
+router.put(['/admin/bookings/:token', '/admin/:id', '/bookings/:token', '/:token', '/:id'], authenticateToken, handleUpdateBooking);
 
 /**
  * GET /api/bookings/admin/export

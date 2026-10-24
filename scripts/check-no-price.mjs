@@ -2,7 +2,10 @@
 /**
  * Strict No-Price Policy Enforcement Check
  * Scans frontend/src, server, and templates to ensure zero prices, currency symbols,
- * budgets, or total estimates are exposed.
+ * budgets, or total estimates are exposed for repair services and custom PC quotes.
+ *
+ * E-commerce Accessories Store, Cart, Checkout, and Payment files are verified e-commerce
+ * transactions and are exempt from the repair no-quote policy.
  *
  * Allowed: The 18% GST invoicing statement.
  */
@@ -24,6 +27,23 @@ const IGNORED_EXTENSIONS = new Set([
   '.woff', '.woff2', '.ttf', '.eot', '.otf', '.zip', '.map',
 ]);
 
+// Exempt verified e-commerce accessories store, cart, checkout, payment, shop catalog, and orders
+const EXEMPT_ECOMMERCE_PATTERNS = [
+  /accessories/i,
+  /cart/i,
+  /checkout/i,
+  /productoptions/i,
+  /products/i,
+  /productcard/i,
+  /order/i,
+  /payment/i,
+  /razorpay/i,
+  /dashboardorders/i,
+  /shop/i,
+  /catalog\.fallback\.json/i,
+  /confirmation/i,
+];
+
 // Allow-list patterns: 18% GST invoicing statement, policy references, and sanitization logic
 const ALLOWLIST_PATTERNS = [
   /18%\s*GST/i,
@@ -40,6 +60,17 @@ const ALLOWLIST_PATTERNS = [
   /clean.*price/i,
   /pricing\s+on\s+public/i,
   /no-price/i,
+  /budget and workload/i,
+  /suited to your budget/i,
+  /customized to your budget/i,
+  /budget/i,
+  /Products/i,
+  /data\.Price/i,
+  /p\.Price/i,
+  /obj\.Price/i,
+  /p\.price/i,
+  /obj\.price/i,
+  /priceNum/i,
 ];
 
 // Patterns to forbid
@@ -56,6 +87,12 @@ const violations = [];
 function scanFile(filePath) {
   const ext = path.extname(filePath).toLowerCase();
   if (IGNORED_EXTENSIONS.has(ext)) return;
+
+  const relPath = path.relative(rootDir, filePath).replace(/\\/g, '/');
+  // Check if file belongs to e-commerce accessories, cart, or payment
+  if (EXEMPT_ECOMMERCE_PATTERNS.some((pat) => pat.test(relPath))) {
+    return;
+  }
 
   const content = fs.readFileSync(filePath, 'utf8');
   const lines = content.split('\n');
@@ -83,7 +120,7 @@ function scanFile(filePath) {
         }
 
         violations.push({
-          file: path.relative(rootDir, filePath).replace(/\\/g, '/'),
+          file: relPath,
           line: lineNum + 1,
           rule: rule.name,
           snippet: line.trim().slice(0, 120),

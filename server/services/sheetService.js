@@ -18,21 +18,27 @@ import { memoryStore } from '../db.js';
 
 export const SHEET_TABS = {
   Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt'],
+  SiteSettings: ['key', 'value', 'description', 'updatedAt'],
+  Services: ['ID', 'Title', 'Slug', 'Category', 'Description', 'IconName', 'Features', 'Active'],
+  Products: ['ID', 'Name', 'Category', 'Price', 'Condition', 'Description', 'ImageURL', 'StockStatus', 'Warranty', 'Active', 'CreatedAt'],
+  Blog: ['ID', 'Title', 'Slug', 'Category', 'Content', 'CoverImage', 'Author', 'Published', 'Status'],
+  Leads: ['Timestamp', 'LeadID', 'Name', 'Email', 'Phone', 'Company', 'RequirementType', 'Message', 'Source', 'Status'],
   Bookings: [
-    'tokenId',
-    'customerName',
-    'phone',
-    'email',
-    'address',
-    'deviceType',
-    'brandModel',
-    'issueDescription',
-    'serviceType',
-    'status',
-    'technicianNotes',
-    'createdAt',
-    'updatedAt',
+    'Token',
+    'Timestamp',
+    'CustomerName',
+    'Phone',
+    'Email',
+    'DeviceBrand',
+    'DeviceType',
+    'DeviceModel',
+    'ServiceIssue',
+    'Symptoms',
+    'Status',
+    'TechnicianNotes',
   ],
+  BenchJobs: ['Token', 'DateIn', 'Technician', 'Device', 'Issue', 'Status', 'DateOut'],
+  AuditLogs: ['Timestamp', 'ActorEmail', 'Action', 'EntityType', 'EntityId', 'Details', 'IPAddress'],
   DesktopQuotes: [
     'quoteId',
     'customerName',
@@ -49,26 +55,29 @@ export const SHEET_TABS = {
     'adminNotes',
     'createdAt',
     'updatedAt',
+    'category',
+    'budget',
+    'warranty',
+    'delivery',
+    'adminNotificationStatus',
+    'customerNotificationStatus',
   ],
-  Leads: ['_id', 'tokenId', 'name', 'phone', 'email', 'serviceCategory', 'message', 'source', 'status', 'notes', 'createdAt'],
   Notifications: ['_id', 'recipientRole', 'title', 'message', 'type', 'link', 'isRead', 'createdAt'],
-  AuditLogs: ['_id', 'actorEmail', 'action', 'entityType', 'entityId', 'details', 'ipAddress', 'createdAt'],
-  SiteSettings: ['key', 'value', 'description', 'updatedAt'],
-  Products: ['sku', 'title', 'category', 'inStock', 'specs', 'description', 'image', 'createdAt'],
-  Services: ['slug', 'title', 'category', 'duration', 'description', 'turnaround', 'createdAt'],
   SyncLog: ['entity', 'key', 'action', 'status', 'error', 'at'],
 };
 
 export const TAB_KEY_FIELDS = {
-  Bookings: 'tokenId',
+  Bookings: 'Token',
+  BenchJobs: 'Token',
+  Blog: 'ID',
+  Services: 'ID',
+  Products: 'ID',
+  Leads: 'LeadID',
   DesktopQuotes: 'quoteId',
   Users: 'email',
-  Leads: '_id',
   Notifications: '_id',
-  Products: 'sku',
-  Services: 'slug',
   SiteSettings: 'key',
-  AuditLogs: '_id',
+  AuditLogs: 'Timestamp',
   SyncLog: 'key',
 };
 
@@ -133,10 +142,66 @@ function getSheetsClient() {
   return null;
 }
 
+function getFieldCaseInsensitive(obj, header) {
+  if (!obj || typeof obj !== 'object') return '';
+  if (obj[header] !== undefined) return obj[header];
+
+  const lowerHeader = header.toLowerCase();
+  for (const k of Object.keys(obj)) {
+    if (k.toLowerCase() === lowerHeader && obj[k] !== undefined) return obj[k];
+  }
+
+  const aliases = {
+    Token: ['tokenId', 'bookingToken', 'token'],
+    LeadID: ['_id', 'leadId', 'id', 'tokenId'],
+    ID: ['_id', 'id', 'slug', 'sku', 'code'],
+    Timestamp: ['createdAt', 'timestamp', 'time', 'date', 'updatedAt'],
+    Title: ['name', 'title'],
+    IconName: ['icon', 'iconName'],
+    Active: ['isActive', 'active', 'isPublished'],
+    Features: ['features', 'featuresJson'],
+    ImageURL: ['image', 'imageUrl', 'coverImage', 'photo'],
+    CoverImage: ['coverImage', 'image', 'imageUrl'],
+    Content: ['content', 'body', 'markdown'],
+    RequirementType: ['serviceCategory', 'requirementType', 'requirement', 'service'],
+    ServiceIssue: ['serviceType', 'issue', 'service', 'serviceIssue', 'issueDescription'],
+    Symptoms: ['issueDescription', 'symptoms', 'message', 'details'],
+    TechnicianNotes: ['technicianNotes', 'notes', 'adminNotes'],
+    DeviceBrand: ['brand', 'deviceBrand', 'brandModel'],
+    DeviceModel: ['model', 'deviceModel', 'brandModel'],
+    DeviceType: ['deviceType', 'type', 'device'],
+    StockStatus: ['inStock', 'stockStatus', 'stock'],
+    ActorEmail: ['actorEmail', 'admin', 'user'],
+    EntityType: ['entityType', 'type'],
+    EntityId: ['entityId', 'id'],
+    IPAddress: ['ipAddress', 'ip'],
+    DateIn: ['dateIn', 'createdAt', 'timestamp'],
+    DateOut: ['dateOut', 'completedAt'],
+    Technician: ['technician', 'assignee', 'tech'],
+    Device: ['device', 'deviceType', 'brandModel'],
+    Issue: ['issue', 'issueDescription', 'problem'],
+  };
+
+  if (aliases[header]) {
+    for (const alias of aliases[header]) {
+      if (obj[alias] !== undefined) return obj[alias];
+    }
+  }
+
+  return '';
+}
+
 function objectToRowValues(tabName, obj) {
   const headers = SHEET_TABS[tabName] || [];
   return headers.map((header) => {
-    const val = obj[header];
+    let val = getFieldCaseInsensitive(obj, header);
+    if (header === 'Active') {
+      if (typeof val === 'boolean') {
+        val = val ? 'TRUE' : 'FALSE';
+      } else if (typeof val === 'string') {
+        val = val.toUpperCase() === 'TRUE' ? 'TRUE' : (val.toUpperCase() === 'FALSE' ? 'FALSE' : val);
+      }
+    }
     if (val === undefined || val === null) return '';
     if (val instanceof Date) return val.toISOString();
     if (typeof val === 'object') {
@@ -146,7 +211,11 @@ function objectToRowValues(tabName, obj) {
         return String(val);
       }
     }
-    return String(val);
+    const str = String(val);
+    if (/^[=+\-@]/.test(str)) {
+      return "'" + str;
+    }
+    return str;
   });
 }
 
@@ -384,6 +453,77 @@ export async function appendRow(tab, obj) {
 }
 
 /**
+ * Delete row matching key from a specific Google Sheet tab
+ */
+export async function deleteRowFromSheet(tab, key) {
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const client = getSheetsClient();
+
+  if (!client || !spreadsheetId) {
+    await recordSyncLog(tab, key, 'delete', 'ok', 'Deleted from memory');
+    return { success: true, mirrored: true };
+  }
+
+  try {
+    const keyField = TAB_KEY_FIELDS[tab] || 'ID';
+    const headers = SHEET_TABS[tab] || [];
+    const keyColIdx = headers.indexOf(keyField);
+    const colLetter = String.fromCharCode(65 + (keyColIdx >= 0 ? keyColIdx : 0));
+    const range = `${tab}!${colLetter}:${colLetter}`;
+
+    const colRes = await withBackoff(() =>
+      client.spreadsheets.values.get({ spreadsheetId, range })
+    );
+    const colValues = colRes.data.values || [];
+    const stringKey = String(key || '').trim().toLowerCase();
+    let rowIndex = -1;
+
+    for (let i = 1; i < colValues.length; i++) {
+      const cellVal = String(colValues[i]?.[0] || '').trim().toLowerCase();
+      if (cellVal && cellVal === stringKey) {
+        rowIndex = i; // 0-based row index in sheet grid
+        break;
+      }
+    }
+
+    if (rowIndex >= 1) {
+      const meta = await withBackoff(() => client.spreadsheets.get({ spreadsheetId }));
+      const sheet = (meta.data.sheets || []).find((s) => s.properties?.title === tab);
+      if (sheet && sheet.properties?.sheetId !== undefined) {
+        const sheetId = sheet.properties.sheetId;
+        await withBackoff(() =>
+          client.spreadsheets.batchUpdate({
+            spreadsheetId,
+            requestBody: {
+              requests: [
+                {
+                  deleteDimension: {
+                    range: {
+                      sheetId: sheetId,
+                      dimension: 'ROWS',
+                      startIndex: rowIndex,
+                      endIndex: rowIndex + 1,
+                    },
+                  },
+                },
+              ],
+            },
+          })
+        );
+        await recordSyncLog(tab, key, 'delete', 'ok');
+        return { success: true, deletedRow: rowIndex + 1 };
+      }
+    }
+
+    return { success: true, message: 'Row not found on sheet' };
+  } catch (err) {
+    console.error(`❌ [SheetService] Error deleting row from ${tab} [${key}]:`, err.message);
+    await recordSyncLog(tab, key, 'delete', 'error', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
  * Push all in-memory records to Google Sheets
  */
 export async function fullSync() {
@@ -463,15 +603,145 @@ export async function loadAllFromSheetsToMemory() {
           obj[h] = val;
         });
 
-        if (tab === 'Bookings' && obj.tokenId) {
-          memoryStore.bookings.set(obj.tokenId, obj);
-          tabCount++;
+        if (tab === 'Bookings') {
+          const token = obj.Token || obj.tokenId || obj.bookingToken;
+          if (token) {
+            obj.tokenId = token;
+            obj.token = token;
+            obj.customerName = obj.CustomerName || obj.customerName || '';
+            obj.phone = obj.Phone || obj.phone || '';
+            obj.email = obj.Email || obj.email || '';
+            obj.deviceBrand = obj.DeviceBrand || obj.deviceBrand || '';
+            obj.deviceType = obj.DeviceType || obj.deviceType || 'Laptop';
+            obj.deviceModel = obj.DeviceModel || obj.deviceModel || '';
+            obj.brandModel = obj.brandModel || [obj.deviceBrand, obj.deviceModel].filter(Boolean).join(' ') || '';
+            obj.serviceIssue = obj.ServiceIssue || obj.serviceType || obj.serviceIssue || '';
+            obj.serviceType = obj.serviceType || obj.serviceIssue || 'Doorstep Diagnostic';
+            obj.symptoms = obj.Symptoms || obj.issueDescription || obj.symptoms || '';
+            obj.issueDescription = obj.issueDescription || obj.symptoms || '';
+            obj.status = obj.Status || obj.status || 'Received';
+            obj.technicianNotes = obj.TechnicianNotes || obj.technicianNotes || '';
+            obj.createdAt = obj.Timestamp || obj.createdAt || new Date().toISOString();
+            obj.updatedAt = obj.updatedAt || obj.createdAt;
+            memoryStore.bookings.set(token, obj);
+            tabCount++;
+          }
+        } else if (tab === 'BenchJobs') {
+          const benchToken = obj.Token || obj.token || obj.tokenId;
+          if (benchToken) {
+            obj.token = benchToken;
+            obj.tokenId = benchToken;
+            obj.dateIn = obj.DateIn || obj.dateIn || new Date().toISOString();
+            obj.technician = obj.Technician || obj.technician || 'Unassigned';
+            obj.device = obj.Device || obj.device || '';
+            obj.issue = obj.Issue || obj.issue || '';
+            obj.status = obj.Status || obj.status || 'Pending';
+            obj.dateOut = obj.DateOut || obj.dateOut || '';
+            memoryStore.benchJobs.set(benchToken, obj);
+            tabCount++;
+          }
+        } else if (tab === 'Blog') {
+          const blogId = obj.ID || obj.id || obj.slug;
+          if (blogId) {
+            obj.id = String(blogId);
+            obj.title = obj.Title || obj.title || '';
+            obj.slug = obj.Slug || obj.slug || '';
+            obj.category = obj.Category || obj.category || 'General';
+            obj.content = obj.Content || obj.content || obj.body || '';
+            obj.body = obj.body || obj.content;
+            obj.coverImage = obj.CoverImage || obj.coverImage || obj.image || '';
+            obj.image = obj.coverImage;
+            obj.author = obj.Author || obj.author || 'IT Kingdom Desk';
+            obj.published = obj.Published || obj.published || obj.date || new Date().toISOString();
+            obj.date = obj.published;
+            obj.status = obj.Status || obj.status || 'Published';
+            obj.isPublished = obj.status === 'Published';
+            memoryStore.blog.set(String(blogId), obj);
+            if (obj.slug) memoryStore.blog.set(obj.slug, obj);
+            tabCount++;
+          }
+        } else if (tab === 'Services') {
+          const serviceId = obj.ID || obj.id || obj.slug;
+          if (serviceId) {
+            obj.id = String(serviceId);
+            obj.title = obj.Title || obj.title || obj.name || '';
+            obj.name = obj.title;
+            obj.slug = obj.Slug || obj.slug || '';
+            obj.category = obj.Category || obj.category || '';
+            obj.description = obj.Description || obj.description || obj.short || '';
+            obj.short = obj.description;
+            obj.long = obj.long || obj.description;
+            obj.iconName = obj.IconName || obj.iconName || obj.icon || 'laptop_chromebook';
+            obj.icon = obj.iconName;
+            obj.features = obj.Features || obj.features || [];
+            obj.active = obj.Active === true || obj.Active === 'true' || obj.Active === 'TRUE' || obj.Active === 1 || obj.isActive === true;
+            obj.isPublished = obj.active;
+            memoryStore.services.set(String(serviceId), obj);
+            if (obj.slug) memoryStore.services.set(obj.slug, obj);
+            tabCount++;
+          }
+        } else if (tab === 'Products') {
+          const productId = obj.ID || obj.id || obj.sku || obj.code;
+          const nameVal = obj.Name || obj.name || obj.title || '';
+          if (productId && String(productId).trim() && String(productId).trim().toUpperCase() !== 'FALSE' && nameVal.trim()) {
+            const cleanId = String(productId).trim();
+            const activeRaw = obj.Active !== undefined ? obj.Active : obj.active;
+            const isActive = activeRaw === true || String(activeRaw).toUpperCase() === 'TRUE' || activeRaw === 1 || activeRaw === '1';
+            const priceNum = Number(obj.Price !== undefined && obj.Price !== '' ? obj.Price : (obj.price !== undefined ? obj.price : 0)) || 0;
+            const stock = obj.StockStatus || obj.stockStatus || 'In Stock';
+            const item = {
+              id: cleanId,
+              ID: cleanId,
+              code: cleanId,
+              sku: cleanId,
+              name: obj.Name || obj.name || obj.title || '',
+              Name: obj.Name || obj.name || obj.title || '',
+              title: obj.Name || obj.name || obj.title || '',
+              category: obj.Category || obj.category || '',
+              Category: obj.Category || obj.category || '',
+              price: priceNum,
+              Price: priceNum,
+              condition: obj.Condition || obj.condition || 'New',
+              Condition: obj.Condition || obj.condition || 'New',
+              description: obj.Description || obj.description || '',
+              Description: obj.Description || obj.description || '',
+              imageUrl: obj.ImageURL || obj.imageUrl || obj.image || '',
+              ImageURL: obj.ImageURL || obj.imageUrl || obj.image || '',
+              image: obj.ImageURL || obj.imageUrl || obj.image || '',
+              stockStatus: stock,
+              StockStatus: stock,
+              inStock: stock !== 'Out of Stock',
+              warranty: obj.Warranty || obj.warranty || '',
+              Warranty: obj.Warranty || obj.warranty || '',
+              active: isActive,
+              Active: isActive ? 'TRUE' : 'FALSE',
+              createdAt: obj.CreatedAt || obj.createdAt || new Date().toISOString(),
+              CreatedAt: obj.CreatedAt || obj.createdAt || new Date().toISOString(),
+            };
+            memoryStore.products.set(cleanId, item);
+            tabCount++;
+          }
         } else if (tab === 'DesktopQuotes' && obj.quoteId) {
           memoryStore.quotes.set(obj.quoteId, obj);
           tabCount++;
-        } else if (tab === 'Leads' && obj._id) {
-          memoryStore.leads.set(obj._id, obj);
-          tabCount++;
+        } else if (tab === 'Leads') {
+          const leadId = obj.LeadID || obj._id || obj.leadId;
+          if (leadId) {
+            obj._id = String(leadId);
+            obj.leadId = obj._id;
+            obj.createdAt = obj.Timestamp || obj.createdAt || new Date().toISOString();
+            obj.name = obj.Name || obj.name || '';
+            obj.email = obj.Email || obj.email || '';
+            obj.phone = obj.Phone || obj.phone || '';
+            obj.company = obj.Company || obj.company || '';
+            obj.requirementType = obj.RequirementType || obj.requirementType || obj.serviceCategory || '';
+            obj.serviceCategory = obj.requirementType;
+            obj.message = obj.Message || obj.message || '';
+            obj.source = obj.Source || obj.source || 'Contact';
+            obj.status = obj.Status || obj.status || 'New';
+            memoryStore.leads.set(String(leadId), obj);
+            tabCount++;
+          }
         } else if (tab === 'Users' && obj.email) {
           memoryStore.users.set(obj.email.toLowerCase().trim(), obj);
           tabCount++;
@@ -484,8 +754,9 @@ export async function loadAllFromSheetsToMemory() {
         } else if (tab === 'SiteSettings' && obj.key) {
           memoryStore.settings.set(obj.key, obj.value);
           tabCount++;
-        } else if (tab === 'AuditLogs' && obj._id) {
-          memoryStore.auditLogs.push(obj);
+        } else if (tab === 'AuditLogs') {
+          const logId = obj.Timestamp ? `audit-${new Date(obj.Timestamp).getTime()}` : obj._id || `audit-${Date.now()}`;
+          memoryStore.auditLogs.push({ ...obj, _id: logId });
           tabCount++;
         }
       }

@@ -1,420 +1,484 @@
 import React, { useState } from 'react';
 import { SEO } from '../components/SEO';
-import { TextEffect } from '../components/ui/text-effect';
-import { AnimatedGroup } from '../components/ui/animated-group';
-import { InView } from '../components/ui/in-view';
-import { motion, AnimatePresence } from 'motion/react';
-import { ContactCTASection } from '../components/common/ContactCTASection';
 import { useSettings } from '../context/SettingsContext';
-import { Icon } from '../components/ui/Icon';
-import { Icon3D } from '../components/icons3d';
-
+import { ContactCTASection } from '../components/common/ContactCTASection';
+import { motion, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
+import { z } from 'zod';
 import {
-  submitLead,
-  isValidIndianMobile,
-  sanitizeIndianPhone,
-  getFriendlyErrorMessage,
-  getWhatsAppFallbackUrl,
-} from '../services/sheetService';
-import { trackCorporateLeadSubmit, trackWhatsAppClick } from '../lib/analytics';
+  Building2,
+  Package,
+  Wrench,
+  ShieldCheck,
+  FileText,
+  UserCheck,
+  Truck,
+  CheckCircle2,
+  ArrowRight,
+  Recycle,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 
 interface CorporateScreenProps {
   onOpenBooking: () => void;
 }
 
+const b2bFormSchema = z.object({
+  companyName: z
+    .string()
+    .trim()
+    .min(2, 'Company / Organization name must be at least 2 characters')
+    .max(100, 'Company name is too long'),
+  contactName: z
+    .string()
+    .trim()
+    .min(2, 'Contact person name must be at least 2 characters')
+    .max(100, 'Contact person name is too long'),
+  email: z
+    .string()
+    .trim()
+    .email('Valid work email address is required'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
+  requirementType: z
+    .string()
+    .min(1, 'Please select a requirement type'),
+  projectDetails: z
+    .string()
+    .trim()
+    .min(10, 'Project details must be at least 10 characters')
+    .max(2000, 'Project details cannot exceed 2000 characters'),
+});
+
+type B2BFormData = z.infer<typeof b2bFormSchema>;
+type FormErrors = Partial<Record<keyof B2BFormData, string>>;
+
+interface PillarItem {
+  id: string;
+  tag: string;
+  title: string;
+  dropdownValue: string;
+  description: string;
+  icon: React.ElementType;
+  features: string[];
+}
+
+const PILLARS: PillarItem[] = [
+  {
+    id: 'bulk-hardware',
+    tag: 'Pillar 01',
+    title: 'Bulk Hardware Procurement',
+    dropdownValue: 'Bulk Hardware Procurement (Laptops / Desktops / Printers)',
+    description:
+      'Brand-new & certified refurbished enterprise laptops, developer desktops, laser printers, 4K CCTV arrays, and networking equipment at volume corporate pricing with 18% GST input credit.',
+    icon: Package,
+    features: [
+      'Dell, HP, Lenovo enterprise fleets',
+      'Pre-configured OS, BIOS, & domain joining',
+      'Flexible staggered delivery schedules',
+    ],
+  },
+  {
+    id: 'amc',
+    tag: 'Pillar 02',
+    title: 'Annual Maintenance Contracts',
+    dropdownValue: 'Annual Maintenance Contracts (AMC)',
+    description:
+      'Guaranteed priority SLA support, on-site certified engineers, periodic preventive cleaning, antivirus updates, thermal servicing, and standby loaner machines to keep teams productive.',
+    icon: Wrench,
+    features: [
+      '2-hour to 4-hour emergency SLA response',
+      'Unlimited breakdown visits & loaner laptops',
+      'Network, firewall, & printer coverage',
+    ],
+  },
+  {
+    id: 'asset-management',
+    tag: 'Pillar 03',
+    title: 'IT Asset Management',
+    dropdownValue: 'IT Asset Management',
+    description:
+      'End-to-end IT lifecycle oversight: employee onboarding deployment, asset tagging, remote telemetry tracking, DoD-grade secure data wiping, and certified green e-waste recycling.',
+    icon: Recycle,
+    features: [
+      'NIST 800-88 compliant data wiping certificates',
+      'Authorized e-waste recycling documentation',
+      'Asset buyback and trade-in valuations',
+    ],
+  },
+];
+
+const easeCurve: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
+
 export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking }) => {
   const { settings } = useSettings();
-  const [companyName, setCompanyName] = useState('');
-  const [contactPerson, setContactPerson] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [officeLocation, setOfficeLocation] = useState('');
-  const [requirements, setRequirements] = useState('');
-  const [website, setWebsite] = useState('');
+  const shouldReduceMotion = useReducedMotion();
 
+  const [formData, setFormData] = useState<B2BFormData>({
+    companyName: '',
+    contactName: '',
+    email: '',
+    phone: '',
+    requirementType: '',
+    projectDetails: '',
+  });
+
+  const [formErrors, setFormErrors] = useState<FormErrors>({});
+  const [website, setWebsite] = useState(''); // honeypot
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [rfpSubmitted, setRfpSubmitted] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [leadRef, setLeadRef] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [apiError, setApiError] = useState('');
+  const [submissionSuccessData, setSubmissionSuccessData] = useState<{
+    contactName: string;
+    requirementType: string;
+    leadId?: string;
+  } | null>(null);
 
-  // Active tier card index (defaults to 1 = middle card, but dynamically follows user interaction)
-  const [activeTierIndex, setActiveTierIndex] = useState<number>(1);
-  const touchStartXRef = React.useRef<number | null>(null);
-  const touchStartYRef = React.useRef<number | null>(null);
+  const handleSelectPillar = (pillarValue: string) => {
+    setFormData((prev) => ({ ...prev, requirementType: pillarValue }));
+    setFormErrors((prev) => ({ ...prev, requirementType: undefined }));
 
-  const handleTouchStart = (index: number, e: React.TouchEvent) => {
-    setActiveTierIndex(index);
-    if (e.touches && e.touches[0]) {
-      touchStartXRef.current = e.touches[0].clientX;
-      touchStartYRef.current = e.touches[0].clientY;
+    const formElement = document.getElementById('consultation-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-
-    // Real-time card tracking across touch/swipe motions
-    const target = document.elementFromPoint(touch.clientX, touch.clientY);
-    const card = target?.closest<HTMLElement>('[data-corporate-card-index]');
-    if (card && card.dataset.corporateCardIndex !== undefined) {
-      const idx = parseInt(card.dataset.corporateCardIndex, 10);
-      if (!isNaN(idx) && idx !== activeTierIndex) {
-        setActiveTierIndex(idx);
-        return;
-      }
+  const handleInputChange = (field: keyof B2BFormData, value: string) => {
+    let cleanValue = value;
+    if (field === 'phone') {
+      // Keep only digits and max 10
+      cleanValue = value.replace(/\D/g, '').slice(0, 10);
     }
 
-    // Horizontal swipe gesture detection for mobile & tablet screens
-    if (touchStartXRef.current !== null) {
-      const deltaX = touch.clientX - touchStartXRef.current;
-      const deltaY = touch.clientY - (touchStartYRef.current ?? touch.clientY);
-      if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX < 0 && activeTierIndex < corporatePlans.length - 1) {
-          setActiveTierIndex((prev) => Math.min(prev + 1, corporatePlans.length - 1));
-          touchStartXRef.current = touch.clientX;
-        } else if (deltaX > 0 && activeTierIndex > 0) {
-          setActiveTierIndex((prev) => Math.max(prev - 1, 0));
-          touchStartXRef.current = touch.clientX;
+    setFormData((prev) => ({ ...prev, [field]: cleanValue }));
+    if (formErrors[field]) {
+      setFormErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (apiError) {
+      setApiError('');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (website) return; // Silent discard for bot submission
+
+    setApiError('');
+
+    const validation = b2bFormSchema.safeParse(formData);
+    if (!validation.success) {
+      const fieldErrors: FormErrors = {};
+      for (const issue of validation.error.issues) {
+        const fieldName = issue.path[0] as keyof B2BFormData;
+        if (!fieldErrors[fieldName]) {
+          fieldErrors[fieldName] = issue.message;
         }
       }
-    }
-  };
-
-  const handleTouchEnd = () => {
-    touchStartXRef.current = null;
-    touchStartYRef.current = null;
-  };
-
-  const corporatePlans = [
-    {
-      id: 'startup',
-      tag: 'For Fast-Growing Teams',
-      title: 'Startup IT Support',
-      quoteDisplay: 'Contact us for a quote',
-      desc: 'Covers routine OS troubleshooting, hardware upgrades, and on-site support for team laptops and desktops.',
-      features: [
-        { label: 'On-Site Visits', bold: true },
-        { label: 'Scheduled Preventive Maintenance', bold: false },
-        { label: 'Remote Helpdesk Support', bold: false },
-      ],
-      buttonText: 'Request a quote',
-      topic: 'Startup IT Support Plan',
-    },
-    {
-      id: 'growth',
-      tag: 'For Established Operations',
-      title: 'Growth Business Suite',
-      quoteDisplay: 'Contact us for a quote',
-      desc: 'Coverage for computer fleets, office routers, switches, firewalls, and security CCTV setups.',
-      features: [
-        { label: 'Dedicated Technician Visits', bold: true },
-        { label: 'Periodic Preventive Maintenance', bold: false },
-        { label: 'CCTV & Wi-Fi Network Audits', bold: false },
-        { label: 'Board Repair & Component Diagnostics', bold: false },
-      ],
-      buttonText: 'Request a quote',
-      topic: 'Growth Business Suite Plan',
-    },
-    {
-      id: 'enterprise',
-      tag: 'Multi-Floor / Campus',
-      title: 'Enterprise Campus',
-      quoteDisplay: 'Contact us for a quote',
-      desc: 'Tailored for multi-seat facilities requiring structured support, server rack maintenance, and local network management.',
-      features: [
-        { label: 'Comprehensive IT AMC', bold: true },
-        { label: 'Resident Engineer Options', bold: false },
-        { label: 'Server, SAN, NAS & Network Management', bold: false },
-      ],
-      buttonText: 'Contact Enterprise Desk',
-      topic: 'Enterprise Campus Plan',
-    },
-  ];
-
-  const handleConsultationClick = (topicName: string) => {
-    setRequirements((prev) => (prev ? `${prev} | Inquiry: ${topicName}` : `Inquiry: ${topicName}`));
-    const formElem = document.getElementById('corporate-rfp-form');
-    if (formElem) {
-      formElem.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleRfpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('');
-
-    if (website.trim() !== '') {
+      setFormErrors(fieldErrors);
       return;
     }
 
-    if (!isValidIndianMobile(contactPhone)) {
-      setErrorMessage('Please enter a valid 10-digit Indian phone number starting with 6, 7, 8, or 9.');
-      return;
-    }
-
-    const cleanPhone = sanitizeIndianPhone(contactPhone);
     setIsSubmitting(true);
 
     try {
-      const scopeSummary = `Office: ${officeLocation || 'Bengaluru'}. Scope: ${
-        requirements || 'Office IT Maintenance / Procurement Inquiry'
-      }.`;
-
-      const res = await submitLead({
-        kind: 'lead',
-        source: 'business',
-        name: contactPerson.trim(),
-        phone: cleanPhone,
-        email: contactEmail.trim(),
-        company: companyName.trim(),
-        message: scopeSummary,
-        page: 'corporate-b2b',
+      const payload = {
+        company: formData.companyName.trim(),
+        companyName: formData.companyName.trim(),
+        contactName: formData.contactName.trim(),
+        name: formData.contactName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        requirementType: formData.requirementType.trim(),
+        serviceCategory: formData.requirementType.trim(),
+        projectDetails: formData.projectDetails.trim(),
+        message: formData.projectDetails.trim(),
+        source: 'B2B',
         website: '',
+      };
+
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
 
-      if (res.ok) {
-        setLeadRef(res.ref || '');
-        setRfpSubmitted(true);
-        trackCorporateLeadSubmit({ company: companyName.trim(), scope: scopeSummary });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success !== false) {
+        setSubmissionSuccessData({
+          contactName: formData.contactName.trim(),
+          requirementType: formData.requirementType.trim(),
+          leadId: data.leadId || data.tokenId,
+        });
+        setIsSubmitted(true);
       } else {
-        setErrorMessage(getFriendlyErrorMessage(res.error));
+        const errMessage =
+          data.message ||
+          (data.errors && data.errors[0]?.message) ||
+          'Failed to submit consultation request. Please check your information or try again.';
+        setApiError(errMessage);
       }
-    } catch (err: any) {
-      setErrorMessage(getFriendlyErrorMessage(err?.message));
+    } catch {
+      setApiError('Unable to submit inquiry at this moment. Please call our corporate desk directly.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const cardVariants: Variants = {
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 20 },
+    visible: (index: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.7,
+        delay: shouldReduceMotion ? 0 : index * 0.12,
+        ease: easeCurve,
+      },
+    }),
+  };
+
   return (
-    <div className="w-full bg-slate-50 dark:bg-slate-950 py-10 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F7F5F2] text-[#11181E]">
       <SEO
-        title="Office IT Support & Maintenance | IT Kingdom Bengaluru"
-        description="Office IT support, workstation maintenance, CCTV security setup, and structured network cabling for businesses, institutions, and startups across Bengaluru."
-        canonicalPath="/corporate-b2b"
+        title="Corporate IT Procurement & Support | IT Kingdom Bengaluru"
+        description="IT procurement, bulk laptops, workstations, Annual Maintenance Contracts (AMC), and IT asset lifecycle management for businesses in Bengaluru."
+        canonicalPath="/corporate"
       />
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-12">
-        {/* Header */}
-        <div className="max-w-3xl">
-          <span className="text-amber-600 dark:text-amber-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
-            BUSINESS IT INFRASTRUCTURE &amp; FLEET MANAGEMENT
-          </span>
-          <TextEffect
-            as="h1"
-            preset="blur"
-            per="word"
-            className="font-headline font-extrabold text-3xl md:text-4xl text-slate-900 dark:text-slate-100 tracking-tight"
-          >
-            Office IT Support &amp; Maintenance in Bengaluru
-          </TextEffect>
-          <p className="text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Support workforce uptime with on-site technician visits, preventive maintenance, structured networking, and GST compliant tax invoices.
+
+      {/* HERO SECTION */}
+      <section className="w-full bg-[#1A2B3C] text-white py-16 lg:py-20 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.04] pointer-events-none bg-[radial-gradient(#C49A4A_1px,transparent_1px)] [background-size:24px_24px]"
+        />
+
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
+          <div className="max-w-3xl space-y-5">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-[#C49A4A] border border-white/10">
+              <Building2 className="size-3.5 text-[#C49A4A]" />
+              <span>B2B &amp; Enterprise IT Partner</span>
+            </span>
+
+            <h1 className="font-serif font-bold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-[1.12]">
+              IT Procurement &amp; Support for Businesses — One Partner, Zero Downtime.
+            </h1>
+
+            <p className="font-sans text-base sm:text-lg text-[#E5E1DA] leading-relaxed">
+              We manage the entire technology lifecycle for startups, growing companies, and educational institutions across Bengaluru. From bulk workstation rollouts to priority on-site AMCs and certified asset disposal.
+            </p>
+
+            <div className="pt-2">
+              <a
+                href="#consultation-form"
+                className="px-8 py-3.5 rounded-xl bg-[#C49A4A] hover:bg-[#B38938] text-[#1A2B3C] font-bold text-sm shadow-md transition-all inline-flex items-center gap-2"
+              >
+                <span>Schedule a Corporate Consultation</span>
+                <ArrowRight className="size-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* THREE PILLARS AS LARGE INTERACTIVE CARDS */}
+      <section className="max-w-7xl mx-auto px-4 lg:px-8 py-16 lg:py-20">
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">Enterprise Capabilities</span>
+          <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#11181E]">
+            Three Pillars of Business IT Support
+          </h2>
+          <p className="text-sm text-[#3D4F5F] font-sans">
+            Modular enterprise services scaled to your company's headcount and infrastructure complexity.
           </p>
         </div>
 
-        {/* 3 Tier Cards - Interactive Active Highlight Border */}
-        <div
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          className="relative"
-        >
-          <AnimatedGroup preset="blur-slide" stagger={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {corporatePlans.map((plan, index) => {
-              const isActive = activeTierIndex === index;
-              return (
-                <div
-                  key={plan.id}
-                  data-corporate-card-index={index}
-                  onMouseEnter={() => setActiveTierIndex(index)}
-                  onPointerEnter={() => setActiveTierIndex(index)}
-                  onTouchStart={(e) => handleTouchStart(index, e)}
-                  onClick={() => setActiveTierIndex(index)}
-                  onFocus={() => setActiveTierIndex(index)}
-                  tabIndex={0}
-                  className={`specular-shine rounded-2xl p-6 border flex flex-col justify-between relative h-full transition-all duration-300 outline-none select-none cursor-pointer transform-gpu ${
-                    isActive
-                      ? 'bg-white dark:bg-slate-900 border-[#0059bb] dark:border-blue-500 shadow-xl ring-2 ring-[#0059bb]/30 dark:ring-blue-500/30 -translate-y-1'
-                      : 'bg-white/95 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg hover:-translate-y-0.5'
-                  }`}
-                >
-                  {/* Floating active highlight border that smoothly follows interaction across cards */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="corporate-active-card-border"
-                      className="absolute inset-0 rounded-xl border-2 border-[#0059bb] dark:border-blue-500 pointer-events-none z-10 shadow-[0_10px_30px_-5px_rgba(0,89,187,0.22)]"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 420,
-                        damping: 32,
-                        mass: 0.8,
-                      }}
-                    />
-                  )}
-
-                  <div>
-                    <div className="text-[10px] font-bold text-[#0059bb] dark:text-blue-400 uppercase tracking-wider mb-1">
-                      {plan.tag}
-                    </div>
-                    <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100 mb-2">{plan.title}</h3>
-                    <div className="text-xl font-headline font-bold text-[#0059bb] dark:text-blue-400 mb-4">
-                      {plan.quoteDisplay}
-                    </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                      {plan.desc}
-                    </p>
-                    <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200 mb-6 border-t border-slate-100 dark:border-slate-800 pt-4">
-                      {plan.features.map((feat, fIdx) => (
-                        <li key={fIdx} className="flex items-center gap-2">
-                          <span className="text-[#0059bb] dark:text-blue-400 font-bold">✓</span>
-                          {feat.bold ? <strong>{feat.label}</strong> : <span>{feat.label}</span>}
-                        </li>
-                      ))}
-                    </ul>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {PILLARS.map((pillar, idx) => {
+            const IconComponent = pillar.icon;
+            return (
+              <motion.div
+                key={pillar.id}
+                custom={idx}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={cardVariants}
+                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                onClick={() => handleSelectPillar(pillar.dropdownValue)}
+                className="bg-white rounded-3xl p-8 border border-[#E5E1DA] shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between group cursor-pointer"
+              >
+                <div className="space-y-4">
+                  <div className="size-14 rounded-2xl bg-[#1A2B3C]/5 text-[#1A2B3C] group-hover:bg-[#1A2B3C] group-hover:text-[#C49A4A] transition-colors flex items-center justify-center">
+                    <IconComponent className="size-7" />
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleConsultationClick(plan.topic);
-                    }}
-                    className={`w-full py-2.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
-                      isActive
-                        ? 'bg-[#0059bb] hover:bg-[#004493] text-white shadow'
-                        : 'bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[#0059bb] dark:text-blue-400 border border-blue-100 dark:border-blue-900/40'
-                    }`}
-                  >
-                    {plan.buttonText}
-                  </button>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">{pillar.tag}</span>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#11181E]">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#3D4F5F] font-sans leading-relaxed">
+                    {pillar.description}
+                  </p>
+                  <ul className="space-y-2 pt-2 text-xs text-[#3D4F5F]">
+                    {pillar.features.map((feature, fIdx) => (
+                      <li key={fIdx} className="flex items-center gap-2">
+                        <CheckCircle2 className="size-4 text-[#C49A4A] shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              );
-            })}
-          </AnimatedGroup>
-        </div>
 
-        {/* Step 8: Education (schools and colleges) Section */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div className="max-w-2xl mb-6">
-            <span className="text-[#0059bb] dark:text-blue-400 text-[10px] font-bold tracking-widest uppercase block mb-1">
-              INSTITUTIONAL IT SOLUTIONS
-            </span>
-            <h2 className="font-headline font-bold text-2xl text-slate-900 dark:text-slate-100">
-              Education (schools and colleges)
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectPillar(pillar.dropdownValue);
+                  }}
+                  className="mt-6 w-full py-2.5 px-4 rounded-xl bg-[#C49A4A] hover:bg-[#B38938] text-[#1A2B3C] font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <span>Request Quote / Enquire</span>
+                  <ArrowRight className="size-3.5" />
+                </button>
+              </motion.div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* WHY IT KINGDOM FOR BUSINESS */}
+      <section className="w-full bg-[#1A2B3C] text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">Trust Engine</span>
+            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white">
+              Why IT Kingdom for Business?
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              Structured technical support and maintenance services tailored for educational institutions, computer labs, and campus networks.
+            <p className="text-sm text-[#E5E1DA] font-sans">
+              Reliable local operations in Bengaluru backed by pan-India procurement logistics.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
-                <Icon3D name="desktop" size={30} alt="Computer Lab Maintenance" />
-              </div>
-              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
-                Computer Lab Maintenance
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Hardware troubleshooting, operating system re-imaging, component replacements, and routine preventive servicing for student lab PCs.
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 text-center">
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <FileText className="size-8 text-[#C49A4A] mx-auto" />
+              <h3 className="font-serif font-bold text-base text-white">GST-Compliant Invoicing</h3>
+              <p className="text-xs text-[#E5E1DA] leading-relaxed">
+                100% official tax invoicing for full 18% input credit reconciliation.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
-                <Icon3D name="router" size={30} alt="Networking" />
-              </div>
-              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
-                Networking
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Campus Ethernet cabling, rack configuration, Wi-Fi access point deployment, and bandwidth management for classrooms and offices.
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <UserCheck className="size-8 text-[#C49A4A] mx-auto" />
+              <h3 className="font-serif font-bold text-base text-white">Dedicated Account Manager</h3>
+              <p className="text-xs text-[#E5E1DA] leading-relaxed">
+                Direct phone &amp; WhatsApp escalation point for all support tickets.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
-                <Icon3D name="dome_camera" size={30} alt="CCTV" />
-              </div>
-              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
-                CCTV
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Campus security camera surveillance installation, NVR configuration, storage upgrades, and continuous monitoring upkeep.
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <Truck className="size-8 text-[#C49A4A] mx-auto" />
+              <h3 className="font-serif font-bold text-base text-white">Pan-India Logistics</h3>
+              <p className="text-xs text-[#E5E1DA] leading-relaxed">
+                Fast courier dispatch to remote employees and branch offices nationwide.
               </p>
             </div>
 
-            <div className="specular-shine glass-card-interactive p-4.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fcfdff] dark:bg-slate-800/60 hover:border-[#0059bb]/50 dark:hover:border-blue-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
-                <Icon3D name="amc" size={30} alt="Annual Support" />
-              </div>
-              <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-slate-100 mb-1">
-                Annual Support
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Comprehensive annual maintenance contracts covering periodic on-site visits, emergency support, and technician assistance.
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <Wrench className="size-8 text-[#C49A4A] mx-auto" />
+              <h3 className="font-serif font-bold text-base text-white">Experienced Technicians</h3>
+              <p className="text-xs text-[#E5E1DA] leading-relaxed">
+                Cleanroom-trained hardware engineers with chip-level diagnostic skills.
               </p>
             </div>
-          </div>
 
-          <div className="flex justify-start">
-            <button
-              type="button"
-              onClick={() => handleConsultationClick('Education')}
-              className="inline-flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-6 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer"
-            >
-              <span>Request a consultation</span>
-              <Icon name="arrow_forward" className="text-[16px]" />
-            </button>
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <ShieldCheck className="size-8 text-[#C49A4A] mx-auto" />
+              <h3 className="font-serif font-bold text-base text-white">Secure Data Handling</h3>
+              <p className="text-xs text-[#E5E1DA] leading-relaxed">
+                Binding non-disclosure agreements (NDAs) and cleanroom storage privacy.
+              </p>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Corporate RFP Form */}
-        <InView preset="slide-up">
-          <div id="corporate-rfp-form" className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm max-w-3xl mx-auto scroll-mt-24">
-            <div className="text-center mb-6">
-              <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-slate-100">
-                Submit Corporate IT Support or Procurement Inquiry
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                Connect directly with our enterprise technical desk.
-              </p>
-            </div>
+      {/* CONSULTATION FORM SECTION */}
+      <section className="max-w-4xl mx-auto px-4 lg:px-8 py-16 scroll-mt-24">
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E5E1DA] shadow-lg space-y-6">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">Get In Touch</span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#11181E]">
+              Schedule a Corporate Consultation
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3D4F5F] font-sans">
+              Share your business requirements and our enterprise team will provide an itemized proposal within 4 business hours.
+            </p>
+          </div>
 
-            {rfpSubmitted ? (
+          <AnimatePresence mode="wait">
+            {isSubmitted && submissionSuccessData ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: 'spring', damping: 22, stiffness: 260 }}
-                className="p-6 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl text-center space-y-2 text-emerald-900 dark:text-emerald-200 shadow-2xs"
+                key="success"
+                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -16 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.6, ease: easeCurve }}
+                className="p-8 sm:p-10 bg-emerald-50/90 border border-emerald-200 rounded-2xl text-center space-y-4 text-emerald-950"
               >
-                <Icon name="check_circle" className="text-[32px] text-emerald-600 dark:text-emerald-400" />
-                <div className="font-bold text-sm">Proposal Inquiry Received!</div>
-                {leadRef && (
-                  <div className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-white/70 dark:bg-slate-900/80 py-1 px-3 rounded-md inline-block border border-emerald-200 dark:border-emerald-800">
-                    Reference Number: {leadRef}
-                  </div>
-                )}
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Our team will connect with {contactPerson} at {contactPhone} shortly with the requested information.
+                <div className="size-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+                  <CheckCircle2 className="size-8" />
+                </div>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#11181E]">
+                  Consultation Request Received!
+                </h3>
+                <p className="text-xs sm:text-sm text-[#3D4F5F] max-w-lg mx-auto leading-relaxed">
+                  Thank you, <span className="font-semibold text-[#11181E]">{submissionSuccessData.contactName}</span>. Your request for <span className="font-semibold text-[#11181E]">{submissionSuccessData.requirementType}</span> has been received. Our enterprise team will respond within 4 business hours.
                 </p>
-                {settings.whatsapp && (
+                {submissionSuccessData.leadId && (
                   <div className="pt-2">
-                    <a
-                      href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}?text=Hi%20IT%20Kingdom,%20I%20have%20submitted%20a%20Corporate%20IT%20inquiry%20for%20${encodeURIComponent(companyName || 'our company')}%20with%20reference%20${leadRef}.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackWhatsAppClick('corporate_rfp_success', leadRef)}
-                      className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-xs transition-colors"
-                    >
-                      <Icon name="chat" className="text-[16px]" />
-                      <span>Connect with Team on WhatsApp</span>
-                    </a>
+                    <div className="text-xs font-mono font-bold text-emerald-800 bg-white py-2 px-4 rounded-xl inline-block border border-emerald-200 shadow-xs">
+                      Reference ID: {submissionSuccessData.leadId}
+                    </div>
                   </div>
                 )}
+                <div className="pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setSubmissionSuccessData(null);
+                      setFormData({
+                        companyName: '',
+                        contactName: '',
+                        email: '',
+                        phone: '',
+                        requirementType: '',
+                        projectDetails: '',
+                      });
+                    }}
+                    className="text-xs text-[#3D4F5F] hover:text-[#11181E] underline font-medium cursor-pointer"
+                  >
+                    Submit another consultation enquiry
+                  </button>
+                </div>
               </motion.div>
             ) : (
-              <form onSubmit={handleRfpSubmit} className="space-y-4">
+              <motion.form
+                key="form"
+                id="consultation-form"
+                onSubmit={handleSubmit}
+                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -16 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.6, ease: easeCurve }}
+                className="space-y-6"
+                noValidate
+              >
+                {/* Honeypot field */}
                 <input
                   type="text"
                   name="website"
@@ -426,153 +490,174 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
                   aria-hidden="true"
                 />
 
-                <AnimatePresence>
-                  {errorMessage && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6, height: 0 }}
-                      animate={{ opacity: 1, y: 0, height: 'auto' }}
-                      exit={{ opacity: 0, y: -4, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-300 text-xs space-y-1.5 shadow-2xs">
-                        <div className="flex items-center gap-2 font-bold">
-                          <Icon name="error" className="text-[16px] text-rose-600 dark:text-rose-400" />
-                          <span>{errorMessage}</span>
-                        </div>
-                        {settings.whatsapp && (
-                          <div>
-                            <a
-                              href={getWhatsAppFallbackUrl(
-                                settings.whatsapp,
-                                `Hi IT Kingdom, I had an issue submitting B2B inquiry for ${companyName} (${contactPerson}): ${errorMessage}`
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-[#25D366] hover:underline font-bold"
-                            >
-                              <Icon name="chat" className="text-[14px]" />
-                              <span>Reach Accounts Desk on WhatsApp ({settings.whatsapp}) →</span>
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {apiError && (
+                  <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-medium flex items-center gap-2">
+                    <AlertCircle className="size-4 shrink-0 text-rose-600" />
+                    <span>{apiError}</span>
+                  </div>
+                )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Row 1 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
+                    <label htmlFor="b2b-company-name" className="block text-xs font-semibold text-[#11181E] mb-1.5">
                       Company / Organization Name *
                     </label>
                     <input
+                      id="b2b-company-name"
+                      name="companyName"
                       type="text"
-                      required
+                      value={formData.companyName}
+                      onChange={(e) => handleInputChange('companyName', e.target.value)}
                       placeholder="e.g. Acme Technologies Pvt Ltd"
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] placeholder:text-[#6B7A88] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors ${
+                        formErrors.companyName ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                      }`}
                     />
+                    {formErrors.companyName && (
+                      <p className="text-rose-600 text-xs mt-1">{formErrors.companyName}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
+                    <label htmlFor="b2b-contact-name" className="block text-xs font-semibold text-[#11181E] mb-1.5">
                       Contact Person Name *
                     </label>
                     <input
+                      id="b2b-contact-name"
+                      name="contactName"
                       type="text"
-                      required
-                      placeholder="e.g. Anand Sharma"
-                      value={contactPerson}
-                      onChange={(e) => setContactPerson(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      value={formData.contactName}
+                      onChange={(e) => handleInputChange('contactName', e.target.value)}
+                      placeholder="e.g. Rajesh Kumar"
+                      className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] placeholder:text-[#6B7A88] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors ${
+                        formErrors.contactName ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                      }`}
                     />
+                    {formErrors.contactName && (
+                      <p className="text-rose-600 text-xs mt-1">{formErrors.contactName}</p>
+                    )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Row 2 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
-                      Phone / WhatsApp *
+                    <label htmlFor="b2b-email" className="block text-xs font-semibold text-[#11181E] mb-1.5">
+                      Work Email Address *
                     </label>
                     <input
-                      type="tel"
-                      required
-                      placeholder="e.g. 98450 12345 (10-digit mobile)"
-                      value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
-                      Official Work Email
-                    </label>
-                    <input
+                      id="b2b-email"
+                      name="email"
                       type="email"
-                      placeholder="anand@company.in"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      placeholder="rajesh@company.com"
+                      className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] placeholder:text-[#6B7A88] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors ${
+                        formErrors.email ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                      }`}
                     />
+                    {formErrors.email && (
+                      <p className="text-rose-600 text-xs mt-1">{formErrors.email}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
-                      Office / Campus Location
+                    <label htmlFor="b2b-phone" className="block text-xs font-semibold text-[#11181E] mb-1.5">
+                      Phone Number (10 digits) *
                     </label>
                     <input
-                      type="text"
-                      placeholder="e.g. Bengaluru"
-                      value={officeLocation}
-                      onChange={(e) => setOfficeLocation(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                      id="b2b-phone"
+                      name="phone"
+                      type="tel"
+                      maxLength={10}
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      placeholder="9876543210"
+                      className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] placeholder:text-[#6B7A88] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors ${
+                        formErrors.phone ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                      }`}
                     />
+                    {formErrors.phone && (
+                      <p className="text-rose-600 text-xs mt-1">{formErrors.phone}</p>
+                    )}
                   </div>
                 </div>
 
+                {/* Row 3 */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">
-                    Scope of Requirements / Notes
+                  <label htmlFor="requirement-type-select" className="block text-xs font-semibold text-[#11181E] mb-1.5">
+                    Requirement Type *
+                  </label>
+                  <select
+                    id="requirement-type-select"
+                    name="requirementType"
+                    value={formData.requirementType}
+                    onChange={(e) => handleInputChange('requirementType', e.target.value)}
+                    className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors ${
+                      formErrors.requirementType ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                    }`}
+                  >
+                    <option value="">Select a category...</option>
+                    <option value="Bulk Hardware Procurement (Laptops / Desktops / Printers)">
+                      Bulk Hardware Procurement (Laptops / Desktops / Printers)
+                    </option>
+                    <option value="Annual Maintenance Contracts (AMC)">
+                      Annual Maintenance Contracts (AMC)
+                    </option>
+                    <option value="IT Asset Management">IT Asset Management</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  {formErrors.requirementType && (
+                    <p className="text-rose-600 text-xs mt-1">{formErrors.requirementType}</p>
+                  )}
+                </div>
+
+                {/* Row 4 */}
+                <div>
+                  <label htmlFor="b2b-project-details" className="block text-xs font-semibold text-[#11181E] mb-1.5">
+                    Project Details or Quantities *
                   </label>
                   <textarea
-                    rows={3}
-                    placeholder="Describe your IT infrastructure requirements, lab maintenance, or networking needs..."
-                    value={requirements}
-                    onChange={(e) => setRequirements(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                    id="b2b-project-details"
+                    name="projectDetails"
+                    rows={4}
+                    value={formData.projectDetails}
+                    onChange={(e) => handleInputChange('projectDetails', e.target.value)}
+                    placeholder="Specify device counts, office locations, timelines or specific models..."
+                    className={`w-full px-4 py-2.5 bg-[#F7F5F2] border rounded-xl text-xs text-[#11181E] placeholder:text-[#6B7A88] focus:outline-none focus:ring-1 focus:ring-[#C49A4A] transition-colors resize-y ${
+                      formErrors.projectDetails ? 'border-rose-400 focus:ring-rose-400' : 'border-[#E5E1DA]'
+                    }`}
                   />
+                  {formErrors.projectDetails && (
+                    <p className="text-rose-600 text-xs mt-1">{formErrors.projectDetails}</p>
+                  )}
                 </div>
 
-                <div className="flex justify-center pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="bg-[#0059bb] hover:bg-[#004493] disabled:bg-slate-400 disabled:cursor-not-allowed text-white px-8 py-2.5 rounded-lg text-xs font-bold shadow transition-all cursor-pointer flex items-center gap-2"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Icon name="progress_activity" className="text-[16px] animate-spin" />
-                        <span>Submitting...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Submit Corporate Inquiry</span>
-                        <Icon name="send" className="text-[16px]" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#C49A4A] hover:bg-[#B38938] text-[#1A2B3C] font-bold text-sm shadow-md transition-all cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <Loader2 className="size-4 animate-spin text-[#1A2B3C]" />
+                      <span>Submitting...</span>
+                    </span>
+                  ) : (
+                    <span>Schedule Corporate Consultation</span>
+                  )}
+                </button>
+              </motion.form>
             )}
-          </div>
-        </InView>
+          </AnimatePresence>
+        </div>
+      </section>
 
-        {/* Pre-footer Call to Action */}
-        <ContactCTASection
-          onOpenBooking={onOpenBooking}
-          onNavigate={(screen) => window.location.assign(`/${screen}`)}
-        />
-      </div>
+      <ContactCTASection onOpenBooking={onOpenBooking} />
     </div>
   );
 };
+
+export default CorporateScreen;

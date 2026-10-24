@@ -379,36 +379,92 @@ export const TrackScreen: React.FC<TrackScreenProps> = ({ onOpenBooking }) => {
               </div>
             )}
 
-            {/* Full History Timeline */}
+            {/* 5-Stage Vertical Timeline (Received → Diagnosed → In Repair → Testing → Completed) */}
             <div className="p-6">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 mb-4">
-                Service Progress Timeline
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 mb-6">
+                Repair Progress Timeline
               </h3>
 
-              {trackData.history && trackData.history.length > 0 ? (
-                <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-                  {trackData.history.map((step, idx) => (
-                    <div key={idx} className="relative">
-                      <div className="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#0f172a] bg-[#0059bb]" />
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">
-                          {step.status}
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                          {formatTimestamp(step.timestamp)}
-                        </span>
-                      </div>
-                      {step.note && (
-                        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                          {step.note}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500">Initial intake logged. Awaiting bench stage update.</p>
-              )}
+              {(() => {
+                const STAGES = [
+                  { key: 'Received', label: 'Received', desc: 'Device accepted and logged into workbench intake queue.' },
+                  { key: 'Diagnosed', label: 'Diagnosed', desc: 'Chip-level multi-rail diagnostics and scope inspection completed.' },
+                  { key: 'In Repair', label: 'In Repair', desc: 'Hardware rework, BGA soldering, or OEM part replacement in progress.' },
+                  { key: 'Testing', label: 'Testing', desc: 'Burn-in thermal stress tests, memory checks, and battery diagnostics.' },
+                  { key: 'Completed', label: 'Completed', desc: 'Service fully verified and ready for customer handover / dispatch.' },
+                ];
+
+                const currentStatus = (trackData.status || '').toLowerCase();
+                let currentIdx = 0;
+                if (currentStatus.includes('diagnos') || currentStatus.includes('inspect')) currentIdx = 1;
+                else if (currentStatus.includes('repair') || currentStatus.includes('bench') || currentStatus.includes('part')) currentIdx = 2;
+                else if (currentStatus.includes('test')) currentIdx = 3;
+                else if (currentStatus.includes('complete') || currentStatus.includes('deliver') || currentStatus.includes('ready')) currentIdx = 4;
+
+                return (
+                  <div className="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-3 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
+                    {STAGES.map((stage, idx) => {
+                      const isDone = idx < currentIdx;
+                      const isCurrent = idx === currentIdx;
+                      const isUpcoming = idx > currentIdx;
+
+                      return (
+                        <div key={stage.key} className="relative">
+                          {/* Dot / Check Indicator */}
+                          <div
+                            className={`absolute -left-8 top-1 size-6 rounded-full flex items-center justify-center border-2 transition-all ${
+                              isDone
+                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                : isCurrent
+                                ? 'bg-[#0059bb] border-white dark:border-[#0f172a] text-white ring-4 ring-blue-100 dark:ring-blue-900/50'
+                                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400'
+                            }`}
+                          >
+                            {isDone ? (
+                              <CheckCircle2 className="size-3.5" />
+                            ) : (
+                              <span className="text-[10px] font-bold">{idx + 1}</span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`font-bold text-sm ${
+                                  isCurrent
+                                    ? 'text-[#0059bb] dark:text-blue-400'
+                                    : isDone
+                                    ? 'text-slate-900 dark:text-white'
+                                    : 'text-slate-400 dark:text-slate-500'
+                                }`}
+                              >
+                                {stage.label}
+                              </span>
+                              {isCurrent && (
+                                <span className="text-[10px] uppercase font-black tracking-wider bg-blue-100 dark:bg-blue-950/80 text-[#0059bb] dark:text-blue-300 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 animate-pulse">
+                                  Current Stage
+                                </span>
+                              )}
+                              {isDone && (
+                                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                  Verified
+                                </span>
+                              )}
+                            </div>
+                            <p
+                              className={`text-xs mt-1 leading-relaxed ${
+                                isUpcoming ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              {stage.desc}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Assistance Footer */}

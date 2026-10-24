@@ -93,6 +93,86 @@ export const APPROVED_SHOP_CATEGORIES = [
 
 export type ApprovedShopCategory = typeof APPROVED_SHOP_CATEGORIES[number];
 
+export type PrimaryCategorySlug =
+  | 'assembled-desktop'
+  | 'refurbished'
+  | 'it-accessories'
+  | 'branded-laptop-desktop';
+
+export interface PrimaryShopCategoryMeta {
+  id: PrimaryCategorySlug;
+  label: ApprovedShopCategory;
+  description: string;
+  ctaText: string;
+  route: string;
+  badge: string;
+  iconName: string;
+  fallbackImage: string;
+}
+
+export const PRIMARY_SHOP_CATEGORIES: PrimaryShopCategoryMeta[] = [
+  {
+    id: 'assembled-desktop',
+    label: 'Assembled Desktop',
+    description: 'Build a desktop suited to your budget and workload.',
+    ctaText: 'Get a Desktop Quote',
+    route: '/assembled-desktop-quote',
+    badge: 'Custom Build',
+    iconName: 'desktop',
+    fallbackImage: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'refurbished',
+    label: 'Refurbished',
+    description: 'Explore available refurbished systems with clearly stated condition and warranty information.',
+    ctaText: 'Explore Refurbished',
+    route: '/shop?category=Refurbished',
+    badge: 'Tested & Certified',
+    iconName: 'laptop',
+    fallbackImage: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'it-accessories',
+    label: 'IT Accessories',
+    description: 'Explore available accessories for work, study and everyday computing.',
+    ctaText: 'Browse Accessories',
+    route: '/shop?category=IT+Accessories',
+    badge: 'Genuine Spares',
+    iconName: 'keyboard',
+    fallbackImage: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'branded-laptop-desktop',
+    label: 'Branded Laptop/Desktop',
+    description: 'Browse available branded systems and business computing equipment.',
+    ctaText: 'Explore Systems',
+    route: '/shop?category=Branded+Laptop%2FDesktop',
+    badge: 'Enterprise OEM',
+    iconName: 'inventory_2',
+    fallbackImage: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&auto=format&fit=crop&q=80',
+  },
+];
+
+export function getCategoryMetaBySlug(slugOrLabel: string): PrimaryShopCategoryMeta | undefined {
+  if (!slugOrLabel) return undefined;
+  const s = slugOrLabel.toLowerCase().trim();
+  return PRIMARY_SHOP_CATEGORIES.find(
+    (c) => c.id === s || c.label.toLowerCase() === s
+  );
+}
+
+export function categorySlugToLabel(slug: string): ApprovedShopCategory | string {
+  const meta = getCategoryMetaBySlug(slug);
+  return meta ? meta.label : slug;
+}
+
+export function categoryLabelToSlug(label: string): string {
+  const meta = PRIMARY_SHOP_CATEGORIES.find(
+    (c) => c.label.toLowerCase() === (label || '').toLowerCase().trim()
+  );
+  return meta ? meta.id : (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
 /**
  * Checks whether a product matches a target shop category.
  * If targetCategory === 'All', matches all items.
@@ -104,12 +184,13 @@ export function matchProductCategory(
 ): boolean {
   if (!selectedCategory || selectedCategory === 'All') return true;
 
+  const target = categorySlugToLabel(selectedCategory);
   const cat = (product.category || '').toLowerCase();
   const cond = (product.condition || '').toLowerCase();
   const name = (product.name || '').toLowerCase();
   const brand = (product.brand || '').toLowerCase();
 
-  switch (selectedCategory) {
+  switch (target) {
     case 'Assembled Desktop':
       return (
         cat === 'assembled desktop' ||
@@ -164,6 +245,6 @@ export function matchProductCategory(
       );
 
     default:
-      return cat === selectedCategory.toLowerCase();
+      return cat === target.toLowerCase() || cat === selectedCategory.toLowerCase();
   }
 }

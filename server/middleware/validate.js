@@ -34,15 +34,31 @@ export function validateBody(schema) {
 // Validation schemas for all form types
 
 export const BookingSchema = z.object({
-  customerName: z.string().min(2, 'Name must be at least 2 characters').max(100),
+  customerName: z.string().max(100).optional(),
+  name: z.string().max(100).optional(),
   phone: z.string().min(10, 'Valid 10-digit phone number is required').max(15),
   email: z.string().email('Invalid email address').optional().or(z.literal('')),
   address: z.string().max(300).optional().or(z.literal('')),
-  deviceType: z.string().max(50).optional().default('Laptop'),
+  deviceType: z.string().max(50).optional(),
+  type: z.string().max(50).optional(),
+  brand: z.string().max(100).optional(),
+  deviceBrand: z.string().max(100).optional(),
   brandModel: z.string().max(100).optional().or(z.literal('')),
-  issueDescription: z.string().min(5, 'Issue description must be at least 5 characters').max(2000),
-  serviceType: z.string().max(50).optional().default('Doorstep Diagnostic'),
+  model: z.string().max(100).optional(),
+  deviceModel: z.string().max(100).optional(),
+  service: z.string().max(100).optional(),
+  serviceIssue: z.string().max(100).optional(),
+  serviceType: z.string().max(50).optional(),
+  issueDescription: z.string().max(2000).optional(),
+  detailedSymptoms: z.string().max(2000).optional(),
+  symptoms: z.string().max(2000).optional(),
   website: z.string().optional().or(z.literal('')),
+}).refine((data) => {
+  const issue = data.issueDescription || data.detailedSymptoms || data.symptoms;
+  return Boolean(issue && issue.trim().length >= 5);
+}, {
+  message: 'Issue description must be at least 5 characters',
+  path: ['issueDescription'],
 });
 
 export const DesktopQuoteSchema = z.object({
@@ -52,6 +68,10 @@ export const DesktopQuoteSchema = z.object({
   companyName: z.string().max(100).optional().or(z.literal('')),
   location: z.string().max(100).optional().or(z.literal('')),
   useCase: z.string().min(2, 'Use case is required').max(100),
+  category: z.string().max(50).optional().default('office-business'),
+  budget: z.string().max(100).optional().or(z.literal('')),
+  warranty: z.string().max(100).optional().or(z.literal('')),
+  delivery: z.string().max(100).optional().or(z.literal('')),
   quantity: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]).optional().default(1),
   components: z.record(z.any()).optional().default({}),
   specialRequirements: z.string().max(2000).optional().or(z.literal('')),
@@ -60,12 +80,35 @@ export const DesktopQuoteSchema = z.object({
 });
 
 export const LeadSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters').max(100),
+  name: z.string().min(2, 'Name must be at least 2 characters').max(100).optional(),
+  contactName: z.string().min(2, 'Contact person name must be at least 2 characters').max(100).optional(),
+  companyName: z.string().max(100).optional().or(z.literal('')),
   phone: z.string().min(10, 'Valid 10-digit phone number is required').max(15),
   email: z.string().email('Invalid email address').optional().or(z.literal('')),
   serviceCategory: z.string().max(100).optional().default('General Inquiry'),
-  message: z.string().min(3, 'Message must be at least 3 characters').max(2000),
+  requirementType: z.string().max(100).optional(),
+  projectDetails: z.string().max(2000).optional(),
+  productId: z.string().max(100).optional(),
+  items: z.array(z.any()).optional(),
+  subject: z.string().max(200).optional(),
+  message: z.string().min(3, 'Message must be at least 3 characters').max(2000).optional(),
   source: z.string().max(50).optional().default('contact_page'),
+  website: z.string().optional().or(z.literal('')),
+}).refine((data) => data.name || data.contactName, {
+  message: 'Name or Contact Person is required',
+  path: ['name'],
+}).refine((data) => data.message || data.projectDetails || data.productId || (data.items && data.items.length > 0), {
+  message: 'Message or Project Details is required',
+  path: ['message'],
+});
+
+export const B2BLeadSchema = z.object({
+  companyName: z.string().min(2, 'Company / Organization name must be at least 2 characters').max(100),
+  contactName: z.string().min(2, 'Contact person name must be at least 2 characters').max(100),
+  email: z.string().email('Valid work email address is required'),
+  phone: z.string().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
+  requirementType: z.string().min(1, 'Please select a requirement type'),
+  projectDetails: z.string().min(10, 'Project details must be at least 10 characters').max(2000),
   website: z.string().optional().or(z.literal('')),
 });
 

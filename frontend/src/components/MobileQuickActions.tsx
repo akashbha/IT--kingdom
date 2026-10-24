@@ -79,9 +79,9 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+                  className="flex items-center gap-2 bg-[#C49A4A] hover:bg-[#b0883d] text-[#11181E] px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
                 >
-                  <span>WhatsApp Chat</span>
+                  <span>WhatsApp</span>
                   <Icon name="chat" className="text-[18px]" />
                 </motion.a>
               )}
@@ -97,9 +97,9 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   href={`tel:${displayPhone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004493] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
+                  className="flex items-center gap-2 bg-[#1A2B3C] hover:bg-[#243a50] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors"
                 >
-                  <span>Call {displayPhone}</span>
+                  <span>Call Now</span>
                   <Icon name="call" className="text-[18px]" />
                 </motion.a>
               )}
@@ -117,9 +117,9 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
                   setIsOpen(false);
                   onOpenBooking();
                 }}
-                className="flex items-center gap-2 bg-[#cd4811] hover:bg-[#a73400] text-white px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors cursor-pointer"
+                className="flex items-center gap-2 bg-[#1A2B3C] border border-[#C49A4A]/50 hover:bg-[#243a50] text-[#C49A4A] px-3.5 py-2 rounded-full shadow-lg text-xs font-bold transition-colors cursor-pointer"
               >
-                <span>Book Diagnostic</span>
+                <span>Book a Repair</span>
                 <Icon name="build" className="text-[18px]" />
               </motion.button>
             </motion.div>
@@ -133,11 +133,11 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
           whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className={`w-12 h-12 rounded-full shadow-2xl flex items-center justify-center text-white transition-colors cursor-pointer ${
-            isOpen ? 'bg-[#0b1c30] dark:bg-slate-700' : 'bg-[#25D366]'
+            isOpen ? 'bg-[#1A2B3C]' : 'bg-[#1A2B3C] border-2 border-[#C49A4A]'
           }`}
           title="Quick Contact & Support"
         >
-          <Icon name={isOpen ? 'close' : 'forum'} className="text-[26px]" />
+          <Icon name={isOpen ? 'close' : 'forum'} className={`text-[24px] ${isOpen ? 'text-white' : 'text-[#C49A4A]'}`} />
         </motion.button>
       </div>
     </>

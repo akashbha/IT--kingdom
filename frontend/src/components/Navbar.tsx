@@ -12,9 +12,8 @@ import { ThemeToggle } from './common/ThemeToggle';
 import { Icon } from './ui/Icon';
 import { Icon3D } from './icons3d';
 import { cn } from '../lib/utils';
-import { APPROVED_SHOP_CATEGORIES } from '../lib/productUtils';
+import { APPROVED_SHOP_CATEGORIES, PRIMARY_SHOP_CATEGORIES } from '../lib/productUtils';
 import { getGoogleMapsUrl } from '../lib/content';
-
 interface NavbarProps {
   currentScreen: string;
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -38,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isLinkActive = (id: string): boolean => {
     const path = location.pathname;
     if (id === 'services') return path.startsWith('/services');
-    if (id === 'shop') return path.startsWith('/shop');
+    if (id === 'shop') return path.startsWith('/shop') || path.startsWith('/accessories');
     if (id === 'corporate-b2b') return path.startsWith('/corporate-b2b');
     if (id === 'service-areas') return path.startsWith('/service-areas');
     if (id === 'blog') return path.startsWith('/blog');
@@ -155,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         } px-4 lg:px-8`}
       >
         <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-4">
-          {/* Brand Logo & Wordmark + Admin Quick Entry */}
+          {/* Brand Logo & Wordmark */}
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               to="/"
@@ -169,16 +168,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 animated={true}
                 alt="IT KINGDOM"
               />
-            </Link>
-
-            {/* Admin Desk Entry Point near Logo */}
-            <Link
-              to="/admin"
-              title="Administrator Console"
-              aria-label="Administrator Console"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-[#0059bb] dark:hover:text-blue-400 hover:bg-[#eff4ff] dark:hover:bg-slate-800/80 transition-colors cursor-pointer group"
-            >
-              <Icon name="admin_panel_settings" className="text-[18px] group-hover:scale-110 transition-transform" />
             </Link>
           </div>
 
@@ -199,16 +188,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                         'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
                         'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
                         isActive
-                          ? 'bg-[#EEF4FF] dark:bg-blue-950/50 text-[#075CC8] dark:text-blue-400 font-semibold'
-                          : 'bg-transparent text-[#27364B] dark:text-slate-300 hover:bg-[#F5F8FC] dark:hover:bg-slate-800/60 hover:text-[#27364B] dark:hover:text-white'
+                          ? 'bg-[#1A2B3C]/10 dark:bg-[#C49A4A]/15 text-[#1A2B3C] dark:text-[#C49A4A] font-semibold'
+                          : 'bg-transparent text-[#3D4F5F] dark:text-slate-300 hover:bg-[#F7F5F2] dark:hover:bg-slate-800/60 hover:text-[#1A2B3C] dark:hover:text-white'
                       )}
                     >
                       <span>Shop</span>
-                      <Icon name="expand_more" className="text-[16px] text-slate-400 dark:text-slate-500 group-hover:text-[#075CC8] dark:group-hover:text-blue-400 transition-transform duration-200 group-hover:rotate-180" />
                       {isActive && (
                         <motion.span
                           layoutId="activeNavIndicator"
-                          className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#075CC8] dark:bg-blue-400 rounded-full pointer-events-none"
+                          className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
                           aria-hidden="true"
                           transition={
                             shouldReduceMotion
@@ -251,6 +239,31 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 </span>
                                 <span className="text-[9px] font-bold text-[#cd4811] dark:text-orange-400 bg-orange-50 dark:bg-orange-950/50 px-1.5 py-0.5 rounded border border-orange-200 dark:border-orange-900/60">
                                   Quote
+                                </span>
+                              </Link>
+                            );
+                          }
+                          if (cat === 'IT Accessories') {
+                            return (
+                              <Link
+                                key={cat}
+                                to="/shop/it-accessories"
+                                onClick={() => {
+                                  setMobileMenuOpen(false);
+                                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                                }}
+                                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:text-[#0059bb] dark:hover:text-blue-400 hover:bg-[#eff4ff] dark:hover:bg-slate-800/70 rounded-xl transition-colors cursor-pointer group/navacc"
+                                role="menuitem"
+                                title="Browse Computer Accessories & Hardware Spares"
+                              >
+                                <span className="flex items-center gap-2">
+                                  <span className="w-5 h-5 rounded-md bg-[#eff4ff] dark:bg-blue-950/60 text-[#0059bb] dark:text-blue-400 flex items-center justify-center text-[10px] font-mono font-bold">
+                                    {idx + 1}
+                                  </span>
+                                  <span className="font-bold text-slate-900 dark:text-slate-100 group-hover/navacc:text-[#0059bb] dark:group-hover/navacc:text-blue-400">{cat}</span>
+                                </span>
+                                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-900/60">
+                                  Store
                                 </span>
                               </Link>
                             );
@@ -325,17 +338,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={cn(
                     'relative inline-flex items-center justify-center min-h-[44px] h-[44px] px-3.5 sm:px-4 rounded-[11px] text-[14.5px] font-medium leading-none select-none cursor-pointer',
                     'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C49A4A] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
                     isActive
-                      ? 'bg-[#EEF4FF] dark:bg-blue-950/50 text-[#075CC8] dark:text-blue-400 font-semibold'
-                      : 'bg-transparent text-[#27364B] dark:text-slate-300 hover:bg-[#F5F8FC] dark:hover:bg-slate-800/60 hover:text-[#27364B] dark:hover:text-white'
+                      ? 'bg-[#1A2B3C]/10 dark:bg-[#C49A4A]/15 text-[#1A2B3C] dark:text-[#C49A4A] font-semibold'
+                      : 'bg-transparent text-[#3D4F5F] dark:text-slate-300 hover:bg-[#F7F5F2] dark:hover:bg-slate-800/60 hover:text-[#1A2B3C] dark:hover:text-white'
                   )}
                 >
                   <span>{link.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="activeNavIndicator"
-                      className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#075CC8] dark:bg-blue-400 rounded-full pointer-events-none"
+                      className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
                       aria-hidden="true"
                       transition={
                         shouldReduceMotion
@@ -358,14 +371,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Book a Repair Button */}
             <div className="hidden lg:block">
-              <Button
-                variant="orange"
-                size="default"
+              <button
                 onClick={onOpenBooking}
-                className="text-xs md:text-sm font-semibold shadow-md active:scale-95"
+                className="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#C49A4A] hover:bg-[#B38938] text-[#1A2B3C] shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer"
               >
-                Book a Laptop Repair
-              </Button>
+                Book a Repair
+              </button>
             </div>
 
             {/* User Profile Icon */}

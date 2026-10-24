@@ -367,8 +367,16 @@ export type DesktopQuoteStatus =
   | 'Approved'
   | 'Closed';
 
+export type AssembledDesktopCategory =
+  | 'office-business'
+  | 'gaming-pc'
+  | 'design-workstation'
+  | 'bulk-corporate';
+
 export interface DesktopQuotePayload {
   kind: 'desktop_quote';
+  category?: AssembledDesktopCategory | string;
+  budget?: string;
   primaryUsage: string;
   configPref: string;
   workloadTier: string;
@@ -439,6 +447,10 @@ export interface AdminDesktopQuote {
   pdfStatus?: string;
   adminNotified?: string;
   customerNotified?: string;
+  category?: string;
+  budget?: string;
+  adminNotificationStatus?: string;
+  customerNotificationStatus?: string;
 
   // Extended schema alignment
   quoteId?: string;

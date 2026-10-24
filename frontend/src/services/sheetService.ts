@@ -451,9 +451,15 @@ export async function submitDesktopQuote(
         companyName: payload.company || '',
         location: payload.location || '',
         useCase: payload.primaryUsage || '',
+        category: payload.category || 'office-business',
+        budget: payload.budget || '',
+        warranty: payload.warranty || '',
+        delivery: payload.delivery || '',
         workloadTier: payload.workloadTier || '',
         quantity: payload.quantity || 1,
         components: {
+          category: payload.category || 'office-business',
+          budget: payload.budget || '',
           cpu: [payload.cpuBrand, payload.cpuModel].filter(Boolean).join(' ') || '',
           motherboard: payload.motherboard || '',
           ram: [payload.ramCapacity, payload.ramType].filter(Boolean).join(' ') || '',
@@ -753,6 +759,16 @@ export interface AdminBooking {
   problem: string;
   status: string;
   email: string;
+  deviceBrand?: string;
+  deviceType?: string;
+  deviceModel?: string;
+  serviceIssue?: string;
+  symptoms?: string;
+  technicianNotes?: string;
+  notes?: string;
+  token?: string;
+  tokenId?: string;
+  createdAt?: string;
 }
 
 export interface AdminJob {
@@ -765,6 +781,13 @@ export interface AdminJob {
   updated: string;
   note: string;
   email?: string;
+  token?: string;
+  tokenId?: string;
+  technician?: string;
+  device?: string;
+  issue?: string;
+  dateIn?: string;
+  dateOut?: string;
 }
 
 export interface AdminStatuses {
@@ -829,19 +852,23 @@ export async function adminCredentialLogin(email: string, password: string): Pro
         name: data.user.name,
       };
     }
-    return { ok: false, error: data.error || 'unauthorized' };
+    return {
+      ok: false,
+      error: data.error || 'unauthorized',
+      details: data.message,
+    };
   } catch (err: any) {
     return { ok: false, error: 'backend_unreachable', details: err?.message };
   }
 }
 
 export async function adminGoogleLogin(credential: string): Promise<AdminGoogleLoginResponse> {
-  // 1. Try our full-stack Express API with JWT and MongoDB authorization
+  // 1. Try our strict Express API endpoint POST /api/admin/auth/google
   try {
-    const apiRes = await fetch('/api/admin/auth/login', {
+    const apiRes = await fetch('/api/admin/auth/google', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ googleCredential: credential }),
+      body: JSON.stringify({ idToken: credential, googleCredential: credential }),
     });
 
     const apiData = await apiRes.json().catch(() => ({}));
@@ -853,18 +880,25 @@ export async function adminGoogleLogin(credential: string): Promise<AdminGoogleL
         name: apiData.user.name,
       };
     }
-    if (apiRes.status === 403 || (apiData.error && apiData.error.startsWith('not_allowed'))) {
-      return { ok: false, error: 'not_allowed', details: apiData.message || 'Access restricted to authorized administrator email only.' };
+    // Directly propagate backend validation errors
+    if (apiRes.status === 403 || apiData.error) {
+      return {
+        ok: false,
+        error: 'not_allowed',
+        details: apiData.error || 'Access Restricted: itkingdom.support.in@gmail.com only.',
+      };
+    }
+    if (!apiRes.ok) {
+      return { ok: false, error: 'unauthorized', details: apiData.error || `HTTP error ${apiRes.status}` };
     }
   } catch (err: any) {
     console.debug('Backend Google login attempt noted:', err.message);
   }
 
-  // 2. Fallback to Google Apps Script
+  // 2. Fallback to Google Apps Script only if Sheet URL is explicitly configured
   const url = getSheetUrl();
   if (!url || url.includes('EXAMPLE') || url.includes('your-google-apps-script-url')) {
-    console.error('Admin login error: VITE_SHEET_URL is not configured:', url);
-    return { ok: false, error: 'backend_url_missing' };
+    return { ok: false, error: 'backend_unreachable', details: 'Unable to connect to authorization service.' };
   }
 
   let res: Response;
@@ -1888,311 +1922,6 @@ export async function adminDeleteService(
     return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
-  }
-}
-
-
-/* ==========================================================================
- * RAZORPAY PAYMENT GATEWAY CLIENT & ADMIN SETTINGS
- * ========================================================================== */
-
-export interface PublicPaymentConfig {
-  enabled: boolean;
-  mode?: 'test' | 'live';
-  env?: 'test' | 'live';
-  keyId: string;
-  currency: string;
-}
-
-export interface PaymentGatewaySettings {
-  enabled: boolean;
-  env?: 'test' | 'live';
-  environment?: 'test' | 'live';
-  currency: string;
-  testKeyId: string;
-  hasTestSecret?: boolean;
-  hasTestKeySecret?: boolean;
-  hasTestWebhookSecret?: boolean;
-  liveKeyId: string;
-  hasLiveSecret?: boolean;
-  hasLiveKeySecret?: boolean;
-  hasLiveWebhookSecret?: boolean;
-  hasWebhookSecret?: boolean;
-  webhookUrl?: string;
-  lastValidated?: string;
-  lastValidatedAt?: string;
-  isValidated?: boolean;
-  validationMessage?: string;
-}
-
-export interface AdminPaymentRecord {
-  time: string;
-  ref?: string;
-  paymentRef?: string;
-  bookingRef: string;
-  orderId: string;
-  paymentId: string;
-  amount: number;
-  currency: string;
-  status: string;
-  env?: string;
-  environment?: string;
-  customerName: string;
-  phone: string;
-  email: string;
-  notes: string;
-}
-
-export interface CreateOrderRequest {
-  amount: number;
-  currency?: string;
-  receipt?: string;
-  refNumber?: string;
-  customerName?: string;
-  customerPhone?: string;
-  customerEmail?: string;
-  notes?: Record<string, string> | string;
-}
-
-export interface CreateOrderResponse {
-  ok: boolean;
-  orderId?: string;
-  amount?: number;
-  currency?: string;
-  keyId?: string;
-  error?: string;
-  message?: string;
-}
-
-export interface VerifyPaymentRequest {
-  orderId?: string;
-  paymentId?: string;
-  signature?: string;
-  razorpay_payment_id?: string;
-  razorpay_order_id?: string;
-  razorpay_signature?: string;
-  amount: number;
-  currency?: string;
-  refNumber?: string;
-  customerName?: string;
-  customerPhone?: string;
-  customerEmail?: string;
-  notes?: string;
-}
-
-export interface VerifyPaymentResponse {
-  ok: boolean;
-  verified?: boolean;
-  paymentRef?: string;
-  paymentId?: string;
-  orderId?: string;
-  refNumber?: string;
-  currency?: string;
-  amount?: number;
-  status?: string;
-  env?: string;
-  environment?: string;
-  error?: string;
-  message?: string;
-}
-
-let cachedPaymentConfig: PublicPaymentConfig | null = null;
-let lastPaymentConfigFetch = 0;
-const PAYMENT_CONFIG_CACHE_TTL_MS = 60 * 1000;
-
-export async function fetchPublicPaymentConfig(forceRefresh = false): Promise<PublicPaymentConfig> {
-  const now = Date.now();
-  if (!forceRefresh && cachedPaymentConfig && now - lastPaymentConfigFetch < PAYMENT_CONFIG_CACHE_TTL_MS) {
-    return cachedPaymentConfig;
-  }
-
-  const url = getSheetUrl();
-  const fallbackKey = import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_placeholder';
-  const defaultMode = (import.meta.env.VITE_RAZORPAY_MODE === 'live' ? 'live' : 'test');
-  const fallbackConfig: PublicPaymentConfig = {
-    enabled: Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID),
-    mode: defaultMode,
-    env: defaultMode,
-    keyId: fallbackKey,
-    currency: 'INR',
-  };
-
-  if (!url) return fallbackConfig;
-
-  try {
-    const res = await fetch(`${url}?action=paymentConfig`, { method: 'GET' });
-    if (!res.ok) return fallbackConfig;
-    const data = await res.json();
-    if (data && typeof data.enabled === 'boolean') {
-      const mode = data.mode === 'live' ? 'live' : 'test';
-      cachedPaymentConfig = {
-        enabled: data.enabled,
-        mode,
-        env: mode,
-        keyId: data.keyId || fallbackKey,
-        currency: data.currency || 'INR',
-      };
-      lastPaymentConfigFetch = now;
-      return cachedPaymentConfig;
-    }
-    return fallbackConfig;
-  } catch (err) {
-    console.warn('fetchPublicPaymentConfig error, using local fallback:', err);
-    return fallbackConfig;
-  }
-}
-
-export async function adminGetPaymentSettings(
-  session: string
-): Promise<{ ok: boolean; settings?: PaymentGatewaySettings; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', action: 'getPaymentSettings', session }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
-  } catch (err: any) {
-    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
-  }
-}
-
-export async function adminSavePaymentSettings(
-  session: string,
-  payload: {
-    enabled?: boolean;
-    env?: 'test' | 'live';
-    environment?: 'test' | 'live';
-    currency?: string;
-    testKeyId?: string;
-    testKeySecret?: string;
-    liveKeyId?: string;
-    liveKeySecret?: string;
-    webhookSecret?: string;
-    testWebhookSecret?: string;
-    liveWebhookSecret?: string;
-    confirmLiveMode?: boolean;
-  },
-  confirmLiveMode = false
-): Promise<{ ok: boolean; settings?: PaymentGatewaySettings; error?: string; message?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        kind: 'admin',
-        action: 'savePaymentSettings',
-        session,
-        confirmLiveMode: confirmLiveMode || payload.confirmLiveMode,
-        ...payload,
-      }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    const data = await res.json();
-    cachedPaymentConfig = null;
-    return data;
-  } catch (err: any) {
-    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
-  }
-}
-
-export async function adminValidatePaymentSettings(
-  session: string,
-  environment?: 'test' | 'live'
-): Promise<{ ok: boolean; valid?: boolean; environment?: string; status?: number; error?: string; message?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', action: 'validatePaymentSettings', session, environment }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
-  } catch (err: any) {
-    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
-  }
-}
-
-export async function adminListPayments(
-  session: string
-): Promise<{ ok: boolean; payments?: AdminPaymentRecord[]; count?: number; error?: string }> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'admin_off' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'admin', action: 'listPayments', session }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request' };
-    return await res.json();
-  } catch (err: any) {
-    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
-  }
-}
-
-export async function createPaymentOrder(
-  payload: CreateOrderRequest
-): Promise<CreateOrderResponse> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'NOT_CONNECTED', message: 'Backend service is not configured.' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ kind: 'payment', action: 'createOrder', ...payload }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request', message: 'Server returned error ' + res.status };
-    return await res.json();
-  } catch (err: any) {
-    return { ok: false, error: 'network_error', message: err?.message || 'Network request failed' };
-  }
-}
-
-export async function verifyPaymentOnBackend(
-  payload: VerifyPaymentRequest
-): Promise<VerifyPaymentResponse> {
-  const url = getSheetUrl();
-  if (!url) return { ok: false, error: 'NOT_CONNECTED', message: 'Backend service is not configured.' };
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        kind: 'payment',
-        action: 'verifyPayment',
-        orderId: payload.orderId || payload.razorpay_order_id,
-        paymentId: payload.paymentId || payload.razorpay_payment_id,
-        signature: payload.signature || payload.razorpay_signature,
-        ...payload,
-      }),
-    });
-    if (!res.ok) return { ok: false, error: 'bad_request', message: 'Server verification returned HTTP ' + res.status };
-    const data = await res.json();
-    return {
-      ok: Boolean(data?.ok),
-      verified: Boolean(data?.verified ?? data?.ok),
-      paymentRef: data?.paymentRef,
-      paymentId: data?.paymentId || payload.paymentId || payload.razorpay_payment_id,
-      orderId: data?.orderId || payload.orderId || payload.razorpay_order_id,
-      refNumber: data?.refNumber || payload.refNumber,
-      currency: data?.currency || payload.currency,
-      amount: data?.amount || payload.amount,
-      status: data?.status || 'captured',
-      env: data?.env || data?.environment,
-      environment: data?.environment || data?.env,
-      error: data?.error,
-      message: data?.message,
-    };
-  } catch (err: any) {
-    return { ok: false, error: 'network_error', message: err?.message || 'Network verification failed' };
   }
 }
 

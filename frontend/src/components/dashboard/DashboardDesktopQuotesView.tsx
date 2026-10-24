@@ -61,6 +61,7 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedUsage, setSelectedUsage] = useState<string>('All');
 
   // Modal / Drawer state
@@ -128,11 +129,17 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         selectedStatus === 'All' ||
         (q.status || 'New').toLowerCase() === selectedStatus.toLowerCase();
 
+      const matchesCategory =
+        selectedCategory === 'All' ||
+        (q.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
+        (q.category || '').toLowerCase().includes(selectedCategory.toLowerCase()) ||
+        (q.useCase || '').toLowerCase().includes(selectedCategory.toLowerCase());
+
       const matchesUsage =
         selectedUsage === 'All' ||
         (q.useCase || q.primaryUsage || '').toLowerCase().includes(selectedUsage.toLowerCase());
 
-      return matchesSearch && matchesStatus && matchesUsage;
+      return matchesSearch && matchesStatus && matchesCategory && matchesUsage;
     });
   }, [quotes, searchQuery, selectedStatus, selectedUsage]);
 
@@ -400,6 +407,22 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
         </div>
 
         <div className="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
+          {/* Category Filter */}
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <span>Category:</span>
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="bg-white dark:bg-[#071324] border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+            >
+              <option value="All" className="dark:bg-[#071324]">All 4 Categories</option>
+              <option value="office-business" className="dark:bg-[#071324]">Office &amp; Business PCs</option>
+              <option value="gaming-pc" className="dark:bg-[#071324]">Gaming PCs</option>
+              <option value="design-workstation" className="dark:bg-[#071324]">Design &amp; Workstations</option>
+              <option value="bulk-corporate" className="dark:bg-[#071324]">Bulk Corporate Orders</option>
+            </select>
+          </div>
+
           {/* Status Filter */}
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <span>Status:</span>
@@ -445,10 +468,11 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
             <thead className="bg-slate-50 dark:bg-[#071324] text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200/80 dark:border-[#1e2d42] uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="py-3.5 px-4">Quote ID</th>
+                <th className="py-3.5 px-4">Category</th>
                 <th className="py-3.5 px-4">Customer Name</th>
                 <th className="py-3.5 px-4">Phone</th>
                 <th className="py-3.5 px-4">Use Case</th>
-                <th className="py-3.5 px-4">Performance Tier</th>
+                <th className="py-3.5 px-4">Budget / Tier</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4">Updated At</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
@@ -497,6 +521,23 @@ export const DashboardDesktopQuotesView: React.FC<DashboardDesktopQuotesViewProp
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">
                           Qty: {q.quantity || q.qty || 1}
                         </span>
+                      </td>
+
+                      {/* Category */}
+                      <td className="py-3.5 px-4">
+                        {(() => {
+                          const catSlug = String(q.category || q.useCase || '').toLowerCase();
+                          if (catSlug.includes('game') || catSlug === 'gaming-pc') {
+                            return <Badge variant="surface" size="sm" className="bg-orange-50 dark:bg-orange-950/40 text-[#cd4811] dark:text-orange-400 border border-orange-200 dark:border-orange-800 text-[10px] font-bold">Gaming</Badge>;
+                          }
+                          if (catSlug.includes('design') || catSlug.includes('workstation') || catSlug.includes('render') || catSlug === 'design-workstation') {
+                            return <Badge variant="surface" size="sm" className="bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-bold">Workstation</Badge>;
+                          }
+                          if (catSlug.includes('bulk') || catSlug.includes('corporate') || catSlug === 'bulk-corporate') {
+                            return <Badge variant="surface" size="sm" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">Corporate</Badge>;
+                          }
+                          return <Badge variant="surface" size="sm" className="bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[10px] font-bold">Office</Badge>;
+                        })()}
                       </td>
 
                       {/* Customer Name */}

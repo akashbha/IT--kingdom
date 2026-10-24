@@ -1097,13 +1097,16 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   size="default"
                   className="font-mono font-bold tracking-wider mb-2 text-[#001a41] dark:text-blue-300 bg-[#d8e2ff] dark:bg-blue-950/70 border-[#b0c8eb] dark:border-blue-800"
                 >
-                  Reference Number: {bookingRef}
+                  Tracking ID: {bookingRef}
                 </Badge>
                 <h4 className="font-headline font-bold text-2xl text-slate-900 dark:text-slate-100">
                   Your Diagnostic Appointment is Reserved!
                 </h4>
-                <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mt-1">
-                  Your service booking has been registered. Keep your reference number handy to track the live progress.
+                <p className="text-sm font-semibold text-blue-600 dark:text-blue-400 max-w-md mx-auto mt-1">
+                  Your tracking ID is {bookingRef}. We've emailed you the details.
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto mt-1">
+                  Keep your tracking ID handy to monitor bench diagnostics in real time.
                 </p>
               </div>
 

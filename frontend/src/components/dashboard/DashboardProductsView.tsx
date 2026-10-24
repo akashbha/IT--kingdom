@@ -18,8 +18,11 @@ import {
   Save,
   Image as ImageIcon,
   AlertTriangle,
+  Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { AdminContentProduct } from '../../services/sheetService';
+import { PRIMARY_SHOP_CATEGORIES, categorySlugToLabel, categoryLabelToSlug } from '../../lib/productUtils';
 
 interface DashboardProductsViewProps {
   products: AdminContentProduct[];
@@ -51,10 +54,9 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [productToDelete, setProductToDelete] = useState<AdminContentProduct | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [validationError, setValidationError] = useState('');
   const itemsPerPage = 8;
 
   // Product editor modal state
@@ -71,17 +73,20 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
   }>({
     active: true,
     name: '',
-    category: 'Laptops',
+    category: 'IT Accessories',
     description: '',
     image: '',
     code: '',
   });
 
-  // Extract unique categories
+  // Extract unique categories, ensuring 4 primary categories are always included
   const categories = useMemo(() => {
     const set = new Set<string>();
+    PRIMARY_SHOP_CATEGORIES.forEach((c) => set.add(c.label));
     products.forEach((p) => {
-      if (p.category) set.add(p.category);
+      if (p.category) {
+        set.add(categorySlugToLabel(p.category));
+      }
     });
     return ['All', ...Array.from(set)];
   }, [products]);
@@ -89,8 +94,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
   // Filter products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
+      const pCat = categorySlugToLabel(p.category || '');
       const matchesCat =
         categoryFilter === 'All' ||
+        pCat.toLowerCase() === categoryFilter.toLowerCase() ||
         (p.category || '').toLowerCase() === categoryFilter.toLowerCase();
 
       const q = searchQuery.toLowerCase().trim();
@@ -112,10 +119,11 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
   );
 
   const handleOpenNew = () => {
+    setValidationError('');
     setEditingDraft({
       active: true,
       name: '',
-      category: 'Laptops',
+      category: 'IT Accessories',
       description: '',
       image: '',
       code: `ITK-PRD-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -124,12 +132,13 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
   };
 
   const handleOpenEdit = (p: AdminContentProduct) => {
+    setValidationError('');
     setEditingDraft({
       row: p.row,
       expect: p.name,
       active: Boolean(p.active),
       name: p.name || '',
-      category: p.category || 'Laptops',
+      category: categorySlugToLabel(p.category || 'IT Accessories'),
       description: p.description || '',
       image: p.image || '',
       code: p.code || '',
@@ -139,7 +148,18 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
 
   const handleSaveModal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingDraft.name.trim()) return;
+    setValidationError('');
+
+    if (!editingDraft.name.trim() || editingDraft.name.trim().length < 2) {
+      setValidationError('Product title must be at least 2 characters.');
+      return;
+    }
+
+    if (!editingDraft.code.trim()) {
+      setValidationError('SKU / Product Code is required.');
+      return;
+    }
+
     await onSaveProduct(editingDraft);
     setIsEditing(false);
   };
@@ -155,7 +175,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               <span>Products &amp; Hardware Inventory</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Commercial laptops, enterprise workstations, NVMe spares, and networking gear.
+              Manage assembled desktops, refurbished systems, genuine accessories, and branded hardware.
             </p>
           </div>
 
@@ -166,10 +186,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                 onClick={onSeedDemoProducts}
                 disabled={actionInProgress['seed-demo-products']}
                 className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#18263e] hover:bg-slate-200 dark:hover:bg-[#203452] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#223552] text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title="Seed 5 standard demo hardware products"
+                title="Seed standard demo hardware products"
               >
                 <Package className="size-3.5 text-blue-600 dark:text-blue-400" />
-                <span>{actionInProgress['seed-demo-products'] ? 'Seeding...' : 'Seed Demo (5)'}</span>
+                <span>{actionInProgress['seed-demo-products'] ? 'Seeding...' : 'Seed Demo Data'}</span>
               </button>
             )}
 
@@ -256,86 +276,93 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {paginatedProducts.map((p) => (
-            <div
-              key={p.row}
-              className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-slate-300 dark:hover:border-[#2a3e5c] rounded-2xl p-4 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between group"
-            >
-              <div>
-                {/* Image / Icon container */}
-                <div className="w-full h-36 rounded-xl bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-[#1e2d42] overflow-hidden flex items-center justify-center relative mb-3 group-hover:border-emerald-500/50 transition-colors">
-                  {p.image ? (
-                    <img
-                      src={p.image}
-                      alt={p.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <Laptop className="size-10 text-slate-400" />
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => onTogglePublish && onTogglePublish(p, !p.active)}
-                    title={p.active ? 'Click to deactivate / unpublish' : 'Click to activate / publish'}
-                    className={`absolute top-2 right-2 px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase border cursor-pointer transition-colors ${
-                      p.active
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/80'
-                        : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-950/80'
-                    }`}
-                  >
-                    {p.active ? 'Active' : 'Inactive'}
-                  </button>
-
-                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#111a2c]/90 backdrop-blur-xs text-slate-800 dark:text-slate-200 text-[10px] font-mono border border-slate-200 dark:border-[#1e2d42] shadow-2xs">
-                    {p.category || 'General'}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-[#0b1c30] dark:text-white line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                    {p.name}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
-                    {p.description || 'Enterprise hardware unit verified with QC diagnostics.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between">
+          {paginatedProducts.map((p) => {
+            const mappedCat = categorySlugToLabel(p.category || '');
+            return (
+              <div
+                key={p.row || p.code}
+                className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-slate-300 dark:hover:border-[#2a3e5c] rounded-2xl p-4 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between group"
+              >
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block">
-                    Inquiry
-                  </span>
-                  <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
-                    Quote on Request
-                  </span>
+                  {/* Image / Icon container */}
+                  <div className="w-full h-36 rounded-xl bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-[#1e2d42] overflow-hidden flex items-center justify-center relative mb-3 group-hover:border-emerald-500/50 transition-colors">
+                    {p.image ? (
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        className="w-full h-full object-contain p-2"
+                        onError={(e) => {
+                          (e.target as HTMLElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <Laptop className="size-10 text-slate-400" />
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => onTogglePublish && onTogglePublish(p, !p.active)}
+                      title={p.active ? 'Click to deactivate / unpublish' : 'Click to activate / publish'}
+                      className={`absolute top-2 right-2 px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase border cursor-pointer transition-colors ${
+                        p.active
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/80'
+                          : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-950/80'
+                      }`}
+                    >
+                      {p.active ? 'Active' : 'Inactive'}
+                    </button>
+
+                    <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#111a2c]/90 backdrop-blur-xs text-slate-800 dark:text-slate-200 text-[10px] font-mono border border-slate-200 dark:border-[#1e2d42] shadow-2xs truncate max-w-[160px]">
+                      {mappedCat}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                      <span>{p.code || 'SKU-PENDING'}</span>
+                      <span>Row {p.row}</span>
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-[#0b1c30] dark:text-white line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                      {p.name}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                      {p.description || 'Enterprise hardware unit verified with QC diagnostics.'}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setProductToDelete(p)}
-                    title="Delete product item"
-                    className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
-                  >
-                    <Trash2 className="size-3.5 text-rose-600 dark:text-rose-400" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(p)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#18263e] hover:bg-slate-200 dark:hover:bg-[#203452] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#223552] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <Edit2 className="size-3" />
-                    <span>Edit</span>
-                  </button>
+                <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block">
+                      Inquiry
+                    </span>
+                    <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
+                      Quote on Request
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setProductToDelete(p)}
+                      title="Delete product item"
+                      className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="size-3.5 text-rose-600 dark:text-rose-400" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(p)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#18263e] hover:bg-slate-200 dark:hover:bg-[#203452] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#223552] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Edit2 className="size-3" />
+                      <span>Edit</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -381,7 +408,7 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
             if (e.target === e.currentTarget) setIsEditing(false);
           }}
         >
-          <div className="w-full max-w-xl bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#1e2d42] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-xl bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#1e2d42] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95">
             <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#1e2d42] flex items-center justify-between bg-slate-50/75 dark:bg-[#142034]">
               <div className="flex items-center gap-2.5">
                 <div className="size-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
@@ -406,6 +433,13 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
             </div>
 
             <form onSubmit={handleSaveModal} className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
+              {validationError && (
+                <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs rounded-xl flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  <span>{validationError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
                   <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
@@ -421,48 +455,61 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                   />
                 </div>
 
-                <div>
+                <div className="col-span-2 sm:col-span-1">
                   <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
-                    Category
+                    Primary Shop Category *
+                  </label>
+                  <select
+                    value={categorySlugToLabel(editingDraft.category)}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, category: e.target.value })}
+                    className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-semibold"
+                  >
+                    <option value="Assembled Desktop">Assembled Desktop (Custom Rig)</option>
+                    <option value="Refurbished">Refurbished (Certified Systems)</option>
+                    <option value="IT Accessories">IT Accessories (Spares &amp; Upgrades)</option>
+                    <option value="Branded Laptop/Desktop">Branded Laptop/Desktop (OEM)</option>
+                  </select>
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
+                    SKU / Tracking Code *
                   </label>
                   <input
                     type="text"
-                    list="product-category-suggestions"
-                    value={editingDraft.category}
-                    onChange={(e) => setEditingDraft({ ...editingDraft, category: e.target.value })}
-                    placeholder="Laptops, SSDs, RAM, Chargers..."
-                    className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    required
+                    value={editingDraft.code}
+                    onChange={(e) => setEditingDraft({ ...editingDraft, code: e.target.value })}
+                    placeholder="e.g. ITK-PRD-1001"
+                    className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   />
-                  <datalist id="product-category-suggestions">
-                    <option value="Assembled Desktop" />
-                    <option value="Refurbished" />
-                    <option value="IT Accessories" />
-                    <option value="Branded Laptop/Desktop" />
-                    <option value="Laptops" />
-                    <option value="Desktops" />
-                    <option value="Solid-State Drives (SSDs)" />
-                    <option value="RAM (Memory)" />
-                    <option value="Pen Drives & Flash Storage" />
-                    <option value="Hard Drives & External Storage" />
-                    <option value="Keyboards & Mice" />
-                    <option value="Laptop Chargers & Power Adapters" />
-                    <option value="Cables, Hubs & Converters" />
-                    <option value="Laptop Batteries & Cooling Fans" />
-                    <option value="Motherboards & Components" />
-                  </datalist>
                 </div>
 
                 <div className="col-span-2">
                   <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
                     Cover Image URL
                   </label>
-                  <input
-                    type="text"
-                    value={editingDraft.image}
-                    onChange={(e) => setEditingDraft({ ...editingDraft, image: e.target.value })}
-                    placeholder="https://images.unsplash.com/... or leave blank"
-                    className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={editingDraft.image}
+                      onChange={(e) => setEditingDraft({ ...editingDraft, image: e.target.value })}
+                      placeholder="https://images.unsplash.com/... or leave blank for icon fallback"
+                      className="flex-1 bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    />
+                    {editingDraft.image && (
+                      <div className="size-8 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 shrink-0 flex items-center justify-center">
+                        <img
+                          src={editingDraft.image}
+                          alt="preview"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="col-span-2">
@@ -473,21 +520,25 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                     rows={3}
                     value={editingDraft.description}
                     onChange={(e) => setEditingDraft({ ...editingDraft, description: e.target.value })}
-                    placeholder="Enter specs, warranty duration, Grade condition, and included accessories..."
+                    placeholder="Enter specifications, warranty duration, grade condition, and included components..."
                     className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
+                <div className="col-span-2 flex items-center justify-between pt-2">
                   <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={editingDraft.active}
                       onChange={(e) => setEditingDraft({ ...editingDraft, active: e.target.checked })}
-                      className="rounded border-slate-300 text-emerald-600"
+                      className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                     />
                     <span className="font-medium">Active in Public Shop</span>
                   </label>
+
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                    Saves directly to Sheet tab
+                  </span>
                 </div>
               </div>
 
@@ -544,7 +595,9 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-xs"
           onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeleting) setProductToDelete(null);
+            if (e.target === e.currentTarget && !actionInProgress['delete-product']) {
+              setProductToDelete(null);
+            }
           }}
         >
           <div className="w-full max-w-md bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#1e2d42] rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
@@ -562,46 +615,41 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#152238] border border-slate-200 dark:border-[#1e2d42] text-xs space-y-1">
-              <div className="text-slate-500 dark:text-slate-400 text-[11px]">Hardware product:</div>
-              <div className="font-bold text-[#0b1c30] dark:text-white text-sm">{productToDelete.name}</div>
-              <div className="flex items-center gap-2 font-mono text-slate-500 dark:text-slate-400 text-[10px]">
-                <span>SKU: {productToDelete.code}</span>
-                <span>·</span>
-                <span>Quote on Request</span>
+            <div className="p-3 bg-slate-50 dark:bg-[#0b111e] rounded-xl border border-slate-200 dark:border-[#1e2d42] text-xs space-y-1">
+              <div className="font-bold text-[#0b1c30] dark:text-white line-clamp-1">
+                {productToDelete.name}
+              </div>
+              <div className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">
+                {productToDelete.code} · Category: {productToDelete.category}
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Are you sure you want to delete this hardware product? It will be permanently removed from inventory records and immediately taken down from the public online store.
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Are you sure you want to delete this hardware product? The row will be marked or removed from your Google Sheet.
             </p>
 
-            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-[#1e2d42]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#1e2d42]">
               <button
                 type="button"
-                disabled={isDeleting}
+                disabled={actionInProgress['delete-product']}
                 onClick={() => setProductToDelete(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1e2d42] hover:bg-slate-200 dark:hover:bg-[#283b54] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#2b3e58] cursor-pointer disabled:opacity-50 transition-colors"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#18263e] hover:bg-slate-200 dark:hover:bg-[#203452] text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
               >
-                Cancel
+                Keep Product
               </button>
               <button
                 type="button"
-                disabled={isDeleting}
+                disabled={actionInProgress['delete-product']}
                 onClick={async () => {
-                  if (!onDeleteProduct) return;
-                  setIsDeleting(true);
-                  try {
+                  if (onDeleteProduct) {
                     await onDeleteProduct(productToDelete);
                     setProductToDelete(null);
-                  } finally {
-                    setIsDeleting(false);
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="size-3.5" />
-                <span>{isDeleting ? 'Deleting...' : 'Delete Product'}</span>
+                <span>{actionInProgress['delete-product'] ? 'Deleting...' : 'Yes, Delete'}</span>
               </button>
             </div>
           </div>
@@ -610,5 +658,3 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
     </div>
   );
 };
-
-export default DashboardProductsView;

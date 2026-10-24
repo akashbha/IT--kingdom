@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
+  ShoppingBag,
   CalendarClock,
   PhoneCall,
   Cpu,
@@ -72,6 +73,7 @@ export interface DashboardSidebarProps {
   onSelectWorkspace?: (workspace: WorkspaceItem) => void;
   onOpenSearch: () => void;
   counts?: {
+    orders?: number;
     bookings?: number;
     leads?: number;
     desktopQuotes?: number;
@@ -135,110 +137,99 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
   const navGroups: NavGroup[] = [
     {
-      id: 'ops',
-      label: 'Core Operations',
+      id: 'main',
+      label: 'IT Kingdom CMS & Operations',
       items: [
         {
           id: 'overview',
-          title: 'Executive Overview',
+          title: 'Dashboard',
           icon: LayoutDashboard,
-          description: 'High-level business health & KPI cards',
+          description: 'KPI Cards & Recent Bookings/Leads',
+        },
+        {
+          id: 'settings',
+          title: 'Site Content',
+          icon: Sliders,
+          description: 'Live SiteSettings Editor (Hero, Badges, Phone, Maps)',
         },
         {
           id: 'bookings',
-          title: 'Repair Bookings',
+          title: 'Bookings',
           icon: CalendarClock,
           badge: counts.bookings,
           badgeVariant: 'orange',
-          description: 'Customer pickup & doorstep requests',
+          description: 'Customer diagnosis & repair tickets',
+        },
+        {
+          id: 'jobs',
+          title: 'Bench Jobs',
+          icon: Cpu,
+          badge: counts.jobs,
+          description: 'Internal technician bench workbench queue',
         },
         {
           id: 'leads',
-          title: 'Leads & Inquiries',
+          title: 'Leads',
           icon: PhoneCall,
           badge: counts.leads,
           badgeVariant: 'emerald',
-          description: 'Inbound contact queries & quotes',
+          description: 'Inbound customer & B2B enterprise leads',
         },
+        {
+          id: 'products',
+          title: 'Products',
+          icon: Package,
+          badge: counts.products,
+          description: 'Hardware, spares & accessories catalog',
+        },
+        {
+          id: 'services',
+          title: 'Services',
+          icon: Layers,
+          badge: counts.services,
+          description: 'Repair service categories & capabilities',
+        },
+        {
+          id: 'blog',
+          title: 'Blog',
+          icon: BookOpen,
+          badge: counts.posts,
+          description: 'Technical repair articles & Markdown CMS',
+        },
+      ],
+    },
+    {
+      id: 'more',
+      label: 'Extended Tools',
+      items: [
         {
           id: 'desktop-quotes',
           title: 'PC Build Quotes',
           icon: Cpu,
           badge: counts.desktopQuotes,
           badgeVariant: 'amber',
-          description: 'Customer custom PC build configurations',
+          description: 'Custom desktop build requests',
         },
         {
-          id: 'jobs',
-          title: 'Service Bench Tracker',
-          icon: Cpu,
-          badge: counts.jobs,
-          description: 'Live diagnosis, repair stages & handover tokens',
+          id: 'orders',
+          title: 'Shop Enquiries',
+          icon: ShoppingBag,
+          badge: counts.orders,
+          badgeVariant: 'amber',
+          description: 'Product quote & hardware enquiries',
+        },
+        {
+          id: 'sync',
+          title: 'Google Sync',
+          icon: FileSpreadsheet,
+          description: 'Live Google Sheets database sync status',
         },
         {
           id: 'audit',
-          title: 'Audit & Security Logs',
+          title: 'Audit Logs',
           icon: History,
           badge: counts.logs,
-          description: 'Immutable system audit trail',
-        },
-      ],
-    },
-    {
-      id: 'catalog',
-      label: 'Content Management',
-      items: [
-        {
-          id: 'products',
-          title: 'Hardware Products',
-          icon: Package,
-          badge: counts.products,
-          description: 'Laptops, parts, RAM & workstations',
-        },
-        {
-          id: 'services',
-          title: 'Service Categories',
-          icon: Layers,
-          badge: counts.services,
-          description: 'Logic board, display, battery & AMC',
-        },
-        {
-          id: 'blog',
-          title: 'Blog Manager',
-          icon: BookOpen,
-          badge: counts.posts,
-          description: 'Rich editor, drafts, publishing & PDF export',
-        },
-        {
-          id: 'reviews',
-          title: 'Google Reviews',
-          icon: MessageSquareQuote,
-          badge: counts.reviews,
-          description: 'Verified Google reviews & featured showcase',
-        },
-      ],
-    },
-    {
-      id: 'system',
-      label: 'Configuration',
-      items: [
-        {
-          id: 'sync',
-          title: 'Google Sync & Mirror',
-          icon: FileSpreadsheet,
-          description: 'Live Sheets 10 tabs & Drive folder mirror',
-        },
-        {
-          id: 'payment',
-          title: 'Payment Gateway',
-          icon: CreditCard,
-          description: 'Razorpay keys, mode & webhooks',
-        },
-        {
-          id: 'settings',
-          title: 'Hub Settings',
-          icon: Sliders,
-          description: 'Phone, WhatsApp, address & alerts',
+          description: 'Admin operation security audit trail',
         },
       ],
     },

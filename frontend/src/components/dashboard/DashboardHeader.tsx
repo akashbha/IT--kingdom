@@ -166,6 +166,27 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             )}
           </button>
 
+          {/* Prominent Admin Email Badge */}
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#131d2e] border border-slate-200 dark:border-[#22334e] text-xs font-mono text-slate-700 dark:text-slate-300">
+            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {userEmail || 'itkingdom.support.in@gmail.com'}
+            </span>
+          </div>
+
+          {/* Direct Logout Button */}
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold transition-all cursor-pointer"
+              title="Logout from Admin Portal"
+            >
+              <LogOut className="size-3.5 text-rose-600 dark:text-rose-400" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          )}
+
           {/* User Profile Pill & Dropdown */}
           <div className="relative" ref={profileDropdownRef}>
             <button

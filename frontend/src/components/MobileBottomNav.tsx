@@ -43,7 +43,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
               onClick={item.onClick}
               className={`flex flex-col items-center justify-center h-full transition-colors cursor-pointer relative ${
-                isActive ? 'text-[#0059bb] dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                isActive ? 'text-[#C49A4A]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <div className="relative">
@@ -53,7 +53,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 {isActive && (
                   <motion.span
                     layoutId={shouldReduceMotion ? undefined : 'mobileBottomNavIndicator'}
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#0059bb] dark:bg-blue-400 rounded-full"
+                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#C49A4A] rounded-full"
                     transition={SPRING_PRESETS.snappy}
                   />
                 )}
@@ -63,7 +63,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-2 bg-[#cd4811] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs"
+                    className="absolute -top-1 -right-2 bg-[#C49A4A] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs"
                   >
                     {item.badge}
                   </motion.span>

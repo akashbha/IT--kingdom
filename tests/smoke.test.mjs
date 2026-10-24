@@ -154,7 +154,7 @@ describe('End-to-End Form Smoke Tests & Public Tracker', () => {
       assert.equal(res.status, 201);
       const data = await res.json();
       assert.equal(data.success, true);
-      assert.match(data.leadId, /^ITK-\d{6}-\d{4}$/);
+      assert.match(data.leadId, /^(ITK-\d{6}-\d{4}|LEAD-B2B-\d+)$/);
     });
   });
 

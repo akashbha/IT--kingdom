@@ -65,10 +65,16 @@ export interface SiteSettings {
   googleReviewsUrl?: string;
   /** Optional: Direct Google Maps URL */
   googleMapsUrl?: string;
+  /** Optional: Google Maps Embed URL */
+  googleMapsEmbedUrl?: string;
   /** Homepage Hero Content */
   heroTitle?: string;
   heroSubtitle?: string;
   heroDescription?: string;
+  trustBadge1?: string;
+  trustBadge2?: string;
+  trustBadge3?: string;
+  trustBadge4?: string;
   heroCtaText?: string;
   heroCtaLink?: string;
   heroSecondaryCtaText?: string;
@@ -127,10 +133,15 @@ export const EMPTY_SETTINGS: SiteSettings = {
   longitude: '77.4858055',
   googleBusinessUrl: GOOGLE_MAPS_LOCATION_URL,
   googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+  googleMapsEmbedUrl: GOOGLE_MAPS_LOCATION_URL,
   googleReviewsUrl: '',
   heroTitle: 'Laptop Repairs, Laptop Spares & Enterprise Hardware',
   heroSubtitle: 'Handled by Bengaluru’s Trusted IT Partner',
   heroDescription: 'Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.',
+  trustBadge1: 'Chip-Level Lab Warranty',
+  trustBadge2: 'Same-Day Dispatch',
+  trustBadge3: '100% Genuine Spares',
+  trustBadge4: '4.9★ Google Verified',
   heroCtaText: 'Book a Repair / Diagnostic Visit',
   heroCtaLink: '',
   heroSecondaryCtaText: 'Spares & Hardware Shop',
@@ -180,15 +191,16 @@ export function getSheetUrl(): string {
  * Reads from /api/public/blog (Node.js/MongoDB) with no-store.
  */
 export async function fetchPosts(forceRefresh = false): Promise<PostItem[]> {
+  // 1. Try local/backend API first (/api/blog or /api/public/blog)
   try {
-    const res = await fetch(`/api/public/blog?_t=${Date.now()}`, {
+    const res = await fetch(`/api/blog?_t=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-    });
+    }).catch(() => fetch(`/api/public/blog?_t=${Date.now()}`));
     if (res.ok) {
       const data = await res.json();
-      if (data && Array.isArray(data.posts)) {
+      if (data && Array.isArray(data.posts) && data.posts.length > 0) {
         return data.posts.map((p: any) => ({
           title: p.title || p.Title || '',
           slug: p.slug || p.Slug || '',
@@ -196,13 +208,42 @@ export async function fetchPosts(forceRefresh = false): Promise<PostItem[]> {
           summary: p.summary || p.Summary || '',
           image: p.image || p['Cover image URL'] || '',
           date: p.date || p['Published date'] || '',
-          author: p.author || p.Author,
-          tags: p.tags || p.Tags,
+          author: p.author || p.Author || '',
+          tags: p.tags || p.Tags || '',
         }));
       }
     }
   } catch (err) {
-    console.debug('[Content] Local blog fetch fallback:', err);
+    console.debug('[Content] Local blog fetch fallback, trying Google Sheets:', err);
+  }
+
+  // 2. Direct Google Apps Script backend fallback (?action=posts)
+  const sheetUrl = getSheetUrl();
+  if (sheetUrl) {
+    try {
+      const glue = sheetUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${sheetUrl}${glue}action=posts&_t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.posts)) {
+          return data.posts.map((p: any) => ({
+            title: p.title || p.Title || '',
+            slug: p.slug || p.Slug || '',
+            category: p.category || p.Category || 'General',
+            summary: p.summary || p.Summary || '',
+            image: p.image || p['Cover image URL'] || '',
+            date: p.date || p['Published date'] || '',
+            author: p.author || p.Author || '',
+            tags: p.tags || p.Tags || '',
+          }));
+        }
+      }
+    } catch (err) {
+      console.debug('[Content] Google Apps Script blog fetch note:', err);
+    }
   }
 
   return [];
@@ -217,6 +258,7 @@ export async function fetchPost(
 ): Promise<{ found: boolean; post?: PostDetail }> {
   if (!slug) return { found: false };
 
+  // 1. Try local/backend API first
   try {
     const res = await fetch(`/api/public/blog?_t=${Date.now()}`, {
       method: 'GET',
@@ -248,7 +290,45 @@ export async function fetchPost(
       }
     }
   } catch (err) {
-    console.debug('[Content] Local post detail fetch fallback:', err);
+    console.debug('[Content] Local post detail fetch fallback, trying Google Sheets:', err);
+  }
+
+  // 2. Direct Google Apps Script backend fallback (?action=post&slug=...)
+  const sheetUrl = getSheetUrl();
+  if (sheetUrl) {
+    try {
+      const glue = sheetUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${sheetUrl}${glue}action=post&slug=${encodeURIComponent(slug)}&_t=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.found && data.post) {
+          const p = data.post;
+          return {
+            found: true,
+            post: {
+              title: p.title || p.Title || '',
+              slug: p.slug || p.Slug || slug,
+              category: p.category || p.Category || 'General',
+              summary: p.summary || p.Summary || '',
+              image: p.image || p['Cover image URL'] || '',
+              date: p.date || p['Published date'] || '',
+              body: p.body || p.Body || '',
+              updated: p.updated || p.Updated,
+              author: p.author || p.Author,
+              tags: p.tags || p.Tags,
+              seoTitle: p.seoTitle || p['SEO Title'],
+              metaDescription: p.metaDescription || p['Meta Description'],
+              socialImage: p.socialImage || p['Social Image'],
+            },
+          };
+        }
+      }
+    } catch (err) {
+      console.debug('[Content] Google Apps Script post detail note:', err);
+    }
   }
 
   return { found: false };
@@ -259,11 +339,11 @@ export async function fetchPost(
  */
 export async function fetchServices(forceRefresh = false): Promise<PublicServiceItem[]> {
   try {
-    const res = await fetch(`/api/public/services?_t=${Date.now()}`, {
+    const res = await fetch(`/api/services?_t=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-    });
+    }).catch(() => fetch(`/api/public/services?_t=${Date.now()}`));
     if (res.ok) {
       const data = await res.json();
       if (data && Array.isArray(data.services)) {
@@ -356,20 +436,25 @@ export async function fetchSettings(forceRefresh = false): Promise<SiteSettings>
  */
 export async function fetchProducts(forceRefresh = false): Promise<PublicProductItem[]> {
   try {
-    const res = await fetch(`/api/public/products?_t=${Date.now()}`, {
+    const res = await fetch(`/api/products?_t=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-    });
+    }).catch(() => fetch(`/api/public/products?_t=${Date.now()}`));
     if (res.ok) {
       const data = await res.json();
-      if (data && Array.isArray(data.products)) {
-        return data.products.map((p: any) => ({
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.products) ? data.products : []);
+      if (list.length > 0) {
+        return list.map((p: any) => ({
           name: p.name || p.Name || '',
           category: p.category || p.Category || '',
           description: p.description || p.Description || '',
-          image: p.image || p['Image URL'] || '',
-          code: p.code || p['Enquiry code'] || '',
+          image: p.image || p.imageUrl || p.ImageURL || p['Image URL'] || '',
+          code: p.id || p.ID || p.code || p['Enquiry code'] || '',
+          price: p.price || p.Price || 0,
+          condition: p.condition || p.Condition || 'New',
+          stockStatus: p.stockStatus || p.StockStatus || 'In Stock',
+          warranty: p.warranty || p.Warranty || '',
         }));
       }
     }

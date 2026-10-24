@@ -29,6 +29,10 @@ interface DashboardBookingsViewProps {
   bookings: AdminBooking[];
   statuses: string[];
   onSetStatus: (booking: AdminBooking, newStatus: string) => Promise<void>;
+  onUpdateBookingDetails?: (
+    booking: AdminBooking,
+    updates: { status: string; technicianNotes: string; notifyCustomer: boolean }
+  ) => Promise<void>;
   onStartTracking: (booking: AdminBooking) => Promise<void>;
   onCreateBooking?: (booking: any) => Promise<void>;
   onDeleteBooking?: (booking: AdminBooking) => Promise<void>;
@@ -42,6 +46,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
   bookings,
   statuses,
   onSetStatus,
+  onUpdateBookingDetails,
   onStartTracking,
   onCreateBooking,
   onDeleteBooking,
@@ -52,6 +57,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | '7days' | '30days'>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'doorstep' | 'centre' | 'online'>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [isCreatingBooking, setIsCreatingBooking] = useState(false);
@@ -75,25 +81,52 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
 
   // Selected booking for detailed drawer modal
   const [selectedBooking, setSelectedBooking] = useState<AdminBooking | null>(null);
+  const [modalStatus, setModalStatus] = useState<string>('Received');
+  const [modalNotes, setModalNotes] = useState<string>('');
+  const [modalNotify, setModalNotify] = useState<boolean>(true);
+  const [isSavingDetail, setIsSavingDetail] = useState<boolean>(false);
+  const [detailSuccessMsg, setDetailSuccessMsg] = useState<string>('');
 
-  const getSimpleBookingStatus = (status?: string): 'Started' | 'Completed' | 'Cancelled' => {
-    const s = (status || '').toLowerCase().trim();
-    if (s === 'cancelled') return 'Cancelled';
-    if (s === 'done' || s === 'completed' || s === 'handover') return 'Completed';
-    return 'Started';
+  const openBookingDetails = (b: AdminBooking) => {
+    setSelectedBooking(b);
+    setModalStatus(b.status || 'Received');
+    setModalNotes(b.technicianNotes || b.notes || '');
+    setModalNotify(true);
+    setDetailSuccessMsg('');
+  };
+
+  const getSimpleBookingStatus = (status?: string): string => {
+    const s = (status || '').trim();
+    if (!s) return 'Received';
+    return s;
   };
 
   // Filter bookings
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
-      const simple = getSimpleBookingStatus(b.status);
+      const bStatus = (b.status || '').toLowerCase().trim();
       const matchesStatus =
         statusFilter === 'All' ||
-        simple === statusFilter ||
-        (b.status || '').toLowerCase() === statusFilter.toLowerCase();
+        bStatus === statusFilter.toLowerCase().trim() ||
+        (statusFilter === 'Started' && bStatus !== 'completed' && bStatus !== 'cancelled') ||
+        (statusFilter === 'Completed' && (bStatus === 'completed' || bStatus === 'done' || bStatus === 'ready'));
 
       const matchesType =
         typeFilter === 'all' || (b.type || '').toLowerCase() === typeFilter.toLowerCase();
+
+      let matchesDate = true;
+      if (dateFilter !== 'all') {
+        const rawDate = b.createdAt || b.date || b.received;
+        if (rawDate) {
+          const d = new Date(rawDate);
+          if (!isNaN(d.getTime())) {
+            const diffDays = (Date.now() - d.getTime()) / (1000 * 3600 * 24);
+            if (dateFilter === 'today') matchesDate = diffDays <= 1;
+            else if (dateFilter === '7days') matchesDate = diffDays <= 7;
+            else if (dateFilter === '30days') matchesDate = diffDays <= 30;
+          }
+        }
+      }
 
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
@@ -103,12 +136,14 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
         (b.ref || '').toLowerCase().includes(q) ||
         (b.service || '').toLowerCase().includes(q) ||
         (b.devices || '').toLowerCase().includes(q) ||
+        (b.deviceBrand || '').toLowerCase().includes(q) ||
+        (b.deviceModel || '').toLowerCase().includes(q) ||
         (b.area || '').toLowerCase().includes(q) ||
         (b.problem || '').toLowerCase().includes(q);
 
-      return matchesStatus && matchesType && matchesSearch;
+      return matchesStatus && matchesType && matchesDate && matchesSearch;
     });
-  }, [bookings, statusFilter, typeFilter, searchQuery]);
+  }, [bookings, statusFilter, typeFilter, dateFilter, searchQuery]);
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredBookings.length / itemsPerPage) || 1;
@@ -118,11 +153,14 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
   );
 
   const getStatusColor = (status: string) => {
-    const s = getSimpleBookingStatus(status);
-    if (s === 'Started') return 'bg-blue-50 text-blue-700 border-blue-200';
-    if (s === 'Completed') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (s === 'Cancelled') return 'bg-rose-50 text-rose-700 border-rose-200';
-    return 'bg-slate-100 text-slate-700 border-slate-200';
+    const s = (status || '').toLowerCase();
+    if (s === 'received') return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60';
+    if (s === 'diagnosed') return 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60';
+    if (s === 'in repair') return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60';
+    if (s === 'testing') return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/60';
+    if (s === 'completed') return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60';
+    if (s === 'cancelled') return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60';
+    return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
   };
 
   return (
@@ -201,9 +239,9 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             )}
           </div>
 
-          {/* Simplified Status Filter Tabs */}
+          {/* Status Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0">
-            {['All', 'Started', 'Completed', 'Cancelled'].map((st) => (
+            {['All', 'Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed', 'Cancelled'].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -221,6 +259,21 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
               </button>
             ))}
           </div>
+
+          {/* Date Filter Selector */}
+          <select
+            value={dateFilter}
+            onChange={(e) => {
+              setDateFilter(e.target.value as any);
+              setCurrentPage(1);
+            }}
+            className="bg-white dark:bg-[#152238] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] shrink-0 cursor-pointer"
+          >
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="7days">Past 7 Days</option>
+            <option value="30days">Past 30 Days</option>
+          </select>
 
           {/* Service Mode Selector */}
           <select
@@ -273,7 +326,8 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             return (
               <div
                 key={b.row}
-                className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-slate-300 dark:hover:border-[#2d446a] rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-sm transition-all space-y-4"
+                onClick={() => openBookingDetails(b)}
+                className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-[#0059bb]/50 dark:hover:border-[#38bdf8]/50 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-4 cursor-pointer"
               >
                 {/* Top Row: Ref, Type, Date, Status */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-[#1e2d42]">
@@ -362,7 +416,10 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                 </div>
 
                 {/* Bottom Row: Actions Bar */}
-                <div className="pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex flex-wrap items-center justify-between gap-3">
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex flex-wrap items-center justify-between gap-3"
+                >
                   {/* Left: Status changer & Email toggle */}
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5 text-xs flex-wrap">
@@ -510,17 +567,17 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
         </div>
       )}
 
-      {/* 4. Booking Details Inspection Modal */}
+      {/* 4. Booking Details Inspection & Operations Modal */}
       {selectedBooking && (
         <div
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-xs"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedBooking(null);
+            if (e.target === e.currentTarget && !isSavingDetail) setSelectedBooking(null);
           }}
         >
-          <div className="w-full max-w-xl bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#1e2d42] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-2xl bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#1e2d42] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95">
             <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#1e2d42] flex items-center justify-between bg-slate-50/75 dark:bg-[#142034]">
               <div className="flex items-center gap-2.5">
                 <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/50 text-[#0059bb] dark:text-blue-400 flex items-center justify-center">
@@ -528,10 +585,10 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-[#0b1c30] dark:text-white">
-                    Booking #{selectedBooking.ref || selectedBooking.row}
+                    Repair Ticket #{selectedBooking.ref || selectedBooking.token || selectedBooking.row}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Received: {selectedBooking.received || 'Live via Web Portal'}
+                    Received: {selectedBooking.received || selectedBooking.createdAt || 'Live via Web Portal'}
                   </p>
                 </div>
               </div>
@@ -545,66 +602,152 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
             </div>
 
             <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-[#1e2d42] space-y-2">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                  Customer &amp; Contact
+              {detailSuccessMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="size-4 shrink-0" />
+                  <span>{detailSuccessMsg}</span>
+                </div>
+              )}
+
+              {/* 1. Customer Info */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-[#1e2d42] space-y-2.5">
+                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                  <span>Customer Information</span>
+                  <span className="text-slate-400 font-normal">Contact &amp; Notification</span>
                 </div>
                 <div className="text-sm font-bold text-[#0b1c30] dark:text-white">{selectedBooking.name}</div>
-                <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-slate-300">
-                  <div>
-                    <span className="text-slate-400 dark:text-slate-500">Phone: </span>
-                    <span className="font-mono text-slate-800 dark:text-slate-200 font-semibold">{selectedBooking.phone}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <Phone className="size-3.5 text-[#0059bb] shrink-0" />
+                    <a
+                      href={`tel:${selectedBooking.phone}`}
+                      className="font-mono text-slate-800 dark:text-slate-200 font-semibold hover:underline"
+                    >
+                      {selectedBooking.phone}
+                    </a>
                   </div>
-                  <div>
-                    <span className="text-slate-400 dark:text-slate-500">Email: </span>
-                    <span className="text-slate-800 dark:text-slate-200 truncate">{selectedBooking.email || 'N/A'}</span>
+                  <div className="flex items-center gap-2 truncate">
+                    <Mail className="size-3.5 text-[#0059bb] shrink-0" />
+                    {selectedBooking.email ? (
+                      <a
+                        href={`mailto:${selectedBooking.email}`}
+                        className="text-slate-800 dark:text-slate-200 truncate hover:underline"
+                      >
+                        {selectedBooking.email}
+                      </a>
+                    ) : (
+                      <span className="text-slate-400 italic">No email provided</span>
+                    )}
                   </div>
                 </div>
               </div>
 
+              {/* 2. Device Info */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-[#1e2d42] space-y-2.5">
+                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                  Device Information
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552]">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Brand</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                      {selectedBooking.deviceBrand || 'Standard'}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552]">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Type</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                      {selectedBooking.deviceType || selectedBooking.devices || 'Laptop'}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552]">
+                    <div className="text-[10px] text-slate-400 uppercase font-semibold">Model</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5 truncate">
+                      {selectedBooking.deviceModel || selectedBooking.devices || 'Diagnostic Unit'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Issue Description & Symptoms */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-[#1e2d42] space-y-2">
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                  Service Request Details
+                  Service Issue &amp; Customer Symptoms
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500">Selected Service: </span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedBooking.service}</span>
+                  <span className="text-slate-400 dark:text-slate-500">Service Category: </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    {selectedBooking.serviceIssue || selectedBooking.service}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500">Device Description: </span>
-                  <span className="text-slate-700 dark:text-slate-300">{selectedBooking.devices || 'Not specified'}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 dark:text-slate-500">Problem Reported: </span>
+                  <span className="text-slate-400 dark:text-slate-500">Detailed Symptoms: </span>
                   <p className="text-slate-700 dark:text-slate-300 mt-1 p-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552]">
-                    {selectedBooking.problem || 'No specific description provided.'}
+                    {selectedBooking.symptoms || selectedBooking.problem || 'Diagnostic check intake.'}
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-[#1e2d42] space-y-2">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                  Logistics &amp; Scheduling
-                </div>
-                <div>
-                  <span className="text-slate-400 dark:text-slate-500">Mode: </span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedBooking.type === 'doorstep' ? 'Doorstep Technician Pickup' : 'Walk-in Diagnostic Center'}
+              {/* 4. Status Update & Technician Notes (Operations) */}
+              <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-[#15233c] border border-blue-200/80 dark:border-blue-900/60 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-[10px] uppercase font-bold tracking-wider text-[#0059bb] dark:text-blue-400">
+                    Status Update &amp; Internal Notes
+                  </div>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    Syncs to Google Sheets &amp; Dual Email
                   </span>
                 </div>
+
+                {/* Status Dropdown */}
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500">Preferred Date &amp; Slot: </span>
-                  <span className="text-slate-800 dark:text-slate-200 font-mono font-medium">{selectedBooking.date} ({selectedBooking.slot})</span>
+                  <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200 mb-1">
+                    Repair Status (Stage Pipeline)
+                  </label>
+                  <select
+                    value={modalStatus}
+                    onChange={(e) => setModalStatus(e.target.value)}
+                    className="w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                  >
+                    <option value="Received">Received — Device Checked into Lab</option>
+                    <option value="Diagnosed">Diagnosed — Issue Confirmed &amp; Spares Sourced</option>
+                    <option value="In Repair">In Repair — Active Technician Workbench Work</option>
+                    <option value="Testing">Testing — QC Stress &amp; Thermal Bench Testing</option>
+                    <option value="Completed">Completed — QC Cleared &amp; Ready for Delivery</option>
+                    <option value="Cancelled">Cancelled — Request Closed</option>
+                  </select>
                 </div>
+
+                {/* Technician Notes (Internal Only) */}
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500">Area: </span>
-                  <span className="text-slate-800 dark:text-slate-200">{selectedBooking.area || 'Bengaluru'}</span>
-                </div>
-                {selectedBooking.address && (
-                  <div>
-                    <span className="text-slate-400 dark:text-slate-500">Full Address: </span>
-                    <span className="text-slate-700 dark:text-slate-300">{selectedBooking.address}</span>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                      Technician Notes (Internal Only)
+                    </label>
+                    <span className="text-[10px] text-slate-400 italic">Not shown to customer</span>
                   </div>
+                  <textarea
+                    rows={3}
+                    value={modalNotes}
+                    onChange={(e) => setModalNotes(e.target.value)}
+                    placeholder="Enter diagnostic voltage readings, replaced IC part numbers, bench notes, internal technician observations..."
+                    className="w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-[#223552] rounded-xl p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
+                  />
+                </div>
+
+                {/* Notify Customer Email Toggle */}
+                {selectedBooking.email && (
+                  <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={modalNotify}
+                      onChange={(e) => setModalNotify(e.target.checked)}
+                      className="rounded border-slate-300 text-[#0059bb]"
+                    />
+                    <span>
+                      Fire customer Nodemailer status alert (&quot;Status Update: Your {selectedBooking.deviceBrand || selectedBooking.devices || 'Device'} is now {modalStatus}&quot;)
+                    </span>
+                  </label>
                 )}
               </div>
             </div>
@@ -622,21 +765,52 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                     className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Trash2 className="size-3.5" />
-                    <span>Cancel / Delete Ticket</span>
+                    <span>Delete Ticket</span>
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Current Status: <strong className="text-[#0b1c30] dark:text-white">{getSimpleBookingStatus(selectedBooking.status)}</strong>
-                </span>
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
+                  disabled={isSavingDetail}
                   onClick={() => setSelectedBooking(null)}
                   className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1e2d42] hover:bg-slate-200 dark:hover:bg-[#283b54] text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#2b3e58] cursor-pointer transition-colors"
                 >
-                  Close Details
+                  Close
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSavingDetail}
+                  onClick={async () => {
+                    if (!selectedBooking) return;
+                    setIsSavingDetail(true);
+                    setDetailSuccessMsg('');
+                    try {
+                      if (onUpdateBookingDetails) {
+                        await onUpdateBookingDetails(selectedBooking, {
+                          status: modalStatus,
+                          technicianNotes: modalNotes,
+                          notifyCustomer: modalNotify,
+                        });
+                      } else {
+                        await onSetStatus(selectedBooking, modalStatus);
+                      }
+                      setDetailSuccessMsg(`Status updated to "${modalStatus}" and saved to Google Sheets.`);
+                      setSelectedBooking((prev) =>
+                        prev ? { ...prev, status: modalStatus, technicianNotes: modalNotes } : null
+                      );
+                    } catch (err: any) {
+                      console.error('Error updating booking detail:', err);
+                    } finally {
+                      setIsSavingDetail(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="size-3.5" />
+                  <span>{isSavingDetail ? 'Saving to Sheets...' : 'Save & Update'}</span>
                 </button>
               </div>
             </div>
