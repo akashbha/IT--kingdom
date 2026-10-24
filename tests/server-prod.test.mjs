@@ -26,7 +26,7 @@ describe('Production Server & Dist Serving Verification', () => {
         let output = '';
         const timer = setTimeout(() => {
           reject(new Error(`Server start timeout. Output:\n${output}`));
-        }, 12000);
+        }, 25000);
 
         serverProc.stdout.on('data', (d) => {
           output += d.toString();

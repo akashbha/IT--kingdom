@@ -15,9 +15,15 @@ import { getGoogleMapsUrl } from '../../lib/content';
 import { matchProductCategory } from '../../lib/productUtils';
 
 export interface ProductCardProps {
-  product: ProductItem;
+  product: ProductItem & {
+    price?: number;
+    salePrice?: number;
+    discountPercent?: number;
+    isSaleActive?: boolean;
+    saleBadge?: string;
+  };
   onOpenEnquiry?: (product: ProductItem) => void;
-  onAddToCart?: (product: ProductItem) => void;
+  onAddToCart?: (product: ProductItem & { price?: number; salePrice?: number }) => void;
   showGstBreakdown?: boolean;
   className?: string;
 }
@@ -31,6 +37,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { settings } = useSettings();
   const { addItem, openCart } = useCart();
   const [imgError, setImgError] = useState(false);
+
+  const isSale = Boolean(
+    product.isSaleActive &&
+    product.salePrice &&
+    product.price &&
+    product.salePrice < product.price
+  );
+  const effectivePrice = isSale && product.salePrice ? product.salePrice : (product.price || 0);
+  const savingsPercent = (product.price && product.salePrice)
+    ? Math.round(((product.price - product.salePrice) / product.price) * 100)
+    : (product.discountPercent || 0);
 
   const isAssembledDesktop =
     product.category === 'Assembled Desktop' ||
@@ -100,7 +117,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             />
           )}
 
-          {product.condition && (
+          {isSale && (
+            <span className="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-600 text-white shadow-xs tracking-wider uppercase">
+              {product.saleBadge || `${savingsPercent}% OFF`}
+            </span>
+          )}
+
+          {product.condition && !isSale && (
             <span className="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
               {product.condition}
             </span>
@@ -155,10 +178,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Price / Quote notice */}
         <div className="mb-4">
           {product.price ? (
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono font-bold text-2xl text-slate-900 dark:text-white tracking-tight">
-                ₹{Number(product.price).toLocaleString('en-IN')}
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className={`font-mono font-bold text-2xl tracking-tight ${isSale ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
+                ₹{Number(effectivePrice).toLocaleString('en-IN')}
               </span>
+              {isSale && (
+                <>
+                  <span className="font-mono text-sm line-through text-slate-400">
+                    ₹{Number(product.price).toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 px-1.5 py-0.5 rounded-md">
+                    {product.saleBadge || `${savingsPercent}% OFF`}
+                  </span>
+                </>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -179,7 +212,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               size="sm"
               onClick={() => {
                 if (onAddToCart) {
-                  onAddToCart(product);
+                  onAddToCart({ ...product, price: effectivePrice });
                 } else {
                   addItem({
                     productId: product.id || String(product.name),
@@ -190,7 +223,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     variantSku: product.id || 'SKU',
                     variantName: product.name,
                     selectedOptions: {},
-                    unitPrice: Number(product.price) || 0,
+                    unitPrice: Number(effectivePrice) || 0,
                     mrp: Number(product.price) || 0,
                     maxStock: 10,
                     warranty: product.warranty,
@@ -207,7 +240,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {/* Action 2: Buy on WhatsApp (Outline) */}
             <a
               href={`https://wa.me/${(settings.whatsapp || '919620969619').replace(/\D/g, '')}?text=${encodeURIComponent(
-                `Hello IT Kingdom, I want to buy: ${product.name} (Price: ₹${Number(product.price).toLocaleString('en-IN')}, ID: ${product.id || 'N/A'}).`
+                `Hello IT Kingdom, I want to buy: ${product.name} (Price: ₹${Number(effectivePrice).toLocaleString('en-IN')}, ID: ${product.id || 'N/A'}).`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

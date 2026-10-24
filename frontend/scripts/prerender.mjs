@@ -198,7 +198,7 @@ async function main() {
     '/services',
     '/shop',
     '/assembled-desktop-quote',
-    '/shop/accessories',
+    '/shop/it-accessories',
     '/corporate-b2b',
     '/service-areas',
     '/blog',  // always prerender /blog (shows coming-soon state if no posts)

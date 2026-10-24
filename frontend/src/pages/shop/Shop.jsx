@@ -145,6 +145,7 @@ export default function Shop() {
       <SEO
         title="Hardware Shop & Certified Systems | IT Kingdom Bengaluru"
         description="Browse certified refurbished enterprise laptops, business desktops, CCTV surveillance, and IT accessories with warranty assurance."
+        canonicalPath="/shop"
       />
 
       {/* Top Banner / Hero */}

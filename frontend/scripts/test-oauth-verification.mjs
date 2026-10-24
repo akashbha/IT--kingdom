@@ -11,7 +11,7 @@ console.log('===============================================================');
 console.log('🧪 IT KINGDOM — OAUTH REPAIR & AUTHENTICATION VERIFICATION SUITE');
 console.log('===============================================================\n');
 
-const EXPECTED_CLIENT_ID = '978944394927-abs9pni1f95bc4ak5tjskdteeaursk37.apps.googleusercontent.com';
+const EXPECTED_CLIENT_ID = '249391218695-d5d0rasj7hus822qpd5tcm20l2uobmdi.apps.googleusercontent.com';
 const EXPECTED_ADMIN = 'itkingdom.support.in@gmail.com';
 
 // -----------------------------------------------------------------------------

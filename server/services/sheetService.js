@@ -64,6 +64,39 @@ export const SHEET_TABS = {
   ],
   Notifications: ['_id', 'recipientRole', 'title', 'message', 'type', 'link', 'isRead', 'createdAt'],
   SyncLog: ['entity', 'key', 'action', 'status', 'error', 'at'],
+  Orders: [
+    'OrderID',
+    'Time',
+    'CustomerName',
+    'Phone',
+    'Email',
+    'Address',
+    'Pincode',
+    'ItemSummary',
+    'ItemsJSON',
+    'Subtotal',
+    'Shipping',
+    'TotalAmount',
+    'PaymentStatus',
+    'FulfillmentStatus',
+    'RazorpayPaymentID',
+    'Notes',
+  ],
+  Payments: [
+    'Time',
+    'PaymentRef',
+    'BookingRef',
+    'RazorpayOrderID',
+    'RazorpayPaymentID',
+    'Amount',
+    'Currency',
+    'Status',
+    'Environment',
+    'CustomerName',
+    'Phone',
+    'Email',
+    'Notes',
+  ],
 };
 
 export const TAB_KEY_FIELDS = {
@@ -79,6 +112,8 @@ export const TAB_KEY_FIELDS = {
   SiteSettings: 'key',
   AuditLogs: 'Timestamp',
   SyncLog: 'key',
+  Orders: 'OrderID',
+  Payments: 'PaymentRef',
 };
 
 const syncState = {
@@ -180,6 +215,14 @@ function getFieldCaseInsensitive(obj, header) {
     Technician: ['technician', 'assignee', 'tech'],
     Device: ['device', 'deviceType', 'brandModel'],
     Issue: ['issue', 'issueDescription', 'problem'],
+    OrderID: ['orderId', 'id', '_id', 'token'],
+    PaymentRef: ['paymentRef', 'ref', 'paymentId', '_id'],
+    CustomerName: ['customerName', 'name'],
+    TotalAmount: ['totalAmount', 'total', 'amount'],
+    PaymentStatus: ['paymentStatus', 'status'],
+    RazorpayPaymentID: ['razorpayPaymentId', 'razorpay_payment_id', 'paymentId'],
+    RazorpayOrderID: ['razorpayOrderId', 'razorpay_order_id', 'orderId'],
+    BookingRef: ['bookingRef', 'orderId', 'refNumber', 'ref'],
   };
 
   if (aliases[header]) {
@@ -754,6 +797,21 @@ export async function loadAllFromSheetsToMemory() {
         } else if (tab === 'SiteSettings' && obj.key) {
           memoryStore.settings.set(obj.key, obj.value);
           tabCount++;
+        } else if (tab === 'Orders') {
+          const orderId = obj.OrderID || obj.orderId || obj.id;
+          if (orderId) {
+            obj.orderId = String(orderId);
+            obj.id = String(orderId);
+            memoryStore.orders.set(String(orderId), obj);
+            tabCount++;
+          }
+        } else if (tab === 'Payments') {
+          const paymentRef = obj.PaymentRef || obj.paymentRef || obj.paymentId;
+          if (paymentRef) {
+            obj.paymentRef = String(paymentRef);
+            memoryStore.payments.set(String(paymentRef), obj);
+            tabCount++;
+          }
         } else if (tab === 'AuditLogs') {
           const logId = obj.Timestamp ? `audit-${new Date(obj.Timestamp).getTime()}` : obj._id || `audit-${Date.now()}`;
           memoryStore.auditLogs.push({ ...obj, _id: logId });

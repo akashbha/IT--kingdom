@@ -222,4 +222,40 @@ describe('Corporate B2B Consultation & Lead Integration', () => {
       assert.equal(result.adminSent, true);
     });
   });
+
+  describe('Lead Status Mutation Lookup Flexibility', () => {
+    it('updates lead status by phone number, tokenId, or _id without 404', async () => {
+      const { mutationService } = await import('../server/services/mutationService.js');
+
+      const lead = await mutationService.saveLead({
+        _id: 'lead-b2b-status-test',
+        tokenId: 'LEAD-B2B-1234',
+        name: 'Status Test User',
+        company: 'Flexible Lookups Ltd',
+        phone: '9845011223',
+        email: 'test@flexible.com',
+        serviceCategory: 'IT Asset Management',
+        message: 'Status check inquiry',
+        status: 'New',
+      });
+
+      assert.ok(lead);
+      assert.equal(lead.status, 'New');
+
+      // Update via phone number
+      const updatedByPhone = await mutationService.updateLead('9845011223', { status: 'In Review' });
+      assert.ok(updatedByPhone, 'Lead should be found by phone number');
+      assert.equal(updatedByPhone.status, 'In Review');
+
+      // Update via tokenId
+      const updatedByToken = await mutationService.updateLead('LEAD-B2B-1234', { status: 'Proposal Sent' });
+      assert.ok(updatedByToken, 'Lead should be found by tokenId');
+      assert.equal(updatedByToken.status, 'Proposal Sent');
+
+      // Update via internal _id
+      const updatedById = await mutationService.updateLead('lead-b2b-status-test', { status: 'Closed' });
+      assert.ok(updatedById, 'Lead should be found by _id');
+      assert.equal(updatedById.status, 'Closed');
+    });
+  });
 });

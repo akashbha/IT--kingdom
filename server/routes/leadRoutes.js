@@ -281,7 +281,7 @@ router.patch(['/admin/:id', '/:id'], authenticateToken, async (req, res) => {
 router.get('/admin/export', authenticateToken, (req, res) => {
   try {
     const list = Array.from(memoryStore.leads.values());
-    const headers = ['tokenId', 'name', 'phone', 'email', 'serviceCategory', 'source', 'status', 'createdAt'];
+    const headers = ['tokenId', 'name', 'phone', 'email', 'company', 'serviceCategory', 'source', 'status', 'message', 'createdAt'];
     const rows = [headers.join(',')];
 
     for (const l of list) {

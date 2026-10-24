@@ -14,6 +14,8 @@ import { Icon3D } from './icons3d';
 import { cn } from '../lib/utils';
 import { APPROVED_SHOP_CATEGORIES, PRIMARY_SHOP_CATEGORIES } from '../lib/productUtils';
 import { getGoogleMapsUrl } from '../lib/content';
+import { ShoppingCart, Wrench, ShoppingBag, Building2, MapPin, Newspaper, Mail, Home } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 interface NavbarProps {
   currentScreen: string;
   onNavigate: (screen: string, categoryFilter?: string) => void;
@@ -28,6 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenTrackToken,
 }) => {
   const { settings } = useSettings();
+  const { totalCount, openCart } = useCart();
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,12 +57,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const navLinks = [
-    { id: 'services', label: 'Services' },
-    { id: 'shop', label: 'Shop' },
-    { id: 'corporate-b2b', label: 'Corporate B2B' },
-    { id: 'service-areas', label: 'Service Areas' },
-    { id: 'blog', label: 'Blog' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'services', label: 'Services', icon: Wrench },
+    { id: 'shop', label: 'Shop', icon: ShoppingBag },
+    { id: 'corporate-b2b', label: 'Corporate B2B', icon: Building2 },
+    { id: 'service-areas', label: 'Service Areas', icon: MapPin },
+    { id: 'blog', label: 'Blog', icon: Newspaper },
+    { id: 'contact', label: 'Contact', icon: Mail },
   ];
 
   const handleNavClick = (id: string) => {
@@ -184,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => handleNavClick('shop')}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'relative inline-flex items-center justify-center gap-1 min-h-[44px] h-[44px] px-3.5 sm:px-4 rounded-[11px] text-[14.5px] font-medium leading-none select-none cursor-pointer',
+                        'relative inline-flex items-center justify-center gap-1.5 min-h-[42px] h-[42px] px-2.5 xl:px-3.5 rounded-[11px] text-[13.5px] xl:text-[14px] font-medium leading-none select-none cursor-pointer group/navitem',
                         'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
                         'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
                         isActive
@@ -192,11 +195,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                           : 'bg-transparent text-[#3D4F5F] dark:text-slate-300 hover:bg-[#F7F5F2] dark:hover:bg-slate-800/60 hover:text-[#1A2B3C] dark:hover:text-white'
                       )}
                     >
+                      <ShoppingBag className={cn('size-4 shrink-0 transition-transform duration-200 group-hover/navitem:scale-110', isActive ? 'text-[#C49A4A]' : 'text-[#0059bb] dark:text-blue-400 group-hover/navitem:text-[#004088] dark:group-hover/navitem:text-blue-300')} />
                       <span>Shop</span>
                       {isActive && (
                         <motion.span
                           layoutId="activeNavIndicator"
-                          className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
+                          className="absolute bottom-1 left-2.5 right-2.5 xl:left-3.5 xl:right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
                           aria-hidden="true"
                           transition={
                             shouldReduceMotion
@@ -329,6 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 );
               }
 
+              const IconComponent = link.icon;
               return (
                 <Link
                   key={link.id}
@@ -336,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleNavClick(link.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex items-center justify-center min-h-[44px] h-[44px] px-3.5 sm:px-4 rounded-[11px] text-[14.5px] font-medium leading-none select-none cursor-pointer',
+                    'relative inline-flex items-center justify-center gap-1.5 min-h-[42px] h-[42px] px-2.5 xl:px-3.5 rounded-[11px] text-[13.5px] xl:text-[14px] font-medium leading-none select-none cursor-pointer group/navitem',
                     'transition-colors duration-[180ms] ease-out motion-reduce:transition-none',
                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C49A4A] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
                     isActive
@@ -344,11 +349,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'bg-transparent text-[#3D4F5F] dark:text-slate-300 hover:bg-[#F7F5F2] dark:hover:bg-slate-800/60 hover:text-[#1A2B3C] dark:hover:text-white'
                   )}
                 >
+                  <IconComponent className={cn('size-4 shrink-0 transition-transform duration-200 group-hover/navitem:scale-110', isActive ? 'text-[#C49A4A]' : 'text-[#0059bb] dark:text-blue-400 group-hover/navitem:text-[#004088] dark:group-hover/navitem:text-blue-300')} />
                   <span>{link.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="activeNavIndicator"
-                      className="absolute bottom-1 left-3.5 right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
+                      className="absolute bottom-1 left-2.5 right-2.5 xl:left-3.5 xl:right-3.5 h-[3px] bg-[#C49A4A] rounded-full pointer-events-none"
                       aria-hidden="true"
                       transition={
                         shouldReduceMotion
@@ -364,6 +370,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Action CTAs & Profile */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Shopping Cart Button */}
+            <button
+              type="button"
+              onClick={openCart}
+              title="View Shopping Cart"
+              aria-label={`Shopping cart with ${totalCount} items`}
+              className="relative size-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95"
+            >
+              <ShoppingCart className="size-4.5" />
+              {totalCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0059bb] text-white text-[10px] font-bold font-mono flex items-center justify-center shadow-xs">
+                  {totalCount}
+                </span>
+              )}
+            </button>
+
             {/* Theme Toggle Button (Desktop Navbar) */}
             <div className="hidden lg:block">
               <ThemeToggle variant="button" />
@@ -613,17 +635,31 @@ onClick={() => {
                 to="/"
                 onClick={() => handleNavClick('home')}
                 className={cn(
-                  'text-left min-h-[44px] h-[44px] px-3.5 rounded-[11px] text-[14.5px] font-medium flex items-center transition-colors duration-[180ms]',
+                  'text-left min-h-[44px] h-[44px] px-3.5 rounded-[11px] text-[14.5px] font-medium flex items-center justify-between transition-colors duration-[180ms]',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]',
                   location.pathname === '/' || currentScreen === 'home'
                     ? 'bg-[#EEF4FF] dark:bg-blue-950/50 text-[#075CC8] dark:text-blue-400 font-semibold'
                     : 'bg-transparent text-[#27364B] dark:text-slate-200 hover:bg-[#F5F8FC] dark:hover:bg-slate-800/60'
                 )}
               >
-                Home
+                <div className="flex items-center gap-3">
+                  <div className={cn(
+                    'size-8 rounded-lg flex items-center justify-center transition-colors shrink-0',
+                    location.pathname === '/' || currentScreen === 'home'
+                      ? 'bg-[#075CC8] text-white dark:bg-blue-500'
+                      : 'bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-blue-400'
+                  )}>
+                    <Home className="size-4" />
+                  </div>
+                  <span>Home</span>
+                </div>
+                {(location.pathname === '/' || currentScreen === 'home') && (
+                  <span className="w-2 h-2 rounded-full bg-[#075CC8] dark:bg-blue-400" aria-hidden="true" />
+                )}
               </Link>
               {navLinks.map((link) => {
                 const isActive = isLinkActive(link.id);
+                const IconComponent = link.icon;
 
                 if (link.id === 'shop') {
                   return (
@@ -640,7 +676,17 @@ onClick={() => {
                             : 'bg-transparent text-[#27364B] dark:text-slate-200 hover:bg-[#F5F8FC] dark:hover:bg-slate-800/60'
                         )}
                       >
-                        <span>Shop</span>
+                        <div className="flex items-center gap-3">
+                          <div className={cn(
+                            'size-8 rounded-lg flex items-center justify-center transition-colors shrink-0',
+                            isActive
+                              ? 'bg-[#075CC8] text-white dark:bg-blue-500'
+                              : 'bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-blue-400'
+                          )}>
+                            <ShoppingBag className="size-4" />
+                          </div>
+                          <span>Shop</span>
+                        </div>
                         {isActive && (
                           <span className="w-2 h-2 rounded-full bg-[#075CC8] dark:bg-blue-400" aria-hidden="true" />
                         )}
@@ -730,7 +776,17 @@ onClick={() => {
                         : 'bg-transparent text-[#27364B] dark:text-slate-200 hover:bg-[#F5F8FC] dark:hover:bg-slate-800/60'
                     )}
                   >
-                    <span>{link.label}</span>
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        'size-8 rounded-lg flex items-center justify-center transition-colors shrink-0',
+                        isActive
+                          ? 'bg-[#075CC8] text-white dark:bg-blue-500'
+                          : 'bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-blue-400'
+                      )}>
+                        <IconComponent className="size-4" />
+                      </div>
+                      <span>{link.label}</span>
+                    </div>
                     {isActive && (
                       <span className="w-2 h-2 rounded-full bg-[#075CC8] dark:bg-blue-400" aria-hidden="true" />
                     )}

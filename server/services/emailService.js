@@ -9,8 +9,18 @@
  * 5. NO PRICES ANYWHERE in customer or admin email bodies.
  */
 
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 import { mutationService } from './mutationService.js';
+
+const __emailFilename = fileURLToPath(import.meta.url);
+const __emailDirname = path.dirname(__emailFilename);
+
+dotenv.config({ path: path.resolve(__emailDirname, '..', '..', '.env') });
+dotenv.config({ path: path.resolve(__emailDirname, '..', '..', 'frontend', '.env') });
+dotenv.config();
 
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'itkingdom.support.in@gmail.com';
 export const SENDER_EMAIL = process.env.SENDER_EMAIL || 'itkingdom.support.in@gmail.com';
@@ -33,7 +43,22 @@ export const emailDiagnosis = {
 
 let smtpTransporter = null;
 
-function initializeTransporter() {
+export function isTestEnvironment() {
+  return Boolean(
+    process.env.NODE_ENV === 'test' ||
+    process.env.MOCK_EMAIL === 'true' ||
+    process.execArgv.some((a) => a.includes('--test')) ||
+    process.argv.some((a) => a.includes('test') || a.includes('.test.'))
+  );
+}
+
+export function initializeTransporter() {
+  if (isTestEnvironment()) {
+    emailDiagnosis.driver = 'dry-run';
+    smtpTransporter = null;
+    return;
+  }
+
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
@@ -73,6 +98,22 @@ initializeTransporter();
  * Underlying single email dispatch with one retry on failure
  */
 export async function sendEmail({ to, subject, html, text, replyTo, template = 'GENERAL' }) {
+  if (isTestEnvironment()) {
+    if (!to || (Array.isArray(to) && to.length === 0)) {
+      return { success: false, error: 'Recipient email missing' };
+    }
+    const recipients = Array.isArray(to) ? to : [to];
+    return {
+      success: true,
+      provider: 'dry-run',
+      note: 'Simulated send in test environment',
+    };
+  }
+
+  if (!smtpTransporter && (process.env.SMTP_PASS || process.env.SMTP_USER)) {
+    initializeTransporter();
+  }
+
   if (!to || (Array.isArray(to) && to.length === 0)) {
     return { success: false, error: 'Recipient email missing' };
   }
@@ -940,4 +981,95 @@ export function getEmailDebugInfo() {
     adminEmail: ADMIN_EMAIL,
     shopNotifyEmails: getShopNotifyEmails(),
   };
+}
+
+/**
+ * Online Store Order Paid - Dual Transactional Email Dispatcher
+ */
+export async function sendOrderPaymentEmails({ order, paymentId, paymentRef }) {
+  if (!order) return;
+
+  const orderId = order.orderId;
+  const customerEmail = (order.email || '').trim().toLowerCase();
+  const customerName = order.customerName || 'Customer';
+  const itemSummary = order.itemSummary || 'Hardware Order';
+  const address = order.address || 'Bengaluru';
+  const trackingUrl = `${SITE_URL}/order-confirmation/${orderId}`;
+
+  const customerSubject = `Order Confirmed: ${orderId} · IT Kingdom Bengaluru`;
+  const ownerSubject = `🛒 NEW ORDER PAID: ${orderId} — ${customerName}`;
+
+  const customerHtml = `
+    <div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      <div style="background-color: #0A192F; padding: 28px 24px; text-align: center; border-bottom: 3px solid #D4AF37;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">IT KINGDOM BENGALURU</h1>
+        <p style="color: #D4AF37; margin: 6px 0 0 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Hardware &amp; IT Accessories Store</p>
+      </div>
+
+      <div style="padding: 28px 24px;">
+        <p style="font-size: 16px; color: #0A192F; margin-top: 0;">Hello <strong>${customerName}</strong>,</p>
+        <p style="font-size: 14px; color: #475569; line-height: 1.6;">
+          Your order payment has been successfully verified and confirmed. Our fulfillment team is preparing your hardware items for dispatch with verified GST tax invoice.
+        </p>
+
+        <div style="background: #F8F9FA; border: 2px dashed #D4AF37; border-radius: 8px; padding: 18px; text-align: center; margin: 24px 0;">
+          <span style="display: block; font-size: 12px; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Order Reference</span>
+          <span style="display: block; font-size: 26px; font-weight: 800; color: #0A192F; font-family: 'Consolas', 'Courier New', monospace; margin-top: 6px;">${orderId}</span>
+          <span style="display: block; font-size: 11px; color: #10B981; font-weight: 600; margin-top: 4px;">Payment Verified (Ref: ${paymentRef || paymentId})</span>
+        </div>
+
+        <table style="width: 100%; font-size: 14px; color: #334155; margin-bottom: 24px; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500; width: 35%;">Purchased Items:</td>
+            <td style="padding: 10px 0; font-weight: 600; color: #0A192F;">${itemSummary}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500;">Delivery Address:</td>
+            <td style="padding: 10px 0; color: #1E293B;">${address}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #F1F5F9;">
+            <td style="padding: 10px 0; color: #64748B; font-weight: 500;">Fulfillment Status:</td>
+            <td style="padding: 10px 0; color: #10B981; font-weight: 600;">Processing / Ready for Delivery</td>
+          </tr>
+        </table>
+
+        <div style="text-align: center; margin-top: 30px;">
+          <a href="${trackingUrl}" style="background-color: #0059bb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">
+            View Order Receipt
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const ownerHtml = `
+    <div style="font-family: sans-serif; padding: 20px; max-width: 600px;">
+      <h2>🛒 New Online Order Paid</h2>
+      <p><strong>Order ID:</strong> ${orderId}</p>
+      <p><strong>Customer:</strong> ${customerName} (${order.phone}, ${order.email})</p>
+      <p><strong>Items:</strong> ${itemSummary}</p>
+      <p><strong>Shipping Address:</strong> ${address}</p>
+      <p><strong>Payment ID:</strong> ${paymentId} (${paymentRef})</p>
+      <p><strong>Payment Status:</strong> Captured (Razorpay Test Mode)</p>
+    </div>
+  `;
+
+  if (customerEmail) {
+    sendEmail({
+      to: customerEmail,
+      subject: customerSubject,
+      html: customerHtml,
+      text: `Order Confirmed: ${orderId}. Items: ${itemSummary}. Delivery Address: ${address}.`,
+      template: 'ORDER_CUSTOMER_CONFIRMATION',
+    }).catch(() => {});
+  }
+
+  sendEmail({
+    to: getShopNotifyEmails(),
+    subject: ownerSubject,
+    html: ownerHtml,
+    text: `New Online Order Paid: ${orderId} by ${customerName}. Items: ${itemSummary}.`,
+    replyTo: customerEmail || undefined,
+    template: 'ORDER_OWNER_ALERT',
+  }).catch(() => {});
 }

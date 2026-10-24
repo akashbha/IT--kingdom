@@ -74,6 +74,7 @@ export type ReviewPublicationStatus = 'published' | 'hidden' | 'archived';
 export interface GoogleReviewItem {
   id: string;
   reviewerName: string;
+  reviewerBadge?: string;
   reviewText: string;
   rating: number;
   reviewDate: string;
@@ -93,14 +94,15 @@ export interface GoogleReviewItem {
 export interface PublicReviewItem {
   id: string;
   reviewerName: string;
+  reviewerBadge?: string;
   reviewText: string;
   rating: number;
   reviewDate: string;
   reviewUrl?: string;
-  source: ReviewSource;
-  verificationStatus: 'verified';
-  isFeatured: boolean;
-  displayOrder: number;
+  source?: ReviewSource;
+  verificationStatus?: 'verified';
+  isFeatured?: boolean;
+  displayOrder?: number;
 }
 
 export interface GoogleSyncSettings {

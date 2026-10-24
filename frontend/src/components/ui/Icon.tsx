@@ -188,7 +188,7 @@ export const Icon: React.FC<IconProps> = ({
       height={size ?? '1em'}
       aria-hidden="true"
       focusable="false"
-      {...props}
+      {...(props as any)}
     />
   );
 };

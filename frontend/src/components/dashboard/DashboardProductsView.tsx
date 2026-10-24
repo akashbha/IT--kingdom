@@ -35,6 +35,11 @@ interface DashboardProductsViewProps {
     description: string;
     image: string;
     code: string;
+    price?: number;
+    salePrice?: number;
+    isSaleActive?: boolean;
+    saleBadge?: string;
+    discountPercent?: number;
   }) => Promise<void>;
   onDeleteProduct?: (product: AdminContentProduct) => Promise<void>;
   onTogglePublish?: (product: AdminContentProduct, active: boolean) => Promise<void>;
@@ -70,6 +75,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
     description: string;
     image: string;
     code: string;
+    price?: string;
+    salePrice?: string;
+    isSaleActive?: boolean;
+    saleBadge?: string;
   }>({
     active: true,
     name: '',
@@ -77,6 +86,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
     description: '',
     image: '',
     code: '',
+    price: '',
+    salePrice: '',
+    isSaleActive: false,
+    saleBadge: 'LIMITED DEAL',
   });
 
   // Extract unique categories, ensuring 4 primary categories are always included
@@ -127,6 +140,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
       description: '',
       image: '',
       code: `ITK-PRD-${Math.floor(1000 + Math.random() * 9000)}`,
+      price: '',
+      salePrice: '',
+      isSaleActive: false,
+      saleBadge: 'LIMITED DEAL',
     });
     setIsEditing(true);
   };
@@ -142,6 +159,10 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
       description: p.description || '',
       image: p.image || '',
       code: p.code || '',
+      price: (p as any).price !== undefined && (p as any).price !== null ? String((p as any).price) : '',
+      salePrice: (p as any).salePrice !== undefined && (p as any).salePrice !== null ? String((p as any).salePrice) : '',
+      isSaleActive: Boolean((p as any).isSaleActive),
+      saleBadge: (p as any).saleBadge || 'LIMITED DEAL',
     });
     setIsEditing(true);
   };
@@ -160,7 +181,32 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
       return;
     }
 
-    await onSaveProduct(editingDraft);
+    if (editingDraft.isSaleActive) {
+      if (!editingDraft.salePrice || isNaN(Number(editingDraft.salePrice)) || Number(editingDraft.salePrice) <= 0) {
+        setValidationError('Please enter a valid discounted sale price.');
+        return;
+      }
+      if (editingDraft.price && Number(editingDraft.salePrice) >= Number(editingDraft.price)) {
+        setValidationError('Sale price must be lower than the original price.');
+        return;
+      }
+    }
+
+    const priceNum = editingDraft.price ? Number(editingDraft.price) : undefined;
+    const salePriceNum = editingDraft.salePrice ? Number(editingDraft.salePrice) : undefined;
+    const isSale = Boolean(editingDraft.isSaleActive);
+    const discountPercent = (priceNum && salePriceNum && priceNum > salePriceNum)
+      ? Math.round(((priceNum - salePriceNum) / priceNum) * 100)
+      : undefined;
+
+    await onSaveProduct({
+      ...editingDraft,
+      price: priceNum,
+      salePrice: isSale ? salePriceNum : undefined,
+      isSaleActive: isSale,
+      saleBadge: isSale ? (editingDraft.saleBadge || 'SALE') : undefined,
+      discountPercent: isSale ? discountPercent : undefined,
+    });
     setIsEditing(false);
   };
 
@@ -334,11 +380,31 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                 <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block">
-                      Inquiry
+                      {(p as any).isSaleActive ? 'Promo Price' : (p as any).price ? 'Price' : 'Inquiry'}
                     </span>
-                    <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
-                      Quote on Request
-                    </span>
+                    {(p as any).isSaleActive && (p as any).salePrice ? (
+                      <div className="flex flex-col">
+                        <span className="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 font-mono">
+                          ₹{Number((p as any).salePrice).toLocaleString('en-IN')}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[10px] line-through text-slate-400 font-mono">
+                            ₹{Number((p as any).price || 0).toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                            {(p as any).saleBadge || 'SALE'}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (p as any).price ? (
+                      <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
+                        ₹{Number((p as any).price).toLocaleString('en-IN')}
+                      </span>
+                    ) : (
+                      <span className="text-xs sm:text-sm font-extrabold text-[#0b1c30] dark:text-white font-mono">
+                        Quote on Request
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -469,6 +535,12 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                     <option value="IT Accessories">IT Accessories (Spares &amp; Upgrades)</option>
                     <option value="Branded Laptop/Desktop">Branded Laptop/Desktop (OEM)</option>
                   </select>
+                  <datalist id="category-suggestions">
+                    <option value="Assembled Desktop" />
+                    <option value="Refurbished" />
+                    <option value="IT Accessories" />
+                    <option value="Branded Laptop/Desktop" />
+                  </datalist>
                 </div>
 
                 <div className="col-span-2 sm:col-span-1">
@@ -523,6 +595,72 @@ export const DashboardProductsView: React.FC<DashboardProductsViewProps> = ({
                     placeholder="Enter specifications, warranty duration, grade condition, and included components..."
                     className="w-full bg-white dark:bg-[#0b111e] border border-slate-200 dark:border-[#223552] rounded-xl p-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   />
+                </div>
+
+                {/* Promotional Discount / Pricing Section */}
+                <div className="col-span-2 p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-[#1e2d42] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#0b1c30] dark:text-white flex items-center gap-1.5">
+                      <Sparkles className="size-3.5 text-rose-500" />
+                      <span>Promotional Discount / Sale Pricing</span>
+                    </span>
+                    <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editingDraft.isSaleActive)}
+                        onChange={(e) => setEditingDraft({ ...editingDraft, isSaleActive: e.target.checked })}
+                        className="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                      />
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">Enable Sale Price</span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1">
+                        Regular Base Price (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={editingDraft.price || ''}
+                        onChange={(e) => setEditingDraft({ ...editingDraft, price: e.target.value })}
+                        placeholder="e.g. 45000"
+                        className="w-full bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                    </div>
+
+                    {editingDraft.isSaleActive && (
+                      <div>
+                        <label className="block text-[10px] uppercase font-bold text-rose-600 dark:text-rose-400 tracking-wider mb-1">
+                          Discounted Sale Price (₹) *
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={editingDraft.salePrice || ''}
+                          onChange={(e) => setEditingDraft({ ...editingDraft, salePrice: e.target.value })}
+                          placeholder="e.g. 39999"
+                          className="w-full bg-white dark:bg-[#111a2c] border border-rose-300 dark:border-rose-900/60 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                        />
+                      </div>
+                    )}
+
+                    {editingDraft.isSaleActive && (
+                      <div className="col-span-2">
+                        <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1">
+                          Promotional Badge Text
+                        </label>
+                        <input
+                          type="text"
+                          value={editingDraft.saleBadge || ''}
+                          onChange={(e) => setEditingDraft({ ...editingDraft, saleBadge: e.target.value })}
+                          placeholder="e.g. LIMITED DEAL, FESTIVE OFFER"
+                          className="w-full bg-white dark:bg-[#111a2c] border border-slate-200 dark:border-[#223552] rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="col-span-2 flex items-center justify-between pt-2">

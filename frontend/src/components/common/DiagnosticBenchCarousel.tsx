@@ -14,14 +14,6 @@ export interface DiagnosticSlide {
 
 export const DIAGNOSTIC_SLIDES: DiagnosticSlide[] = [
   {
-    id: 'bga-rework',
-    image: '/assets/carousel/bga-rework-workstation.jpg',
-    imageWebp: '/assets/carousel/bga-rework-workstation.webp',
-    alt: 'Electronics diagnostics in Bengaluru showing a high-precision BGA chip rework station and stereo microscope in IT Kingdom lab',
-    title: 'Class-10,000 Precision BGA Rework Station',
-    category: 'Chip-Level Lab',
-  },
-  {
     id: 'motherboard-service',
     image: '/assets/carousel/laptop-motherboard-service.jpg',
     imageWebp: '/assets/carousel/laptop-motherboard-service.webp',

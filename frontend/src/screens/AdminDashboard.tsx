@@ -373,10 +373,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
   const handleUpdateFulfillment = async (orderId: string, status: string): Promise<boolean> => {
     try {
       const activeSession = sessionToken || getStoredSession() || '';
-      const res = await adminSetStatus(activeSession, 'leads', orderId, status);
+      const targetLead = leads.find((l) => l.leadId === orderId || l.id === orderId || String(l.row) === orderId);
+      const res = await adminSetStatus(
+        activeSession,
+        'Leads',
+        targetLead ? targetLead.row : 0,
+        targetLead ? targetLead.phone : '',
+        status,
+        false,
+        orderId
+      );
       if (res.ok) {
         setLeads((prev) =>
-          prev.map((l) => ((l.leadId === orderId || l.id === orderId) ? { ...l, status } : l))
+          prev.map((l) => (l.leadId === orderId || l.id === orderId || String(l.row) === orderId ? { ...l, status } : l))
         );
         showStatusToast(orderId, status);
         return true;
@@ -760,7 +769,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         lead.row,
         lead.phone,
         newStatus,
-        false
+        false,
+        lead.leadId || lead.id || lead.phone || String(lead.row)
       );
 
       if (!res.ok) {

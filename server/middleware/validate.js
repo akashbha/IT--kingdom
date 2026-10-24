@@ -123,6 +123,9 @@ export const LoginSchema = z.object({
 export const UpdateStatusSchema = z.object({
   status: z.string().min(1, 'Status is required').max(50),
   notes: z.string().max(1000).optional().or(z.literal('')),
+  adminNotes: z.string().max(1000).optional().or(z.literal('')),
+  pdfDriveUrl: z.string().max(1000).optional().or(z.literal('')),
   assignee: z.string().max(100).optional().or(z.literal('')),
   notifyCustomer: z.boolean().optional().default(true),
+  notify: z.boolean().optional(),
 });

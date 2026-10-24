@@ -1,4 +1,12 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __appFilename = fileURLToPath(import.meta.url);
+const __appDirname = path.dirname(__appFilename);
+
+dotenv.config({ path: path.resolve(__appDirname, '..', '.env') });
+dotenv.config({ path: path.resolve(__appDirname, '..', 'frontend', '.env') });
 dotenv.config();
 
 import express from 'express';
@@ -20,6 +28,7 @@ import publicRoutes from './routes/publicRoutes.js';
 import catalogRoutes from './routes/catalogRoutes.js';
 import emailRoutes from './routes/emailRoutes.js';
 import productsRouter, { adminProductsRouter } from './routes/products.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 import { ensureTabs, loadAllFromSheetsToMemory } from './services/sheetService.js';
 import { getEmailDebugInfo } from './services/emailService.js';
 import { authenticateToken } from './middleware/auth.js';
@@ -31,6 +40,7 @@ apiApp.use(
   helmet({
     contentSecurityPolicy: false, // SPA and inline styles handled by frontend Vite build
     crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   })
 );
 
@@ -69,22 +79,32 @@ apiApp.use(
 apiApp.use(express.json({ limit: '500kb' }));
 apiApp.use(express.urlencoded({ extended: true, limit: '500kb' }));
 
-// Global Rate Limiter for all API routes (150 requests per 15 minutes)
+const isDev = process.env.NODE_ENV !== 'production';
+const isLoopbackIp = (ip) =>
+  !ip ||
+  ip === '127.0.0.1' ||
+  ip === '::1' ||
+  ip === '::ffff:127.0.0.1' ||
+  ip === 'localhost';
+
+// Global Rate Limiter for all API routes (1500 req / 15 min in prod, relaxed in dev/localhost)
 const globalApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 150,
+  max: isDev ? 10000 : 1500,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => isDev || isLoopbackIp(req.ip),
   message: { success: false, error: 'Too many requests. Please try again later.' },
 });
 apiApp.use('/api', globalApiLimiter);
 
-// Strict Rate Limiter for Auth/Login (5 attempts per 15 minutes)
+// Rate Limiter for Auth/Login (10 attempts per 15 minutes, relaxed on localhost in dev)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: isDev ? 100 : 10,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => isDev && isLoopbackIp(req.ip),
   message: { success: false, error: 'Too many login attempts. Please try again after 15 minutes.' },
 });
 
@@ -258,6 +278,8 @@ apiApp.get('/api/accessories', async (req, res) => {
 });
 apiApp.use('/api/admin/catalog', catalogRoutes);
 apiApp.use('/api/catalog', catalogRoutes);
+apiApp.use('/api/payments', paymentRoutes);
+apiApp.use('/api/payment', paymentRoutes);
 
 // 404 Handler for API routes
 apiApp.use('/api', (req, res) => {

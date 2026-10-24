@@ -19,7 +19,24 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 
-const CATEGORY_OPTIONS = ['Laptops', 'Desktops', 'CCTV', 'Network', 'Accessories'];
+const CATEGORY_OPTIONS = [
+  'Laptops',
+  'Desktops',
+  'CCTV',
+  'Networking',
+  'RAM & Memory',
+  'SSDs & Storage',
+  'Keyboards & Mice',
+  'Cables & Adapters',
+  'Chargers & Power',
+  'Computer Spare Parts',
+  'Audio & Video',
+  'Laptop Essentials',
+  'USB & Connectivity',
+  'Printers & Printing Supplies',
+  'Computer Components',
+  'Accessories',
+];
 const STOCK_OPTIONS = ['In Stock', 'Out of Stock', 'Pre-Order'];
 
 export default function Products({ sessionToken: propToken, onBackToSite }) {
@@ -31,6 +48,8 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [sortField, setSortField] = useState('name');
   const [sortDirection, setSortDirection] = useState('asc'); // 'asc' | 'desc'
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,6 +63,9 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
     name: '',
     category: 'Laptops',
     price: '',
+    salePrice: '',
+    isSaleActive: false,
+    saleBadge: 'LIMITED DEAL',
     condition: 'Refurbished',
     stockStatus: 'In Stock',
     warranty: '1-Year Warranty',
@@ -167,6 +189,17 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
     return result;
   }, [products, searchQuery, categoryFilter, sortField, sortDirection]);
 
+  // Reset page when category or search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, searchQuery]);
+
+  const totalPages = Math.ceil(processedProducts.length / itemsPerPage) || 1;
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return processedProducts.slice(start, start + itemsPerPage);
+  }, [processedProducts, currentPage, itemsPerPage]);
+
   // Open Add Modal
   const handleOpenAddModal = () => {
     setIsEditing(false);
@@ -175,6 +208,9 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
       name: '',
       category: 'Laptops',
       price: '',
+      salePrice: '',
+      isSaleActive: false,
+      saleBadge: 'LIMITED DEAL',
       condition: 'Refurbished',
       stockStatus: 'In Stock',
       warranty: '1-Year Warranty',
@@ -193,6 +229,9 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
       name: product.name || '',
       category: product.category || 'Laptops',
       price: product.price !== undefined && product.price !== null ? String(product.price) : '',
+      salePrice: product.salePrice !== undefined && product.salePrice !== null ? String(product.salePrice) : '',
+      isSaleActive: Boolean(product.isSaleActive),
+      saleBadge: product.saleBadge || 'LIMITED DEAL',
       condition: product.condition || 'Refurbished',
       stockStatus: product.stockStatus || 'In Stock',
       warranty: product.warranty || '1-Year Warranty',
@@ -269,6 +308,13 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
     if (formData.price === '' || isNaN(Number(formData.price)) || Number(formData.price) < 0) {
       errors.price = 'Please enter a valid price in INR';
     }
+    if (formData.isSaleActive) {
+      if (formData.salePrice === '' || isNaN(Number(formData.salePrice)) || Number(formData.salePrice) <= 0) {
+        errors.salePrice = 'Please enter a valid discounted sale price';
+      } else if (Number(formData.salePrice) >= Number(formData.price)) {
+        errors.salePrice = 'Sale price must be lower than original regular price';
+      }
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -282,10 +328,22 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
     setErrorBanner('');
     const token = getEffectiveToken();
 
+    const isSale = Boolean(formData.isSaleActive);
+    const priceNum = Number(formData.price);
+    const salePriceNum = isSale && formData.salePrice !== '' ? Number(formData.salePrice) : null;
+    const computedDiscount =
+      isSale && salePriceNum && priceNum > salePriceNum
+        ? Math.round(((priceNum - salePriceNum) / priceNum) * 100)
+        : 0;
+
     const payload = {
       name: formData.name.trim(),
       category: formData.category,
-      price: Number(formData.price),
+      price: priceNum,
+      salePrice: salePriceNum,
+      isSaleActive: isSale,
+      saleBadge: formData.saleBadge.trim() || `${computedDiscount}% OFF`,
+      discountPercent: computedDiscount,
       condition: formData.condition,
       stockStatus: formData.stockStatus,
       warranty: formData.warranty.trim(),
@@ -569,7 +627,7 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
                     </td>
                   </tr>
                 ) : (
-                  processedProducts.map((p) => {
+                  paginatedProducts.map((p) => {
                     const id = p.id || p.ID;
                     const isToggling = togglingIds.has(id);
                     const isActive = p.active === true || String(p.Active).toUpperCase() === 'TRUE';
@@ -620,9 +678,25 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
 
                         {/* Price (₹) */}
                         <td className="py-3 px-4">
-                          <span className="font-mono text-sm font-bold text-white tracking-tight">
-                            ₹{Number(p.price || 0).toLocaleString('en-IN')}
-                          </span>
+                          {p.isSaleActive && p.salePrice && Number(p.salePrice) < Number(p.price) ? (
+                            <div className="flex flex-col">
+                              <span className="font-mono text-sm font-bold text-rose-400 tracking-tight">
+                                ₹{Number(p.salePrice).toLocaleString('en-IN')}
+                              </span>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="font-mono text-[11px] line-through text-slate-500">
+                                  ₹{Number(p.price || 0).toLocaleString('en-IN')}
+                                </span>
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-800">
+                                  {p.saleBadge || `${Math.round(((Number(p.price) - Number(p.salePrice)) / Number(p.price)) * 100)}% OFF`}
+                                </span>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="font-mono text-sm font-bold text-white tracking-tight">
+                              ₹{Number(p.price || 0).toLocaleString('en-IN')}
+                            </span>
+                          )}
                         </td>
 
                         {/* Condition */}
@@ -703,6 +777,38 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 bg-slate-950/80 border-t border-slate-800 text-xs text-slate-400">
+              <div>
+                Showing {(currentPage - 1) * itemsPerPage + 1} to{' '}
+                {Math.min(currentPage * itemsPerPage, processedProducts.length)} of{' '}
+                {processedProducts.length} products
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer text-slate-200 transition-colors"
+                >
+                  Previous
+                </button>
+                <span className="font-mono text-slate-300 px-2">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer text-slate-200 transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -796,6 +902,76 @@ export default function Products({ sessionToken: propToken, onBackToSite }) {
                     <p className="text-xs text-rose-400 mt-1">{formErrors.price}</p>
                   )}
                 </div>
+              </div>
+
+              {/* Promotional Discount Feature (Approach 1) */}
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="size-2 rounded-full bg-rose-500 animate-pulse" />
+                    <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                      Promotional Discount / Sale Price
+                    </span>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.isSaleActive}
+                      onChange={(e) => setFormData({ ...formData, isSaleActive: e.target.checked })}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div>
+                  </label>
+                </div>
+
+                {formData.isSaleActive && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        Sale Price (₹) *
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold">
+                          ₹
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={formData.salePrice}
+                          onChange={(e) => setFormData({ ...formData, salePrice: e.target.value })}
+                          placeholder="e.g. 39999"
+                          className={`w-full pl-8 pr-3.5 py-2 rounded-xl bg-slate-950 border text-white font-mono focus:outline-none focus:ring-1 transition-colors ${
+                            formErrors.salePrice
+                              ? 'border-rose-500 focus:ring-rose-500'
+                              : 'border-slate-700 focus:border-rose-500 focus:ring-rose-500'
+                          }`}
+                        />
+                      </div>
+                      {formErrors.salePrice ? (
+                        <p className="text-xs text-rose-400 mt-1">{formErrors.salePrice}</p>
+                      ) : formData.price && formData.salePrice && Number(formData.price) > Number(formData.salePrice) ? (
+                        <p className="text-[11px] text-emerald-400 mt-1 font-semibold">
+                          Customer saves ₹{(Number(formData.price) - Number(formData.salePrice)).toLocaleString('en-IN')} (
+                          {Math.round(((Number(formData.price) - Number(formData.salePrice)) / Number(formData.price)) * 100)}% OFF)
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        Promotional Badge Text
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.saleBadge}
+                        onChange={(e) => setFormData({ ...formData, saleBadge: e.target.value })}
+                        placeholder="e.g. LIMITED DEAL, DIWALI SALE"
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors uppercase text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Grid 2: Condition & Stock Status */}

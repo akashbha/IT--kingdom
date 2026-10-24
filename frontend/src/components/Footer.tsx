@@ -158,6 +158,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               </li>
               <li>
                 <Link
+                  to="/assembled-desktop-quote"
+                  onClick={() => onNavigate('assembled-desktop-quote')}
+                  className="hover:text-[#1A2B3C] dark:hover:text-white hover:translate-x-1 transition-all duration-150 inline-flex items-center gap-1"
+                >
+                  Custom PC Quotation
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/blog"
                   onClick={() => onNavigate('blog')}
                   className="hover:text-[#1A2B3C] dark:hover:text-white hover:translate-x-1 transition-all duration-150 inline-flex items-center gap-1"

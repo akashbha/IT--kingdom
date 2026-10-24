@@ -23,6 +23,8 @@ export const memoryStore = {
   counters: new Map(),
   products: new Map(),
   services: new Map(),
+  orders: new Map(),
+  payments: new Map(),
   auditLogs: [],
 };
 
@@ -67,6 +69,64 @@ try {
         }
       }
     }
+
+    const accessoriesPath = path.resolve(__dirname, 'data/accessories.json');
+    if (fs.existsSync(accessoriesPath)) {
+      const rawAcc = fs.readFileSync(accessoriesPath, 'utf8');
+      const parsedAcc = JSON.parse(rawAcc);
+      if (Array.isArray(parsedAcc)) {
+        for (const a of parsedAcc) {
+          const id = a.id || a.code;
+          if (id && !memoryStore.products.has(id)) {
+            const priceNum = Number(a.basePrice || a.price || 0);
+            const salePriceNum = a.isSaleActive && a.salePrice ? Number(a.salePrice) : null;
+            memoryStore.products.set(id, {
+              id,
+              ID: id,
+              code: a.code || id,
+              sku: a.code || id,
+              name: a.name || '',
+              Name: a.name || '',
+              title: a.name || '',
+              brand: a.brand || '',
+              Brand: a.brand || '',
+              category: a.categoryName || a.categorySlug || 'Accessories',
+              Category: a.categoryName || a.categorySlug || 'Accessories',
+              categorySlug: a.categorySlug || '',
+              price: priceNum,
+              Price: priceNum,
+              basePrice: priceNum,
+              baseMrp: Number(a.baseMrp || priceNum),
+              salePrice: salePriceNum,
+              SalePrice: salePriceNum,
+              isSaleActive: Boolean(a.isSaleActive),
+              IsSaleActive: a.isSaleActive ? 'TRUE' : 'FALSE',
+              saleBadge: a.saleBadge || '',
+              discountPercent: a.discountPercent || 0,
+              condition: 'New',
+              Condition: 'New',
+              description: a.description || '',
+              Description: a.description || '',
+              imageUrl: a.image || '',
+              ImageURL: a.image || '',
+              image: a.image || '',
+              stockStatus: a.inStock !== false ? 'In Stock' : 'Out of Stock',
+              StockStatus: a.inStock !== false ? 'In Stock' : 'Out of Stock',
+              inStock: a.inStock !== false,
+              warranty: a.warranty || '1-Year Warranty',
+              Warranty: a.warranty || '1-Year Warranty',
+              active: a.active !== false && a.isPublished !== false,
+              Active: a.active !== false && a.isPublished !== false ? 'TRUE' : 'FALSE',
+              specs: a.specs || [],
+              compatibilityNotes: a.compatibilityNotes || [],
+              variants: a.variants || [],
+              optionGroups: a.optionGroups || [],
+              isAccessory: true,
+            });
+          }
+        }
+      }
+    }
     if (Array.isArray(parsed.services)) {
       for (const s of parsed.services) {
         const id = s.id || s.ID || s.slug;
@@ -86,6 +146,7 @@ try {
       }
     }
   }
+
 
   const settingsPath = path.resolve(__dirname, 'data/settings.fallback.json');
   if (fs.existsSync(settingsPath)) {

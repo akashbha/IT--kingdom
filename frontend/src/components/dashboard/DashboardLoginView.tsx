@@ -34,16 +34,29 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
   onBackToSite,
   initialError = null,
 }) => {
+  const isRestrictedInitial = Boolean(
+    initialError &&
+      (initialError.includes('unauthorized') ||
+        initialError.includes('restricted') ||
+        initialError.includes('domain_not_allowed'))
+  );
+
   const [isLoading, setIsLoading] = useState(false);
   const [errorState, setErrorState] = useState<{ isRestricted: boolean; email?: string; message?: string } | null>(
-    initialError ? { isRestricted: true, message: initialError } : null
+    isRestrictedInitial ? { isRestricted: true, message: initialError || undefined } : null
   );
   const [gsiInitialized, setGsiInitialized] = useState(false);
   const [showPasswordFallback, setShowPasswordFallback] = useState(false);
   const [email, setEmail] = useState('itkingdom.support.in@gmail.com');
   const [password, setPassword] = useState('');
   const [isSubmittingCredentials, setIsSubmittingCredentials] = useState(false);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<string | null>(
+    !isRestrictedInitial && initialError
+      ? initialError === 'session_expired'
+        ? 'Your session has expired. Please sign in again with your authorized administrator account.'
+        : initialError
+      : null
+  );
 
   const googleBtnContainerRef = useRef<HTMLDivElement>(null);
   const buttonRenderedRef = useRef(false);
@@ -82,18 +95,27 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
         const res = await onGoogleLogin(response.credential);
         if (!res.success && isMounted) {
           const attempted = res.email || tokenEmail || 'selected';
-          setErrorState({
-            isRestricted: true,
-            email: attempted,
-            message: `The Google account ${attempted} is not authorised to access the IT Kingdom admin dashboard. Please sign in with the designated administrator account.`,
-          });
+          const isAllowedAdmin = attempted.toLowerCase().trim() === 'itkingdom.support.in@gmail.com';
+
+          if (isAllowedAdmin) {
+            setGeneralError(
+              res.error && res.error !== 'not_allowed'
+                ? `Sign-In Notice: ${res.error}. You can also use Emergency Password Access below.`
+                : 'Session authorization could not be completed. You can use Emergency Password Access below.'
+            );
+            setShowPasswordFallback(true);
+          } else {
+            setErrorState({
+              isRestricted: true,
+              email: attempted,
+              message: `The Google account ${attempted} is not authorised to access the IT Kingdom admin dashboard. Please sign in with the designated administrator account.`,
+            });
+          }
         }
       } catch (err: any) {
         if (isMounted) {
-          setErrorState({
-            isRestricted: true,
-            message: 'Access restricted. Please sign in with the designated administrator account.',
-          });
+          setGeneralError('Google Sign-In connection issue. You can use Emergency Password Access below.');
+          setShowPasswordFallback(true);
         }
       } finally {
         if (isMounted) {
@@ -108,7 +130,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
       }
 
       try {
-        if (!window.__itk_gsi_initialized) {
+        if (!window.__itk_gsi_initialized || (window as any).__itk_current_client_id !== clientId) {
           window.google.accounts.id.initialize({
             client_id: clientId,
             callback: (resp: any) => {
@@ -116,10 +138,22 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
                 window.__itk_gsi_callback(resp);
               }
             },
+            error_callback: (err: any) => {
+              console.warn('[GIS Error Callback]:', err);
+              if (isMounted) {
+                setGeneralError(
+                  err?.type
+                    ? `Google Sign-In notice: ${err.type}. You can use Emergency Password Access below.`
+                    : 'Google Sign-In notice: You can use Emergency Password Access below.'
+                );
+                setShowPasswordFallback(true);
+              }
+            },
             auto_select: false,
             cancel_on_tap_outside: true,
           });
           window.__itk_gsi_initialized = true;
+          (window as any).__itk_current_client_id = clientId;
         }
 
         if (googleBtnContainerRef.current && !buttonRenderedRef.current) {
@@ -205,7 +239,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           setErrorState({
             isRestricted: true,
             email: email,
-            message: 'Access Restricted. Invalid administrator credentials.',
+            message: res.error || 'Access Restricted. Invalid administrator credentials.',
           });
         }
       } else {
@@ -219,7 +253,7 @@ export const DashboardLoginView: React.FC<DashboardLoginViewProps> = ({
           setErrorState({
             isRestricted: true,
             email: email,
-            message: 'Access Restricted. Invalid administrator credentials.',
+            message: res.details || res.error || 'Access Restricted. Invalid administrator credentials.',
           });
         }
       }

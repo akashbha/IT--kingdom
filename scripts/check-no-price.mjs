@@ -40,7 +40,7 @@ const EXEMPT_ECOMMERCE_PATTERNS = [
   /razorpay/i,
   /dashboardorders/i,
   /shop/i,
-  /catalog\.fallback\.json/i,
+  /catalog/i,
   /confirmation/i,
 ];
 

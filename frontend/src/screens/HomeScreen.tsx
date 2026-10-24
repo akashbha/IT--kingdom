@@ -9,7 +9,6 @@ import { parseServiceAreas } from '../config/areas';
 import { FALLBACK_SERVICES } from '../data/fallbackServices';
 import { SEO } from '../components/SEO';
 import { Input } from '../components/ui/input';
-import { ContinuousGuideSpline } from '../components/common/ContinuousGuideSpline';
 import { DiagnosticBenchCarousel } from '../components/common/DiagnosticBenchCarousel';
 import {
   ArrowRight,
@@ -137,35 +136,74 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const displayedReviews = useMemo(() => {
     if (publicReviews.length > 0) {
-      return publicReviews.slice(0, 3);
+      return publicReviews.slice(0, 6);
     }
-    // High-trust verified fallback reviews
+    // High-trust verified authentic Google reviews from IT Kingdom Kengeri listing
     return [
       {
-        id: 'rev-1',
-        reviewerName: 'Karthik Ramanathan',
-        reviewDate: 'Verified Customer',
+        id: 'rev-ramachandran',
+        reviewerName: 'RAMACHANDRAN K',
+        reviewerBadge: 'Verified Customer',
+        reviewDate: '5 months ago',
         rating: 5,
-        reviewText: 'My ThinkPad motherboard had a power rail failure. IT Kingdom diagnosed it at component level and replaced the power IC on the same day. Saved over 70% compared to brand service center board replacement.',
+        reviewText: 'The person is a very nice gentleman and we can believe his words. His service is very good and reliable. Recently I changed my DELL laptop screen through IT Kingdom. To be honest I tried the same with three or four people and nobody helped me. But IT Kingdom people agreed to do it and completed the work just in two days. Their charge is also very reasonable. He is not greedy of money. For laptop/PC services I recommend this person.',
+        reviewUrl: 'https://www.google.com/maps/contrib/113205859748827164078/reviews?hl=en-GB',
         displayOrder: 1,
         isFeatured: true,
       },
       {
-        id: 'rev-2',
-        reviewerName: 'Pooja Venkatesh',
-        reviewDate: 'Verified Customer',
+        id: 'rev-damodara',
+        reviewerName: 'Damodara Gupta',
+        reviewerBadge: 'Local Guide · 144 reviews',
+        reviewDate: '8 months ago',
         rating: 5,
-        reviewText: 'Prompt laptop screen replacement in Kengeri. They showed me the brand-new panel with warranty seals before installing. Crystal clear display and zero hassle with GST billing.',
+        reviewText: 'I had a fantastic experience at IT Kingdom! They are experts at handling all kinds of laptop problems. I got my Acer and Dell laptop screens changed here, and I was really impressed with the quick turnaround and the use of genuine parts. Truly a great value for the service provided. I strongly recommend them to anyone needing a laptop fix!',
+        reviewUrl: 'https://www.google.com/maps/contrib/100119037946932986924/reviews?hl=en-GB',
         displayOrder: 2,
         isFeatured: true,
       },
       {
-        id: 'rev-3',
-        reviewerName: 'Vikas Deshmukh (PixelByte Studios)',
-        reviewDate: 'Corporate Client',
+        id: 'rev-kishor',
+        reviewerName: 'kishor gowda',
+        reviewerBadge: 'Local Guide · 11 reviews',
+        reviewDate: '6 months ago',
         rating: 5,
-        reviewText: 'We procured 12 developer workstations and set up a bi-annual AMC for our Bengaluru office. Zero downtime in 8 months. Responsive team and completely professional invoicing.',
+        reviewText: "I had an excellent experience with IT Kingdom Laptop Service in Kengeri. The staff is highly professional, knowledgeable, and very friendly. They quickly diagnosed the issue with my laptop and fixed it efficiently at a reasonable cost. What I really appreciated was their transparency—they clearly explained the problem and the solution without any hidden charges. The service was fast, and my laptop is now working perfectly like new. If you're looking for reliable and trustworthy laptop repair in Kengeri, I highly recommend IT Kingdom.",
+        reviewUrl: 'https://www.google.com/maps/contrib/106097886012185634990/reviews?hl=en-GB',
         displayOrder: 3,
+        isFeatured: true,
+      },
+      {
+        id: 'rev-vinay-hegde',
+        reviewerName: 'Vinay Hegde',
+        reviewerBadge: 'Local Guide · 123 reviews',
+        reviewDate: 'a year ago',
+        rating: 5,
+        reviewText: 'Excellent service! The technician is very knowledgeable and explained the issue clearly. I appreciated the decency and professionalism in handling customers. The terms were fair and transparent. Highly recommended for any laptop repairs! Thank you Mr. Girish.',
+        reviewUrl: 'https://www.google.com/maps/contrib/102699417538932034304/reviews?hl=en-GB',
+        displayOrder: 4,
+        isFeatured: true,
+      },
+      {
+        id: 'rev-nagaraj',
+        reviewerName: 'Nagaraj M',
+        reviewerBadge: 'Corporate Client · 6 reviews',
+        reviewDate: '6 months ago',
+        rating: 5,
+        reviewText: 'We had an excellent experience with IT Kingdom! From start to finish, their team was highly professional, knowledgeable, and quick to respond. They understood our requirements perfectly and delivered the solution efficiently without any hassle. What really stood out was their commitment to quality and timely support. It’s rare to find such reliable IT service partners these days. Highly recommended for anyone looking for dependable and top-notch IT services!',
+        reviewUrl: 'https://www.google.com/maps/contrib/112216993069387882622/reviews?hl=en-GB',
+        displayOrder: 5,
+        isFeatured: true,
+      },
+      {
+        id: 'rev-yashas',
+        reviewerName: 'Yashas BN',
+        reviewerBadge: 'Local Guide · 20 reviews',
+        reviewDate: '2 years ago',
+        rating: 5,
+        reviewText: "I received outstanding service for my laptop repair. The team was efficient and professional, ensuring a prompt repair and seamless handling of the warranty claim for the battery replacement. Their punctuality was remarkable, making it the best service I've received. Highly recommend their services for laptop repairs.",
+        reviewUrl: 'https://www.google.com/maps/contrib/102234850336305883395/reviews?hl=en-GB',
+        displayOrder: 6,
         isFeatured: true,
       },
     ];
@@ -200,13 +238,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       latitude: 12.9258884,
       longitude: 77.4858055,
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '13',
-      bestRating: '5',
-      worstRating: '1',
-    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '10:00',
+        closes: '21:30',
+      },
+    ],
   };
 
   // 10 Product Categories for Section 5
@@ -231,8 +278,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         canonicalPath="/"
         schema={[localBusinessSchema]}
       />
-
-      <ContinuousGuideSpline />
 
       {/* SECTION 1: HERO (REVISED CLASSIC NORTH STAR: COMPETENCE + CALM) */}
       <section className="relative w-full bg-[#1A2B3C] text-white pt-12 pb-16 lg:pt-16 lg:pb-20 overflow-hidden">
@@ -459,7 +504,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div className="font-sans text-xs sm:text-sm text-[#E5E1DA] font-medium">Devices Repaired</div>
             </div>
             <div className="space-y-1">
-              <div className="font-serif font-bold text-3xl sm:text-5xl text-[#C49A4A]">13+</div>
+              <div className="font-serif font-bold text-3xl sm:text-5xl text-[#C49A4A]">120+</div>
               <div className="font-sans text-xs sm:text-sm text-[#E5E1DA] font-medium">Google Reviews</div>
             </div>
             <div className="space-y-1">
@@ -602,7 +647,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {displayedReviews.map((rev) => (
             <div
               key={rev.id}
@@ -615,10 +660,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <Star key={i} className="size-4 fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                    <CheckCircle2 className="size-3" />
-                    <span>Verified Google Review</span>
-                  </span>
+                  {rev.reviewUrl ? (
+                    <a
+                      href={rev.reviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full transition-colors"
+                      title="View review on Google Maps"
+                    >
+                      <CheckCircle2 className="size-3" />
+                      <span>Google Review</span>
+                      <ExternalLink className="size-2.5 ml-0.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <CheckCircle2 className="size-3" />
+                      <span>Verified Google Review</span>
+                    </span>
+                  )}
                 </div>
 
                 <blockquote className="text-xs sm:text-sm text-[#3D4F5F] font-sans leading-relaxed italic">
@@ -629,9 +688,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div className="pt-3 border-t border-[#E5E1DA] flex items-center justify-between">
                 <div>
                   <h4 className="font-serif font-bold text-sm text-[#11181E]">{rev.reviewerName}</h4>
-                  <span className="text-[11px] text-[#6B7A88] font-sans">{rev.reviewDate}</span>
+                  <span className="text-[11px] text-[#6B7A88] font-sans">
+                    {rev.reviewerBadge ? `${rev.reviewerBadge} • ` : ''}{rev.reviewDate}
+                  </span>
                 </div>
-                <div className="size-8 rounded-full bg-[#1A2B3C] text-white flex items-center justify-center font-bold text-xs">
+                <div className="size-8 rounded-full bg-[#1A2B3C] text-white flex items-center justify-center font-bold text-xs shrink-0">
                   {rev.reviewerName.charAt(0)}
                 </div>
               </div>

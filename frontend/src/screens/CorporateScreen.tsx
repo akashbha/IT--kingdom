@@ -246,7 +246,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
       <SEO
         title="Corporate IT Procurement & Support | IT Kingdom Bengaluru"
         description="IT procurement, bulk laptops, workstations, Annual Maintenance Contracts (AMC), and IT asset lifecycle management for businesses in Bengaluru."
-        canonicalPath="/corporate"
+        canonicalPath="/corporate-b2b"
       />
 
       {/* HERO SECTION */}

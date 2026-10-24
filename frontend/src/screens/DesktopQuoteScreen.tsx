@@ -57,9 +57,12 @@ export const DesktopQuoteScreen: React.FC = () => {
   const [workstationFormData, setWorkstationFormData] = useState<Partial<WorkstationFormData>>({});
   const [corporateFormData, setCorporateFormData] = useState<Partial<CorporateBulkFormData>>({});
 
-  // Sync active category from URL parameter on mount & change
+  // Sync active category and prefill model/budget from URL parameters on mount & change
   useEffect(() => {
     const cat = searchParams.get('category')?.toLowerCase();
+    const budgetParam = searchParams.get('budget');
+    const modelParam = searchParams.get('model');
+
     if (cat) {
       if (cat.includes('game') || cat === 'gaming-pc') {
         setActiveCategory('gaming-pc');
@@ -70,8 +73,36 @@ export const DesktopQuoteScreen: React.FC = () => {
       } else if (cat.includes('bulk') || cat.includes('corporate') || cat === 'bulk-corporate') {
         setActiveCategory('bulk-corporate');
       }
+    } else if (modelParam || budgetParam) {
+      setActiveCategory('gaming-pc');
     } else {
       setActiveCategory(null);
+    }
+
+    if (modelParam || budgetParam) {
+      const referencedNote = modelParam ? `[Referenced Catalog Model]: ${modelParam}` : '';
+      if (referencedNote) {
+        setGamingFormData((prev) => ({
+          ...prev,
+          additionalNotes: prev.additionalNotes ? `${prev.additionalNotes}\n${referencedNote}` : referencedNote,
+          ...(budgetParam ? { budgetPreference: budgetParam } : {}),
+        }));
+        setOfficeFormData((prev) => ({
+          ...prev,
+          additionalNotes: prev.additionalNotes ? `${prev.additionalNotes}\n${referencedNote}` : referencedNote,
+          ...(budgetParam ? { budgetPreference: budgetParam } : {}),
+        }));
+        setWorkstationFormData((prev) => ({
+          ...prev,
+          additionalNotes: prev.additionalNotes ? `${prev.additionalNotes}\n${referencedNote}` : referencedNote,
+          ...(budgetParam ? { budgetPreference: budgetParam } : {}),
+        }));
+        setCorporateFormData((prev) => ({
+          ...prev,
+          additionalNotes: prev.additionalNotes ? `${prev.additionalNotes}\n${referencedNote}` : referencedNote,
+          ...(budgetParam ? { budgetPreference: budgetParam } : {}),
+        }));
+      }
     }
   }, [searchParams]);
 
@@ -502,7 +533,7 @@ export const DesktopQuoteScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#071324] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white">
       <SEO
-        title="Build Your Desktop | Custom PC Quotation Form | IT Kingdom Bengaluru"
+        title="Build Custom PC & Desktop Quote | IT Kingdom Bengaluru"
         description="Build your custom desktop PC tailored to your performance needs and budget. Choose between Office PCs, Gaming PCs, Workstations, and Bulk Corporate Orders with official GST invoices."
         canonicalPath="/assembled-desktop-quote"
       />

@@ -21,7 +21,7 @@ router.get('/stats', (req, res) => {
     const allBookings = Array.from(memoryStore.bookings.values());
     const allLeads = Array.from(memoryStore.leads.values());
     const allBenchJobs = Array.from(memoryStore.benchJobs.values());
-    const allPayments = Array.from(memoryStore.payments.values());
+    const allPayments = memoryStore.payments ? Array.from(memoryStore.payments.values()) : [];
     const allProducts = catalogService.getAllProducts();
     const allServices = catalogService.getAllServices();
 
@@ -49,7 +49,7 @@ router.get('/stats', (req, res) => {
         revenue += Number(p.amount || 0);
       }
     }
-    if (revenue === 0 && memoryStore.orders.size > 0) {
+    if (revenue === 0 && memoryStore.orders && memoryStore.orders.size > 0) {
       for (const o of memoryStore.orders.values()) {
         if (o.paymentStatus === 'paid' || o.fulfillmentStatus === 'delivered') {
           revenue += Number(o.totalAmount || 0);

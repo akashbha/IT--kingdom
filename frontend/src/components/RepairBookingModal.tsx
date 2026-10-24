@@ -761,10 +761,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               {/* Row 1: Full Name & WhatsApp / Phone Number */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                  <label htmlFor="booking-full-name" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                     Your Full Name *
                   </label>
                   <input
+                    id="booking-full-name"
                     type="text"
                     required
                     placeholder="e.g. Ramesh Kumar"
@@ -774,10 +775,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                  <label htmlFor="booking-phone-number" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                     WhatsApp / Phone Number *
                   </label>
                   <input
+                    id="booking-phone-number"
                     type="tel"
                     required
                     placeholder="e.g. 98450 12345 (10-digit mobile)"
@@ -791,10 +793,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
               {/* Row 2: Email & Service Area */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                  <label htmlFor="booking-email-address" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                     Email (Optional)
                   </label>
                   <input
+                    id="booking-email-address"
                     type="email"
                     placeholder="name@domain.com"
                     value={emailAddress}
@@ -804,10 +807,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                  <label htmlFor="booking-service-area" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                     Service Area {serviceMode === 'pickup' ? '*' : '(Optional)'}
                   </label>
                   <select
+                    id="booking-service-area"
                     value={selectedArea}
                     onChange={(e) => setSelectedArea(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
@@ -831,10 +835,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                      <label htmlFor="booking-doorstep-pincode" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                         Bengaluru Pincode (Optional)
                       </label>
                       <input
+                        id="booking-doorstep-pincode"
                         type="text"
                         maxLength={6}
                         placeholder="e.g. 560060 (6-digit pincode)"
@@ -846,10 +851,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
+                    <label htmlFor="booking-doorstep-address" className="block text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1">
                       Doorstep Visit Address in Bengaluru *
                     </label>
                     <textarea
+                      id="booking-doorstep-address"
                       rows={2}
                       required
                       placeholder="Building name, flat/office number, street, landmark..."

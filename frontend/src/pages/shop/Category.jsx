@@ -159,6 +159,7 @@ export default function Category() {
       <SEO
         title={`${formattedCategory} | IT Kingdom Bengaluru Store`}
         description={`Browse our inventory of ${formattedCategory} with verified pricing, testing certification, and local Bengaluru delivery.`}
+        canonicalPath={`/shop/${category}`}
       />
 
       {/* Header & Breadcrumb */}

@@ -22,7 +22,6 @@ const TrackTokenModal = React.lazy(() => import('./components/TrackTokenModal').
 const HomeScreen = React.lazy(() => import('./screens/HomeScreen').then((m) => ({ default: m.HomeScreen })));
 const ServicesScreen = React.lazy(() => import('./screens/ServicesScreen').then((m) => ({ default: m.ServicesScreen })));
 const ServiceDetailScreen = React.lazy(() => import('./screens/ServiceDetailScreen').then((m) => ({ default: m.ServiceDetailScreen })));
-const ShopScreen = React.lazy(() => import('./screens/ShopScreen').then((m) => ({ default: m.ShopScreen })));
 const ShopPage = React.lazy(() => import('./pages/shop/Shop'));
 const CategoryPage = React.lazy(() => import('./pages/shop/Category'));
 const DesktopQuoteScreen = React.lazy(() => import('./screens/DesktopQuoteScreen').then((m) => ({ default: m.DesktopQuoteScreen })));
@@ -39,6 +38,9 @@ const RefundPolicyScreen = React.lazy(() => import('./screens/RefundPolicyScreen
 const ServiceGuidelinesScreen = React.lazy(() => import('./screens/ServiceGuidelinesScreen').then((m) => ({ default: m.ServiceGuidelinesScreen })));
 const TrackScreen = React.lazy(() => import('./screens/TrackScreen').then((m) => ({ default: m.TrackScreen })));
 const NotFoundScreen = React.lazy(() => import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
+const CheckoutScreen = React.lazy(() => import('./screens/CheckoutScreen').then((m) => ({ default: m.CheckoutScreen })));
+const OrderConfirmationScreen = React.lazy(() => import('./screens/OrderConfirmationScreen').then((m) => ({ default: m.OrderConfirmationScreen })));
+import { CartDrawer } from './components/cart/CartDrawer';
 import { fetchPosts, fetchProducts, invalidateContentCache } from './lib/content';
 import { mapSheetToProduct } from './lib/productUtils';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -282,7 +284,7 @@ export default function App() {
               />
               <Route
                 path="/corporate"
-                element={<CorporateScreen onOpenBooking={() => handleOpenBooking('Corporate Support Consultation')} />}
+                element={<Navigate to="/corporate-b2b" replace />}
               />
 
               <Route
@@ -352,15 +354,15 @@ export default function App() {
               />
               <Route
                 path="/checkout"
-                element={<Navigate to="/shop" replace />}
+                element={<CheckoutScreen />}
               />
               <Route
                 path="/order-confirmation"
-                element={<Navigate to="/shop" replace />}
+                element={<OrderConfirmationScreen />}
               />
               <Route
-                path="/order-confirmation/:paymentId"
-                element={<Navigate to="/shop" replace />}
+                path="/order-confirmation/:orderId"
+                element={<OrderConfirmationScreen />}
               />
               <Route
                 path="/privacy-policy"
@@ -434,6 +436,9 @@ export default function App() {
 
         {/* GDPR / DPDP & AdSense Compliant Cookie Consent */}
         <CookieConsent />
+
+        {/* Slide-over Shopping Cart Drawer */}
+        <CartDrawer />
       </div>
     </CartProvider>
   );

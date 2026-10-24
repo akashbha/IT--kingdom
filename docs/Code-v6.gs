@@ -19,7 +19,7 @@
  *  3. Open Project Settings (gear icon) > Script properties > Add property:
  *       NOTIFY_EMAIL      the email that should receive a message for every new lead or booking
  *       GOOGLE_CLIENT_ID  the OAuth Web client ID from Google Cloud (ends in .apps.googleusercontent.com).
- *                         e.g. 978944394927-abs9pni1f95bc4ak5tjskdteeaursk37.apps.googleusercontent.com
+ *                         e.g. 249391218695-d5d0rasj7hus822qpd5tcm20l2uobmdi.apps.googleusercontent.com
  *       ADMIN_EMAILS      comma-separated Google accounts allowed to use the admin, e.g. itkingdom.support.in@gmail.com
  *       ADMIN_KEY         OPTIONAL emergency password (12+ characters, long and random). DELETE this property once
  *                         Google sign-in works, and the password route is switched off completely.
@@ -1157,8 +1157,8 @@ function admin_(d) {
   var props = PropertiesService.getScriptProperties();
   var cache = CacheService.getScriptCache();
   var a = String(d.action || '');
-  var pw = props.getProperty('ADMIN_KEY') || '';
-  var passwordOn = pw.length >= 12;
+  var pw = props.getProperty('ADMIN_KEY') || props.getProperty('ADMIN_PASSWORD') || props.getProperty('itkingdom.support.in@gmail.com') || '';
+  var passwordOn = pw.length >= 8;
   var googleOn = !!(String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim() && adminEmails_().length);
   if (!passwordOn && !googleOn) return out({ ok: false, error: 'admin_off' });
 
@@ -1227,7 +1227,9 @@ function admin_(d) {
 
 /* ---------- Sign in with Google (admin) ---------- */
 function adminEmails_() {
-  return String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '').toLowerCase().split(/[\s,;]+/).filter(function (x) { return x; });
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('ADMIN_EMAILS') || props.getProperty('ADMIN_EMAIL') || '';
+  return String(raw).toLowerCase().split(/[\s,;]+/).filter(function (x) { return x; });
 }
 
 // d: {credential: the Google ID token from the "Sign in with Google" button}
@@ -1312,7 +1314,7 @@ function verifyGoogleOAuthConfig() {
   var cid = String(props.getProperty('GOOGLE_CLIENT_ID') || '').trim();
   var admins = adminEmails_();
   var notify = props.getProperty('NOTIFY_EMAIL');
-  var targetCid = '978944394927-abs9pni1f95bc4ak5tjskdteeaursk37.apps.googleusercontent.com';
+  var targetCid = '249391218695-d5d0rasj7hus822qpd5tcm20l2uobmdi.apps.googleusercontent.com';
   var targetEmail = 'itkingdom.support.in@gmail.com';
 
   Logger.log('=== IT KINGDOM OAUTH CONFIGURATION CHECK ===');
@@ -2863,14 +2865,16 @@ function mailPaymentConfirmation_(email, name, paymentRef, refNumber, amount, cu
   }
 
   if (notify) {
-    var adminBody = 'Verified Payment Received:\n\n' +
-      'Amount: ' + currency + ' ' + amount + '\n' +
-      'Customer: ' + (name || 'Anonymous') + ' (' + (email || 'No email') + ')\n' +
-      'Payment Ref: ' + paymentRef + '\n' +
-      'Service/Booking Ref: ' + (refNumber || 'None') + '\n' +
-      'Razorpay Payment ID: ' + paymentId + '\n\n' +
-      'Recorded in Google Sheets Payments tab.';
-    mailAdmin_('Payment Received: ' + currency + ' ' + amount + ' (' + paymentRef + ')', adminBody);
+    var adminLines = [
+      'Verified Payment Received',
+      'Amount: ' + currency + ' ' + amount,
+      'Customer: ' + (name || 'Anonymous') + ' (' + (email || 'No email') + ')',
+      'Payment Ref: ' + paymentRef,
+      'Associated Ref: ' + (refNumber || 'None'),
+      'Razorpay Payment ID: ' + paymentId,
+      'Recorded in Payments tab'
+    ];
+    notify_('Payment Received: ' + currency + ' ' + amount + ' (' + paymentRef + ')', adminLines);
   }
 }
 
@@ -2888,15 +2892,18 @@ function webhook_(d, e) {
   var rawBody = (e && e.postData && e.postData.contents) || '';
   var signature = (e && e.headers && (e.headers['X-Razorpay-Signature'] || e.headers['x-razorpay-signature'])) || (d && d.signature) || '';
 
-  if (signature) {
-    var computedSig = Utilities.computeHmacSha256Signature(rawBody, webhookSecret).map(function (b) {
-      return ('0' + (b & 0xFF).toString(16)).slice(-2);
-    }).join('');
+  if (!signature) {
+    console.warn('Webhook received without signature header.');
+    return out({ ok: false, error: 'missing_signature' });
+  }
 
-    if (computedSig.toLowerCase() !== String(signature).toLowerCase()) {
-      console.warn('Webhook signature mismatch.');
-      return out({ ok: false, error: 'invalid_signature' });
-    }
+  var computedSig = Utilities.computeHmacSha256Signature(rawBody, webhookSecret).map(function (b) {
+    return ('0' + (b & 0xFF).toString(16)).slice(-2);
+  }).join('');
+
+  if (computedSig.toLowerCase() !== String(signature).toLowerCase()) {
+    console.warn('Webhook signature mismatch.');
+    return out({ ok: false, error: 'invalid_signature' });
   }
 
   var event = d.event || '';

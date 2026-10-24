@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /admin
 Disallow: /#/admin
+Disallow: /checkout
+Disallow: /order-confirmation
 
 Sitemap: https://itkingdom.in/sitemap.xml

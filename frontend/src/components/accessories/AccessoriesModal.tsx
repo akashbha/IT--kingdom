@@ -441,7 +441,7 @@ export const AccessoriesModal: React.FC<AccessoriesModalProps> = ({ onClose }) =
       category: item.category,
       action: 'request_quote',
     });
-    setQuoteProduct(item);
+    setQuoteItem(item);
   }, []);
 
   const handleProductCardClick = (item: AccessoryItem) => {

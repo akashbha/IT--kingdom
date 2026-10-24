@@ -315,6 +315,7 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
           name: payload.name,
           phone: payload.phone,
           email: payload.email,
+          company: payload.company || '',
           serviceCategory: payload.source || 'General Inquiry',
           message: payload.message || payload.details || 'Customer Enquiry',
           source: payload.source || 'contact_page',
@@ -741,6 +742,13 @@ export interface AdminLead {
   message: string;
   page: string;
   status: string;
+  id?: string;
+  leadId?: string;
+  service?: string;
+  requirementType?: string;
+  quantity?: number;
+  createdAt?: string;
+  timestamp?: string;
 }
 
 export interface AdminBooking {
@@ -1069,15 +1077,18 @@ export async function adminList(session: string): Promise<AdminListResponse> {
 
       const leads: AdminLead[] = (lData.items || []).map((l: any, idx: number) => ({
         row: idx + 2,
-        received: new Date(l.createdAt).toLocaleDateString('en-IN'),
+        received: l.createdAt ? new Date(l.createdAt).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'),
         source: l.source || 'contact_page',
-        name: l.name,
-        phone: l.phone,
+        name: l.name || '',
+        phone: l.phone || '',
         email: l.email || '',
-        company: '',
+        company: l.company || '',
         message: l.message || '',
         page: l.source || '/contact',
         status: l.status || 'New',
+        id: l._id,
+        leadId: l.tokenId || l.leadId || l._id,
+        createdAt: l.createdAt,
       }));
 
       let jobs: AdminJob[] = [];
@@ -1192,12 +1203,17 @@ export async function adminSetStatus(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session}`,
         },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, notifyCustomer: notify, notify }),
       });
       if (apiRes.ok) {
         const resData = await apiRes.json();
-        return { ok: true, booking: resData.booking, emailed: notify };
+        return { ok: true, booking: resData.booking || resData.lead, emailed: notify };
       }
+      if (apiRes.status === 401) {
+        return { ok: false, error: 'session_expired' };
+      }
+      const errData = await apiRes.json().catch(() => ({}));
+      return { ok: false, error: errData.error || `HTTP_${apiRes.status}` };
     }
   } catch (err) {
     console.debug('Backend setStatus attempt noted, falling back to Apps Script:', err);
@@ -1417,6 +1433,11 @@ export async function adminCreateJob(
       const data = await apiRes.json();
       return { ok: true, ref: data.ref || String(targetRef), existed: false, booking: data.booking };
     }
+    if (apiRes.status === 401 || apiRes.status === 403) {
+      return { ok: false, error: 'session_expired' };
+    }
+    const errData = await apiRes.json().catch(() => ({}));
+    return { ok: false, error: errData.error || `HTTP_${apiRes.status}` };
   } catch (err) {
     console.debug('Backend createJob attempt noted, falling back to Apps Script:', err);
   }
@@ -1491,6 +1512,11 @@ export async function adminSaveJob(
       const data = await apiRes.json();
       return { ok: true, booking: data.booking, emailed: notify };
     }
+    if (apiRes.status === 401 || apiRes.status === 403) {
+      return { ok: false, error: 'session_expired' };
+    }
+    const errData = await apiRes.json().catch(() => ({}));
+    return { ok: false, error: errData.error || `HTTP_${apiRes.status}` };
   } catch (err) {
     console.debug('Backend saveJob attempt noted, falling back to Apps Script:', err);
   }

@@ -126,6 +126,7 @@ class MutationService {
 
     if (updates.status) quote.status = updates.status;
     if (updates.adminNotes !== undefined) quote.adminNotes = updates.adminNotes;
+    if (updates.pdfDriveUrl !== undefined) quote.pdfDriveUrl = updates.pdfDriveUrl;
     if (updates.assignee !== undefined) quote.assignee = updates.assignee;
     quote.updatedAt = new Date().toISOString();
 
@@ -165,8 +166,31 @@ class MutationService {
    * Update lead status and internal notes
    */
   async updateLead(id, updates) {
-    const cleanId = String(id).trim();
-    const lead = memoryStore.leads.get(cleanId);
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return null;
+
+    const cleanPhone = cleanId.replace(/\D/g, '').slice(-10);
+    let lead = memoryStore.leads.get(cleanId);
+    let foundKey = cleanId;
+
+    if (!lead) {
+      for (const [k, v] of memoryStore.leads.entries()) {
+        const vPhone = (v.phone || '').replace(/\D/g, '').slice(-10);
+        if (
+          k.toLowerCase() === cleanId.toLowerCase() ||
+          v._id === cleanId ||
+          (v.tokenId && v.tokenId.toLowerCase() === cleanId.toLowerCase()) ||
+          (v.leadId && v.leadId.toLowerCase() === cleanId.toLowerCase()) ||
+          (cleanPhone && vPhone === cleanPhone) ||
+          String(v.row) === cleanId
+        ) {
+          lead = v;
+          foundKey = k;
+          break;
+        }
+      }
+    }
+
     if (!lead) return null;
 
     if (updates.status) lead.status = updates.status;
@@ -174,10 +198,10 @@ class MutationService {
     if (updates.assignee !== undefined) lead.assignee = updates.assignee;
     lead.updatedAt = new Date().toISOString();
 
-    memoryStore.leads.set(cleanId, lead);
+    memoryStore.leads.set(foundKey, lead);
 
-    upsertRow('Leads', cleanId, lead).catch((err) =>
-      console.warn(`[MutationService] Sheet write-through warning for lead ${cleanId}:`, err.message)
+    upsertRow('Leads', foundKey, lead).catch((err) =>
+      console.warn(`[MutationService] Sheet write-through warning for lead ${foundKey}:`, err.message)
     );
 
     return lead;

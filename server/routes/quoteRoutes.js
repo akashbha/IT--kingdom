@@ -208,10 +208,14 @@ router.get('/admin', authenticateToken, async (req, res) => {
  */
 router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), async (req, res) => {
   try {
-    const { status, notes, assignee, notifyCustomer = true } = req.validatedBody;
+    const { status, notes, adminNotes, pdfDriveUrl, assignee, notifyCustomer = true, notify } = req.validatedBody;
+    const finalNotes = adminNotes !== undefined ? adminNotes : notes;
+    const shouldNotify = notify !== undefined ? notify : notifyCustomer;
+
     const quote = await mutationService.updateDesktopQuote(req.params.id, {
       status,
-      adminNotes: notes,
+      adminNotes: finalNotes,
+      pdfDriveUrl,
       assignee,
     }, req.user?.email || 'Admin');
 
@@ -219,8 +223,8 @@ router.patch('/admin/:id', authenticateToken, validateBody(UpdateStatusSchema), 
       return res.status(404).json({ success: false, error: 'Quote not found' });
     }
 
-    if (notifyCustomer) {
-      sendDesktopQuoteStatusChangeEmail(quote, 'Previous', status, notes).catch(() => {});
+    if (shouldNotify) {
+      sendDesktopQuoteStatusChangeEmail(quote, 'Previous', status, finalNotes).catch(() => {});
     }
 
     res.json({ success: true, quote });
