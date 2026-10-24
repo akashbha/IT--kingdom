@@ -131,7 +131,11 @@ let sheetsClient = null;
 function getNormalizedPrivateKey() {
   const rawKey = process.env.GOOGLE_PRIVATE_KEY || '';
   if (!rawKey) return '';
-  return rawKey.replace(/\\n/g, '\n');
+  let cleaned = rawKey.trim();
+  if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned.replace(/\\n/g, '\n');
 }
 
 /**
