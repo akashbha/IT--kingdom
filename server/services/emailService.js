@@ -141,7 +141,7 @@ export async function sendEmail({ to, subject, html, text, replyTo, template = '
   async function attemptSend() {
     // 1. Resend HTTPS API (Port 443 — never blocked by cloud firewalls)
     if (process.env.RESEND_API_KEY) {
-      const fromAddress = process.env.RESEND_FROM || 'IT Kingdom Bengaluru <onboarding@resend.dev>';
+      const fromAddress = process.env.RESEND_FROM || 'IT Kingdom <support@itkingdom.in>';
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
