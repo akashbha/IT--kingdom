@@ -94,8 +94,7 @@ export interface SiteSettings {
   desktopQuoteGoogleFormUrl?: string;
 }
 
-export const GOOGLE_MAPS_LOCATION_URL =
-  'https://www.google.com/maps/place/IT+Kingdom+-+Laptop+Service/@12.9258936,77.4832306,17z/data=!3m1!4b1!4m6!3m5!1s0x3bae3f453e7b63eb:0x7b462bdf8a2fb375!8m2!3d12.9258884!4d77.4858055!16s%2Fg%2F11jx5qnwfq?entry=ttu&g_ep=EgoyMDI2MTAxOS4wIKXMDSoASAFQAw%3D%3D';
+export const GOOGLE_MAPS_LOCATION_URL = 'https://share.google/LkDggtrVjiwBpAmBA';
 
 export function getGoogleMapsUrl(settings?: Partial<SiteSettings>): string {
   if (settings?.googleMapsUrl && typeof settings.googleMapsUrl === 'string' && settings.googleMapsUrl.trim()) {
