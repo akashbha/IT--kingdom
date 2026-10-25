@@ -140,16 +140,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Call</span>
             </a>
 
-            {/* Outlined "Track Token" Button */}
-            <button
-              onClick={onOpenTrackToken}
-              className="h-7 sm:h-7.5 px-2 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] dark:hover:bg-slate-800 text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]"
-              title="Track your repair status using Token ID"
-            >
-              <Icon name="manage_search" className="text-[15px] sm:text-[16px] text-[#A6C3E8]" />
-              <span className="whitespace-nowrap">Track Token</span>
-            </button>
-
             {/* Green "Install App" Button (Desktop / Tablet) */}
             <div className="hidden sm:block">
               <PWAInstallButton variant="utilityBar" />
