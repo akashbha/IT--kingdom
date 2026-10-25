@@ -59,6 +59,7 @@ import {
   Handshake,
   LucideIcon,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   name?: string;
@@ -90,6 +91,7 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   email: Mail,
   chat: MessageSquare,
   forum: MessageSquare,
+  whatsapp: WhatsAppIcon as any,
   send: Send,
   contact_support: HelpCircle,
   support_agent: Headphones,
@@ -136,6 +138,8 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   // Location & Time
   location_on: MapPin,
   map_pin: MapPin,
+  place: MapPin,
+  location: MapPin,
   schedule: Clock,
   clock: Clock,
 

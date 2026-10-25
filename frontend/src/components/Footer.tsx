@@ -10,7 +10,8 @@ import {
 import { BrandLogo } from './common/BrandLogo';
 import { Icon } from './ui/Icon';
 import { fetchServices, getGoogleMapsUrl, resolveWhatsAppNumber } from '../lib/content';
-import { Facebook, Instagram, Linkedin, Youtube, Twitter } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Youtube, Twitter, MapPin } from 'lucide-react';
+import { WhatsAppIcon } from './common/WhatsAppIcon';
 
 interface FooterProps {
   onNavigate: (screen: string) => void;
@@ -256,17 +257,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                 title="WhatsApp Direct"
                 aria-label="IT Kingdom WhatsApp"
               >
-                <Icon name="chat" className="size-4" />
+                <WhatsAppIcon className="size-4" />
               </a>
               <a
                 href={(settings as any).googleBusinessUrl || import.meta.env.VITE_GOOGLE_BUSINESS_URL || getGoogleMapsUrl(settings)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E5E1DA] dark:border-slate-700 text-[#1A2B3C] dark:text-slate-200 hover:bg-[#C49A4A] hover:text-white transition-all shadow-xs"
-                title="Google Business Profile"
-                aria-label="Google Business Profile"
+                title="Google Business Profile & Location"
+                aria-label="Google Business Profile & Location"
               >
-                <Icon name="place" className="size-4" />
+                <MapPin className="size-4" />
               </a>
               {settings.instagramUrl && (
                 <a
