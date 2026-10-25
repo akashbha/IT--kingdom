@@ -28,6 +28,7 @@ const paymentOrderLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { success: false, error: 'Payment rate limit exceeded. Please try again shortly.' },
 });
 
@@ -39,6 +40,7 @@ const paymentVerifyLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { success: false, error: 'Verification rate limit reached. Please wait a moment.' },
 });
 

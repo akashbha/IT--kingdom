@@ -35,6 +35,9 @@ import { authenticateToken } from './middleware/auth.js';
 
 export const apiApp = express();
 
+// Trust reverse proxy (e.g. Render, Hostinger, Cloudflare) for accurate client IP identification
+apiApp.set('trust proxy', 1);
+
 // Security Headers
 apiApp.use(
   helmet({
@@ -109,6 +112,7 @@ const globalApiLimiter = rateLimit({
   max: isDev ? 10000 : 1500,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   skip: (req) => isDev || isLoopbackIp(req.ip),
   message: { success: false, error: 'Too many requests. Please try again later.' },
 });
@@ -120,6 +124,7 @@ const loginLimiter = rateLimit({
   max: isDev ? 100 : 10,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   skip: (req) => isDev && isLoopbackIp(req.ip),
   message: { success: false, error: 'Too many login attempts. Please try again after 15 minutes.' },
 });
@@ -130,6 +135,7 @@ const publicFormLimiter = rateLimit({
   max: 15,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { success: false, error: 'Submission limit reached. Please wait or contact our shop on WhatsApp.' },
 });
 
