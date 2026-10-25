@@ -408,7 +408,7 @@ export const CorporateScreen: React.FC<CorporateScreenProps> = ({ onOpenBooking 
 
       {/* CONSULTATION FORM SECTION */}
       <section className="max-w-4xl mx-auto px-4 lg:px-8 py-16 scroll-mt-24">
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E5E1DA] shadow-lg space-y-6">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-12 border border-[#E5E1DA] shadow-lg space-y-6">
           <div className="text-center space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">Get In Touch</span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#11181E]">

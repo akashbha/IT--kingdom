@@ -113,11 +113,11 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                 Technician doorstep dispatch and walk-in diagnostic assessment are confirmed for Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, and Bidadi.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={onOpenBooking}
-                className="bg-[#0059bb] hover:bg-[#004493] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer shadow-xs"
+                className="w-full sm:w-auto text-center justify-center bg-[#0059bb] hover:bg-[#004493] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer shadow-xs"
               >
                 Book Diagnostic Visit
               </button>
@@ -126,7 +126,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs"
+                  className="w-full sm:w-auto justify-center bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs"
                 >
                   <MessageSquare className="size-3.5" />
                   <span>WhatsApp Desk</span>
@@ -136,7 +136,7 @@ export const CoverageScreen: React.FC<CoverageScreenProps> = ({ onOpenBooking })
                 href={getGoogleMapsUrl(settings)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 text-[#0059bb] dark:text-blue-400 px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs border border-blue-100 dark:border-slate-700"
+                className="w-full sm:w-auto justify-center bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-750 text-[#0059bb] dark:text-blue-400 px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs border border-blue-100 dark:border-slate-700"
                 title="View IT Kingdom Location on Google Maps"
               >
                 <MapPin className="size-3.5 text-[#0059bb] dark:text-blue-400" />

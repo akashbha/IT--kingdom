@@ -54,14 +54,14 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
   return (
     <div className="bg-slate-100 dark:bg-slate-950 min-h-screen py-8 px-4 sm:px-6 print:p-0 print:bg-white text-slate-800 dark:text-slate-200">
       {/* Top action toolbar (Hidden when printing) */}
-      <div className="max-w-4xl mx-auto mb-6 flex items-center justify-between gap-3 print:hidden">
+      <div className="max-w-4xl mx-auto mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 print:hidden">
         {showBack && onBack ? (
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onBack}
-            className="flex items-center gap-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border-slate-200 dark:border-slate-700"
+            className="flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:white border-slate-200 dark:border-slate-700 cursor-pointer"
           >
             <ArrowLeft className="size-4" />
             <span>Back to Dashboard</span>
@@ -76,7 +76,7 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
             variant="primary"
             size="sm"
             onClick={handlePrint}
-            className="flex items-center gap-2 bg-[#0059bb] hover:bg-[#004799] text-white shadow-xs"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#0059bb] hover:bg-[#004799] text-white shadow-xs cursor-pointer"
           >
             <Printer className="size-4" />
             <span>Print / Save as PDF</span>
@@ -85,7 +85,7 @@ export const DesktopQuotePdfView: React.FC<DesktopQuotePdfViewProps> = ({
       </div>
 
       {/* Main Printable Document Card */}
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl print:shadow-none border border-slate-200 print:border-none p-8 sm:p-12 print:p-0">
+      <div className="max-w-4xl mx-auto bg-white rounded-xl sm:rounded-2xl shadow-xl print:shadow-none border border-slate-200 print:border-none p-4 sm:p-8 md:p-12 print:p-0">
         {/* Header */}
         <div className="border-b-2 border-[#0059bb] pb-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">

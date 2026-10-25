@@ -177,7 +177,7 @@ export const ProductOptionsModal: React.FC<ProductOptionsModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-950/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/70 backdrop-blur-md">
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -186,10 +186,10 @@ export const ProductOptionsModal: React.FC<ProductOptionsModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
-          className="relative w-full max-w-2xl bg-white dark:bg-[#0c1424] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col my-auto max-h-[90vh]"
+          className="relative w-full max-w-2xl bg-white dark:bg-[#0c1424] rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col my-auto max-h-[90vh]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">
             <div className="flex items-center gap-2">
               <Badge variant="outline" size="sm" className="font-mono text-[11px]">
                 {product.categoryName}
@@ -206,7 +206,7 @@ export const ProductOptionsModal: React.FC<ProductOptionsModalProps> = ({
           </div>
 
           {/* Modal Content Scroll Area */}
-          <div className="p-6 overflow-y-auto space-y-6">
+          <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
             {/* Top Product Hero */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
               {/* Product Visual */}

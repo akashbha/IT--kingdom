@@ -160,7 +160,7 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 transition-all">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 lg:p-10 transition-all">
       {/* Top Bar with Back Button & Category Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-slate-100 dark:border-slate-800 gap-4">
         <div className="flex items-center gap-3">
@@ -195,8 +195,58 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
         </Badge>
       </div>
 
-      {/* Step Indicators */}
-      <div className="grid grid-cols-5 gap-2 mb-8">
+      {/* Mobile Step Indicator (< sm) */}
+      <div className="block sm:hidden mb-6 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[#0059bb] text-white flex items-center justify-center text-[10px] font-bold">
+              {currentStep}
+            </span>
+            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+              {[
+                'Usage & Budget',
+                'Hardware Specs',
+                'Peripherals',
+                'Contact Details',
+                'Review & Send',
+              ][currentStep - 1]}
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-500 font-mono">
+            {currentStep}/5
+          </span>
+        </div>
+        <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-2">
+          <div
+            className="h-full bg-[#0059bb] transition-all duration-300"
+            style={{ width: `${(currentStep / 5) * 100}%` }}
+          />
+        </div>
+        <div className="flex justify-between gap-1">
+          {[1, 2, 3, 4, 5].map((num) => (
+            <button
+              key={num}
+              type="button"
+              onClick={() => {
+                if (num < currentStep || validateStep(currentStep)) {
+                  setCurrentStep(num);
+                }
+              }}
+              className={`flex-1 h-1.5 rounded-full transition-colors cursor-pointer ${
+                currentStep === num
+                  ? 'bg-[#0059bb]'
+                  : currentStep > num
+                  ? 'bg-emerald-500'
+                  : 'bg-slate-200 dark:bg-slate-700'
+              }`}
+              aria-label={`Go to step ${num}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop/Tablet Step Indicators (sm+) */}
+      <div className="hidden sm:grid sm:grid-cols-5 gap-2 mb-8">
         {[
           { num: 1, title: 'Usage & Budget' },
           { num: 2, title: 'Hardware Specs' },
@@ -726,14 +776,14 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
         )}
 
         {/* Form Navigation Controls */}
-        <div className="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-6 border-t border-slate-100 dark:border-slate-800">
           {currentStep > 1 ? (
             <Button
               type="button"
               variant="outline"
               onClick={handlePrev}
               disabled={isSubmitting}
-              className="rounded-xl border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+              className="w-full sm:w-auto rounded-xl border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer justify-center"
             >
               <ArrowLeft className="size-3.5 mr-1.5" />
               <span>Previous Step</span>
@@ -744,7 +794,7 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
               variant="ghost"
               onClick={onBack}
               disabled={isSubmitting}
-              className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+              className="w-full sm:w-auto text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer justify-center"
             >
               Cancel
             </Button>
@@ -754,7 +804,7 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
             <Button
               type="button"
               onClick={handleNext}
-              className="bg-[#0059bb] hover:bg-[#004799] text-white rounded-xl text-xs font-bold px-6 py-2.5 cursor-pointer shadow-md"
+              className="w-full sm:w-auto bg-[#0059bb] hover:bg-[#004799] text-white rounded-xl text-xs font-bold px-6 py-2.5 cursor-pointer shadow-md justify-center"
             >
               <span>Continue</span>
               <ArrowRight className="size-3.5 ml-1.5" />
@@ -763,15 +813,15 @@ export const OfficeBusinessQuoteForm: React.FC<OfficeBusinessQuoteFormProps> = (
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold px-8 py-3 cursor-pointer shadow-lg disabled:opacity-50"
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold px-8 py-3 cursor-pointer shadow-lg disabled:opacity-50 justify-center"
             >
               {isSubmitting ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                   <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                   <span>Recording Quotation Request...</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                   <span>Submit Office PC Quote Request</span>
                   <CheckCircle2 className="size-4" />
                 </div>

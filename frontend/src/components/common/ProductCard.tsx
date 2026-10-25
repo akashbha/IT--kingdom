@@ -204,7 +204,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Card Action Buttons */}
-      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
         {product.price ? (
           <>
             {/* Action 1: Add to Cart (Brass) */}

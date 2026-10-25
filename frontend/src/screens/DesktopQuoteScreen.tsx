@@ -604,7 +604,7 @@ export const DesktopQuoteScreen: React.FC = () => {
       <main id="quotation-form-section" className="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-16">
         {/* State A: Submission Success Screen */}
         {submissionSuccess && submittedQuoteData ? (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-8 sm:p-12 text-center max-w-3xl mx-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-12 text-center max-w-3xl mx-auto">
             <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-5 shadow-sm">
               <CheckCircle2 className="size-8" />
             </div>

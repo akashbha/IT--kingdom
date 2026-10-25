@@ -38,7 +38,7 @@ export const CookieConsent: React.FC = () => {
     <aside
       role="region"
       aria-label="Cookie and Privacy Consent"
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 bg-white/95 dark:bg-[#111a2c]/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-20 mb-2 left-3 right-3 sm:left-4 sm:right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-50 bg-white/95 dark:bg-[#111a2c]/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">

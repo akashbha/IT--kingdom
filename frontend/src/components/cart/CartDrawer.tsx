@@ -77,7 +77,7 @@ export const CartDrawer: React.FC = () => {
           />
 
           {/* Slide-over Container */}
-          <div className="fixed inset-y-0 right-0 flex max-w-full pl-10 pointer-events-none">
+          <div className="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10 pointer-events-none">
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}

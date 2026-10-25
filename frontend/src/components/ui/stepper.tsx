@@ -56,7 +56,7 @@ export const Stepper: React.FC<StepperProps> = ({
 
               <span
                 className={cn(
-                  'text-[11px] font-semibold mt-1.5 text-center transition-colors max-w-[80px] sm:max-w-none',
+                  'text-[10px] sm:text-[11px] font-semibold mt-1.5 text-center transition-colors max-w-[65px] min-[380px]:max-w-[80px] sm:max-w-none truncate sm:whitespace-normal',
                   isCurrent
                     ? 'text-[#0059bb] font-bold'
                     : isCompleted
