@@ -2,78 +2,173 @@ import express from 'express';
 import { memoryStore } from '../db.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { mutationService } from '../services/mutationService.js';
+import { sendBenchJobNotification } from '../services/emailService.js';
 
 const router = express.Router();
 
 /**
  * GET /api/admin/benchjobs
- * Protected: List all bench jobs
+ * Protected: List all bench jobs with enriched customer details
  */
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const list = Array.from(memoryStore.benchJobs.values());
 
-    // If empty, auto-populate from bookings
-    if (list.length === 0 && memoryStore.bookings.size > 0) {
-      for (const b of memoryStore.bookings.values()) {
+    // If bookings exist without a benchJob, populate them automatically
+    for (const b of memoryStore.bookings.values()) {
+      const bToken = b.tokenId || b.token;
+      if (bToken && !memoryStore.benchJobs.has(bToken)) {
+        const initialStatus =
+          b.status === 'Completed'
+            ? 'Ready'
+            : b.status === 'Testing'
+            ? 'Testing'
+            : b.status === 'In Repair'
+            ? 'On Bench'
+            : 'Pending';
         const job = {
-          token: b.tokenId || b.token,
-          tokenId: b.tokenId || b.token,
-          Token: b.tokenId || b.token,
+          Token: bToken,
+          token: bToken,
+          tokenId: bToken,
           dateIn: b.createdAt || new Date().toISOString(),
-          technician: b.assignee || 'Unassigned',
+          technician: b.assignee || 'Technician Desk 1 (Chip-Level)',
           device: b.brandModel || b.deviceType || 'Laptop',
           issue: b.issueDescription || b.symptoms || '',
-          status: b.status === 'Completed' ? 'Ready' : b.status === 'Testing' ? 'Testing' : b.status === 'In Repair' ? 'On Bench' : 'Pending',
+          status: initialStatus,
           dateOut: b.status === 'Completed' ? (b.updatedAt || new Date().toISOString()) : '',
         };
-        memoryStore.benchJobs.set(job.token, job);
+        memoryStore.benchJobs.set(bToken, job);
         list.push(job);
       }
     }
 
-    list.sort((a, b) => new Date(b.dateIn || 0) - new Date(a.dateIn || 0));
+    const enrichedList = list.map((j, idx) => {
+      const token = j.token || j.Token || j.tokenId || `JOB-${idx + 2}`;
+      const b = memoryStore.bookings.get(token) || {};
+      return {
+        row: idx + 2,
+        token,
+        tokenId: token,
+        ref: token,
+        Token: token,
+        name: j.name || b.customerName || b.Name || b.name || 'Workshop / Doorstep Intake',
+        customerName: j.customerName || b.customerName || b.Name || b.name || 'Workshop / Doorstep Intake',
+        phone: j.phone || b.phone || b.Phone || '',
+        email: j.email || b.email || b.Email || '',
+        device: j.device || j.Device || b.brandModel || b.deviceType || 'Laptop',
+        service: j.service || b.serviceType || b.serviceIssue || j.device || 'Laptop Repair',
+        issue: j.issue || j.Issue || b.issueDescription || b.symptoms || '',
+        note: j.issue || j.Issue || b.issueDescription || b.symptoms || '',
+        technician: j.technician || j.Technician || 'Technician Desk 1 (Chip-Level)',
+        status: j.status || j.Status || 'Pending',
+        dateIn: j.dateIn || j.DateIn || b.createdAt || new Date().toISOString(),
+        dateOut: j.dateOut || j.DateOut || '',
+        updated: j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('en-IN') : (j.dateIn ? new Date(j.dateIn).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')),
+        history: b.history || [],
+      };
+    });
+
+    enrichedList.sort((a, b) => new Date(b.dateIn || 0) - new Date(a.dateIn || 0));
 
     res.json({
+      ok: true,
       success: true,
-      items: list,
-      benchJobs: list,
-      total: list.length,
+      items: enrichedList,
+      benchJobs: enrichedList,
+      jobs: enrichedList,
+      total: enrichedList.length,
     });
   } catch (err) {
     console.error('Fetch bench jobs error:', err);
-    res.status(500).json({ success: false, error: 'Failed to fetch bench jobs' });
+    res.status(500).json({ ok: false, success: false, error: 'Failed to fetch bench jobs' });
   }
 });
 
 /**
  * POST /api/admin/benchjobs
- * Protected: Create new bench job
+ * Protected: Create or save bench job
  */
 router.post('/', authenticateToken, async (req, res) => {
   try {
-    const { token, tokenId, dateIn, technician, device, issue, status, dateOut } = req.body;
-    const finalToken = token || tokenId;
+    const {
+      token,
+      tokenId,
+      bookingId,
+      ref,
+      dateIn,
+      technician,
+      technicianEmail,
+      device,
+      service,
+      issue,
+      benchNotes,
+      note,
+      status,
+      stage,
+      dateOut,
+      notify,
+    } = req.body;
+
+    const finalToken = (token || tokenId || bookingId || ref || '').trim();
     if (!finalToken) {
-      return res.status(400).json({ success: false, error: 'Token is required' });
+      return res.status(400).json({ ok: false, success: false, error: 'Token is required' });
     }
+
+    const finalStatus = status || stage || 'Pending';
+    const finalTech = technician || technicianEmail || 'Technician Desk 1 (Chip-Level)';
+    const finalDevice = device || service || 'Laptop';
+    const finalIssue = issue || benchNotes || note || '';
+
+    const booking = memoryStore.bookings.get(finalToken) || {};
 
     const saved = await mutationService.saveBenchJob({
       Token: finalToken,
       token: finalToken,
       tokenId: finalToken,
-      dateIn: dateIn || new Date().toISOString(),
-      technician: technician || 'Unassigned',
-      device: device || 'Laptop',
-      issue: issue || '',
-      status: status || 'Pending',
-      dateOut: dateOut || '',
+      ref: finalToken,
+      dateIn: dateIn || booking.createdAt || new Date().toISOString(),
+      technician: finalTech,
+      device: finalDevice,
+      issue: finalIssue,
+      note: finalIssue,
+      status: finalStatus,
+      dateOut: dateOut || (finalStatus === 'Ready' || finalStatus === 'Completed' ? new Date().toISOString() : ''),
     });
 
-    res.status(201).json({ success: true, benchJob: saved, job: saved });
+    // Synchronize booking status
+    const bookingStatusMap = {
+      'Pending': 'Received',
+      'On Bench': 'In Repair',
+      'Testing': 'Testing',
+      'Ready': 'Completed',
+      'Completed': 'Completed',
+    };
+    if (bookingStatusMap[finalStatus]) {
+      mutationService
+        .updateBooking(finalToken, {
+          status: bookingStatusMap[finalStatus],
+          technicianNotes: finalIssue,
+          assignee: finalTech,
+        }, req.user?.email || 'Admin')
+        .catch(() => {});
+    }
+
+    // Optional email dispatch
+    if (notify !== false && booking && (booking.email || booking.phone)) {
+      sendBenchJobNotification(booking, finalStatus, finalIssue).catch(() => {});
+    }
+
+    res.status(201).json({
+      ok: true,
+      success: true,
+      benchJob: saved,
+      job: saved,
+      booking: booking._id ? booking : saved,
+      ref: finalToken,
+    });
   } catch (err) {
     console.error('Create bench job error:', err);
-    res.status(500).json({ success: false, error: 'Failed to create bench job' });
+    res.status(500).json({ ok: false, success: false, error: 'Failed to create bench job' });
   }
 });
 
@@ -101,7 +196,7 @@ router.get('/:token', authenticateToken, async (req, res) => {
         job = {
           token: b.tokenId || rawToken,
           dateIn: b.createdAt || new Date().toISOString(),
-          technician: b.assignee || 'Unassigned',
+          technician: b.assignee || 'Technician Desk 1 (Chip-Level)',
           device: b.brandModel || b.deviceType || 'Laptop',
           issue: b.issueDescription || b.symptoms || '',
           status: 'Pending',
@@ -112,13 +207,23 @@ router.get('/:token', authenticateToken, async (req, res) => {
     }
 
     if (!job) {
-      return res.status(404).json({ success: false, error: 'Bench job not found' });
+      return res.status(404).json({ ok: false, success: false, error: 'Bench job not found' });
     }
 
-    res.json({ success: true, benchJob: job, job });
+    const b = memoryStore.bookings.get(job.token || rawToken) || {};
+    const enriched = {
+      ...job,
+      name: job.name || b.customerName || b.Name || 'Workshop / Doorstep Intake',
+      customerName: job.customerName || b.customerName || b.Name || 'Workshop / Doorstep Intake',
+      phone: job.phone || b.phone || b.Phone || '',
+      email: job.email || b.email || b.Email || '',
+      history: b.history || [],
+    };
+
+    res.json({ ok: true, success: true, benchJob: enriched, job: enriched });
   } catch (err) {
     console.error('Get bench job error:', err);
-    res.status(500).json({ success: false, error: 'Failed to get bench job' });
+    res.status(500).json({ ok: false, success: false, error: 'Failed to get bench job' });
   }
 });
 
@@ -129,18 +234,39 @@ router.get('/:token', authenticateToken, async (req, res) => {
 router.patch('/:token', authenticateToken, async (req, res) => {
   try {
     const rawToken = req.params.token.trim();
-    const { status, technician, dateOut, issue, device } = req.body;
-
-    const updated = await mutationService.updateBenchJob(rawToken, {
+    const {
       status,
+      stage,
       technician,
+      technicianEmail,
       dateOut,
       issue,
+      benchNotes,
+      note,
       device,
-    }, req.user?.email || 'Admin');
+      service,
+      notify,
+    } = req.body;
+
+    const finalStatus = status || stage;
+    const finalTech = technician || technicianEmail;
+    const finalIssue = issue || benchNotes || note;
+    const finalDevice = device || service;
+
+    const updated = await mutationService.updateBenchJob(
+      rawToken,
+      {
+        ...(finalStatus && { status: finalStatus }),
+        ...(finalTech && { technician: finalTech }),
+        ...(dateOut !== undefined && { dateOut }),
+        ...(finalIssue !== undefined && { issue: finalIssue }),
+        ...(finalDevice && { device: finalDevice }),
+      },
+      req.user?.email || 'Admin'
+    );
 
     if (!updated) {
-      return res.status(404).json({ success: false, error: 'Bench job not found' });
+      return res.status(404).json({ ok: false, success: false, error: 'Bench job not found' });
     }
 
     // Sync booking status if appropriate
@@ -149,17 +275,31 @@ router.patch('/:token', authenticateToken, async (req, res) => {
       'On Bench': 'In Repair',
       'Testing': 'Testing',
       'Ready': 'Completed',
+      'Completed': 'Completed',
     };
-    if (status && bookingStatusMap[status]) {
-      mutationService.updateBooking(rawToken, {
-        status: bookingStatusMap[status],
-      }, req.user?.email || 'Admin').catch(() => {});
+    if (finalStatus && bookingStatusMap[finalStatus]) {
+      mutationService
+        .updateBooking(
+          rawToken,
+          {
+            status: bookingStatusMap[finalStatus],
+            ...(finalIssue && { technicianNotes: finalIssue }),
+            ...(finalTech && { assignee: finalTech }),
+          },
+          req.user?.email || 'Admin'
+        )
+        .catch(() => {});
     }
 
-    res.json({ success: true, benchJob: updated, job: updated });
+    const booking = memoryStore.bookings.get(rawToken);
+    if (notify !== false && booking && (booking.email || booking.phone)) {
+      sendBenchJobNotification(booking, finalStatus || updated.status, finalIssue || updated.issue).catch(() => {});
+    }
+
+    res.json({ ok: true, success: true, benchJob: updated, job: updated });
   } catch (err) {
     console.error('Update bench job error:', err);
-    res.status(500).json({ success: false, error: 'Failed to update bench job' });
+    res.status(500).json({ ok: false, success: false, error: 'Failed to update bench job' });
   }
 });
 

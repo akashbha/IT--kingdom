@@ -1162,16 +1162,24 @@ export async function adminList(session: string): Promise<AdminListResponse> {
         const jobsRes = await fetch('/api/admin/bench-jobs', { headers: { Authorization: `Bearer ${session}` } });
         if (jobsRes.ok) {
           const jData = await jobsRes.json();
-          jobs = (jData.jobs || []).map((j: any, idx: number) => ({
+          const rawList = jData.jobs || jData.benchJobs || jData.items || [];
+          jobs = rawList.map((j: any, idx: number) => ({
             row: j.row || idx + 2,
-            ref: j.ref,
-            name: j.name,
-            phone: j.phone,
-            email: j.email || '',
-            service: j.service,
-            status: j.status,
-            updated: j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'),
-            note: j.note,
+            ref: j.ref || j.token || j.Token || j.tokenId || `JOB-${idx + 2}`,
+            token: j.token || j.Token || j.tokenId || j.ref,
+            tokenId: j.tokenId || j.token || j.Token || j.ref,
+            name: j.name || j.customerName || j.Name || 'Workshop Intake',
+            phone: j.phone || j.Phone || '',
+            email: j.email || j.Email || '',
+            service: j.service || j.device || j.Device || 'Laptop Repair',
+            device: j.device || j.Device || j.service || 'Laptop',
+            status: j.status || j.Status || 'Pending',
+            technician: j.technician || j.Technician || 'Technician Desk 1 (Chip-Level)',
+            updated: j.updated || (j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('en-IN') : (j.dateIn ? new Date(j.dateIn).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'))),
+            dateIn: j.dateIn || j.DateIn || '',
+            dateOut: j.dateOut || j.DateOut || '',
+            note: j.note || j.issue || j.Issue || '',
+            issue: j.issue || j.Issue || j.note || '',
             history: j.history || [],
           }));
         }
@@ -1568,15 +1576,23 @@ export async function adminSaveJob(
       },
       body: JSON.stringify({
         bookingId: targetRef,
+        token: targetRef,
+        tokenId: targetRef,
+        ref: targetRef,
+        technician: (typeof note === 'string' && note.includes('Technician')) ? undefined : undefined,
         technicianEmail: email || 'itkingdom.support.in@gmail.com',
         stage: status,
+        status: status,
         benchNotes: note,
+        issue: note,
+        note: note,
+        notify: notify ?? true,
       }),
     });
 
     if (apiRes.ok) {
       const data = await apiRes.json();
-      return { ok: true, booking: data.booking, emailed: notify };
+      return { ok: true, booking: data.booking || data.benchJob || data.job, emailed: notify };
     }
     if (apiRes.status === 401 || apiRes.status === 403) {
       return { ok: false, error: 'session_expired' };
