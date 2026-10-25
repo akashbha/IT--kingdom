@@ -94,7 +94,7 @@ export interface SiteSettings {
   desktopQuoteGoogleFormUrl?: string;
 }
 
-export const GOOGLE_MAPS_LOCATION_URL = 'https://share.google/LkDggtrVjiwBpAmBA';
+export const GOOGLE_MAPS_LOCATION_URL = 'https://maps.app.goo.gl/XBaCUKYwquSCyig57';
 
 export function getGoogleMapsUrl(settings?: Partial<SiteSettings>): string {
   if (settings?.googleMapsUrl && typeof settings.googleMapsUrl === 'string' && settings.googleMapsUrl.trim()) {

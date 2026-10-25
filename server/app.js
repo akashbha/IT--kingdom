@@ -225,7 +225,7 @@ apiApp.get('/api/content', async (req, res) => {
     phone: s.phone || '9620969619',
     whatsapp: s.whatsapp || s.whatsappNumber || '919620969619',
     address: s.address || '4, 12th Cross, Kengeri Ring Rd, near Hoysala Circle, Bengaluru, Karnataka 560060',
-    googleMapsEmbedUrl: s.googleMapsUrl || 'https://share.google/LkDggtrVjiwBpAmBA',
+    googleMapsEmbedUrl: s.googleMapsUrl || 'https://maps.app.goo.gl/XBaCUKYwquSCyig57',
     socialLinks: {
       facebook: s.facebookUrl || '',
       instagram: s.instagramUrl || '',
