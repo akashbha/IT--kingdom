@@ -16,6 +16,7 @@ describe('Production Server & Dist Serving Verification', () => {
       env: {
         ...process.env,
         PORT: String(testPort),
+        NODE_ENV: 'test',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

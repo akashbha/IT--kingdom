@@ -59,6 +59,20 @@ export function initializeTransporter() {
     return;
   }
 
+  if (process.env.RESEND_API_KEY) {
+    emailDiagnosis.driver = 'resend';
+    emailDiagnosis.smtpConnected = true;
+    console.info('✅ [Email] Resend HTTPS API configured and ready for delivery.');
+    return;
+  }
+
+  if (process.env.BREVO_API_KEY) {
+    emailDiagnosis.driver = 'brevo';
+    emailDiagnosis.smtpConnected = true;
+    console.info('✅ [Email] Brevo HTTPS API configured and ready for delivery.');
+    return;
+  }
+
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
@@ -110,7 +124,11 @@ export async function sendEmail({ to, subject, html, text, replyTo, template = '
     };
   }
 
-  if (!smtpTransporter && (process.env.SMTP_PASS || process.env.SMTP_USER)) {
+  if (process.env.RESEND_API_KEY) {
+    emailDiagnosis.driver = 'resend';
+  } else if (process.env.BREVO_API_KEY) {
+    emailDiagnosis.driver = 'brevo';
+  } else if (!smtpTransporter && (process.env.SMTP_PASS || process.env.SMTP_USER)) {
     initializeTransporter();
   }
 
@@ -121,6 +139,58 @@ export async function sendEmail({ to, subject, html, text, replyTo, template = '
   const recipients = Array.isArray(to) ? to : [to];
 
   async function attemptSend() {
+    // 1. Resend HTTPS API (Port 443 — never blocked by cloud firewalls)
+    if (process.env.RESEND_API_KEY) {
+      const fromAddress = process.env.RESEND_FROM || 'IT Kingdom Bengaluru <onboarding@resend.dev>';
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromAddress,
+          to: recipients,
+          reply_to: replyTo || SENDER_EMAIL,
+          subject,
+          html,
+          text: text || '',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || data.error || `Resend API error (${res.status})`);
+      }
+      return { success: true, provider: 'resend', id: data.id };
+    }
+
+    // 2. Brevo HTTPS API (Port 443)
+    if (process.env.BREVO_API_KEY) {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'IT Kingdom Bengaluru', email: SENDER_EMAIL },
+          to: recipients.map((email) => ({ email })),
+          replyTo: { email: replyTo || SENDER_EMAIL },
+          subject,
+          htmlContent: html,
+          textContent: text || '',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `Brevo API error (${res.status})`);
+      }
+      return { success: true, provider: 'brevo', id: data.messageId };
+    }
+
+    // 3. Fallback to direct SMTP
     if (emailDiagnosis.driver === 'smtp' && smtpTransporter) {
       const info = await smtpTransporter.sendMail({
         from: `"IT Kingdom Bengaluru" <${SENDER_EMAIL}>`,
@@ -138,7 +208,7 @@ export async function sendEmail({ to, subject, html, text, replyTo, template = '
     return {
       success: true,
       provider: 'dry-run',
-      note: 'Simulated send (Configure SMTP in .env for live dispatch)',
+      note: 'Simulated send (Configure SMTP or RESEND_API_KEY in .env for live dispatch)',
     };
   }
 
