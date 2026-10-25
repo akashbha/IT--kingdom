@@ -154,11 +154,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="hidden sm:block">
               <PWAInstallButton variant="utilityBar" />
             </div>
-
-            {/* Theme Toggle */}
-            <div className="pl-0.5 sm:pl-1">
-              <ThemeToggle variant="button" className="text-slate-300 hover:text-white" />
-            </div>
           </div>
         </div>
       </div>
@@ -401,8 +396,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
 
-            {/* Theme Toggle Button (Desktop Navbar) */}
-            <div className="hidden lg:block">
+            {/* Single Global Theme Toggle Button */}
+            <div className="flex items-center">
               <ThemeToggle variant="button" />
             </div>
 
