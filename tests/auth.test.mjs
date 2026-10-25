@@ -40,6 +40,23 @@ describe('Admin Authentication & Email Enforcement Tests', () => {
       assert.equal(data.success, true);
       assert.ok(data.token);
       assert.equal(data.user.email, 'itkingdom.support.in@gmail.com');
+    });
+
+    it('accepts correct email (itkingdom.support.in@gmail.com) and admin password (AdminAdmin@12345)', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'itkingdom.support.in@gmail.com',
+          password: 'AdminAdmin@12345',
+        }),
+      });
+
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.success, true);
+      assert.ok(data.token);
+      assert.equal(data.user.email, 'itkingdom.support.in@gmail.com');
       assert.equal(data.user.role, 'superadmin');
     });
 
