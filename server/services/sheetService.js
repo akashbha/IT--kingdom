@@ -145,8 +145,9 @@ function getNormalizedPrivateKey() {
 export function isTestEnvironment() {
   return Boolean(
     process.env.NODE_ENV === 'test' ||
+    process.env.NODE_TEST_CONTEXT ||
     process.execArgv.some((a) => a.includes('--test')) ||
-    process.argv.some((a) => a.includes('test') || a.includes('.test.'))
+    (process.argv.length > 2 && process.argv.slice(2).some((a) => a === 'test' || a.endsWith('.test.js') || a.endsWith('.test.mjs') || a.endsWith('.spec.js')))
   );
 }
 
@@ -190,31 +191,91 @@ function getSheetsClient() {
   return null;
 }
 
+export function colIndexToA1(index) {
+  let temp = index;
+  let letter = '';
+  while (temp >= 0) {
+    letter = String.fromCharCode((temp % 26) + 65) + letter;
+    temp = Math.floor(temp / 26) - 1;
+  }
+  return letter;
+}
+
+const sheetHeadersCache = {};
+
+export async function getTabHeaders(tabName) {
+  if (sheetHeadersCache[tabName] && sheetHeadersCache[tabName].length > 0) {
+    return sheetHeadersCache[tabName];
+  }
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const client = getSheetsClient();
+  if (client && spreadsheetId) {
+    try {
+      const res = await withBackoff(() =>
+        client.spreadsheets.values.get({ spreadsheetId, range: `${tabName}!1:1` })
+      );
+      const existing = res.data?.values?.[0] || [];
+      if (existing.length > 0) {
+        sheetHeadersCache[tabName] = existing;
+        return existing;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return SHEET_TABS[tabName] || [];
+}
+
 function getFieldCaseInsensitive(obj, header) {
   if (!obj || typeof obj !== 'object') return '';
   if (obj[header] !== undefined) return obj[header];
 
-  const lowerHeader = header.toLowerCase();
+  const lowerHeader = String(header || '').trim().toLowerCase();
   for (const k of Object.keys(obj)) {
     if (k.toLowerCase() === lowerHeader && obj[k] !== undefined) return obj[k];
   }
 
   const aliases = {
-    Token: ['tokenId', 'bookingToken', 'token'],
-    LeadID: ['_id', 'leadId', 'id', 'tokenId'],
-    ID: ['_id', 'id', 'slug', 'sku', 'code'],
-    Timestamp: ['createdAt', 'timestamp', 'time', 'date', 'updatedAt'],
+    Token: ['tokenId', 'bookingToken', 'token', 'ref', 'Ref', 'quoteId', 'leadId', 'id', '_id'],
+    Ref: ['tokenId', 'bookingToken', 'token', 'ref', 'Ref', 'quoteId', 'leadId', 'id', '_id'],
+    LeadID: ['_id', 'leadId', 'id', 'tokenId', 'ref', 'Ref'],
+    ID: ['_id', 'id', 'slug', 'sku', 'code', 'quoteId', 'leadId', 'token', 'ref', 'Ref'],
+    Timestamp: ['createdAt', 'timestamp', 'time', 'date', 'updatedAt', 'received', 'Received'],
+    Received: ['createdAt', 'timestamp', 'time', 'date', 'updatedAt', 'received', 'Received'],
+    Time: ['time', 'createdAt', 'timestamp', 'date'],
     Title: ['name', 'title'],
+    Name: ['customerName', 'name', 'contactName', 'reviewerName'],
+    'Customer Name': ['customerName', 'name', 'contactName', 'reviewerName'],
+    CustomerName: ['customerName', 'name', 'contactName', 'reviewerName'],
+    Phone: ['phone', 'mobile', 'telephone', 'customerPhone'],
+    Email: ['email', 'customerEmail', 'mail'],
+    Area: ['area', 'serviceArea', 'locality', 'location'],
+    Address: ['address', 'customerAddress', 'hubLocation', 'location'],
+    Devices: ['devices', 'deviceBrand', 'brandModel', 'deviceType', 'brand', 'device'],
+    Problem: ['problem', 'issueDescription', 'symptoms', 'detailedSymptoms', 'message', 'issue'],
+    Type: ['type', 'serviceType', 'mode', 'serviceMode'],
+    Service: ['service', 'serviceType', 'serviceIssue', 'issue'],
+    Date: ['date', 'bookingDate', 'scheduledDate', 'createdAt'],
+    'Time window': ['slot', 'timeSlot', 'timeWindow', 'time'],
+    TimeWindow: ['slot', 'timeSlot', 'timeWindow', 'time'],
+    Status: ['status', 'Status', 'statusText'],
+    Source: ['source', 'page', 'serviceCategory'],
+    Message: ['message', 'details', 'problem', 'symptoms', 'issueDescription'],
+    Page: ['page', 'source', 'url'],
+    Company: ['company', 'companyName'],
+    TechnicianNotes: ['technicianNotes', 'notes', 'adminNotes', 'note'],
+    'Note (shown to customer)': ['technicianNotes', 'notes', 'adminNotes', 'note'],
     IconName: ['icon', 'iconName'],
     Active: ['isActive', 'active', 'isPublished'],
     Features: ['features', 'featuresJson'],
     ImageURL: ['image', 'imageUrl', 'coverImage', 'photo'],
+    'Image URL': ['image', 'imageUrl', 'coverImage', 'photo'],
     CoverImage: ['coverImage', 'image', 'imageUrl'],
+    'Cover image URL': ['coverImage', 'image', 'imageUrl'],
     Content: ['content', 'body', 'markdown'],
     RequirementType: ['serviceCategory', 'requirementType', 'requirement', 'service'],
     ServiceIssue: ['serviceType', 'issue', 'service', 'serviceIssue', 'issueDescription'],
-    Symptoms: ['issueDescription', 'symptoms', 'message', 'details'],
-    TechnicianNotes: ['technicianNotes', 'notes', 'adminNotes'],
+    Symptoms: ['issueDescription', 'symptoms', 'message', 'details', 'problem'],
     DeviceBrand: ['brand', 'deviceBrand', 'brandModel'],
     DeviceModel: ['model', 'deviceModel', 'brandModel'],
     DeviceType: ['deviceType', 'type', 'device'],
@@ -226,16 +287,22 @@ function getFieldCaseInsensitive(obj, header) {
     DateIn: ['dateIn', 'createdAt', 'timestamp'],
     DateOut: ['dateOut', 'completedAt'],
     Technician: ['technician', 'assignee', 'tech'],
-    Device: ['device', 'deviceType', 'brandModel'],
-    Issue: ['issue', 'issueDescription', 'problem'],
+    Device: ['device', 'deviceType', 'brandModel', 'devices'],
+    Issue: ['issue', 'issueDescription', 'problem', 'symptoms'],
     OrderID: ['orderId', 'id', '_id', 'token'],
+    'Order ID': ['orderId', 'id', '_id', 'token'],
     PaymentRef: ['paymentRef', 'ref', 'paymentId', '_id'],
-    CustomerName: ['customerName', 'name'],
+    'Payment Ref': ['paymentRef', 'ref', 'paymentId', '_id'],
     TotalAmount: ['totalAmount', 'total', 'amount'],
+    'Total Amount': ['totalAmount', 'total', 'amount'],
     PaymentStatus: ['paymentStatus', 'status'],
+    'Payment Status': ['paymentStatus', 'status'],
     RazorpayPaymentID: ['razorpayPaymentId', 'razorpay_payment_id', 'paymentId'],
+    'Razorpay Payment ID': ['razorpayPaymentId', 'razorpay_payment_id', 'paymentId'],
     RazorpayOrderID: ['razorpayOrderId', 'razorpay_order_id', 'orderId'],
+    'Razorpay Order ID': ['razorpayOrderId', 'razorpay_order_id', 'orderId'],
     BookingRef: ['bookingRef', 'orderId', 'refNumber', 'ref'],
+    'Booking Ref': ['bookingRef', 'orderId', 'refNumber', 'ref'],
   };
 
   if (aliases[header]) {
@@ -244,11 +311,18 @@ function getFieldCaseInsensitive(obj, header) {
     }
   }
 
+  // Also try trimmed lowercase key match
+  for (const k of Object.keys(obj)) {
+    if (k.trim().toLowerCase() === lowerHeader && obj[k] !== undefined) {
+      return obj[k];
+    }
+  }
+
   return '';
 }
 
-function objectToRowValues(tabName, obj) {
-  const headers = SHEET_TABS[tabName] || [];
+function objectToRowValues(tabName, obj, explicitHeaders = null) {
+  const headers = explicitHeaders || sheetHeadersCache[tabName] || SHEET_TABS[tabName] || [];
   return headers.map((header) => {
     let val = getFieldCaseInsensitive(obj, header);
     if (header === 'Active') {
@@ -276,9 +350,9 @@ function objectToRowValues(tabName, obj) {
 }
 
 /**
- * Retry helper with exponential backoff
+ * Retry helper with exponential backoff & rate limit handling
  */
-export async function withBackoff(fn, maxRetries = 3, baseDelayMs = 500) {
+export async function withBackoff(fn, maxRetries = 4, baseDelayMs = 1000) {
   let attempt = 0;
   while (attempt < maxRetries) {
     try {
@@ -286,7 +360,12 @@ export async function withBackoff(fn, maxRetries = 3, baseDelayMs = 500) {
     } catch (err) {
       attempt++;
       if (attempt >= maxRetries) throw err;
-      const delay = baseDelayMs * Math.pow(2, attempt - 1);
+      const isRateLimit =
+        err?.status === 429 ||
+        err?.code === 429 ||
+        String(err?.message || '').includes('Quota exceeded') ||
+        String(err?.message || '').includes('RESOURCE_EXHAUSTED');
+      const delay = isRateLimit ? 2500 * attempt : baseDelayMs * Math.pow(2, attempt - 1);
       await new Promise((r) => setTimeout(r, delay));
     }
   }
@@ -390,6 +469,9 @@ export async function ensureTabs() {
             requestBody: { values: [headers] },
           })
         );
+        sheetHeadersCache[tab] = headers;
+      } else {
+        sheetHeadersCache[tab] = existingHeader;
       }
       syncState.perTab[tab].status = 'ok';
     }
@@ -416,12 +498,22 @@ export async function upsertRow(tab, key, obj) {
   }
 
   try {
+    const headers = await getTabHeaders(tab);
+    const rowValues = objectToRowValues(tab, obj, headers);
     const keyField = TAB_KEY_FIELDS[tab] || 'tokenId';
-    const rowValues = objectToRowValues(tab, obj);
-    const headers = SHEET_TABS[tab] || [];
-    const keyColIdx = headers.indexOf(keyField);
 
-    const colLetter = String.fromCharCode(65 + (keyColIdx >= 0 ? keyColIdx : 0));
+    let keyColIdx = headers.findIndex((h) => {
+      const lh = String(h || '').trim().toLowerCase();
+      const kf = String(keyField).trim().toLowerCase();
+      if (lh === kf) return true;
+      if (tab === 'Bookings' && (lh === 'ref' || lh === 'token' || lh === 'tokenid')) return true;
+      if (tab === 'Leads' && (lh === 'leadid' || lh === 'id' || lh === 'ref' || lh === 'token')) return true;
+      if (lh === 'id' || lh === '_id' || lh === 'quoteid' || lh === 'order id' || lh === 'payment ref') return true;
+      return false;
+    });
+    if (keyColIdx < 0) keyColIdx = 0;
+
+    const colLetter = colIndexToA1(keyColIdx);
     const range = `${tab}!${colLetter}:${colLetter}`;
 
     const colRes = await withBackoff(() =>
@@ -488,7 +580,8 @@ export async function appendRow(tab, obj) {
   }
 
   try {
-    const rowValues = objectToRowValues(tab, obj);
+    const headers = await getTabHeaders(tab);
+    const rowValues = objectToRowValues(tab, obj, headers);
     await withBackoff(() =>
       client.spreadsheets.values.append({
         spreadsheetId,
@@ -521,10 +614,20 @@ export async function deleteRowFromSheet(tab, key) {
   }
 
   try {
+    const headers = await getTabHeaders(tab);
     const keyField = TAB_KEY_FIELDS[tab] || 'ID';
-    const headers = SHEET_TABS[tab] || [];
-    const keyColIdx = headers.indexOf(keyField);
-    const colLetter = String.fromCharCode(65 + (keyColIdx >= 0 ? keyColIdx : 0));
+    let keyColIdx = headers.findIndex((h) => {
+      const lh = String(h || '').trim().toLowerCase();
+      const kf = String(keyField).trim().toLowerCase();
+      if (lh === kf) return true;
+      if (tab === 'Bookings' && (lh === 'ref' || lh === 'token' || lh === 'tokenid')) return true;
+      if (tab === 'Leads' && (lh === 'leadid' || lh === 'id' || lh === 'ref' || lh === 'token')) return true;
+      if (lh === 'id' || lh === '_id' || lh === 'quoteid' || lh === 'order id' || lh === 'payment ref') return true;
+      return false;
+    });
+    if (keyColIdx < 0) keyColIdx = 0;
+
+    const colLetter = colIndexToA1(keyColIdx);
     const range = `${tab}!${colLetter}:${colLetter}`;
 
     const colRes = await withBackoff(() =>
@@ -660,24 +763,28 @@ export async function loadAllFromSheetsToMemory() {
         });
 
         if (tab === 'Bookings') {
-          const token = obj.Token || obj.tokenId || obj.bookingToken;
+          const token = obj.Token || obj.tokenId || obj.bookingToken || obj.Ref || obj.ref;
           if (token) {
             obj.tokenId = token;
             obj.token = token;
-            obj.customerName = obj.CustomerName || obj.customerName || '';
+            obj.customerName = obj.CustomerName || obj.customerName || obj.Name || obj.name || '';
             obj.phone = obj.Phone || obj.phone || '';
             obj.email = obj.Email || obj.email || '';
-            obj.deviceBrand = obj.DeviceBrand || obj.deviceBrand || '';
+            obj.deviceBrand = obj.DeviceBrand || obj.deviceBrand || obj.Devices || obj.devices || '';
             obj.deviceType = obj.DeviceType || obj.deviceType || 'Laptop';
             obj.deviceModel = obj.DeviceModel || obj.deviceModel || '';
-            obj.brandModel = obj.brandModel || [obj.deviceBrand, obj.deviceModel].filter(Boolean).join(' ') || '';
-            obj.serviceIssue = obj.ServiceIssue || obj.serviceType || obj.serviceIssue || '';
-            obj.serviceType = obj.serviceType || obj.serviceIssue || 'Doorstep Diagnostic';
-            obj.symptoms = obj.Symptoms || obj.issueDescription || obj.symptoms || '';
-            obj.issueDescription = obj.issueDescription || obj.symptoms || '';
+            obj.brandModel = obj.brandModel || obj.Devices || [obj.deviceBrand, obj.deviceModel].filter(Boolean).join(' ') || '';
+            obj.serviceIssue = obj.ServiceIssue || obj.serviceType || obj.serviceIssue || obj.Service || obj.service || '';
+            obj.serviceType = obj.serviceType || obj.serviceIssue || obj.Service || 'Doorstep Diagnostic';
+            obj.symptoms = obj.Symptoms || obj.issueDescription || obj.symptoms || obj.Problem || obj.problem || '';
+            obj.issueDescription = obj.issueDescription || obj.symptoms || obj.Problem || '';
+            obj.area = obj.Area || obj.area || '';
+            obj.address = obj.Address || obj.address || '';
+            obj.date = obj.Date || obj.date || '';
+            obj.slot = obj['Time window'] || obj.slot || obj.timeSlot || '';
             obj.status = obj.Status || obj.status || 'Received';
             obj.technicianNotes = obj.TechnicianNotes || obj.technicianNotes || '';
-            obj.createdAt = obj.Timestamp || obj.createdAt || new Date().toISOString();
+            obj.createdAt = obj.Timestamp || obj.createdAt || obj.Received || new Date().toISOString();
             obj.updatedAt = obj.updatedAt || obj.createdAt;
             memoryStore.bookings.set(token, obj);
             tabCount++;
@@ -781,11 +888,11 @@ export async function loadAllFromSheetsToMemory() {
           memoryStore.quotes.set(obj.quoteId, obj);
           tabCount++;
         } else if (tab === 'Leads') {
-          const leadId = obj.LeadID || obj._id || obj.leadId;
+          const leadId = obj.LeadID || obj._id || obj.leadId || obj.Ref || obj.Token;
           if (leadId) {
             obj._id = String(leadId);
             obj.leadId = obj._id;
-            obj.createdAt = obj.Timestamp || obj.createdAt || new Date().toISOString();
+            obj.createdAt = obj.Timestamp || obj.createdAt || obj.Received || new Date().toISOString();
             obj.name = obj.Name || obj.name || '';
             obj.email = obj.Email || obj.email || '';
             obj.phone = obj.Phone || obj.phone || '';

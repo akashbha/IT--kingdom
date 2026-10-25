@@ -303,13 +303,22 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
     const apiPayload = isBooking
       ? {
           customerName: payload.name || payload.customerName,
+          name: payload.name || payload.customerName,
           phone: payload.phone,
           email: payload.email,
-          address: payload.address,
-          deviceType: payload.service || 'Laptop',
-          brandModel: payload.slot || payload.brandModel || '',
-          issueDescription: payload.details || payload.message || payload.service || 'Service Booking',
-          serviceType: payload.type === 'centre' ? 'Workshop Drop-off' : 'Doorstep Diagnostic',
+          area: payload.area || '',
+          address: payload.address || '',
+          deviceType: payload.devices || payload.deviceType || payload.type || 'Laptop',
+          brandModel: payload.devices || payload.brandModel || '',
+          devices: payload.devices || `${payload.deviceBrand || ''} ${payload.deviceType || ''}`.trim() || 'Laptop',
+          issueDescription: payload.problem || payload.details || payload.message || payload.service || 'Service Booking',
+          problem: payload.problem || payload.details || payload.message || payload.service || 'Service Booking',
+          serviceType: payload.service || (payload.type === 'centre' ? 'Workshop Drop-off' : 'Doorstep Diagnostic'),
+          service: payload.service || (payload.type === 'centre' ? 'Workshop Drop-off' : 'Doorstep Diagnostic'),
+          date: payload.date || '',
+          slot: payload.slot || '',
+          timeSlot: payload.slot || '',
+          type: payload.type || 'doorstep',
         }
       : {
           name: payload.name,
@@ -319,6 +328,7 @@ async function postToSheet(payload: Record<string, any>): Promise<SheetPostResul
           serviceCategory: payload.source || 'General Inquiry',
           message: payload.message || payload.details || 'Customer Enquiry',
           source: payload.source || 'contact_page',
+          page: payload.page || window.location.pathname,
         };
 
     const apiRes = await fetch(endpoint, {
