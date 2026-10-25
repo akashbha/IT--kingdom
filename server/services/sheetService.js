@@ -744,6 +744,14 @@ export async function loadAllFromSheetsToMemory() {
         continue;
       }
 
+      // Clear memory collections for this tab so deletions in Google Sheets are immediately honored
+      if (tab === 'Bookings') memoryStore.bookings.clear();
+      else if (tab === 'BenchJobs') memoryStore.benchJobs.clear();
+      else if (tab === 'Leads') memoryStore.leads.clear();
+      else if (tab === 'DesktopQuotes') memoryStore.quotes.clear();
+      else if (tab === 'Orders') memoryStore.orders.clear();
+      else if (tab === 'Payments') memoryStore.payments.clear();
+
       const headers = rows[0].map((h) => String(h || '').trim());
       let tabCount = 0;
 
