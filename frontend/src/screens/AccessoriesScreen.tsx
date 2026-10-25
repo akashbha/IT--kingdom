@@ -618,7 +618,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({ onOpenBook
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
               {displayedProducts.map((prod) => {
                 const isSale = Boolean(prod.isSaleActive && prod.salePrice && prod.salePrice < prod.basePrice);
                 const activePrice = isSale ? prod.salePrice! : prod.basePrice;
@@ -715,7 +715,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({ onOpenBook
                     </div>
 
                     {/* Card Actions: Primary Add to Cart / Configure + Secondary Details */}
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       <Button
                         variant="primary"
                         size="sm"
@@ -746,7 +746,7 @@ export const AccessoriesScreen: React.FC<AccessoriesScreenProps> = ({ onOpenBook
                           }
                         }}
                         leftIcon={<ShoppingCart className="size-3.5" />}
-                        className="py-2.5 rounded-xl text-xs font-semibold bg-[#cd4811] hover:bg-[#b03d0d] text-white shadow-xs cursor-pointer disabled:opacity-50"
+                        className="py-2.5 rounded-xl text-xs font-semibold bg-[#0059bb] hover:bg-[#00428d] text-white shadow-xs cursor-pointer disabled:opacity-50"
                       >
                         {prod.variants && prod.variants.length > 1 ? 'Configure' : 'Add to Cart'}
                       </Button>

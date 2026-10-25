@@ -373,7 +373,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               transition={{ duration: 0.7, delay: 0.2, ease: CLASSIC_EASE }}
               className="lg:col-span-5"
             >
-              <div className="bg-[#2A3F55]/80 backdrop-blur-md p-6 rounded-3xl border border-white/10 shadow-2xl space-y-4">
+              <div className="bg-[#2A3F55]/80 backdrop-blur-md p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-white/10 text-xs">
                   <div className="flex items-center gap-2 text-white font-medium">
                     <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -416,7 +416,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {/* Path 1: Service */}
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
             <div className="space-y-4">
               <div className="size-14 rounded-2xl bg-[#1A2B3C]/5 text-[#1A2B3C] group-hover:bg-[#1A2B3C] group-hover:text-[#C49A4A] transition-colors flex items-center justify-center">
                 <Wrench className="size-7" />
@@ -442,7 +442,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* Path 2: Sales */}
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
             <div className="space-y-4">
               <div className="size-14 rounded-2xl bg-[#1A2B3C]/5 text-[#1A2B3C] group-hover:bg-[#1A2B3C] group-hover:text-[#C49A4A] transition-colors flex items-center justify-center">
                 <ShoppingBag className="size-7" />
@@ -468,7 +468,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* Path 3: Corporate */}
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl border border-[#E5E1DA] hover:border-[#C49A4A] transition-all duration-300 flex flex-col justify-between group">
             <div className="space-y-4">
               <div className="size-14 rounded-2xl bg-[#1A2B3C]/5 text-[#1A2B3C] group-hover:bg-[#1A2B3C] group-hover:text-[#C49A4A] transition-colors flex items-center justify-center">
                 <Building2 className="size-7" />
@@ -533,7 +533,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {/* Pillar 1 */}
-          <div className="bg-white rounded-3xl p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-5">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-4 sm:gap-5">
             <div className="p-3.5 rounded-2xl bg-[#F7F5F2] border border-[#E5E1DA] text-[#C49A4A] shrink-0">
               <ShieldCheck className="size-7" />
             </div>
@@ -546,7 +546,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* Pillar 2 */}
-          <div className="bg-white rounded-3xl p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-5">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-4 sm:gap-5">
             <div className="p-3.5 rounded-2xl bg-[#F7F5F2] border border-[#E5E1DA] text-[#C49A4A] shrink-0">
               <Award className="size-7" />
             </div>
@@ -559,7 +559,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* Pillar 3 */}
-          <div className="bg-white rounded-3xl p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-5">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-4 sm:gap-5">
             <div className="p-3.5 rounded-2xl bg-[#F7F5F2] border border-[#E5E1DA] text-[#C49A4A] shrink-0">
               <Truck className="size-7" />
             </div>
@@ -572,7 +572,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* Pillar 4 */}
-          <div className="bg-white rounded-3xl p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-5">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E5E1DA] shadow-sm flex items-start gap-4 sm:gap-5">
             <div className="p-3.5 rounded-2xl bg-[#F7F5F2] border border-[#E5E1DA] text-[#C49A4A] shrink-0">
               <FileText className="size-7" />
             </div>
@@ -651,7 +651,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {displayedReviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-white rounded-3xl p-7 border border-[#E5E1DA] shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5"
+              className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E5E1DA] shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5"
             >
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
@@ -811,7 +811,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* SERVICE AREA CHECK & PICKUP DISPATCH STRIP */}
       <section className="w-full py-14 max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="bg-[#1A2B3C] text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-[#3D4F5F]/40">
+        <div className="bg-[#1A2B3C] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl border border-[#3D4F5F]/40">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#C49A4A]">Doorstep Dispatch</span>

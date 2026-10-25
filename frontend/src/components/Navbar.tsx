@@ -76,9 +76,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Top Announcement Banner (Dismissible, only renders when non-empty) */}
       <AnnouncementBanner />
 
-      {/* Top Utility Bar — Service Coverage, Direct Phone & WhatsApp */}
-      <div className="w-full bg-[#1B2A3D] dark:bg-[#070b13] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#2C3E55]/60 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto min-h-[48px] h-12 sm:h-[50px] flex items-center justify-between gap-3 text-xs">
+      {/* Top Utility Bar — Service Coverage, Direct Phone & WhatsApp (Desktop & Tablet) */}
+      <div className="hidden sm:block w-full bg-[#1B2A3D] dark:bg-[#070b13] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#2C3E55]/60 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto min-h-[44px] h-11 sm:h-[48px] flex items-center justify-between gap-3 text-xs">
           {/* Left Group: Service Areas Coverage & HQ Address */}
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             {/* Clickable Service Area */}
@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Coverage: Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi"
             >
               <Icon name="location_on" className="text-[15px] text-[#8BA8CC] group-hover:text-[#ff9871] group-hover:scale-110 transition-transform" />
-              <span className="font-medium whitespace-nowrap">
+              <span className="font-medium whitespace-nowrap truncate max-w-[200px] md:max-w-none">
                 <span className="text-[#8BA8CC] hidden md:inline">Coverage: </span>Kengeri · Ullal · RR Nagar · Nagarbhavi · Bengaluru West
               </span>
             </Link>
@@ -156,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             : 'bg-white/85 dark:bg-[#0b111e]/85 backdrop-blur-lg shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] border-b border-[#e5eeff]/90 dark:border-slate-800'
         } px-4 lg:px-8`}
       >
-        <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto h-16 sm:h-20 flex items-center justify-between gap-2.5 sm:gap-4">
           {/* Brand Logo & Wordmark */}
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
@@ -601,7 +601,7 @@ onClick={() => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden lg:hidden bg-white dark:bg-[#0b111e] border-b border-[#e5eeff] dark:border-slate-800 px-4 py-4 shadow-xl"
+            className="max-h-[calc(100vh-4.5rem)] overflow-y-auto overscroll-contain lg:hidden bg-white dark:bg-[#0b111e] border-b border-[#e5eeff] dark:border-slate-800 px-4 py-4 shadow-xl"
           >
             <motion.div
               initial="hidden"
@@ -838,7 +838,7 @@ onClick={() => {
                     setMobileMenuOpen(false);
                     onOpenBooking();
                   }}
-                  className="w-full mt-1 bg-[#cd4811] hover:bg-[#a73400] text-white py-2.5 rounded-lg font-semibold text-xs shadow-sm cursor-pointer"
+                  className="w-full mt-1 bg-[#C49A4A] hover:bg-[#B38938] text-[#1A2B3C] py-2.5 rounded-lg font-bold text-xs shadow-sm cursor-pointer transition-colors"
                 >
                   Book a Repair / Diagnostic Visit
                 </button>

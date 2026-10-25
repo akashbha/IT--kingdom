@@ -42,7 +42,7 @@ export const MobileQuickActions: React.FC<MobileQuickActionsProps> = ({
       </AnimatePresence>
 
       {/* Floating Action Button (FAB) for fast WhatsApp & Direct Calls */}
-      <div className="fixed bottom-20 md:bottom-6 right-4 z-40 flex flex-col items-end gap-2.5">
+      <div className="fixed bottom-20 lg:bottom-6 right-4 z-40 flex flex-col items-end gap-2.5">
         <AnimatePresence>
           {isOpen && (
             <motion.div

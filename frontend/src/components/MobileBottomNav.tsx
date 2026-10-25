@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Wrench, ShoppingBag, Building2, MapPin, Newspaper, Mail } from 'lucide-react';
+import { Home, Wrench, ShoppingBag, Building2, Mail } from 'lucide-react';
 import { SPRING_PRESETS } from '../lib/motion';
 
 interface MobileBottomNavProps {
@@ -23,28 +23,25 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   }
 
   const navItems: MobileNavItem[] = [
+    { id: 'home', label: 'Home', icon: Home, onClick: () => onNavigate('home') },
     { id: 'services', label: 'Services', icon: Wrench, onClick: () => onNavigate('services') },
     { id: 'shop', label: 'Shop', icon: ShoppingBag, onClick: () => onNavigate('shop') },
     { id: 'corporate-b2b', label: 'B2B', icon: Building2, onClick: () => onNavigate('corporate-b2b') },
-    { id: 'service-areas', label: 'Areas', icon: MapPin, onClick: () => onNavigate('service-areas') },
-    { id: 'blog', label: 'Blog', icon: Newspaper, onClick: () => onNavigate('blog') },
     { id: 'contact', label: 'Contact', icon: Mail, onClick: () => onNavigate('contact') },
   ];
 
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0b111e]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)] pb-[env(safe-area-inset-bottom,6px)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0b111e]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_16px_rgba(0,0,0,0.4)] pb-[env(safe-area-inset-bottom,6px)]"
     >
-      <div className="grid grid-cols-6 h-16 items-center px-1">
+      <div className="grid grid-cols-5 h-16 items-center px-1">
         {navItems.map((item) => {
           const isActive =
-            currentScreen === item.id ||
+            (item.id === 'home' && (currentScreen === 'home' || currentScreen === '')) ||
             (item.id === 'services' && currentScreen.startsWith('services')) ||
             (item.id === 'shop' && (currentScreen.startsWith('shop') || currentScreen.startsWith('accessories'))) ||
             (item.id === 'corporate-b2b' && currentScreen.startsWith('corporate')) ||
-            (item.id === 'service-areas' && currentScreen.startsWith('service-areas')) ||
-            (item.id === 'blog' && currentScreen.startsWith('blog')) ||
             (item.id === 'contact' && currentScreen.startsWith('contact'));
 
           const IconComponent = item.icon;
