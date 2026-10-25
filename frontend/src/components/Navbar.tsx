@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useSettings } from '../context/SettingsContext';
-import { AnnouncementBanner } from './AnnouncementBanner';
 import { Button } from './ui/button';
 import { Popover } from './ui/popover';
 import { trackPhoneContactClick } from '../lib/analytics';
@@ -36,6 +35,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const phone = settings.phone || '9620969619';
+  const cleanPhone = phone.replace(/\s+/g, '');
+  const whatsappNumber = (settings.whatsapp || settings.whatsappNumber || '919620969619').replace(/[^\d]/g, '');
+  const rawServiceAreas = settings.serviceAreas || settings.announcement?.replace(/^Service Area:\s*/i, '') || '';
+  const serviceAreasDisplay = rawServiceAreas.trim()
+    ? rawServiceAreas.replace(/,\s*/g, ' · ').replace(/^Bengaluru\s*—?\s*/i, '')
+    : 'Kengeri · Ullal · RR Nagar · Nagarbhavi · Vijayanagar · Kumbalgodu · Bidadi';
 
   const isLinkActive = (id: string): boolean => {
     const path = location.pathname;
@@ -73,50 +80,47 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-50">
-      {/* Top Announcement Banner (Dismissible, only renders when non-empty) */}
-      <AnnouncementBanner />
-
-      {/* Top Utility Bar — Service Coverage, Direct Phone & WhatsApp (Desktop & Tablet) */}
-      <div className="hidden sm:block w-full bg-[#1B2A3D] dark:bg-[#070b13] text-[#eaf1ff] px-4 lg:px-8 border-b border-[#2C3E55]/60 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto min-h-[44px] h-11 sm:h-[48px] flex items-center justify-between gap-3 text-xs">
-          {/* Left Group: Service Areas Coverage & HQ Address */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            {/* Clickable Service Area */}
+      {/* Unified Single Clean Top Bar — Service Areas, Contact & Tools */}
+      <div className="w-full bg-[#0d1b2a] dark:bg-[#070b13] text-[#eaf1ff] px-3 sm:px-4 lg:px-8 border-b border-[#1e2f44] dark:border-slate-800 transition-colors">
+        <div className="max-w-7xl mx-auto min-h-[40px] h-10 sm:h-11 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
+          {/* Left: Service Areas link */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/service-areas"
               className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] transition-colors group cursor-pointer"
-              title="Coverage: Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi"
+              title={`Service Areas: Bengaluru — ${serviceAreasDisplay}`}
             >
-              <Icon name="location_on" className="text-[15px] text-[#8BA8CC] group-hover:text-[#ff9871] group-hover:scale-110 transition-transform" />
-              <span className="font-medium whitespace-nowrap truncate max-w-[200px] md:max-w-none">
-                <span className="text-[#8BA8CC] hidden md:inline">Coverage: </span>Kengeri · Ullal · RR Nagar · Nagarbhavi · Bengaluru West
+              <Icon name="location_on" className="text-[15px] text-[#ff9871] group-hover:scale-110 transition-transform shrink-0" />
+              <span className="font-bold text-[#ffb499] shrink-0">Service Areas:</span>
+              <span className="text-[#cde0f5] group-hover:text-white font-normal truncate max-w-[200px] sm:max-w-xs md:max-w-md lg:max-w-xl xl:max-w-none">
+                Bengaluru — {serviceAreasDisplay}
               </span>
             </Link>
 
-            {/* Subtle Divider */}
-            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
-
-            {/* Clickable Phone Number */}
-            <a
-              href="tel:9620969619"
-              onClick={() => trackPhoneContactClick('9620969619', 'navbar_top_utility')}
-              className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] font-semibold transition-colors group cursor-pointer"
-              title="Call IT Kingdom Support: 9620969619"
-            >
-              <Icon name="call" className="text-[14px] text-[#8BA8CC] group-hover:text-[#ff9871]" />
-              <span className="font-bold tracking-wide">9620969619</span>
-            </a>
-
-            {/* Subtle Divider */}
+            {/* Subtle Divider (Desktop) */}
             <span className="hidden md:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
 
-            {/* WhatsApp Contact Link (International format wa.me/919620969619) */}
+            {/* Direct Phone Link (Desktop & Tablet) */}
             <a
-              href="https://wa.me/919620969619?text=Hello%20IT%20Kingdom%2C%20I%20have%20an%20enquiry%20regarding%20laptop%20repairs%20and%20hardware"
+              href={`tel:${cleanPhone}`}
+              onClick={() => trackPhoneContactClick(phone, 'navbar_top_utility')}
+              className="hidden md:flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] font-semibold transition-colors group cursor-pointer"
+              title={`Call IT Kingdom Support: ${phone}`}
+            >
+              <Icon name="call" className="text-[14px] text-[#8BA8CC] group-hover:text-[#ff9871]" />
+              <span className="font-bold tracking-wide">{phone}</span>
+            </a>
+
+            {/* Subtle Divider (Desktop) */}
+            <span className="hidden lg:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
+
+            {/* WhatsApp Link */}
+            <a
+              href={`https://wa.me/${whatsappNumber}?text=Hello%20IT%20Kingdom%2C%20I%20have%20an%20enquiry%20regarding%20laptop%20repairs%20and%20hardware`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-1.5 shrink-0 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors cursor-pointer group"
-              title="Chat with IT Kingdom on WhatsApp (+91 9620969619)"
+              className="hidden lg:flex items-center gap-1.5 shrink-0 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors cursor-pointer group"
+              title="Chat with IT Kingdom on WhatsApp"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>WhatsApp</span>
@@ -124,24 +128,35 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Group: Customer-Support Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Quick Call for Mobile (< md) */}
+            <a
+              href={`tel:${cleanPhone}`}
+              onClick={() => trackPhoneContactClick(phone, 'navbar_mobile_call')}
+              className="md:hidden flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#ffb499] text-[11px] font-bold transition-colors"
+              title={`Call ${phone}`}
+            >
+              <Icon name="call" className="text-[12px]" />
+              <span>Call</span>
+            </a>
+
             {/* Outlined "Track Token" Button */}
             <button
               onClick={onOpenTrackToken}
-              className="h-7.5 px-2.5 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] dark:hover:bg-slate-800 text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]"
+              className="h-7 sm:h-7.5 px-2 sm:px-3 rounded-lg border border-[#4B6382] hover:border-[#7392B7] hover:bg-[#283C53] dark:hover:bg-slate-800 text-[#EAF1FF] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075CC8]"
               title="Track your repair status using Token ID"
             >
-              <Icon name="manage_search" className="text-[16px] text-[#A6C3E8]" />
+              <Icon name="manage_search" className="text-[15px] sm:text-[16px] text-[#A6C3E8]" />
               <span className="whitespace-nowrap">Track Token</span>
             </button>
 
             {/* Green "Install App" Button (Desktop / Tablet) */}
-            <div className="hidden lg:block">
+            <div className="hidden sm:block">
               <PWAInstallButton variant="utilityBar" />
             </div>
 
-            {/* Theme Toggle (Utility Bar) */}
-            <div className="hidden sm:block pl-1">
+            {/* Theme Toggle */}
+            <div className="pl-0.5 sm:pl-1">
               <ThemeToggle variant="button" className="text-slate-300 hover:text-white" />
             </div>
           </div>

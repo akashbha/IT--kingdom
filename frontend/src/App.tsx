@@ -190,7 +190,7 @@ export default function App() {
         />
 
         {/* Main View Area with top offset for fixed navbar and bottom mobile padding */}
-        <main className="flex-1 w-full max-w-full pt-28 sm:pt-44 lg:pt-[10.5rem] pb-24 lg:pb-0">
+        <main className="flex-1 w-full max-w-full pt-[6.75rem] sm:pt-[8rem] pb-24 lg:pb-0">
           <ErrorBoundary fallbackTitle="Section View Error">
           <Suspense
             fallback={
