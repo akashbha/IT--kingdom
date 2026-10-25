@@ -10,6 +10,7 @@ import { BrandLogo } from './common/BrandLogo';
 import { ThemeToggle } from './common/ThemeToggle';
 import { Icon } from './ui/Icon';
 import { Icon3D } from './icons3d';
+import { Marquee } from './ui/marquee';
 import { cn } from '../lib/utils';
 import { APPROVED_SHOP_CATEGORIES, PRIMARY_SHOP_CATEGORIES } from '../lib/productUtils';
 import { getGoogleMapsUrl } from '../lib/content';
@@ -83,23 +84,33 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Unified Single Clean Top Bar — Service Areas, Contact & Tools */}
       <div className="w-full bg-[#0d1b2a] dark:bg-[#070b13] text-[#eaf1ff] px-3 sm:px-4 lg:px-8 border-b border-[#1e2f44] dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto min-h-[40px] h-10 sm:h-11 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
-          {/* Left: Service Areas link */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          {/* Left: Service Areas with Smooth Infinite Marquee */}
+          <div className="flex items-center gap-2 flex-1 min-w-0 mr-2 sm:mr-4">
             <Link
               to="/service-areas"
               className="flex items-center gap-1.5 shrink-0 text-[#EAF1FF] hover:text-[#ff9871] transition-colors group cursor-pointer"
-              title={`Service Areas: Bengaluru — ${serviceAreasDisplay}`}
+              title="View all Bengaluru Service Areas"
             >
               <Icon name="location_on" className="text-[15px] text-[#ff9871] group-hover:scale-110 transition-transform shrink-0" />
-              <span className="font-bold text-[#ffb499] shrink-0">Service Areas:</span>
-              <span className="text-[#cde0f5] group-hover:text-white font-normal truncate max-w-[200px] sm:max-w-xs md:max-w-md lg:max-w-xl xl:max-w-none">
-                Bengaluru — {serviceAreasDisplay}
-              </span>
+              <span className="font-bold text-[#ffb499] shrink-0 text-xs whitespace-nowrap">Service Areas:</span>
             </Link>
 
-            {/* Subtle Divider (Desktop) */}
-            <span className="hidden md:inline-block w-1 h-1 rounded-full bg-[#4B6382]" aria-hidden="true" />
+            {/* Continuous Marquee Ticker with Edge Gradient Mask */}
+            <div className="relative flex-1 min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]">
+              <Marquee pauseOnHover repeat={4} className="py-0 px-0 [--gap:2rem] [--duration:30s]">
+                <Link
+                  to="/service-areas"
+                  className="inline-flex items-center gap-2 text-xs text-[#cde0f5] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Bengaluru — {serviceAreasDisplay}</span>
+                  <span className="text-[#4B6382] font-bold select-none" aria-hidden="true">•</span>
+                </Link>
+              </Marquee>
+            </div>
+          </div>
 
+          {/* Right Group: Customer-Support & Contact Actions */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Direct Phone Link (Desktop & Tablet) */}
             <a
               href={`tel:${cleanPhone}`}
@@ -125,10 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>WhatsApp</span>
             </a>
-          </div>
 
-          {/* Right Group: Customer-Support Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Quick Call for Mobile (< md) */}
             <a
               href={`tel:${cleanPhone}`}
