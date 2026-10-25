@@ -880,6 +880,62 @@ export async function adminCredentialLogin(email: string, password: string): Pro
   }
 }
 
+export interface AdminChangePasswordParams {
+  currentPassword?: string;
+  newPassword: string;
+  confirmPassword: string;
+  token?: string;
+}
+
+export interface AdminChangePasswordResponse {
+  ok: boolean;
+  message?: string;
+  error?: string;
+}
+
+export async function adminChangePassword(
+  params: AdminChangePasswordParams
+): Promise<AdminChangePasswordResponse> {
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (params.token) {
+      headers['Authorization'] = `Bearer ${params.token}`;
+    }
+
+    const res = await fetch('/api/admin/auth/change-password', {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({
+        currentPassword: params.currentPassword,
+        newPassword: params.newPassword,
+        confirmPassword: params.confirmPassword,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      return {
+        ok: true,
+        message: data.message || 'Admin password updated successfully.',
+      };
+    }
+    return {
+      ok: false,
+      error: data.error || 'change_password_failed',
+      message: data.message || 'Failed to update admin password.',
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: 'backend_unreachable',
+      message: err?.message || 'Could not connect to backend server.',
+    };
+  }
+}
+
 export async function adminGoogleLogin(credential: string): Promise<AdminGoogleLoginResponse> {
   // 1. Try our strict Express API endpoint POST /api/admin/auth/google
   try {

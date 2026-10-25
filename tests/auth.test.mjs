@@ -147,4 +147,141 @@ describe('Admin Authentication & Email Enforcement Tests', () => {
       assert.equal(data.user.role, 'superadmin');
     });
   });
+
+  describe('Admin Password Change (POST /api/admin/auth/change-password)', () => {
+    let adminToken = '';
+
+    before(async () => {
+      // Obtain valid admin token via login
+      const res = await fetch(`${baseUrl}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'itkingdom.support.in@gmail.com',
+          password: 'AdminAdmin@12345',
+        }),
+      });
+      const data = await res.json();
+      adminToken = data.token;
+    });
+
+    it('rejects unauthenticated password change request with 401', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          newPassword: 'BrandNewPassword@2026',
+          confirmPassword: 'BrandNewPassword@2026',
+        }),
+      });
+
+      assert.equal(res.status, 401);
+    });
+
+    it('rejects new password shorter than 8 characters with 400', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'AdminAdmin@12345',
+          newPassword: 'short',
+          confirmPassword: 'short',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const data = await res.json();
+      assert.equal(data.error, 'invalid_new_password');
+    });
+
+    it('rejects password mismatch between new and confirm with 400', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'AdminAdmin@12345',
+          newPassword: 'SecurePassword@2026',
+          confirmPassword: 'DifferentPassword@2026',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const data = await res.json();
+      assert.equal(data.error, 'password_mismatch');
+    });
+
+    it('rejects incorrect current password with 401', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'WrongCurrentPassword@999',
+          newPassword: 'SecurePassword@2026',
+          confirmPassword: 'SecurePassword@2026',
+        }),
+      });
+
+      assert.equal(res.status, 401);
+      const data = await res.json();
+      assert.equal(data.error, 'incorrect_current_password');
+    });
+
+    it('successfully changes admin password and permits login with new password', async () => {
+      const changeRes = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'AdminAdmin@12345',
+          newPassword: 'UpdatedAdminPass@2026',
+          confirmPassword: 'UpdatedAdminPass@2026',
+        }),
+      });
+
+      assert.equal(changeRes.status, 200);
+      const changeData = await changeRes.json();
+      assert.equal(changeData.success, true);
+
+      // Verify immediate login with the new password
+      const loginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'itkingdom.support.in@gmail.com',
+          password: 'UpdatedAdminPass@2026',
+        }),
+      });
+
+      assert.equal(loginRes.status, 200);
+      const loginData = await loginRes.json();
+      assert.equal(loginData.success, true);
+      assert.ok(loginData.token);
+
+      // Revert password back to AdminAdmin@12345 so test environment stays clean
+      const revertRes = await fetch(`${baseUrl}/api/admin/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${loginData.token}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'UpdatedAdminPass@2026',
+          newPassword: 'AdminAdmin@12345',
+          confirmPassword: 'AdminAdmin@12345',
+        }),
+      });
+      assert.equal(revertRes.status, 200);
+    });
+  });
 });

@@ -24,8 +24,15 @@ import {
   Building,
   Bell,
   Layers,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Lock,
+  ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 import { EMPTY_SETTINGS } from '../../lib/content';
+import { adminChangePassword } from '../../services/sheetService';
 
 interface DashboardSettingsViewProps {
   settingsForm: Record<string, string>;
@@ -64,6 +71,69 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
   const [localAudioAlerts, setLocalAudioAlerts] = useState(true);
   const [autoRefreshRate, setAutoRefreshRate] = useState('60');
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+
+  // Admin Password Management state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [pwStatus, setPwStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwStatus(null);
+
+    if (!newPassword || newPassword.length < 8) {
+      setPwStatus({ type: 'error', message: 'New password must be at least 8 characters long.' });
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPwStatus({ type: 'error', message: 'New password and confirmation do not match.' });
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const res = await adminChangePassword({
+        currentPassword: currentPassword || undefined,
+        newPassword,
+        confirmPassword,
+        token: sessionToken,
+      });
+
+      if (res.ok) {
+        setPwStatus({
+          type: 'success',
+          message: res.message || 'Admin password updated successfully and synced with database.',
+        });
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        if (onSuccessBanner) {
+          onSuccessBanner('Admin password updated successfully!');
+        }
+      } else {
+        setPwStatus({
+          type: 'error',
+          message: res.message || 'Failed to update admin password. Check your current password.',
+        });
+        if (onErrorBanner) {
+          onErrorBanner(res.message || 'Failed to update admin password.');
+        }
+      }
+    } catch (err: any) {
+      setPwStatus({
+        type: 'error',
+        message: err?.message || 'Unexpected network error updating password.',
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   const fields: SettingField[] = [
     // 1. Business Profile & Contact
@@ -367,6 +437,7 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
 
   const categoryPills = [
     { id: 'all', label: 'All Settings' },
+    { id: 'security', label: '🔐 Password & Security' },
     { id: 'services', label: 'IT Services Section' },
     { id: 'business', label: 'Business & Contact' },
     { id: 'hero', label: 'Website Hero & Banner' },
@@ -419,6 +490,168 @@ export const DashboardSettingsView: React.FC<DashboardSettingsViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Admin Password & Access Security Card */}
+      {(activeCategory === 'all' || activeCategory === 'security') && (
+        <div className="bg-gradient-to-br from-white via-white to-blue-50/40 dark:from-[#111a2c] dark:via-[#111a2c] dark:to-[#0c1626] border-2 border-blue-200/90 dark:border-blue-900/60 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+                <KeyRound className="size-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                    Admin Password Management
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">
+                    Bcrypt 12 Rounds
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Change the master login password for the IT Kingdom Admin Portal. Changes take effect immediately and securely write-through to your database.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-3 py-1 rounded-full self-start sm:self-auto">
+              <ShieldCheck className="size-3.5" />
+              <span>Google Sheets &amp; In-Memory Secured</span>
+            </div>
+          </div>
+
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            {pwStatus && (
+              <div
+                className={`p-3.5 rounded-xl border text-xs font-medium flex items-start gap-2.5 ${
+                  pwStatus.type === 'success'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                }`}
+              >
+                {pwStatus.type === 'success' ? (
+                  <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <AlertCircle className="size-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                )}
+                <span>{pwStatus.message}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Current Password */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  <span>Current Password</span>
+                  <span className="text-[10px] font-normal text-slate-400">(Optional if Google OAuth)</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPw ? 'text' : 'password'}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter current password"
+                    className="w-full text-xs font-mono px-3 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-[#0c1424] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPw(!showCurrentPw)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showCurrentPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* New Password */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  <span>New Password</span>
+                  <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">Min 8 chars</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNewPw ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter new strong password"
+                    required
+                    minLength={8}
+                    className="w-full text-xs font-mono px-3 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-[#0c1424] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPw(!showNewPw)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showNewPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  <span>Confirm New Password</span>
+                  {confirmPassword && (
+                    <span
+                      className={`text-[10px] font-bold ${
+                        newPassword === confirmPassword ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
+                      }`}
+                    >
+                      {newPassword === confirmPassword ? '✓ Passwords match' : '✗ Does not match'}
+                    </span>
+                  )}
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPw ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repeat new password"
+                    required
+                    minLength={8}
+                    className="w-full text-xs font-mono px-3 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-[#0c1424] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPw(!showConfirmPw)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showConfirmPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <Lock className="size-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>Encrypted via Bcrypt salt-12. Synchronized to Google Sheets Users &amp; SiteSettings tabs.</span>
+              </div>
+              <button
+                type="submit"
+                disabled={isChangingPassword || !newPassword || newPassword.length < 8 || newPassword !== confirmPassword}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0059bb] hover:bg-[#004799] disabled:opacity-50 disabled:cursor-not-allowed shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer self-start sm:self-auto shrink-0"
+              >
+                {isChangingPassword ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    <span>Updating Password...</span>
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="size-3.5" />
+                    <span>Update Admin Password</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Connected Server Settings */}
       <div className="space-y-4">

@@ -10,6 +10,7 @@ import {
   LogOut,
   ChevronRight,
   Building2,
+  KeyRound,
 } from 'lucide-react';
 
 export interface DashboardHeaderProps {
@@ -28,6 +29,7 @@ export interface DashboardHeaderProps {
   onBackToSite?: () => void;
   onLogout?: () => void;
   userEmail?: string;
+  onOpenPasswordSettings?: () => void;
 }
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
@@ -45,6 +47,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   onBackToSite,
   onLogout,
   userEmail,
+  onOpenPasswordSettings,
 }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
@@ -244,6 +247,23 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 </div>
 
                 <div className="p-1 space-y-0.5">
+                  {onOpenPasswordSettings && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onOpenPasswordSettings();
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1a283f] transition-colors cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-2">
+                        <KeyRound className="size-3.5 text-blue-600 dark:text-blue-400" />
+                        <span>Change Password</span>
+                      </div>
+                      <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">Settings</span>
+                    </button>
+                  )}
+
                   {onBackToSite && (
                     <button
                       type="button"

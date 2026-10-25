@@ -262,6 +262,7 @@ class MutationService {
       isActive: saved.isActive !== false,
       lastLogin: saved.lastLogin || new Date().toISOString(),
       createdAt: saved.createdAt || new Date().toISOString(),
+      passwordHash: saved.passwordHash || '',
     }).catch(() => {});
 
     return saved;

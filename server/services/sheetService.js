@@ -17,7 +17,7 @@ import { sheetQueue } from './sheetQueue.js';
 import { memoryStore } from '../db.js';
 
 export const SHEET_TABS = {
-  Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt'],
+  Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt', 'passwordHash'],
   SiteSettings: ['key', 'value', 'description', 'updatedAt'],
   Services: ['ID', 'Title', 'Slug', 'Category', 'Description', 'IconName', 'Features', 'Active'],
   Products: ['ID', 'Name', 'Category', 'Price', 'Condition', 'Description', 'ImageURL', 'StockStatus', 'Warranty', 'Active', 'CreatedAt'],

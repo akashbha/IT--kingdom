@@ -1500,6 +1500,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           onBackToSite={onBackToSite}
           onLogout={handleLogout}
           userEmail={adminEmail}
+          onOpenPasswordSettings={() => handleSelectTab('settings')}
         />
 
         {/* Feedback Banners */}

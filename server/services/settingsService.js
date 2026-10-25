@@ -121,8 +121,13 @@ class SettingsService {
     if (this.cache.trustBadge3 && !this.cache.trust_badge_3) this.cache.trust_badge_3 = this.cache.trustBadge3;
     if (this.cache.trustBadge4 && !this.cache.trust_badge_4) this.cache.trust_badge_4 = this.cache.trustBadge4;
 
+    const publicSettings = { ...this.cache };
+    delete publicSettings.admin_password_hash;
+    delete publicSettings.ADMIN_PASSWORD_HASH;
+    delete publicSettings.passwordHash;
+
     return {
-      settings: { ...this.cache },
+      settings: publicSettings,
       revision: this.revision,
       updatedAt: this.updatedAt.toISOString(),
     };
