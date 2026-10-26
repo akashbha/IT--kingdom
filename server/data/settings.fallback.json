@@ -1,6 +1,6 @@
 {
-  "revision": 1792835082688,
-  "updatedAt": "2026-10-25T03:00:15.987Z",
+  "revision": 1792835082696,
+  "updatedAt": "2026-10-26T08:37:16.894Z",
   "settings": {
     "phone": "9620969619",
     "whatsapp": "919620969619",
@@ -12,7 +12,7 @@
     "announcement": "Service Area: Bengaluru — Kengeri, Ullal, RR Nagar, Gnana Bharathi, Nagarbhavi, Vijayanagar, Kumbalgodu, Bidadi",
     "serviceAreas": "Kengeri, Ullal, RR Nagar, Nagarbhavi, Vijayanagar, Gnana Bharathi, Kumbalgodu, Bidadi",
     "shopCategories": "Assembled Desktop, Refurbished, IT Accessories, Branded Laptop/Desktop",
-    "heroTitle": "Bengaluru's Trusted Partner for IT Hardware & Repair",
+    "heroTitle": "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services",
     "heroSubtitle": "Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.",
     "heroDescription": "Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.",
     "trustBadge1": "4.9 Google Rating",
@@ -36,11 +36,12 @@
     "youtubeUrl": "",
     "twitterUrl": "",
     "desktopQuoteGoogleFormUrl": "",
-    "hero_h1": "Bengaluru's Trusted Partner for IT Hardware & Repair",
+    "hero_h1": "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services",
     "hero_sub": "Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.",
     "trust_badge_1": "4.9 Google Rating",
     "trust_badge_2": "Same-Day Service",
     "trust_badge_3": "1-Year Warranty",
-    "trust_badge_4": "GST Invoicing"
+    "trust_badge_4": "GST Invoicing",
+    "admin_password_hash": "$2b$12$c0PW//1e99vjyh4ruEdn1.IgHSqlx8/eIePFn74gvIyPUmPpe752i"
   }
 }

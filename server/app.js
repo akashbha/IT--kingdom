@@ -219,7 +219,7 @@ apiApp.get('/api/content', async (req, res) => {
   const s = data.settings || {};
   res.json({
     success: true,
-    heroH1: s.hero_h1 || s.heroTitle || "Bengaluru's Trusted Partner for IT Hardware & Repair",
+    heroH1: s.hero_h1 || s.heroTitle || "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services",
     subheadline: s.hero_sub || s.heroSubtitle || "Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.",
     heroDescription: s.heroDescription || '',
     trustBadges: [

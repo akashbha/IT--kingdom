@@ -134,7 +134,7 @@ export const EMPTY_SETTINGS: SiteSettings = {
   googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
   googleMapsEmbedUrl: GOOGLE_MAPS_LOCATION_URL,
   googleReviewsUrl: '',
-  heroTitle: 'Laptop Repairs, Laptop Spares & Enterprise Hardware',
+  heroTitle: 'Laptop Repair & Upgrades — Your Trusted Partner for Computer Services',
   heroSubtitle: 'Handled by Bengaluru’s Trusted IT Partner',
   heroDescription: 'Expert chip-level laptop repair with genuine laptop spares for all types of laptop issues. Complete enterprise hardware solutions for homes, fast-growing offices, and enterprises across Bengaluru.',
   trustBadge1: 'Chip-Level Lab Warranty',

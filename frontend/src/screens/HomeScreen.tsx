@@ -307,7 +307,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 variants={HERO_ITEM_VARIANTS}
                 className="font-serif font-bold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-[1.12]"
               >
-                {settings.heroTitle || (settings as any).hero_h1 || (settings as any).heroH1 || "Bengaluru's Trusted Partner for IT Hardware & Repair"}
+                {settings.heroTitle || (settings as any).hero_h1 || (settings as any).heroH1 || "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services"}
               </motion.h1>
 
               <motion.p

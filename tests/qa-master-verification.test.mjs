@@ -56,7 +56,7 @@ describe('MASTER PRE-DEPLOYMENT QA & SEEDING VERIFICATION SUITE', () => {
       const data = await res.json();
       assert.equal(data.success, true);
 
-      assert.equal(data.heroH1, "Bengaluru's Trusted Partner for IT Hardware & Repair");
+      assert.equal(data.heroH1, "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services");
       assert.equal(data.subheadline, 'Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.');
       assert.equal(data.phone, '9620969619');
       assert.equal(data.whatsapp, '919620969619');
@@ -283,7 +283,7 @@ describe('MASTER PRE-DEPLOYMENT QA & SEEDING VERIFICATION SUITE', () => {
     });
 
     it('Site Settings Test: Update hero_h1 in admin & verify homepage reflects change', async () => {
-      const updatedH1 = "Bengaluru's Premier Computer & Hardware Lab";
+      const updatedH1 = "Custom PC & Laptop Repair Studio";
       const putRes = await fetch(`${baseUrl}/api/settings/admin`, {
         method: 'PUT',
         headers: {
@@ -304,7 +304,7 @@ describe('MASTER PRE-DEPLOYMENT QA & SEEDING VERIFICATION SUITE', () => {
       await fetch(`${baseUrl}/api/settings/admin`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminJwt}` },
-        body: JSON.stringify({ hero_h1: "Bengaluru's Trusted Partner for IT Hardware & Repair" }),
+        body: JSON.stringify({ hero_h1: "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services" }),
       });
     });
 

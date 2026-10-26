@@ -21,9 +21,9 @@ console.log('=======================================================');
 // 1. Demo Data Definitions
 const SITE_SETTINGS_DATA = [
   ['key', 'value', 'description', 'updatedAt'],
-  ['hero_h1', "Bengaluru's Trusted Partner for IT Hardware & Repair", 'Primary H1 hero title', new Date().toISOString()],
+  ['hero_h1', "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services", 'Primary H1 hero title', new Date().toISOString()],
   ['hero_sub', 'Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.', 'Hero subtitle', new Date().toISOString()],
-  ['heroTitle', "Bengaluru's Trusted Partner for IT Hardware & Repair", 'Primary H1 hero title alias', new Date().toISOString()],
+  ['heroTitle', "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services", 'Primary H1 hero title alias', new Date().toISOString()],
   ['heroSubtitle', 'Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.', 'Hero subtitle alias', new Date().toISOString()],
   ['phone', '9620969619', 'Primary hotline phone', new Date().toISOString()],
   ['whatsapp', '919620969619', 'WhatsApp business number', new Date().toISOString()],
@@ -186,9 +186,9 @@ function updateLocalFallbacks() {
     revision: Date.now(),
     updatedAt: new Date().toISOString(),
     settings: {
-      hero_h1: "Bengaluru's Trusted Partner for IT Hardware & Repair",
+      hero_h1: "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services",
       hero_sub: 'Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.',
-      heroTitle: "Bengaluru's Trusted Partner for IT Hardware & Repair",
+      heroTitle: "Laptop Repair & Upgrades — Your Trusted Partner for Computer Services",
       heroSubtitle: 'Expert laptop and desktop repair, genuine hardware sales, and corporate IT procurement — all under one roof.',
       phone: '9620969619',
       whatsapp: '919620969619',
