@@ -66,15 +66,15 @@ export interface BrandLogoProps {
 
 const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, { full: string; icon: string }> = {
   header: {
-    full: 'h-7 sm:h-8 md:h-8.5 w-auto max-w-[195px] sm:max-w-[225px] md:max-w-[250px]',
+    full: 'h-7 sm:h-8 md:h-8.5 w-auto max-w-[205px] sm:max-w-[245px] md:max-w-[275px]',
     icon: 'size-7 sm:size-8 md:size-9',
   },
   footer: {
-    full: 'h-7 sm:h-8 w-auto max-w-[210px]',
+    full: 'h-7 sm:h-8 w-auto max-w-[230px]',
     icon: 'size-7 sm:size-8',
   },
   sidebar: {
-    full: 'h-6 w-auto max-w-[142px]',
+    full: 'h-6 w-auto max-w-[155px]',
     icon: 'size-7',
   },
   'sidebar-collapsed': {
@@ -82,7 +82,7 @@ const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, { full: string; 
     icon: 'size-8',
   },
   login: {
-    full: 'h-10 sm:h-12 w-auto max-w-[280px]',
+    full: 'h-10 sm:h-12 w-auto max-w-[300px]',
     icon: 'size-12 sm:size-14',
   },
   icon: {
@@ -90,15 +90,15 @@ const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, { full: string; 
     icon: 'size-8',
   },
   sm: {
-    full: 'h-5 sm:h-6 w-auto max-w-[150px]',
+    full: 'h-5 sm:h-6 w-auto max-w-[160px]',
     icon: 'size-5 sm:size-6',
   },
   md: {
-    full: 'h-7 sm:h-8 w-auto max-w-[220px]',
+    full: 'h-7 sm:h-8 w-auto max-w-[240px]',
     icon: 'size-7 sm:size-8',
   },
   lg: {
-    full: 'h-10 sm:h-12 w-auto max-w-[300px]',
+    full: 'h-10 sm:h-12 w-auto max-w-[320px]',
     icon: 'size-10 sm:size-12',
   },
   custom: {
@@ -134,8 +134,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src={lightSrc}
         alt={alt}
-        width={isIcon ? 134 : 960}
-        height={isIcon ? 134 : 112}
+        width={isIcon ? 256 : 1005}
+        height={isIcon ? 256 : 122}
         className="w-full h-full object-contain select-none pointer-events-none block dark:hidden"
         loading="eager"
         decoding="async"
@@ -143,8 +143,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src={darkSrc}
         alt={alt}
-        width={isIcon ? 134 : 960}
-        height={isIcon ? 134 : 112}
+        width={isIcon ? 256 : 1005}
+        height={isIcon ? 256 : 122}
         className="w-full h-full object-contain select-none pointer-events-none hidden dark:block"
         loading="eager"
         decoding="async"
@@ -154,8 +154,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <img
       src={isDark ? darkSrc : lightSrc}
       alt={alt}
-      width={isIcon ? 134 : 960}
-      height={isIcon ? 134 : 112}
+      width={isIcon ? 256 : 1005}
+      height={isIcon ? 256 : 122}
       className="w-full h-full object-contain select-none pointer-events-none block"
       loading="eager"
       decoding="async"
