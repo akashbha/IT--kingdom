@@ -10,6 +10,7 @@ import { FALLBACK_SERVICES } from '../data/fallbackServices';
 import { SEO } from '../components/SEO';
 import { Input } from '../components/ui/input';
 import { DiagnosticBenchCarousel } from '../components/common/DiagnosticBenchCarousel';
+import { ExpertRepairServicesSection } from '../components/common/ExpertRepairServicesSection';
 import {
   ArrowRight,
   Star,
@@ -518,6 +519,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
       </section>
+
+      {/* NEW SECTION: EXPERT COMPUTER REPAIR SERVICES */}
+      <ExpertRepairServicesSection
+        onOpenBooking={onOpenBooking}
+        onNavigate={onNavigate}
+      />
 
       {/* SECTION 4: WHY IT KINGDOM (FOUR TRUST PILLARS IN 2X2 GRID) */}
       <section className="w-full py-16 lg:py-20 max-w-7xl mx-auto px-4 lg:px-8">
