@@ -134,8 +134,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src={lightSrc}
         alt={alt}
-        width={isIcon ? 134 : 956}
-        height={isIcon ? 134 : 129}
+        width={isIcon ? 134 : 960}
+        height={isIcon ? 134 : 112}
         className="w-full h-full object-contain select-none pointer-events-none block dark:hidden"
         loading="eager"
         decoding="async"
@@ -143,8 +143,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src={darkSrc}
         alt={alt}
-        width={isIcon ? 134 : 956}
-        height={isIcon ? 134 : 129}
+        width={isIcon ? 134 : 960}
+        height={isIcon ? 134 : 112}
         className="w-full h-full object-contain select-none pointer-events-none hidden dark:block"
         loading="eager"
         decoding="async"
@@ -154,8 +154,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <img
       src={isDark ? darkSrc : lightSrc}
       alt={alt}
-      width={isIcon ? 134 : 956}
-      height={isIcon ? 134 : 129}
+      width={isIcon ? 134 : 960}
+      height={isIcon ? 134 : 112}
       className="w-full h-full object-contain select-none pointer-events-none block"
       loading="eager"
       decoding="async"
