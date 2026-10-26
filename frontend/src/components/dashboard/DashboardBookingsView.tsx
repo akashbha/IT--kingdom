@@ -22,6 +22,7 @@ import {
   Trash2,
   AlertTriangle,
   Save,
+  Loader2,
 } from 'lucide-react';
 import { AdminBooking } from '../../services/sheetService';
 
@@ -319,7 +320,9 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
         <div className="space-y-3">
           {paginatedBookings.map((b) => {
             const isSavingStatus = actionInProgress[`booking-status-${b.row}`];
-            const isCreatingJob = actionInProgress[`booking-create-job-${b.row}`];
+            const isCreatingJob =
+              actionInProgress[`booking-track-${b.row}`] ||
+              actionInProgress[`booking-create-job-${b.row}`];
             const shouldEmail = notifyPreferences[b.row] ?? Boolean(b.email && b.email.trim());
 
             const simpleBookingStatus = getSimpleBookingStatus(b.status);
@@ -505,12 +508,19 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
                     {/* Initialize Bench Repair Job */}
                     <button
                       type="button"
-                      onClick={() => onStartTracking(b)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onStartTracking(b);
+                      }}
                       disabled={isCreatingJob}
                       className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#0059bb] to-[#004596] hover:from-[#004ca0] hover:to-[#003c82] dark:from-[#2563eb] dark:to-[#1d4ed8] disabled:opacity-50 text-white text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Cpu className="size-3.5" />
-                      <span>{isCreatingJob ? 'Initializing...' : 'Bench Job'}</span>
+                      {isCreatingJob ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Cpu className="size-3.5" />
+                      )}
+                      <span>{isCreatingJob ? 'Opening Bench...' : 'Bench Job'}</span>
                     </button>
 
                     {/* Cancel / Delete booking */}

@@ -139,6 +139,7 @@ router.post('/', authenticateToken, async (req, res) => {
     const bookingStatusMap = {
       'Pending': 'Received',
       'On Bench': 'In Repair',
+      'Under Inspection': 'In Repair',
       'Testing': 'Testing',
       'Ready': 'Completed',
       'Completed': 'Completed',

@@ -735,7 +735,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       }
 
       showStatusToast(booking.ref, 'Under Inspection');
-      await loadDashboardData(true);
 
       try {
         const bc = new BroadcastChannel('itk:booking-updated');
@@ -743,7 +742,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         bc.close();
       } catch {}
 
+      // Instantly switch to the Bench Jobs view so the admin lands immediately on the workbench
       handleSelectTab('jobs');
+
+      // Refresh data in background to ensure synchronized counts
+      await loadDashboardData(true);
     } catch (err: any) {
       setErrorBanner(`Error creating repair job: ${err?.message || 'Network error'}`);
     } finally {
