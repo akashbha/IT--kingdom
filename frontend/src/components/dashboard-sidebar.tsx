@@ -161,13 +161,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           description: 'Customer diagnosis & repair tickets',
         },
         {
-          id: 'jobs',
-          title: 'Bench Jobs',
-          icon: Cpu,
-          badge: counts.jobs,
-          description: 'Internal technician bench workbench queue',
-        },
-        {
           id: 'leads',
           title: 'Leads',
           icon: PhoneCall,

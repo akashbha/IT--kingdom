@@ -1165,47 +1165,7 @@ export async function adminList(session: string): Promise<AdminListResponse> {
         createdAt: l.createdAt,
       }));
 
-      let jobs: AdminJob[] = [];
-      try {
-        const jobsRes = await fetch('/api/admin/bench-jobs', { headers: { Authorization: `Bearer ${session}` } });
-        if (jobsRes.ok) {
-          const jData = await jobsRes.json();
-          const rawList = jData.jobs || jData.benchJobs || jData.items || [];
-          jobs = rawList.map((j: any, idx: number) => ({
-            row: j.row || idx + 2,
-            ref: j.ref || j.token || j.Token || j.tokenId || `JOB-${idx + 2}`,
-            token: j.token || j.Token || j.tokenId || j.ref,
-            tokenId: j.tokenId || j.token || j.Token || j.ref,
-            name: j.name || j.customerName || j.Name || 'Workshop Intake',
-            phone: j.phone || j.Phone || '',
-            email: j.email || j.Email || '',
-            service: j.service || j.device || j.Device || 'Laptop Repair',
-            device: j.device || j.Device || j.service || 'Laptop',
-            status: j.status || j.Status || 'Pending',
-            technician: j.technician || j.Technician || 'Technician Desk 1 (Chip-Level)',
-            updated: j.updated || (j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('en-IN') : (j.dateIn ? new Date(j.dateIn).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'))),
-            dateIn: j.dateIn || j.DateIn || '',
-            dateOut: j.dateOut || j.DateOut || '',
-            note: j.note || j.issue || j.Issue || '',
-            issue: j.issue || j.Issue || j.note || '',
-            history: j.history || [],
-          }));
-        }
-      } catch {}
-
-      if (jobs.length === 0) {
-        jobs = bookings.map((b) => ({
-          row: b.row,
-          ref: b.ref,
-          name: b.name,
-          phone: b.phone,
-          email: b.email,
-          service: b.service,
-          status: b.status,
-          updated: b.date || new Date().toLocaleDateString('en-IN'),
-          note: b.problem,
-        }));
-      }
+      const jobs: AdminJob[] = [];
 
       return {
         ok: true,

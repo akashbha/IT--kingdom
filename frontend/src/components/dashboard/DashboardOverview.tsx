@@ -12,7 +12,7 @@ import {
   Activity,
   Info,
 } from 'lucide-react';
-import { AdminBooking, AdminLead, AdminJob, AdminContentProduct } from '../../services/sheetService';
+import { AdminBooking, AdminLead, AdminContentProduct } from '../../services/sheetService';
 import { WorkspaceItem } from '../dashboard-sidebar';
 import { BrandLogo } from '../common/BrandLogo';
 import { Icon3D } from '../icons3d';
@@ -20,20 +20,17 @@ import { Icon3D } from '../icons3d';
 interface DashboardOverviewProps {
   bookings: AdminBooking[];
   leads: AdminLead[];
-  jobs: AdminJob[];
   products: AdminContentProduct[];
   postsCount?: number;
   currentWorkspace: WorkspaceItem;
   onNavigateTab: (tabId: string) => void;
   onSelectBooking?: (booking: AdminBooking) => void;
-  onSelectJob?: (job: AdminJob) => void;
   lastRefreshedAt: Date | null;
 }
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   bookings,
   leads,
-  jobs,
   products,
   postsCount = 0,
   currentWorkspace,
@@ -47,6 +44,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const completedBookings = bookings.filter((b) =>
     ['done', 'completed', 'handover', 'completed & invoiced', 'completed & closed'].includes((b.status || '').toLowerCase())
   ).length;
+  const activeBookings = bookings.filter(
+    (b) =>
+      !['done', 'completed', 'handover', 'cancelled', 'completed & invoiced', 'completed & closed'].includes(
+        (b.status || '').toLowerCase()
+      )
+  ).length;
 
   const totalLeads = leads.length;
   const newLeads = leads.filter((l) => (l.status || '').toLowerCase() === 'new').length;
@@ -54,25 +57,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     ['won', 'converted'].includes((l.status || '').toLowerCase())
   ).length;
 
-  const totalJobs = jobs.length;
-  const startedJobs = jobs.filter(
-    (j) =>
-      !['handover', 'delivered', 'done', 'completed & invoiced', 'completed & closed', 'completed'].includes(
-        (j.status || '').toLowerCase()
-      )
-  ).length;
-  const completedJobs = jobs.filter((j) =>
-    ['handover', 'delivered', 'done', 'completed & invoiced', 'completed & closed', 'completed'].includes(
-      (j.status || '').toLowerCase()
-    )
-  ).length;
-
   const totalProducts = products.length;
   const activeProducts = products.filter((p) => p.active !== false).length;
 
   // Recent activity stream
   const recentBookings = [...bookings].slice(0, 4);
-  const recentJobs = [...jobs].slice(0, 3);
 
   return (
     <div className="space-y-6">
@@ -118,17 +107,17 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onNavigateTab('jobs')}
+              onClick={() => onNavigateTab('services')}
               className="px-3.5 py-2 rounded-xl bg-[#132847] hover:bg-[#1a3760] text-slate-200 hover:text-white border border-[#23426e] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Cpu className="size-4 text-[#ffb59d]" />
-              <span>Lab Diagnostics</span>
+              <span>Services</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. Primary KPI Cards Grid (Today's Bookings, Pending Bench Jobs, Total Leads, Total Products) */}
+      {/* 2. Primary KPI Cards Grid (Today's Bookings, Active Repairs, Total Leads, Total Products) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Today's Bookings */}
         <div
@@ -155,28 +144,28 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         </div>
 
-        {/* KPI 2: Pending Bench Jobs */}
+        {/* KPI 2: Active In-Progress Repairs */}
         <div
-          onClick={() => onNavigateTab('jobs')}
+          onClick={() => onNavigateTab('bookings')}
           className="group p-5 rounded-2xl bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] hover:border-amber-400 hover:shadow-md transition-all shadow-2xs cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Pending Bench Jobs
+              Active In-Progress
             </span>
             <div className="size-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/60 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Cpu className="size-5 text-amber-600 dark:text-amber-400" />
+              <Clock className="size-5 text-amber-600 dark:text-amber-400" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-              {startedJobs || jobs.length || (totalBookings - completedBookings)}
+              {activeBookings}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">on bench / testing</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">in queue / diagnostic</span>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-[#1e2d42] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Total Jobs: {totalJobs}</span>
-            <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">Queue &rarr;</span>
+            <span>Completed: {completedBookings}</span>
+            <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">Manage &rarr;</span>
           </div>
         </div>
 
@@ -494,66 +483,65 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         </div>
 
-        {/* Right Column: In-Lab Active Diagnostics */}
+        {/* Right Column: Repair Pipeline Status Summary */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Cpu className="size-4 text-amber-600 dark:text-amber-400" />
+              <Activity className="size-4 text-[#0059bb] dark:text-[#38bdf8]" />
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Bench Diagnostic Tokens
+                Repair Pipeline
               </h3>
             </div>
             <button
               type="button"
-              onClick={() => onNavigateTab('jobs')}
-              className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+              onClick={() => onNavigateTab('bookings')}
+              className="text-xs font-semibold text-[#0059bb] dark:text-[#38bdf8] hover:underline cursor-pointer"
             >
-              All ({totalJobs})
+              All ({totalBookings})
             </button>
           </div>
 
           <div className="bg-white dark:bg-[#111a2c] border border-slate-200/80 dark:border-[#1e2d42] rounded-2xl overflow-hidden shadow-2xs p-4 space-y-3">
-            {recentJobs.length === 0 ? (
-              <div className="p-4 text-center text-slate-400 dark:text-slate-500 text-xs">
-                No active bench jobs currently assigned.
+            {[
+              {
+                label: 'New Intake',
+                count: bookings.filter((b) => ['new', 'received'].includes((b.status || '').toLowerCase())).length,
+                color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-900/60',
+              },
+              {
+                label: 'Under Diagnostics',
+                count: bookings.filter((b) => (b.status || '').toLowerCase().includes('diagnos')).length,
+                color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-900/60',
+              },
+              {
+                label: 'In Repair',
+                count: bookings.filter((b) => ['in repair', 'started'].includes((b.status || '').toLowerCase())).length,
+                color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-900/60',
+              },
+              {
+                label: 'Testing / QC',
+                count: bookings.filter((b) => (b.status || '').toLowerCase().includes('test')).length,
+                color: 'text-purple-600 bg-purple-50 dark:bg-purple-950/60 border-purple-200 dark:border-purple-900/60',
+              },
+              {
+                label: 'Completed & Delivered',
+                count: completedBookings,
+                color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-900/60',
+              },
+            ].map((stage) => (
+              <div
+                key={stage.label}
+                onClick={() => onNavigateTab('bookings')}
+                className="p-3 rounded-xl bg-slate-50 dark:bg-[#16233a] border border-slate-200/80 dark:border-[#223552] flex items-center justify-between cursor-pointer hover:bg-slate-100 dark:hover:bg-[#1b2d4b] transition-colors"
+              >
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  {stage.label}
+                </span>
+                <span className={`px-2.5 py-0.5 text-xs font-bold font-mono rounded-full border ${stage.color}`}>
+                  {stage.count}
+                </span>
               </div>
-            ) : (
-              recentJobs.map((j) => (
-                <div
-                  key={j.row}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-[#16233a] border border-slate-200/80 dark:border-[#223552] space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-400">
-                      {j.ref || `JOB-${j.row}`}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 text-[10px] font-bold rounded-full border ${
-                        (j.status || '').toLowerCase().includes('complete') ||
-                        (j.status || '').toLowerCase().includes('handover') ||
-                        (j.status || '').toLowerCase().includes('done')
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60'
-                          : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60'
-                      }`}
-                    >
-                      {(j.status || '').toLowerCase().includes('complete') ||
-                      (j.status || '').toLowerCase().includes('handover') ||
-                      (j.status || '').toLowerCase().includes('done')
-                        ? 'Completed'
-                        : 'Started'}
-                    </span>
-                  </div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                    {j.name} · <span className="font-mono text-slate-600 dark:text-slate-400">{j.phone}</span>
-                  </div>
-                  {j.note && (
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 italic line-clamp-1">
-                      "{j.note}"
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
+            ))}
           </div>
         </div>
       </div>
