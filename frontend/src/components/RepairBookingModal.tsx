@@ -70,14 +70,41 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
 
   useEffect(() => {
     let active = true;
-    fetchServices().then((items) => {
-      if (!active) return;
-      setServices(items);
-    }).catch(() => {});
+    const load = () => {
+      fetchServices().then((items) => {
+        if (!active) return;
+        setServices(items);
+      }).catch(() => {});
+    };
+    load();
+    window.addEventListener('itk-content-updated', load);
     return () => {
       active = false;
+      window.removeEventListener('itk-content-updated', load);
     };
   }, []);
+
+  // Compute dynamic combined service options
+  const combinedServiceOptions = useMemo(() => {
+    const list: string[] = [];
+    if (services && services.length > 0) {
+      services.forEach((s) => {
+        const name = s.name || s.title;
+        if (name && !list.includes(name)) {
+          list.push(name);
+        }
+      });
+    }
+    SERVICE_ISSUES.forEach((issue) => {
+      if (!list.includes(issue)) {
+        list.push(issue);
+      }
+    });
+    if (preselectedService && !list.includes(preselectedService)) {
+      list.unshift(preselectedService);
+    }
+    return list;
+  }, [services, preselectedService]);
 
   // Brands list: settings or fallback to client specification
   const availableBrands = useMemo(() => {
@@ -538,14 +565,11 @@ export const RepairBookingModal: React.FC<RepairBookingModalProps> = ({
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0059bb]"
                   required
                 >
-                  {SERVICE_ISSUES.map((issue) => (
+                  {combinedServiceOptions.map((issue) => (
                     <option key={issue} value={issue}>
                       {issue}
                     </option>
                   ))}
-                  {preselectedService && !SERVICE_ISSUES.includes(preselectedService) && (
-                    <option value={preselectedService}>{preselectedService}</option>
-                  )}
                 </select>
               </div>
 

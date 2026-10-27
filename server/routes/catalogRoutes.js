@@ -94,6 +94,76 @@ router.post('/post', authenticateToken, handleSavePost);
 router.post('/posts', authenticateToken, handleSavePost);
 
 /**
+ * POST /api/admin/catalog/services/reorder
+ * Reorder services in bulk
+ */
+router.post('/services/reorder', authenticateToken, (req, res) => {
+  try {
+    const actorEmail = req.user?.email || 'admin@itkingdom.in';
+    const items = req.body.services || req.body.items || req.body;
+    const services = catalogService.reorderServices(items, actorEmail);
+    res.json({ success: true, ok: true, services, message: 'Services reordered successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, ok: false, error: err.message });
+  }
+});
+
+/**
+ * PATCH /api/admin/catalog/service/:id/status
+ * Toggle service publication status ('Published', 'Draft', 'Archived')
+ */
+router.patch('/service/:id/status', authenticateToken, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const existing = catalogService.getServiceBySlugOrId(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, ok: false, error: 'Service not found' });
+    }
+    const actorEmail = req.user?.email || 'admin@itkingdom.in';
+    const updated = catalogService.saveService(
+      {
+        ...existing,
+        status: status || (existing.status === 'Published' ? 'Draft' : 'Published'),
+        active: (status || (existing.status === 'Published' ? 'Draft' : 'Published')) === 'Published',
+        isPublished: (status || (existing.status === 'Published' ? 'Draft' : 'Published')) === 'Published',
+      },
+      actorEmail
+    );
+    res.json({ success: true, ok: true, service: updated.service });
+  } catch (err) {
+    res.status(500).json({ success: false, ok: false, error: err.message });
+  }
+});
+
+/**
+ * PATCH /api/admin/catalog/service/:id/featured
+ * Toggle homepage visibility
+ */
+router.patch('/service/:id/featured', authenticateToken, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { featured, featuredOnHome } = req.body;
+    const existing = catalogService.getServiceBySlugOrId(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, ok: false, error: 'Service not found' });
+    }
+    const actorEmail = req.user?.email || 'admin@itkingdom.in';
+    const isFeatured = featured !== undefined ? Boolean(featured) : (featuredOnHome !== undefined ? Boolean(featuredOnHome) : !existing.featuredOnHome);
+    const updated = catalogService.saveService(
+      {
+        ...existing,
+        featuredOnHome: isFeatured,
+      },
+      actorEmail
+    );
+    res.json({ success: true, ok: true, service: updated.service });
+  } catch (err) {
+    res.status(500).json({ success: false, ok: false, error: err.message });
+  }
+});
+
+/**
  * DELETE /api/admin/catalog/product/:code
  */
 router.delete('/product/:code', authenticateToken, (req, res) => {
@@ -111,17 +181,24 @@ router.delete('/product/:code', authenticateToken, (req, res) => {
 
 /**
  * DELETE /api/admin/catalog/service/:slug
+ * Supports ?archive=true for soft-deletion / archiving
  */
 router.delete('/service/:slug', authenticateToken, (req, res) => {
   const slug = req.params.slug;
-  const idx = catalogService.services.findIndex((s) => s.slug === slug || s.name === slug);
-  if (idx >= 0) {
-    catalogService.services.splice(idx, 1);
-    catalogService.revision += 1;
-    catalogService.updatedAt = new Date();
-    catalogService.saveToDisk();
-    return res.json({ success: true, ok: true, message: 'Service removed' });
+  const isArchive = req.query.archive === 'true' || req.body?.archive === true;
+  const actorEmail = req.user?.email || 'admin@itkingdom.in';
+
+  const result = catalogService.deleteService(slug, { archive: isArchive, actorEmail });
+  if (result) {
+    return res.json({
+      success: true,
+      ok: true,
+      action: result.action,
+      service: result.service,
+      message: result.action === 'archived' ? 'Service archived successfully' : 'Service permanently removed',
+    });
   }
+
   res.status(404).json({ success: false, ok: false, error: 'Service not found' });
 });
 

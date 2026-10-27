@@ -14,6 +14,9 @@ import {
   adminSavePost,
   adminSaveService,
   adminDeleteService,
+  adminToggleServiceFeatured,
+  adminToggleServiceStatus,
+  adminReorderServices,
   adminSaveProduct,
   adminDeleteProduct,
   adminSeedDemoProducts,
@@ -1114,18 +1117,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     }
   };
 
-  // 6. Service Save & Toggle
-  const handleSaveService = async (draft: {
-    row?: number;
-    expect?: string;
-    active: boolean;
-    order: number;
-    name: string;
-    slug?: string;
-    icon: string;
-    short: string;
-    long: string;
-  }) => {
+  // 6. Service Save, Toggle, Reorder, Archive & Delete
+  const handleSaveService = async (draft: Partial<AdminContentService> & { name: string }) => {
     const currentSession = sessionToken || getStoredSession();
     if (!currentSession) {
       handleSessionExpired();
@@ -1138,17 +1131,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     try {
       const res = await adminSaveService(
         currentSession,
-        {
-          active: draft.active,
-          order: draft.order,
-          name: draft.name,
-          slug: draft.slug,
-          icon: draft.icon,
-          short: draft.short,
-          long: draft.long,
-        },
+        draft,
         draft.row,
-        draft.expect
+        draft.slug || draft.name
       );
 
       if (!res.ok) {
@@ -1168,7 +1153,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         return;
       }
 
-      setSuccessBanner(`Service "${draft.name}" saved to Google Sheets!`);
+      setSuccessBanner(`Service "${draft.name}" saved to Google Sheets and catalog!`);
       invalidateContentCache();
       loadDashboardData(true);
     } catch (err: any) {
@@ -1182,25 +1167,100 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     service: AdminContentService,
     active: boolean
   ) => {
-    await handleSaveService({
-      ...service,
-      active,
-      expect: service.slug,
-    });
+    const status = active ? 'Published' : 'Draft';
+    await handleToggleServiceStatus(service, status);
   };
 
-  const handleDeleteService = async (service: AdminContentService) => {
+  const handleToggleServiceFeatured = async (
+    service: AdminContentService,
+    featured: boolean
+  ) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    const id = service.id || service.slug;
+    setActionInProgress((prev) => ({ ...prev, [`service-featured-${id}`]: true }));
+    try {
+      const res = await adminToggleServiceFeatured(currentSession, id, featured);
+      if (!res.ok) {
+        setErrorBanner(`Failed to update homepage visibility: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Service "${service.name}" ${featured ? 'featured on homepage' : 'removed from homepage feature'}.`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error toggling homepage feature: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, [`service-featured-${id}`]: false }));
+    }
+  };
+
+  const handleToggleServiceStatus = async (
+    service: AdminContentService,
+    status: string
+  ) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    const id = service.id || service.slug;
+    setActionInProgress((prev) => ({ ...prev, [`service-status-${id}`]: true }));
+    try {
+      const res = await adminToggleServiceStatus(currentSession, id, status);
+      if (!res.ok) {
+        setErrorBanner(`Failed to update service status: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner(`Service "${service.name}" status updated to ${status}.`);
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error updating service status: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, [`service-status-${id}`]: false }));
+    }
+  };
+
+  const handleReorderServices = async (items: { id: string; order: number }[]) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+    setActionInProgress((prev) => ({ ...prev, 'reorder-services': true }));
+    try {
+      const res = await adminReorderServices(currentSession, items);
+      if (!res.ok) {
+        setErrorBanner(`Failed to reorder services: ${res.error || 'Server error'}`);
+        return;
+      }
+      setSuccessBanner('Service display order updated successfully!');
+      invalidateContentCache();
+      loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error reordering services: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, 'reorder-services': false }));
+    }
+  };
+
+  const handleDeleteService = async (service: AdminContentService, archive?: boolean) => {
     const currentSession = sessionToken || getStoredSession();
     if (!currentSession) {
       handleSessionExpired();
       return;
     }
 
-    setActionInProgress((prev) => ({ ...prev, 'delete-service': true }));
+    const actionKey = archive ? 'archive-service' : 'delete-service';
+    setActionInProgress((prev) => ({ ...prev, [actionKey]: true }));
     setErrorBanner('');
 
     try {
-      const res = await adminDeleteService(currentSession, service.row, service.slug);
+      const res = await adminDeleteService(currentSession, service.row, service.id || service.slug, archive);
       if (!res.ok) {
         if (res.error === 'session_expired') {
           handleSessionExpired();
@@ -1210,17 +1270,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           setErrorBanner('Service row was modified on the Sheet. Please reload the dashboard.');
           return;
         }
-        setErrorBanner(`Failed to delete service: ${res.error || 'Server error'}`);
+        setErrorBanner(`Failed to ${archive ? 'archive' : 'delete'} service: ${res.error || 'Server error'}`);
         return;
       }
 
-      setSuccessBanner(`Service "${service.name}" deleted from Google Sheets!`);
+      setSuccessBanner(`Service "${service.name}" ${archive ? 'archived' : 'deleted'} successfully!`);
       invalidateContentCache();
       loadDashboardData(true);
     } catch (err: any) {
-      setErrorBanner(`Error deleting service: ${err?.message || 'Network error'}`);
+      setErrorBanner(`Error processing service: ${err?.message || 'Network error'}`);
     } finally {
-      setActionInProgress((prev) => ({ ...prev, 'delete-service': false }));
+      setActionInProgress((prev) => ({ ...prev, [actionKey]: false }));
     }
   };
 
@@ -1697,6 +1757,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
               onSaveService={handleSaveService}
               onDeleteService={handleDeleteService}
               onTogglePublish={handleToggleServicePublish}
+              onToggleFeatured={handleToggleServiceFeatured}
+              onToggleStatus={handleToggleServiceStatus}
+              onReorderServices={handleReorderServices}
               actionInProgress={actionInProgress}
               availableIcons={AVAILABLE_SERVICE_ICONS}
               settingsForm={settingsForm}

@@ -1699,14 +1699,24 @@ export interface AdminContentPost {
 }
 
 export interface AdminContentService {
-  row: number;
+  id?: string;
+  row?: number;
   active: boolean;
   order: number;
   name: string;
   slug: string;
+  category?: string;
   icon: string;
+  image?: string;
+  alt?: string;
+  badge?: string;
   short: string;
   long: string;
+  status?: 'Draft' | 'Published' | 'Archived' | string;
+  featuredOnHome?: boolean;
+  whatWeFix?: string[];
+  updatedAt?: string;
+  createdAt?: string;
 }
 
 export interface AdminContentProduct {
@@ -1785,14 +1795,23 @@ export async function adminContentList(session: string): Promise<AdminContentLis
     }));
 
     const services: AdminContentService[] = (catalogData?.services || []).map((s: any, idx: number) => ({
-      row: idx + 2,
-      active: s.isPublished !== false && s.active !== false,
-      order: s.order || idx + 1,
-      name: s.name || '',
+      id: s.id || `SRV-${String(idx + 1).padStart(3, '0')}`,
+      row: s.row || idx + 2,
+      active: s.status ? s.status === 'Published' : (s.isPublished !== false && s.active !== false),
+      order: Number(s.order || idx + 1),
+      name: s.name || s.title || '',
       slug: s.slug || '',
+      category: s.category || 'Laptop Repair',
       icon: s.icon || 'laptop_chromebook',
-      short: s.short || '',
-      long: s.long || '',
+      image: s.image || '',
+      alt: s.alt || '',
+      badge: s.badge || 'Verified Service',
+      short: s.short || s.shortDesc || s.description || '',
+      long: s.long || s.fullDesc || s.short || '',
+      status: s.status || (s.isPublished !== false && s.active !== false ? 'Published' : 'Draft'),
+      featuredOnHome: Boolean(s.featuredOnHome),
+      whatWeFix: Array.isArray(s.whatWeFix) ? s.whatWeFix : [],
+      updatedAt: s.updatedAt || '',
     }));
 
     const products: AdminContentProduct[] = (catalogData?.products || []).map((p: any, idx: number) => ({
@@ -1881,18 +1900,10 @@ export async function adminSavePost(
 
 export async function adminSaveService(
   session: string,
-  service: {
-    active: boolean;
-    order: number;
-    name: string;
-    slug?: string;
-    icon: string;
-    short: string;
-    long: string;
-  },
+  service: Partial<AdminContentService> & { name: string },
   row?: number,
   expect?: string
-): Promise<{ ok: boolean; row?: number; slug?: string; error?: string }> {
+): Promise<{ ok: boolean; row?: number; slug?: string; service?: AdminContentService; error?: string }> {
   try {
     const res = await fetch('/api/admin/catalog/service', {
       method: 'POST',
@@ -1909,7 +1920,7 @@ export async function adminSaveService(
         window.dispatchEvent(new CustomEvent('itk-content-updated'));
         window.dispatchEvent(new CustomEvent('itk:settings-updated'));
       }
-      return { ok: true, row: data.service?.row, slug: data.service?.slug };
+      return { ok: true, row: data.service?.row, slug: data.service?.slug, service: data.service };
     }
     return { ok: false, error: data.error || 'SAVE_FAILED' };
   } catch (err: any) {
@@ -2046,11 +2057,13 @@ export async function adminDeletePost(
 
 export async function adminDeleteService(
   session: string,
-  row: number,
-  expect?: string
+  row?: number,
+  expect?: string,
+  archive?: boolean
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(`/api/admin/catalog/service/${encodeURIComponent(expect || '')}`, {
+    const query = archive ? '?archive=true' : '';
+    const res = await fetch(`/api/admin/catalog/service/${encodeURIComponent(expect || '')}${query}`, {
       method: 'DELETE',
       headers: {
         'Cache-Control': 'no-cache',
@@ -2061,10 +2074,97 @@ export async function adminDeleteService(
     if (res.ok && data.success) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
       }
       return { ok: true };
     }
     return { ok: false, error: data.error || 'DELETE_FAILED' };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminToggleServiceFeatured(
+  session: string,
+  id: string,
+  featured?: boolean
+): Promise<{ ok: boolean; service?: AdminContentService; error?: string }> {
+  try {
+    const res = await fetch(`/api/admin/catalog/service/${encodeURIComponent(id)}/featured`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ featured }),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, service: data.service };
+    }
+    return { ok: false, error: data.error || 'TOGGLE_FEATURED_FAILED' };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminToggleServiceStatus(
+  session: string,
+  id: string,
+  status: 'Draft' | 'Published' | 'Archived' | string
+): Promise<{ ok: boolean; service?: AdminContentService; error?: string }> {
+  try {
+    const res = await fetch(`/api/admin/catalog/service/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ status }),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, service: data.service };
+    }
+    return { ok: false, error: data.error || 'TOGGLE_STATUS_FAILED' };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminReorderServices(
+  session: string,
+  items: { id: string; order: number }[]
+): Promise<{ ok: boolean; services?: AdminContentService[]; error?: string }> {
+  try {
+    const res = await fetch('/api/admin/catalog/services/reorder', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      },
+      body: JSON.stringify({ services: items }),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+      }
+      return { ok: true, services: data.services };
+    }
+    return { ok: false, error: data.error || 'REORDER_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }

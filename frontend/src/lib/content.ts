@@ -27,16 +27,27 @@ export interface PostDetail extends PostItem {
 }
 
 export interface PublicServiceItem {
+  id?: string;
   name: string;
+  title?: string;
   slug: string;
+  category?: string;
   short: string;
+  shortDesc?: string;
+  description?: string;
   long: string;
+  fullDesc?: string;
   icon: string;
+  image?: string;
+  alt?: string;
   order?: number;
   subtitle?: string;
   badge?: string;
   active: boolean;
   confirmed: boolean;
+  featuredOnHome?: boolean;
+  whatWeFix?: string[];
+  status?: string;
 }
 
 export interface SiteSettings {
@@ -334,7 +345,7 @@ export async function fetchPost(
 }
 
 /**
- * Fetch published services from /api/public/services
+ * Fetch published services from /api/services
  */
 export async function fetchServices(forceRefresh = false): Promise<PublicServiceItem[]> {
   try {
@@ -346,17 +357,24 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
     if (res.ok) {
       const data = await res.json();
       if (data && Array.isArray(data.services)) {
-        return data.services.map((s: any) => ({
-          name: s.name || s.Name || '',
+        return data.services.map((s: any, idx: number) => ({
+          id: s.id || `SRV-${String(idx + 1).padStart(3, '0')}`,
+          name: s.name || s.Name || s.title || '',
           slug: s.slug || s.Slug || '',
+          category: s.category || s.Category || 'Laptop Repair',
           short: s.short || s['Short description'] || s.description || '',
-          long: s.long || s['Long description'] || '',
+          long: s.long || s['Long description'] || s.fullDesc || s.short || '',
           icon: s.icon || s.Icon || 'laptop_chromebook',
+          image: s.image || s.ImageURL || '',
+          alt: s.alt || s.ImageAlt || `${s.name || s.title} - IT Kingdom`,
           subtitle: s.subtitle || s.Subtitle || '',
-          badge: s.badge || s.Badge || '',
-          order: s.order || 99,
-          active: true,
+          badge: s.badge || s.Badge || 'Verified Service',
+          order: Number(s.order || s.DisplayOrder || idx + 1),
+          active: s.status ? s.status === 'Published' : (s.active !== false && s.isPublished !== false),
           confirmed: true,
+          featuredOnHome: Boolean(s.featuredOnHome),
+          whatWeFix: Array.isArray(s.whatWeFix) ? s.whatWeFix : [],
+          status: s.status || 'Published',
         }));
       }
     }
@@ -365,6 +383,100 @@ export async function fetchServices(forceRefresh = false): Promise<PublicService
   }
 
   return [];
+}
+
+/**
+ * Fetch services enabled for homepage display
+ */
+export async function fetchFeaturedServices(forceRefresh = false): Promise<PublicServiceItem[]> {
+  try {
+    const res = await fetch(`/api/services?featured=true&_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.services) && data.services.length > 0) {
+        return data.services.map((s: any, idx: number) => ({
+          id: s.id || `SRV-${String(idx + 1).padStart(3, '0')}`,
+          name: s.name || s.Name || s.title || '',
+          slug: s.slug || s.Slug || '',
+          category: s.category || s.Category || 'Laptop Repair',
+          short: s.short || s.description || '',
+          long: s.long || s.fullDesc || s.short || '',
+          icon: s.icon || s.Icon || 'laptop_chromebook',
+          image: s.image || s.ImageURL || '',
+          alt: s.alt || s.ImageAlt || `${s.name || s.title} - IT Kingdom`,
+          badge: s.badge || s.Badge || 'Same-Day Turnaround',
+          order: Number(s.order || idx + 1),
+          active: true,
+          confirmed: true,
+          featuredOnHome: true,
+          whatWeFix: Array.isArray(s.whatWeFix) ? s.whatWeFix : [],
+          status: 'Published',
+        }));
+      }
+    }
+  } catch (err) {
+    console.debug('[Content] Featured services fetch error:', err);
+  }
+
+  // Fallback to general services
+  const all = await fetchServices(forceRefresh);
+  const featured = all.filter((s) => Boolean(s.featuredOnHome));
+  return featured.length > 0 ? featured : all.slice(0, 6);
+}
+
+/**
+ * Fetch single service by slug
+ */
+export async function fetchServiceBySlug(slug: string): Promise<{ found: boolean; service?: PublicServiceItem }> {
+  if (!slug) return { found: false };
+  try {
+    const res = await fetch(`/api/services/${encodeURIComponent(slug)}?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && data.service) {
+        const s = data.service;
+        return {
+          found: true,
+          service: {
+            id: s.id,
+            name: s.name || s.title,
+            slug: s.slug,
+            category: s.category || 'Laptop Repair',
+            short: s.short || s.description,
+            long: s.long || s.fullDesc || s.short,
+            icon: s.icon || 'laptop_chromebook',
+            image: s.image || '',
+            alt: s.alt || `${s.name} - IT Kingdom`,
+            badge: s.badge || 'Verified Service',
+            order: Number(s.order || 99),
+            active: true,
+            confirmed: true,
+            featuredOnHome: Boolean(s.featuredOnHome),
+            whatWeFix: Array.isArray(s.whatWeFix) ? s.whatWeFix : [],
+            status: s.status || 'Published',
+          },
+        };
+      }
+    }
+  } catch (err) {
+    console.debug('[Content] fetchServiceBySlug error:', err);
+  }
+
+  // Fallback: check all services
+  const all = await fetchServices();
+  const found = all.find((s) => s.slug.toLowerCase() === slug.toLowerCase() || (s.id && s.id.toLowerCase() === slug.toLowerCase()));
+  if (found) {
+    return { found: true, service: found };
+  }
+  return { found: false };
 }
 
 /**

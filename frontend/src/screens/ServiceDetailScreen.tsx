@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { fetchServices, fetchSettings, SiteSettings, PublicServiceItem } from '../lib/content';
+import { fetchServices, fetchServiceBySlug, fetchSettings, SiteSettings, PublicServiceItem } from '../lib/content';
 import { SEO } from '../components/SEO';
 import { ContactCTASection } from '../components/common/ContactCTASection';
 import { getDetailedServiceMeta, DetailedServiceMeta } from '../data/serviceDetailsData';
@@ -29,13 +29,77 @@ export const ServiceDetailScreen: React.FC<ServiceDetailScreenProps> = ({ onOpen
   const [meta, setMeta] = useState<DetailedServiceMeta | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  const loadServiceDetails = useCallback(async () => {
+    if (!slug) return;
+    const fallbackMeta = getDetailedServiceMeta(slug);
+    try {
+      const res = await fetchServiceBySlug(slug);
+      if (res.found && res.service) {
+        const dynamic = res.service;
+        const mergedMeta: DetailedServiceMeta = {
+          name: dynamic.name || dynamic.title || fallbackMeta?.name || 'Technical Service',
+          slug: dynamic.slug || slug,
+          category: dynamic.category || fallbackMeta?.category || 'General Repair',
+          shortDesc: dynamic.short || dynamic.shortDesc || fallbackMeta?.shortDesc || '',
+          fullDesc: dynamic.long || dynamic.fullDesc || fallbackMeta?.fullDesc || '',
+          locationHeadline: fallbackMeta?.locationHeadline || `${dynamic.name} in Bengaluru`,
+          seoTitle: `${dynamic.name} in Bengaluru | IT Kingdom`,
+          brandsServiced: fallbackMeta?.brandsServiced || ['Dell', 'HP', 'Lenovo', 'ASUS', 'Acer', 'MSI'],
+          howItWorks: fallbackMeta?.howItWorks || [
+            { step: '01', title: 'Inspection', desc: 'Hardware diagnosis & pinout check.' },
+            { step: '02', title: 'Precision Repair', desc: 'Component level repair with OEM parts.' },
+            { step: '03', title: 'Quality Testing', desc: 'Stress testing, verification & GST billing.' },
+          ],
+          serviceAreas: fallbackMeta?.serviceAreas || [
+            'Kengeri',
+            'Rajarajeshwari Nagar',
+            'Vijayanagar',
+            'Nagarbhavi',
+            'Chandra Layout',
+            'Banashankari',
+            'Basaveshwaranagar',
+            'Malleshwaram',
+          ],
+          whatWeFix:
+            dynamic.whatWeFix && dynamic.whatWeFix.length > 0
+              ? dynamic.whatWeFix
+              : fallbackMeta?.whatWeFix || [
+                  'Component diagnostic testing & fault isolation',
+                  'Precision repair using calibrated ESD tools',
+                  'Official GST tax invoicing and component warranty',
+                ],
+          faqs: fallbackMeta?.faqs || [
+            {
+              question: `How long does ${dynamic.name} take?`,
+              answer: 'Standard diagnostic turnaround is completed within 2 to 4 hours. You receive complete inspection findings before any repair begins.',
+            },
+            {
+              question: 'What warranty is provided on this repair?',
+              answer: 'All repairs include genuine OEM replacement parts backed by an official IT KINGDOM warranty.',
+            },
+          ],
+        };
+        setMeta(mergedMeta);
+        return;
+      }
+    } catch {
+      // ignore network errors
+    }
+    setMeta(fallbackMeta);
+  }, [slug]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (slug) {
-      const detailed = getDetailedServiceMeta(slug);
-      setMeta(detailed);
-    }
-  }, [slug]);
+    loadServiceDetails();
+
+    const handleUpdate = () => {
+      loadServiceDetails();
+    };
+    window.addEventListener('itk-content-updated', handleUpdate);
+    return () => {
+      window.removeEventListener('itk-content-updated', handleUpdate);
+    };
+  }, [loadServiceDetails]);
 
   if (!meta) {
     return (

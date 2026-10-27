@@ -25,7 +25,7 @@ const __dirname = path.dirname(__filename);
 export const SHEET_TABS = {
   Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt', 'passwordHash'],
   SiteSettings: ['key', 'value', 'description', 'updatedAt'],
-  Services: ['ID', 'Title', 'Slug', 'Category', 'Description', 'IconName', 'Features', 'Active'],
+  Services: ['ID', 'Title', 'Slug', 'Category', 'Description', 'FullDescription', 'IconName', 'ImageURL', 'ImageAlt', 'Badge', 'Status', 'FeaturedOnHome', 'DisplayOrder', 'WhatWeFix', 'Active', 'UpdatedAt'],
   Products: ['ID', 'Name', 'Category', 'Price', 'Condition', 'Description', 'ImageURL', 'StockStatus', 'Warranty', 'Active', 'CreatedAt'],
   Blog: ['ID', 'Title', 'Slug', 'Category', 'Content', 'CoverImage', 'Author', 'Published', 'Status'],
   Leads: ['Timestamp', 'LeadID', 'Name', 'Email', 'Phone', 'Company', 'RequirementType', 'Message', 'Source', 'Status'],
@@ -844,17 +844,38 @@ export async function loadAllFromSheetsToMemory() {
             obj.title = obj.Title || obj.title || obj.name || '';
             obj.name = obj.title;
             obj.slug = obj.Slug || obj.slug || '';
-            obj.category = obj.Category || obj.category || '';
+            obj.category = obj.Category || obj.category || 'Laptop Repair';
             obj.description = obj.Description || obj.description || obj.short || '';
             obj.short = obj.description;
-            obj.long = obj.long || obj.description;
+            obj.shortDesc = obj.description;
+            obj.long = obj.FullDescription || obj.long || obj.description;
+            obj.fullDesc = obj.long;
             obj.iconName = obj.IconName || obj.iconName || obj.icon || 'laptop_chromebook';
             obj.icon = obj.iconName;
-            obj.features = obj.Features || obj.features || [];
-            obj.active = obj.Active === true || obj.Active === 'true' || obj.Active === 'TRUE' || obj.Active === 1 || obj.isActive === true;
+            obj.image = obj.ImageURL || obj.image || '';
+            obj.alt = obj.ImageAlt || obj.alt || `${obj.name} - IT Kingdom Bengaluru`;
+            obj.badge = obj.Badge || obj.badge || 'Verified Service';
+            obj.status = obj.Status || (obj.Active === true || obj.Active === 'TRUE' || obj.Active === 'true' ? 'Published' : 'Draft');
+            obj.active = obj.status === 'Published' || obj.Active === true || obj.Active === 'true' || obj.Active === 'TRUE' || obj.Active === 1;
             obj.isPublished = obj.active;
+            obj.featuredOnHome = obj.FeaturedOnHome === true || obj.FeaturedOnHome === 'TRUE' || obj.FeaturedOnHome === 'true';
+            obj.order = Number(obj.DisplayOrder || obj.order || 99);
+            obj.whatWeFix = Array.isArray(obj.WhatWeFix) ? obj.WhatWeFix : (typeof obj.WhatWeFix === 'string' && obj.WhatWeFix.startsWith('[') ? JSON.parse(obj.WhatWeFix || '[]') : []);
+            obj.updatedAt = obj.UpdatedAt || obj.updatedAt || new Date().toISOString();
+
             memoryStore.services.set(String(serviceId), obj);
             if (obj.slug) memoryStore.services.set(obj.slug, obj);
+
+            // Synchronize with catalogService
+            import('./catalogService.js').then(({ catalogService }) => {
+              const exIdx = catalogService.services.findIndex((s) => s.id === obj.id || s.slug === obj.slug);
+              if (exIdx >= 0) {
+                catalogService.services[exIdx] = { ...catalogService.services[exIdx], ...obj };
+              } else {
+                catalogService.services.push(obj);
+              }
+            }).catch(() => {});
+
             tabCount++;
           }
         } else if (tab === 'Products') {

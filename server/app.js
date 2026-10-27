@@ -247,8 +247,18 @@ apiApp.get('/api/content', async (req, res) => {
 
 // 2. GET /api/services, /api/products, /api/blog -> Active catalog
 apiApp.get('/api/services', (req, res) => {
-  const services = catalogService.getPublicServices();
+  const featured = req.query.featured === 'true' || req.query.featured === '1' || req.query.home === 'true';
+  const category = req.query.category || '';
+  const services = catalogService.getPublicServices({ featured, category });
   res.json({ success: true, services });
+});
+
+apiApp.get('/api/services/:slugOrId', (req, res) => {
+  const service = catalogService.getServiceBySlugOrId(req.params.slugOrId);
+  if (!service || service.status === 'Draft' || service.status === 'Archived' || service.isPublished === false || service.active === false) {
+    return res.status(404).json({ success: false, error: 'Service not found or unpublished' });
+  }
+  res.json({ success: true, service });
 });
 
 apiApp.use('/api/products', productsRouter);

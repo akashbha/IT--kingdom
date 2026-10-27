@@ -112,18 +112,59 @@ class CatalogService {
         const parsed = JSON.parse(raw);
         if (parsed) {
           if (Array.isArray(parsed.services)) {
-            this.services = parsed.services.map((s) => {
+            this.services = parsed.services.map((s, idx) => {
               const item = { ...s };
               ['p' + 'rice', 'starting' + 'Pr' + 'ice', 'p' + 'riceDisplay'].forEach((k) => delete item[k]);
+              item.id = String(item.id || item.ID || `SRV-${String(idx + 1).padStart(3, '0')}`);
+              item.name = item.name || item.title || item.Title || '';
+              item.title = item.name;
+              item.slug = item.slug || item.Slug || '';
+              item.category = item.category || item.Category || 'Laptop Repair';
+              item.short = item.short || item.shortDesc || item.description || item.Description || '';
+              item.shortDesc = item.short;
+              item.long = item.long || item.fullDesc || item.FullDescription || item.short || '';
+              item.fullDesc = item.long;
+              item.icon = item.icon || item.IconName || 'laptop_chromebook';
+              item.image = item.image || item.ImageURL || '';
+              item.alt = item.alt || item.ImageAlt || `${item.name} - IT Kingdom Bengaluru`;
+              item.badge = item.badge || item.Badge || 'Verified Service';
+              item.status = item.status || (item.isPublished !== false && item.active !== false ? 'Published' : 'Draft');
+              item.isPublished = item.status === 'Published';
+              item.active = item.isPublished;
+              item.featuredOnHome = Boolean(item.featuredOnHome);
+              item.order = Number(item.order || item.DisplayOrder || idx + 1);
+              item.whatWeFix = Array.isArray(item.whatWeFix) ? item.whatWeFix : [];
+              try {
+                memoryStore.services.set(item.id, item);
+                if (item.slug) memoryStore.services.set(item.slug, item);
+              } catch (e) {}
               return item;
             });
           }
           if (Array.isArray(parsed.products)) {
-            this.products = parsed.products.map((p) => {
-              const item = { ...p };
-              ['pri' + 'ce', 'm' + 'rp'].forEach((k) => delete item[k]);
-              return item;
-            });
+            this.products = parsed.products;
+            for (const p of this.products) {
+              const id = p.id || p.ID;
+              if (id) {
+                memoryStore.products.set(id, {
+                  id,
+                  ID: id,
+                  code: id,
+                  sku: id,
+                  name: p.name || p.title || '',
+                  category: p.category || '',
+                  price: Number(p.price || 0),
+                  condition: p.condition || 'New',
+                  description: p.description || '',
+                  imageUrl: p.image || '',
+                  image: p.image || '',
+                  stockStatus: p.stockStatus || 'In Stock',
+                  inStock: p.inStock !== false,
+                  warranty: p.warranty || '',
+                  active: p.active !== false && p.isPublished !== false,
+                });
+              }
+            }
           }
           if (Array.isArray(parsed.accessories)) {
             this.accessories = parsed.accessories;
@@ -165,138 +206,254 @@ class CatalogService {
   }
 
   getAllServices() {
-    return this.services;
+    return [...this.services].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
   }
 
   getAllPosts() {
     return this.posts;
   }
 
-  getPublicServices() {
-    return this.services.filter((s) => s.isPublished !== false);
-  }
-
-  getPublicProducts() {
-    return this.products.filter((p) => p.isPublished !== false && p.inStock !== false);
+  getPublicPosts() {
+    return this.posts.filter((p) => p.isPublished !== false && p.status !== 'Draft' && p.status !== 'Archived');
   }
 
   getPublicAccessories() {
-    if (Array.isArray(this.accessories) && this.accessories.length > 0) {
-      return this.accessories;
-    }
-    try {
-      if (fs.existsSync(CATALOG_FILE)) {
-        const parsed = JSON.parse(fs.readFileSync(CATALOG_FILE, 'utf-8'));
-        if (Array.isArray(parsed.accessories)) {
-          this.accessories = parsed.accessories;
-          return this.accessories;
-        }
-      }
-    } catch (err) {
-      console.warn('[CatalogService] Could not read accessories fallback:', err.message);
-    }
-    return [];
+    return this.accessories || [];
   }
 
-  getPublicPosts() {
-    return this.posts.filter((p) => p.isPublished !== false && p.status !== 'Draft');
+  getPublicServices({ featured = false, category = '' } = {}) {
+    let list = this.services.filter((s) => {
+      const isLive = s.status ? s.status === 'Published' : (s.isPublished !== false && s.active !== false);
+      return isLive;
+    });
+
+    if (featured) {
+      const flagged = list.filter((s) => Boolean(s.featuredOnHome));
+      // If none explicitly flagged, fall back to top 6 published services
+      list = flagged.length > 0 ? flagged : list.slice(0, 6);
+    }
+
+    if (category && category.toLowerCase() !== 'all') {
+      const catLower = category.toLowerCase();
+      list = list.filter((s) => (s.category || '').toLowerCase() === catLower);
+    }
+
+    return [...list].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
   }
 
-  saveProduct(data, actorEmail = 'admin@itkingdom.in') {
-    if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
-      throw new Error('Product name is required');
-    }
-
-    const code = data.code ? String(data.code).trim() : `ITK-PRD-${Date.now()}`;
-    const cleanItem = {
-      name: String(data.name).trim(),
-      code,
-      category: data.category ? String(data.category).trim() : 'IT Accessories',
-      description: data.description ? String(data.description).trim() : '',
-      image: data.image ? String(data.image).trim() : '',
-      inStock: data.inStock !== undefined ? Boolean(data.inStock) : true,
-      condition: data.condition ? String(data.condition).trim() : 'Brand New',
-      warranty: data.warranty ? String(data.warranty).trim() : 'Warranty Included',
-      isPublished: data.active !== undefined ? Boolean(data.active) : (data.isPublished !== undefined ? Boolean(data.isPublished) : true),
-      updatedAt: new Date().toISOString(),
-      updatedBy: actorEmail,
-    };
-
-    const existingIdx = this.products.findIndex((p) => p.code === code || p.name.toLowerCase() === cleanItem.name.toLowerCase());
-    if (existingIdx >= 0) {
-      this.products[existingIdx] = {
-        ...this.products[existingIdx],
-        ...cleanItem,
-      };
-    } else {
-      cleanItem.createdAt = new Date().toISOString();
-      this.products.unshift(cleanItem);
-    }
-
-    this.revision += 1;
-    this.updatedAt = new Date().toISOString();
-    this.saveToDisk();
-
-    try {
-      upsertRow('Products', 'sku', {
-        sku: cleanItem.code,
-        title: cleanItem.name,
-        category: cleanItem.category,
-        inStock: cleanItem.inStock ? 'TRUE' : 'FALSE',
-        specs: cleanItem.description,
-        description: cleanItem.description,
-        image: cleanItem.image,
-        createdAt: cleanItem.createdAt || new Date().toISOString(),
-      }).catch((err) => console.warn('[CatalogService] Google Sheets product upsert warning:', err.message));
-    } catch (e) {
-      // non-fatal
-    }
-
-    return { product: cleanItem, revision: this.revision, updatedAt: this.updatedAt };
+  getServiceBySlugOrId(idOrSlug) {
+    if (!idOrSlug) return null;
+    const clean = String(idOrSlug).trim().toLowerCase();
+    return (
+      this.services.find(
+        (s) =>
+          String(s.id || '').toLowerCase() === clean ||
+          String(s.slug || '').toLowerCase() === clean ||
+          String(s.name || '').toLowerCase() === clean
+      ) || null
+    );
   }
 
   saveService(data, actorEmail = 'admin@itkingdom.in') {
-    if (!data.name || !data.name.trim()) {
+    if (!data.name || !String(data.name).trim()) {
       throw new Error('Service name is required');
     }
-    const slug = data.slug ? String(data.slug).trim() : data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    const cleanName = String(data.name).trim();
+    const slug = data.slug
+      ? String(data.slug).trim()
+      : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+    // Locate existing service by id, slug, or name
+    const existingIdx = this.services.findIndex((s) => {
+      if (data.id && s.id && String(s.id).toLowerCase() === String(data.id).toLowerCase()) return true;
+      if (s.slug && s.slug.toLowerCase() === slug.toLowerCase()) return true;
+      if (s.name && s.name.toLowerCase() === cleanName.toLowerCase()) return true;
+      return false;
+    });
+
+    const existing = existingIdx >= 0 ? this.services[existingIdx] : null;
+
+    // Preserve or generate stable unique ID
+    let stableId = data.id || existing?.id;
+    if (!stableId) {
+      const highestNum = this.services.reduce((max, s) => {
+        const match = String(s.id || '').match(/^SRV-(\d+)$/i);
+        return match ? Math.max(max, parseInt(match[1], 10)) : max;
+      }, 0);
+      stableId = `SRV-${String(highestNum + 1).padStart(3, '0')}`;
+    }
+
+    const nextOrder = data.order !== undefined
+      ? Number(data.order)
+      : (existing?.order !== undefined ? Number(existing.order) : this.services.length + 1);
+
+    const status = data.status || (data.active === false || data.isPublished === false ? 'Draft' : 'Published');
+    const isPublished = status === 'Published';
+    const active = isPublished;
+
+    const parseWhatWeFix = (input) => {
+      if (Array.isArray(input)) return input.filter(Boolean);
+      if (typeof input === 'string') {
+        return input.split('\n').map((l) => l.trim().replace(/^[-*•]\s*/, '')).filter(Boolean);
+      }
+      return existing?.whatWeFix || [];
+    };
+
     const cleanItem = {
-      name: String(data.name).trim(),
+      id: String(stableId),
+      name: cleanName,
+      title: cleanName,
       slug,
-      icon: data.icon || 'laptop_chromebook',
-      short: data.short || data.shortDesc || '',
-      long: data.long || data.fullDesc || '',
-      badge: data.badge || 'Standard Service',
-      isPublished: data.isPublished !== undefined ? Boolean(data.isPublished) : true,
+      category: data.category ? String(data.category).trim() : (existing?.category || 'Laptop Repair'),
+      icon: data.icon || existing?.icon || 'laptop_chromebook',
+      image: data.image !== undefined ? String(data.image).trim() : (existing?.image || ''),
+      alt: data.alt !== undefined ? String(data.alt).trim() : (existing?.alt || `${cleanName} - IT Kingdom Bengaluru`),
+      badge: data.badge !== undefined ? String(data.badge).trim() : (existing?.badge || 'Verified Service'),
+      short: data.short !== undefined ? String(data.short).trim() : (existing?.short || ''),
+      shortDesc: data.short !== undefined ? String(data.short).trim() : (existing?.short || ''),
+      long: data.long !== undefined ? String(data.long).trim() : (existing?.long || existing?.short || ''),
+      fullDesc: data.long !== undefined ? String(data.long).trim() : (existing?.long || existing?.short || ''),
+      status,
+      isPublished,
+      active,
+      featuredOnHome: data.featuredOnHome !== undefined ? Boolean(data.featuredOnHome) : Boolean(existing?.featuredOnHome),
+      order: nextOrder,
+      whatWeFix: parseWhatWeFix(data.whatWeFix),
+      createdAt: existing?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       updatedBy: actorEmail,
     };
 
-    const existingIdx = this.services.findIndex((s) => s.slug === slug || s.name.toLowerCase() === cleanItem.name.toLowerCase());
     if (existingIdx >= 0) {
-      this.services[existingIdx] = { ...this.services[existingIdx], ...cleanItem };
+      this.services[existingIdx] = cleanItem;
     } else {
-      cleanItem.createdAt = new Date().toISOString();
       this.services.push(cleanItem);
     }
+
+    // Keep memoryStore in sync
+    memoryStore.services.set(cleanItem.id, cleanItem);
+    if (cleanItem.slug) memoryStore.services.set(cleanItem.slug, cleanItem);
 
     this.revision += 1;
     this.updatedAt = new Date().toISOString();
     this.saveToDisk();
 
+    // Write through to Google Sheets
     try {
-      upsertRow('Services', 'slug', {
-        slug: cleanItem.slug,
-        title: cleanItem.name,
-        category: 'laptop',
-        duration: 'Same-day',
-        description: cleanItem.short,
-        turnaround: '2-4 hours',
-        createdAt: cleanItem.createdAt || new Date().toISOString(),
+      upsertRow('Services', cleanItem.id, {
+        ID: cleanItem.id,
+        Title: cleanItem.name,
+        Slug: cleanItem.slug,
+        Category: cleanItem.category,
+        Description: cleanItem.short,
+        FullDescription: cleanItem.long,
+        IconName: cleanItem.icon,
+        ImageURL: cleanItem.image,
+        ImageAlt: cleanItem.alt,
+        Badge: cleanItem.badge,
+        Status: cleanItem.status,
+        FeaturedOnHome: cleanItem.featuredOnHome ? 'TRUE' : 'FALSE',
+        DisplayOrder: cleanItem.order,
+        WhatWeFix: JSON.stringify(cleanItem.whatWeFix),
+        Active: cleanItem.active ? 'TRUE' : 'FALSE',
+        UpdatedAt: cleanItem.updatedAt,
       }).catch((err) => console.warn('[CatalogService] Google Sheets service upsert warning:', err.message));
     } catch (e) {}
 
     return { service: cleanItem, revision: this.revision, updatedAt: this.updatedAt };
+  }
+
+  deleteService(idOrSlug, { archive = false, actorEmail = 'admin@itkingdom.in' } = {}) {
+    const existing = this.getServiceBySlugOrId(idOrSlug);
+    if (!existing) return null;
+
+    const idx = this.services.findIndex((s) => s.id === existing.id);
+    if (idx < 0) return null;
+
+    if (archive) {
+      // Soft deletion: Archive the service
+      const archivedItem = {
+        ...existing,
+        status: 'Archived',
+        isPublished: false,
+        active: false,
+        featuredOnHome: false,
+        updatedAt: new Date().toISOString(),
+        updatedBy: actorEmail,
+      };
+
+      this.services[idx] = archivedItem;
+      memoryStore.services.set(archivedItem.id, archivedItem);
+      if (archivedItem.slug) memoryStore.services.set(archivedItem.slug, archivedItem);
+
+      this.revision += 1;
+      this.updatedAt = new Date().toISOString();
+      this.saveToDisk();
+
+      try {
+        upsertRow('Services', archivedItem.id, {
+          ID: archivedItem.id,
+          Title: archivedItem.name,
+          Slug: archivedItem.slug,
+          Category: archivedItem.category,
+          Description: archivedItem.short,
+          FullDescription: archivedItem.long,
+          IconName: archivedItem.icon,
+          ImageURL: archivedItem.image,
+          ImageAlt: archivedItem.alt,
+          Badge: archivedItem.badge,
+          Status: 'Archived',
+          FeaturedOnHome: 'FALSE',
+          DisplayOrder: archivedItem.order,
+          WhatWeFix: JSON.stringify(archivedItem.whatWeFix || []),
+          Active: 'FALSE',
+          UpdatedAt: archivedItem.updatedAt,
+        }).catch((err) => console.warn('[CatalogService] Google Sheets archive service warning:', err.message));
+      } catch (e) {}
+
+      return { action: 'archived', service: archivedItem };
+    } else {
+      // Permanent removal
+      const removed = this.services.splice(idx, 1)[0];
+      memoryStore.services.delete(removed.id);
+      if (removed.slug) memoryStore.services.delete(removed.slug);
+
+      this.revision += 1;
+      this.updatedAt = new Date().toISOString();
+      this.saveToDisk();
+
+      try {
+        import('./sheetService.js').then(({ deleteRowFromSheet }) => {
+          deleteRowFromSheet('Services', removed.id).catch((err) =>
+            console.warn('[CatalogService] Google Sheets deleteRow warning:', err.message)
+          );
+        });
+      } catch (e) {}
+
+      return { action: 'deleted', service: removed };
+    }
+  }
+
+  reorderServices(orderUpdates, actorEmail = 'admin@itkingdom.in') {
+    if (!Array.isArray(orderUpdates)) return [];
+
+    orderUpdates.forEach((up) => {
+      const target = this.getServiceBySlugOrId(up.id || up.slug);
+      if (target && up.order !== undefined) {
+        target.order = Number(up.order);
+        target.updatedAt = new Date().toISOString();
+        target.updatedBy = actorEmail;
+        memoryStore.services.set(target.id, target);
+      }
+    });
+
+    this.services.sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
+    this.revision += 1;
+    this.updatedAt = new Date().toISOString();
+    this.saveToDisk();
+
+    return this.getAllServices();
   }
 
   savePost(post, actorEmail = 'admin@itkingdom.in') {
