@@ -483,6 +483,20 @@ const handleBookingStatusUpdate = async (req, res) => {
 router.patch('/bookings/:token', handleBookingStatusUpdate);
 router.put('/bookings/:token', handleBookingStatusUpdate);
 
+router.delete('/bookings/:token', async (req, res) => {
+  try {
+    const token = req.params.token.trim();
+    const result = await mutationService.deleteBooking(token, req.user?.email || 'Admin');
+    if (!result) {
+      return res.status(404).json({ success: false, error: 'Booking not found' });
+    }
+    res.json({ success: true, message: `Booking #${result.token} deleted successfully`, token: result.token });
+  } catch (err) {
+    console.error('Delete booking error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 /**
  * GET & PATCH /api/admin/benchjobs/:token
  */

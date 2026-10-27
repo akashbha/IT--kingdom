@@ -1050,20 +1050,28 @@ export async function adminList(session: string): Promise<AdminListResponse> {
 
       const bookings: AdminBooking[] = (bData.items || []).map((b: any, idx: number) => ({
         row: idx + 2,
-        received: new Date(b.createdAt).toLocaleDateString('en-IN'),
+        received: b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'),
         status: b.status || 'New',
-        ref: b.tokenId,
-        name: b.customerName,
-        phone: b.phone,
+        ref: b.tokenId || b.token || b.Token || `ITK-${idx + 1000}`,
+        token: b.tokenId || b.token || b.Token || `ITK-${idx + 1000}`,
+        tokenId: b.tokenId || b.token || b.Token || `ITK-${idx + 1000}`,
+        name: b.customerName || b.name || 'Customer',
+        phone: b.phone || '',
         email: b.email || '',
-        type: b.serviceType || 'Doorstep Diagnostic',
-        service: b.deviceType || 'Laptop',
-        date: new Date(b.createdAt).toISOString().split('T')[0],
-        slot: b.brandModel || 'Standard',
-        area: b.address || '',
+        type: b.type || b.serviceType || 'Doorstep Diagnostic',
+        service: b.service || b.deviceType || 'Laptop',
+        date: b.date || (b.createdAt ? new Date(b.createdAt).toISOString().split('T')[0] : ''),
+        slot: b.slot || b.timeSlot || b.brandModel || 'Standard',
+        area: b.area || b.address || '',
         address: b.address || '',
-        devices: b.deviceType || 'Laptop',
-        problem: b.issueDescription || '',
+        devices: b.devices || b.brandModel || `${b.deviceBrand || ''} ${b.deviceType || ''}`.trim() || 'Laptop',
+        deviceBrand: b.deviceBrand || '',
+        deviceModel: b.deviceModel || b.brandModel || '',
+        deviceType: b.deviceType || 'Laptop',
+        problem: b.problem || b.issueDescription || b.symptoms || '',
+        technicianNotes: b.technicianNotes || '',
+        notes: b.technicianNotes || '',
+        createdAt: b.createdAt || new Date().toISOString(),
       }));
 
       const desktopQuotes: AdminDesktopQuote[] = (qData.items || []).map((q: any, idx: number) => {
@@ -1321,6 +1329,35 @@ export async function adminSetStatus(
 
     const data = (await res.json()) as AdminSetStatusResult;
     return data;
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'NETWORK_ERROR' };
+  }
+}
+
+export async function adminDeleteBooking(
+  session: string,
+  token: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`/api/admin/bookings/${encodeURIComponent(token)}`, {
+      method: 'DELETE',
+      headers: {
+        'Cache-Control': 'no-cache',
+        Authorization: `Bearer ${session}`,
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      if (typeof window !== 'undefined') {
+        try {
+          const bc = new BroadcastChannel('itk:booking-updated');
+          bc.postMessage({ token, status: 'Deleted', timestamp: Date.now() });
+          bc.close();
+        } catch {}
+      }
+      return { ok: true };
+    }
+    return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'NETWORK_ERROR' };
   }

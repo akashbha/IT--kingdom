@@ -9,12 +9,18 @@
  * - Zero prices or sensitive credentials exposed.
  */
 
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 dotenv.config();
 
 import { google } from 'googleapis';
 import { sheetQueue } from './sheetQueue.js';
 import { memoryStore } from '../db.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export const SHEET_TABS = {
   Users: ['email', 'name', 'role', 'isActive', 'lastLogin', 'createdAt', 'passwordHash'],
@@ -944,6 +950,16 @@ export async function loadAllFromSheetsToMemory() {
           const logId = obj.Timestamp ? `audit-${new Date(obj.Timestamp).getTime()}` : obj._id || `audit-${Date.now()}`;
           memoryStore.auditLogs.push({ ...obj, _id: logId });
           tabCount++;
+        }
+      }
+
+      if (tab === 'Bookings' && tabCount > 0) {
+        try {
+          const bookingsPath = path.resolve(__dirname, '../data/bookings.json');
+          const list = Array.from(memoryStore.bookings.values());
+          fs.writeFileSync(bookingsPath, JSON.stringify(list, null, 2), 'utf8');
+        } catch (e) {
+          console.warn('[SheetService] Bookings disk sync warning:', e.message);
         }
       }
 

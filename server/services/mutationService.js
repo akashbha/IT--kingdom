@@ -5,10 +5,29 @@
  * It updates in-memory database store and writes through to Google Sheets API v4.
  */
 
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { memoryStore } from '../db.js';
-import { upsertRow, appendRow } from './sheetService.js';
+import { upsertRow, appendRow, deleteRowFromSheet } from './sheetService.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 class MutationService {
+  /**
+   * Persist current bookings map to local bookings.json safely
+   */
+  saveBookingsToDisk() {
+    try {
+      const bookingsPath = path.resolve(__dirname, '../data/bookings.json');
+      const list = Array.from(memoryStore.bookings.values());
+      fs.writeFileSync(bookingsPath, JSON.stringify(list, null, 2), 'utf8');
+    } catch (err) {
+      console.warn('⚠️ [MutationService] Failed to persist bookings to bookings.json:', err.message);
+    }
+  }
+
   /**
    * Create or update a Booking and write-through to Bookings sheet
    */
@@ -25,6 +44,7 @@ class MutationService {
     };
 
     memoryStore.bookings.set(token, saved);
+    this.saveBookingsToDisk();
 
     // Asynchronous write-through to Google Sheets
     upsertRow('Bookings', token, saved).catch((err) =>
@@ -74,12 +94,54 @@ class MutationService {
     booking.updatedAt = new Date().toISOString();
 
     memoryStore.bookings.set(foundKey, booking);
+    this.saveBookingsToDisk();
 
     upsertRow('Bookings', foundKey, booking).catch((err) =>
       console.warn(`[MutationService] Sheet write-through warning on update for booking ${foundKey}:`, err.message)
     );
 
     return booking;
+  }
+
+  /**
+   * Delete an existing booking by token or ID
+   */
+  async deleteBooking(idOrToken, deletedBy = 'Admin') {
+    const cleanId = String(idOrToken).trim();
+    let foundKey = null;
+    let booking = null;
+
+    for (const [k, v] of memoryStore.bookings.entries()) {
+      if (k.toUpperCase() === cleanId.toUpperCase() || v._id === cleanId || (v.tokenId && v.tokenId.toUpperCase() === cleanId.toUpperCase())) {
+        foundKey = k;
+        booking = v;
+        break;
+      }
+    }
+
+    if (!foundKey) return null;
+
+    // Remove from in-memory store
+    memoryStore.bookings.delete(foundKey);
+
+    // Persist removal to local disk
+    this.saveBookingsToDisk();
+
+    // Asynchronously delete row from Google Sheets
+    deleteRowFromSheet('Bookings', foundKey).catch((err) =>
+      console.warn(`[MutationService] Sheet delete warning for booking ${foundKey}:`, err.message)
+    );
+
+    // Audit log
+    this.saveAuditLog({
+      action: 'DELETE_BOOKING',
+      entityType: 'Booking',
+      entityId: foundKey,
+      actorEmail: deletedBy || 'Admin',
+      details: `Deleted booking ticket #${foundKey} (${booking.customerName || booking.name || 'Customer'})`,
+    }).catch(() => {});
+
+    return { success: true, token: foundKey };
   }
 
   /**

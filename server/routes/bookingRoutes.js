@@ -450,6 +450,35 @@ router.patch(['/admin/bookings/:token', '/admin/:id', '/bookings/:token', '/:tok
 router.put(['/admin/bookings/:token', '/admin/:id', '/bookings/:token', '/:token', '/:id'], authenticateToken, handleUpdateBooking);
 
 /**
+ * DELETE /api/bookings/admin/bookings/:token
+ * Protected: Admin deletes booking ticket from memory, disk and Google Sheets
+ */
+const handleDeleteBooking = async (req, res) => {
+  try {
+    const tokenParam = (req.params.token || req.params.id || '').trim();
+    if (!tokenParam) {
+      return res.status(400).json({ success: false, error: 'Token is required' });
+    }
+
+    const result = await mutationService.deleteBooking(tokenParam, req.user?.email || 'Admin');
+    if (!result) {
+      return res.status(404).json({ success: false, error: 'Booking not found' });
+    }
+
+    res.json({
+      success: true,
+      message: `Booking #${result.token} deleted successfully`,
+      token: result.token,
+    });
+  } catch (err) {
+    console.error('Delete booking error:', err);
+    res.status(500).json({ success: false, error: 'Failed to delete booking' });
+  }
+};
+
+router.delete(['/admin/bookings/:token', '/admin/:token', '/admin/:id', '/bookings/:token', '/:token', '/:id'], authenticateToken, handleDeleteBooking);
+
+/**
  * GET /api/bookings/admin/export
  * Protected: Export bookings as CSV
  */

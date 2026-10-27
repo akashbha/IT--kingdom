@@ -21,6 +21,7 @@ import {
   adminSeedAllDemoData,
   adminRemoveAllDemoData,
   adminDeletePost,
+  adminDeleteBooking,
   adminSaveSetting,
   AdminBooking,
   AdminLead,
@@ -703,6 +704,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
       setErrorBanner(`Error updating booking: ${err?.message || 'Network error'}`);
     } finally {
       setActionInProgress((prev) => ({ ...prev, [`booking-detail-${booking.row}`]: false }));
+    }
+  };
+
+  // Delete Booking ticket
+  const handleDeleteBooking = async (booking: AdminBooking) => {
+    const currentSession = sessionToken || getStoredSession();
+    if (!currentSession) {
+      handleSessionExpired();
+      return;
+    }
+
+    const token = booking.ref || booking.token || booking.tokenId || String(booking.row);
+    setActionInProgress((prev) => ({ ...prev, [`booking-delete-${booking.row}`]: true }));
+    setErrorBanner('');
+
+    try {
+      const res = await adminDeleteBooking(currentSession, token);
+      if (!res.ok) {
+        if (res.error === 'session_expired') {
+          handleSessionExpired();
+          return;
+        }
+        setErrorBanner(`Failed to delete booking: ${res.error || 'Server error'}`);
+        return;
+      }
+
+      setSuccessBanner(`Booking #${token} (${booking.name}) deleted successfully.`);
+      // Optimistically remove from state so the UI reflects it instantly
+      setBookings((prev) => prev.filter((b) => (b.ref || b.token || b.tokenId || String(b.row)) !== token));
+      // Reload in quiet background
+      await loadDashboardData(true);
+    } catch (err: any) {
+      setErrorBanner(`Error deleting booking: ${err?.message || 'Network error'}`);
+    } finally {
+      setActionInProgress((prev) => ({ ...prev, [`booking-delete-${booking.row}`]: false }));
     }
   };
 
@@ -1596,10 +1632,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           {activeTab === 'bookings' && (
             <DashboardBookingsView
               bookings={bookings}
-              statuses={['Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed']}
+              statuses={['New', 'Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed', 'Cancelled']}
               onSetStatus={handleBookingStatusChange}
               onUpdateBookingDetails={handleUpdateBookingDetails}
               onStartTracking={handleStartTrackingBooking}
+              onDeleteBooking={handleDeleteBooking}
               actionInProgress={actionInProgress}
               notifyPreferences={notifyPreferences}
               onToggleNotify={handleToggleNotify}

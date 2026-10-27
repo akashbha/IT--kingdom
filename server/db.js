@@ -157,6 +157,21 @@ try {
       memoryStore.settings.set(k, String(v));
     }
   }
+
+  const bookingsPath = path.resolve(__dirname, 'data/bookings.json');
+  if (fs.existsSync(bookingsPath)) {
+    const rawBookings = fs.readFileSync(bookingsPath, 'utf8');
+    const parsedBookings = JSON.parse(rawBookings);
+    if (Array.isArray(parsedBookings)) {
+      for (const b of parsedBookings) {
+        const token = b.tokenId || b.token || b.Token || b.ref || b.Ref;
+        if (token) {
+          memoryStore.bookings.set(token, b);
+        }
+      }
+      console.info(`📦 [Booking Store] Loaded ${memoryStore.bookings.size} persistent bookings from bookings.json`);
+    }
+  }
 } catch (err) {
   console.warn('[db.js] Fallback preload notice:', err.message);
 }

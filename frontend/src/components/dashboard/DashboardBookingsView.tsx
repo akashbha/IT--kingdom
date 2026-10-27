@@ -155,6 +155,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
 
   const getStatusColor = (status: string) => {
     const s = (status || '').toLowerCase();
+    if (s === 'new') return 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-300 dark:border-cyan-900/60';
     if (s === 'received') return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60';
     if (s === 'diagnosed') return 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60';
     if (s === 'in repair') return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60';
@@ -242,7 +243,7 @@ export const DashboardBookingsView: React.FC<DashboardBookingsViewProps> = ({
 
           {/* Status Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0">
-            {['All', 'Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed', 'Cancelled'].map((st) => (
+            {['All', 'New', 'Received', 'Diagnosed', 'In Repair', 'Testing', 'Completed', 'Cancelled'].map((st) => (
               <button
                 key={st}
                 type="button"
