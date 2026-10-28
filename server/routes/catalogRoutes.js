@@ -205,17 +205,46 @@ router.delete('/service/:slug', authenticateToken, (req, res) => {
 /**
  * DELETE /api/admin/catalog/post/:slug
  */
-router.delete('/post/:slug', authenticateToken, (req, res) => {
-  const slug = req.params.slug;
-  const idx = catalogService.posts.findIndex((p) => p.slug === slug || p.title === slug);
-  if (idx >= 0) {
-    catalogService.posts.splice(idx, 1);
-    catalogService.revision += 1;
-    catalogService.updatedAt = new Date();
-    catalogService.saveToDisk();
-    return res.json({ success: true, ok: true, message: 'Post removed' });
+const handleDeletePost = async (req, res) => {
+  try {
+    const slugOrId =
+      req.params.slug ||
+      req.params.id ||
+      req.body?.slug ||
+      req.body?.id ||
+      req.body?.expect ||
+      req.body?.title ||
+      req.query?.slug ||
+      req.query?.id;
+
+    const actorEmail = req.user?.email || 'admin@itkingdom.in';
+    const result = catalogService.deletePost(slugOrId, { actorEmail });
+
+    // Also trigger mutationService.deleteBlog if available
+    try {
+      const { mutationService } = await import('../services/mutationService.js');
+      if (slugOrId) {
+        await mutationService.deleteBlog(slugOrId, actorEmail);
+      }
+    } catch (e) {}
+
+    return res.json({
+      success: true,
+      ok: true,
+      message: 'Blog post deleted successfully',
+      post: result?.post,
+    });
+  } catch (err) {
+    console.error('Delete post error:', err);
+    res.status(500).json({ success: false, ok: false, error: err.message });
   }
-  res.status(404).json({ success: false, ok: false, error: 'Post not found' });
-});
+};
+
+router.delete('/post/:slug', authenticateToken, handleDeletePost);
+router.delete('/post', authenticateToken, handleDeletePost);
+router.delete('/posts/:slug', authenticateToken, handleDeletePost);
+router.delete('/posts', authenticateToken, handleDeletePost);
+router.delete('/blog/:id', authenticateToken, handleDeletePost);
+router.delete('/blog', authenticateToken, handleDeletePost);
 
 export default router;

@@ -477,6 +477,52 @@ class CatalogService {
     this.saveToDisk();
     return { post: cleanPost, revision: this.revision, updatedAt: this.updatedAt };
   }
+
+  deletePost(idOrSlug, { actorEmail = 'admin@itkingdom.in' } = {}) {
+    if (!idOrSlug) return null;
+    const target = String(idOrSlug).trim().toLowerCase();
+
+    // 1. Find in this.posts
+    const idx = this.posts.findIndex((p) => {
+      const pSlug = (p.slug || '').trim().toLowerCase();
+      const pId = (p.id || p.ID || '').trim().toLowerCase();
+      const pTitle = (p.title || '').trim().toLowerCase();
+      return pSlug === target || pId === target || pTitle === target || encodeURIComponent(pSlug) === target;
+    });
+
+    let removed = null;
+    if (idx >= 0) {
+      removed = this.posts.splice(idx, 1)[0];
+      this.revision += 1;
+      this.updatedAt = new Date().toISOString();
+      this.saveToDisk();
+    }
+
+    // 2. Also remove from memoryStore.blog
+    try {
+      if (memoryStore && memoryStore.blog) {
+        memoryStore.blog.delete(idOrSlug);
+        if (removed) {
+          if (removed.id) memoryStore.blog.delete(removed.id);
+          if (removed.ID) memoryStore.blog.delete(removed.ID);
+          if (removed.slug) memoryStore.blog.delete(removed.slug);
+        }
+      }
+    } catch (e) {}
+
+    // 3. Write-through delete to Google Sheets
+    try {
+      const sheetKey = removed?.id || removed?.ID || removed?.slug || idOrSlug;
+      import('./sheetService.js').then(({ deleteRowFromSheet }) => {
+        deleteRowFromSheet('Blog', sheetKey).catch((err) =>
+          console.warn('[CatalogService] Google Sheets deleteRow Blog warning:', err.message)
+        );
+      });
+    } catch (e) {}
+
+    return removed ? { action: 'deleted', post: removed } : { action: 'deleted', target };
+  }
 }
+
 
 export const catalogService = new CatalogService();

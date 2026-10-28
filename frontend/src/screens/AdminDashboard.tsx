@@ -1229,11 +1229,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
 
     try {
       const finalStatus = statusOverride || draft.status || 'Draft';
+      const cleanSlug =
+        (draft.slug || '').trim() ||
+        (draft.title || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 80);
+
       const res = await adminSavePost(
         currentSession,
         {
           title: draft.title,
-          slug: draft.slug,
+          slug: cleanSlug,
           category: draft.category,
           summary: draft.summary,
           image: draft.image,
@@ -1247,7 +1256,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
           socialImage: draft.socialImage,
         },
         draft.row,
-        draft.expect || draft.slug
+        draft.expect || cleanSlug
       );
 
       if (!res.ok) {
@@ -1302,7 +1311,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
     setErrorBanner('');
 
     try {
-      const res = await adminDeletePost(currentSession, post.row, post.slug);
+      const targetIdentifier =
+        post.slug ||
+        (post as any).id ||
+        (post as any).ID ||
+        post.title?.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') ||
+        post.title;
+
+      const res = await adminDeletePost(currentSession, post.row, targetIdentifier, {
+        slug: post.slug,
+        title: post.title,
+        id: (post as any).id || (post as any).ID,
+      });
       if (!res.ok) {
         if (res.error === 'session_expired') {
           handleSessionExpired();

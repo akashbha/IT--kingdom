@@ -1992,22 +1992,53 @@ export async function adminSaveSetting(
 export async function adminDeletePost(
   session: string,
   row: number,
-  expect?: string
+  expect?: string,
+  extra?: { slug?: string; id?: string; title?: string }
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(`/api/admin/catalog/post/${encodeURIComponent(expect || '')}`, {
+    const identifier = (expect || extra?.slug || extra?.id || extra?.title || '').trim();
+    const url = identifier ? `/api/admin/catalog/post/${encodeURIComponent(identifier)}` : '/api/admin/catalog/post';
+    const res = await fetch(url, {
       method: 'DELETE',
       headers: {
+        'Content-Type': 'application/json',
         'Cache-Control': 'no-cache',
         ...(session ? { Authorization: `Bearer ${session}` } : {}),
       },
+      body: JSON.stringify({
+        slug: expect || extra?.slug || '',
+        title: extra?.title || '',
+        id: extra?.id || '',
+        row,
+      }),
     });
     const data = await res.json();
-    if (res.ok && data.success) {
+    if (res.ok && (data.success || data.ok)) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('itk-content-updated'));
+        window.dispatchEvent(new CustomEvent('itk:settings-updated'));
       }
       return { ok: true };
+    }
+    // Fallback attempt to /api/admin/blog/:id if available
+    if (identifier) {
+      try {
+        const fallbackRes = await fetch(`/api/admin/blog/${encodeURIComponent(identifier)}`, {
+          method: 'DELETE',
+          headers: {
+            'Cache-Control': 'no-cache',
+            ...(session ? { Authorization: `Bearer ${session}` } : {}),
+          },
+        });
+        const fallbackData = await fallbackRes.json();
+        if (fallbackRes.ok && (fallbackData.success || fallbackData.ok)) {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('itk-content-updated'));
+            window.dispatchEvent(new CustomEvent('itk:settings-updated'));
+          }
+          return { ok: true };
+        }
+      } catch (e) {}
     }
     return { ok: false, error: data.error || 'DELETE_FAILED' };
   } catch (err: any) {

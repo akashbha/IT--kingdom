@@ -904,7 +904,17 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                 <button
                   type="button"
                   disabled={actionInProgress['save-post']}
-                  onClick={() => onSavePost({ ...postDraft, status: 'Draft' }, 'Draft')}
+                  onClick={() => {
+                    const finalSlug =
+                      postDraft.slug?.trim() ||
+                      postDraft.title
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '')
+                        .slice(0, 80);
+                    onSavePost({ ...postDraft, slug: finalSlug, status: 'Draft' }, 'Draft');
+                  }}
                   className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#18263e] hover:bg-slate-50 dark:hover:bg-[#203452] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#223552] font-semibold text-xs cursor-pointer shadow-xs disabled:opacity-50 transition-colors"
                 >
                   Save Draft
@@ -923,7 +933,15 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
                       alert('Article body must be at least 20 characters before publishing.');
                       return;
                     }
-                    onSavePost({ ...postDraft, status: 'Published' }, 'Published');
+                    const finalSlug =
+                      postDraft.slug?.trim() ||
+                      postDraft.title
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '')
+                        .slice(0, 80);
+                    onSavePost({ ...postDraft, slug: finalSlug, status: 'Published' }, 'Published');
                   }}
                   className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ca0] disabled:opacity-50 text-white font-bold flex items-center gap-2 text-xs shadow-xs cursor-pointer transition-colors"
                 >
@@ -960,7 +978,15 @@ export const DashboardBlogView: React.FC<DashboardBlogViewProps> = ({
         }}
         onPublishLive={() => {
           setIsPreviewModalOpen(false);
-          onSavePost({ ...postDraft, status: 'Published' }, 'Published');
+          const finalSlug =
+                      postDraft.slug?.trim() ||
+                      postDraft.title
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '')
+                        .slice(0, 80);
+                    onSavePost({ ...postDraft, slug: finalSlug, status: 'Published' }, 'Published');
         }}
         onDownloadPdf={() => handleExportPdf(postDraft)}
         isSaving={actionInProgress['save-post']}

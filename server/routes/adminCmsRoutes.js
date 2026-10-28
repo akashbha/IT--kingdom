@@ -415,17 +415,21 @@ const handleBlogUpdate = async (req, res) => {
 router.patch('/blog/:id', handleBlogUpdate);
 router.put('/blog/:id', handleBlogUpdate);
 
-router.delete('/blog/:id', async (req, res) => {
+const handleDeleteCmsBlog = async (req, res) => {
   try {
-    const id = req.params.id;
+    const id = req.params.id || req.body?.id || req.body?.slug || req.query?.id || req.query?.slug;
     const actorEmail = req.user?.email || 'admin@itkingdom.in';
     await mutationService.deleteBlog(id, actorEmail);
-    catalogService.deletePost(id, actorEmail);
+    if (typeof catalogService.deletePost === 'function') {
+      catalogService.deletePost(id, { actorEmail });
+    }
     res.json({ success: true, message: 'Blog post deleted successfully' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
-});
+};
+router.delete('/blog/:id', handleDeleteCmsBlog);
+router.delete('/blog', handleDeleteCmsBlog);
 
 /**
  * GET & PATCH /api/admin/bookings/:token
