@@ -651,6 +651,29 @@ export async function deleteRowFromSheet(tab, key) {
       }
     }
 
+    // Secondary lookup: if not found in primary ID column, search Slug / Title column
+    if (rowIndex < 1 && (tab === 'Blog' || tab === 'Services' || tab === 'Products')) {
+      const altColIdx = headers.findIndex((h) => {
+        const lh = String(h || '').trim().toLowerCase();
+        return lh === 'slug' || lh === 'title' || lh === 'name';
+      });
+      if (altColIdx >= 0 && altColIdx !== keyColIdx) {
+        const altColLetter = colIndexToA1(altColIdx);
+        const altRange = `${tab}!${altColLetter}:${altColLetter}`;
+        const altColRes = await withBackoff(() =>
+          client.spreadsheets.values.get({ spreadsheetId, range: altRange })
+        );
+        const altValues = altColRes.data.values || [];
+        for (let i = 1; i < altValues.length; i++) {
+          const cellVal = String(altValues[i]?.[0] || '').trim().toLowerCase();
+          if (cellVal && (cellVal === stringKey || decodeURIComponent(cellVal) === stringKey)) {
+            rowIndex = i;
+            break;
+          }
+        }
+      }
+    }
+
     if (rowIndex >= 1) {
       const meta = await withBackoff(() => client.spreadsheets.get({ spreadsheetId }));
       const sheet = (meta.data.sheets || []).find((s) => s.properties?.title === tab);
