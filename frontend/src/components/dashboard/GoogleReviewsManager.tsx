@@ -1239,7 +1239,7 @@ export const GoogleReviewsManager: React.FC<GoogleReviewsManagerProps> = ({
                             {editingReview.reviewerName || 'Reviewer Name'}
                           </h4>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
-                            {editingReview.reviewDate || 'Recent'}
+                            {editingReview.reviewerBadge || 'Verified Customer'}
                           </span>
                         </div>
                       </div>
