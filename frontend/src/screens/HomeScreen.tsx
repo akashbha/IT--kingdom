@@ -144,7 +144,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-ramachandran',
         reviewerName: 'RAMACHANDRAN K',
-        reviewerBadge: 'Verified Customer',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: 'The person is a very nice gentleman and we can believe his words. His service is very good and reliable. Recently I changed my DELL laptop screen through IT Kingdom. To be honest I tried the same with three or four people and nobody helped me. But IT Kingdom people agreed to do it and completed the work just in two days. Their charge is also very reasonable. He is not greedy of money. For laptop/PC services I recommend this person.',
@@ -155,7 +155,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-damodara',
         reviewerName: 'Damodara Gupta',
-        reviewerBadge: 'Local Guide · 144 reviews',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: 'I had a fantastic experience at IT Kingdom! They are experts at handling all kinds of laptop problems. I got my Acer and Dell laptop screens changed here, and I was really impressed with the quick turnaround and the use of genuine parts. Truly a great value for the service provided. I strongly recommend them to anyone needing a laptop fix!',
@@ -166,7 +166,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-kishor',
         reviewerName: 'kishor gowda',
-        reviewerBadge: 'Local Guide · 11 reviews',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: "I had an excellent experience with IT Kingdom Laptop Service in Kengeri. The staff is highly professional, knowledgeable, and very friendly. They quickly diagnosed the issue with my laptop and fixed it efficiently at a reasonable cost. What I really appreciated was their transparency—they clearly explained the problem and the solution without any hidden charges. The service was fast, and my laptop is now working perfectly like new. If you're looking for reliable and trustworthy laptop repair in Kengeri, I highly recommend IT Kingdom.",
@@ -177,7 +177,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-vinay-hegde',
         reviewerName: 'Vinay Hegde',
-        reviewerBadge: 'Local Guide · 123 reviews',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: 'Excellent service! The technician is very knowledgeable and explained the issue clearly. I appreciated the decency and professionalism in handling customers. The terms were fair and transparent. Highly recommended for any laptop repairs! Thank you Mr. Girish.',
@@ -188,7 +188,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-nagaraj',
         reviewerName: 'Nagaraj M',
-        reviewerBadge: 'Corporate Client · 6 reviews',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: 'We had an excellent experience with IT Kingdom! From start to finish, their team was highly professional, knowledgeable, and quick to respond. They understood our requirements perfectly and delivered the solution efficiently without any hassle. What really stood out was their commitment to quality and timely support. It’s rare to find such reliable IT service partners these days. Highly recommended for anyone looking for dependable and top-notch IT services!',
@@ -199,7 +199,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {
         id: 'rev-yashas',
         reviewerName: 'Yashas BN',
-        reviewerBadge: 'Local Guide · 20 reviews',
+        reviewerBadge: '',
         reviewDate: '',
         rating: 5,
         reviewText: "I received outstanding service for my laptop repair. The team was efficient and professional, ensuring a prompt repair and seamless handling of the warranty claim for the battery replacement. Their punctuality was remarkable, making it the best service I've received. Highly recommend their services for laptop repairs.",
@@ -695,9 +695,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div className="pt-3 border-t border-[#E5E1DA] flex items-center justify-between">
                 <div>
                   <h4 className="font-serif font-bold text-sm text-[#11181E]">{rev.reviewerName}</h4>
-                  <span className="text-[11px] text-[#6B7A88] font-sans">
-                    {rev.reviewerBadge || 'Verified Customer'}
-                  </span>
                 </div>
                 <div className="size-8 rounded-full bg-[#1A2B3C] text-white flex items-center justify-center font-bold text-xs shrink-0">
                   {rev.reviewerName.charAt(0)}
